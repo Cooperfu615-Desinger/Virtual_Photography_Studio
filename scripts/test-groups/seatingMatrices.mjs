@@ -1,3 +1,4 @@
+import { isOutdoorWall } from '../../webapp/src/lib/engine/outdoorWalls.js';
 import assert from 'node:assert/strict';
 import { after } from 'node:test';
 import process from 'node:process';
@@ -9,7 +10,7 @@ import { enableSeatFixtureReuse, seatRequestKey } from '../../webapp/src/lib/eng
 import { createTestProgress } from '../lib/testRunContext.mjs';
 import { fileURLToPath } from 'node:url';
 
-const places = attribute => getSceneDependentOptions([], {subjectCount:'1',sceneAttributeId:attribute}).locationOptions.filter(o => o.zh !== '全無' && !o.zh.includes('日本 Lawson 便利商店'));
+const places = attribute => getSceneDependentOptions([], {subjectCount:'1',sceneAttributeId:attribute}).locationOptions.filter(o => o.zh !== '全無' && !o.zh.includes('日本 Lawson 便利商店') && !isOutdoorWall(o.id));
 // Retain only cases known to be consumed again. One producer call lives in the
 // original protected matrix; all later consumers still run their own assertions.
 const plan = new Map();

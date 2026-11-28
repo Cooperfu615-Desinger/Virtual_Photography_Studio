@@ -1,3 +1,4 @@
+import { isOutdoorWall } from './outdoorWalls.js';
 // Node-only regression tooling, never a production import.
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
@@ -19,7 +20,7 @@ export const OUTPUT_FIELDS = Object.freeze(Object.keys(PROMPT_OUTPUT_CONTRACTS).
 export const PRE_HOURGLASS_BODY_CATALOG = getKnowledgeBaseSnapshot();
 // Historical random-pool baselines predate both Lawson scenes.
 for (const [category, items] of Object.entries(PRE_HOURGLASS_BODY_CATALOG.Locations)) {
-  PRE_HOURGLASS_BODY_CATALOG.Locations[category] = items.filter(item => !item.zh.includes('日本 Lawson 便利商店'));
+  PRE_HOURGLASS_BODY_CATALOG.Locations[category] = items.filter(item => !item.zh.includes('日本 Lawson 便利商店') && !isOutdoorWall(item.stableId));
 }
 PRE_HOURGLASS_BODY_CATALOG.Character['體態 (Body Type)'] = LEGACY_BODY_CATALOG_ITEMS
   .filter((item) => item.zh !== '豐胸纖腰沙漏身形');

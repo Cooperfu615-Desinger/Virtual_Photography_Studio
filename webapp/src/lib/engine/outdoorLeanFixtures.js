@@ -1,3 +1,4 @@
+import { isOutdoorWall } from './outdoorWalls.js';
 import { testMatrixProgress } from './testMatrixProgress.js';
 import { createHash } from 'node:crypto';
 import { getLockControls, getSceneDependentOptions } from '../engine.js';
@@ -9,7 +10,7 @@ import { seatFixture, seatFramings } from './indoorSeatFixtures.js';
 export function outdoorLeanProtectedRows() {
   const progress = testMatrixProgress('outdoorLeanProtectedRows', 14310); let completed = 0;
   const controls=getLockControls(),rows={};
-  const locations=attribute=>getSceneDependentOptions([],{subjectCount:'1',sceneAttributeId:attribute}).locationOptions.filter(o=>o.zh!=='全無' && !o.zh.includes('日本 Lawson 便利商店'));
+  const locations=attribute=>getSceneDependentOptions([],{subjectCount:'1',sceneAttributeId:attribute}).locationOptions.filter(o=>o.zh!=='全無' && !o.zh.includes('日本 Lawson 便利商店') && !isOutdoorWall(o.id));
   const lean=SPECIFIED_ACTION_CONCRETE_OPTIONS.filter(o=>['specified-standing-back-lean','specified-standing-shoulder-lean'].includes(o.id));
   // Only the separately added adjustable cat pose is outside this original seal.
   const sit=SPECIFIED_ACTION_CONCRETE_OPTIONS.filter(o=>o.family==='sitting'

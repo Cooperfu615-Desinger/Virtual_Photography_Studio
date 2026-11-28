@@ -1,4 +1,5 @@
 // PAGE1 persistence metadata only; never regenerate or infer a public output.
+import { resolveWallColor } from '../../lib/engine/outdoorWalls.js';
 import { underlayerKeys } from '../../lib/engine/manualUnderlayers.js';
 import { SUBJECT_FRAMING_CONTROLS } from '../../lib/engine/subjectFraming.js';
 import { createEmptyLocks, getLockControls, normalizeLocks } from '../../lib/engine.js';
@@ -45,7 +46,7 @@ function safeJson(text) {
 function validateSelection(selection, controls) {
   const defaults = normalizeLocks(createEmptyLocks(), controls);
   // Manual support fields are optional. Every original v1 key remains required.
-  keys(selection, [...Object.keys(defaults), 'indoorSeatId', 'indoorLeanId', 'indoorKneelId', 'lawsonPositionMode', ...underlayerKeys,
+  keys(selection, [...Object.keys(defaults), 'indoorSeatId', 'indoorLeanId', 'indoorKneelId', 'lawsonPositionMode', 'wallColorId', ...underlayerKeys,
     ...SUBJECT_FRAMING_CONTROLS.map(control => control.key)], Object.keys(defaults));
   for (const [key, value] of Object.entries(selection)) {
     const framingControl = SUBJECT_FRAMING_CONTROLS.find(control => control.key === key);
@@ -55,6 +56,10 @@ function validateSelection(selection, controls) {
     }
     if (key === 'indoorSeatId' || key === 'indoorLeanId' || key === 'indoorKneelId') {
       if (typeof value !== 'string') fail(key);
+      continue;
+    }
+    if (key === 'wallColorId') {
+      if (!resolveWallColor(selection)) fail(key);
       continue;
     }
     if (key === 'lawsonPositionMode') {

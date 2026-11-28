@@ -153,6 +153,7 @@ import { createPromptSectionModel } from './engine/promptModel.js';
 import { createEngineRuntimeResolver, deepFreezeRuntime } from './engine/runtimeCache.js';
 import { createSelectionSnapshot } from './engine/selectionSchema.js';
 import { isSubjectFramingAvailable, normalizeSubjectFraming, subjectFramingPrompt } from './engine/subjectFraming.js';
+import { colorOutdoorWall, isOutdoorWall, resolveWallColor } from './engine/outdoorWalls.js';
 import { isLawsonLocation, lawsonPositionClause, resolveLawsonScenePosition } from './engine/lawsonScenePosition.js';
 import { createZImageTurboPromptSectionModel } from './engine/zImageTurboPromptContract.js';
 import { buildZImageOnLocationCapture } from './engine/zImageOnLocationCapture.js';
@@ -3382,6 +3383,8 @@ export function normalizeLocks(rawLocks = {}, controls = getLockControls()) {
     if (!LOCK_KEYS.has(key)) return;
     normalized[key] = value;
   });
+  const wallColor = resolveWallColor(rawLocks);
+  if (wallColor) normalized.wallColorId = wallColor.id;
   if (['auto', 'free'].includes(rawLocks.lawsonPositionMode)) normalized.lawsonPositionMode = rawLocks.lawsonPositionMode;
   normalized.captureMode = rawLocks.captureMode === 'observation' ? 'observation' : 'standard';
   normalized.observationCapture = rawLocks.observationCapture ? normalizeCaptureProfile(rawLocks.observationCapture) : null;
@@ -10096,6 +10099,7 @@ function getSceneAccentMoodType(lighting) {
 }
 
 function getSceneAccentProfile(location) {
+  if (isOutdoorWall(location?.id)) return '';
   if (!location || isNoneLikeItem(location)) return '';
 
   const tags = new Set(location.meta?.tags || []);
@@ -16819,6 +16823,7 @@ function buildSelectionSnapshot(context, wardrobe, wardrobeColors, character, li
   if (isPhoneProp(context.rawLocks.propId) || context.rawLocks.orbitId === COMPANION_ORBIT_ID) resolvedSelection.orbitId = context.rawLocks.orbitId;
   const snapshot = createSelectionSnapshot(LOCK_DEFINITIONS, resolvedSelection);
   Object.assign(snapshot, normalizeSubjectFraming(context.rawLocks));
+  if (isOutdoorWall(context.location?.id) && context.location.id === context.locks?.locationId && resolveWallColor(context.locks)) snapshot.wallColorId = context.locks.wallColorId;
   if (isLawsonLocation(context.location?.zh)) snapshot.lawsonPositionMode = context.locks?.lawsonPositionMode === 'free' ? 'free' : 'auto';
   for (const host of wardrobe) {
     const layer = host.meta?.underlayer;
@@ -17017,7 +17022,7 @@ function generateSinglePrompt(index, inputLocks, runtime, runtimeOptions = {}) {
   const captureStyleAnchor = applyCapturePairing ? findById(runtime.flatCatalog.regional, effectiveLocks.styleId) : null;
   const captureSubjectAnchor = applyCapturePairing ? findById(runtime.flatCatalog.lightDirection, effectiveLocks.lightDirectionId) : null;
   const captureShutterAnchor = applyCapturePairing ? findById(runtime.flatCatalog.shutter, effectiveLocks.shutterId) : null;
-  const location = supineSurfaceOnly
+  const selectedLocation = supineSurfaceOnly
     ? SCENE_NONE_LOCATION_OPTION
     : pickLocked(
       runtime.flatCatalog.locations,
@@ -17027,6 +17032,8 @@ function generateSinglePrompt(index, inputLocks, runtime, runtimeOptions = {}) {
       sample,
       ['locationId'],
     );
+  const wallColor = selectedLocation?.id === effectiveLocks.locationId ? resolveWallColor(effectiveLocks) : undefined;
+  const location = colorOutdoorWall(selectedLocation, wallColor);
   // C7 color pairing owns only ordinary default-catalog random choices.
   // Explicit/legacy locks still use pickWithLock's existing priority.
   const colorImagingLock = effectiveLocks.filmId

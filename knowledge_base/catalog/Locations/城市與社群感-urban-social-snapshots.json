@@ -1056,6 +1056,51 @@
           ]
         }
       }
+    },
+    {
+      "id": "locations:城市與社群感-urban-social-snapshots:cast-concrete-wall",
+      "legacyIds": [],
+      "zh": "戶外：淺灰清水模牆",
+      "en": "cast-concrete exterior wall in pale gray, fine formwork seams, evenly spaced circular tie holes, subtle mottling across broad concrete panels",
+      "desc": "淺灰清水模外牆，大面模板留有細接縫和規律圓孔，板面有輕微深淺變化。",
+      "meta": {
+        "semantic": {
+          "tags": [
+            "urban",
+            "outdoor"
+          ]
+        }
+      }
+    },
+    {
+      "id": "locations:城市與社群感-urban-social-snapshots:painted-brick-wall",
+      "legacyIds": [],
+      "zh": "戶外：白漆磚牆",
+      "en": "painted exterior brick wall in white, staggered horizontal brick courses, shallow recessed mortar joints, slightly uneven matte paint",
+      "desc": "白漆覆蓋橫向交錯的磚面，淺凹灰縫凸顯磚塊輪廓，表面略微不平。",
+      "meta": {
+        "semantic": {
+          "tags": [
+            "urban",
+            "outdoor"
+          ]
+        }
+      }
+    },
+    {
+      "id": "locations:城市與社群感-urban-social-snapshots:rough-plaster-wall",
+      "legacyIds": [],
+      "zh": "戶外：米白粗灰泥牆",
+      "en": "rough exterior plaster wall in warm off-white, irregular hand-troweled ridges, fine mineral grain, continuous matte plaster surface",
+      "desc": "米白灰泥外牆，連續霧面上有不規則手抹起伏與細小礦物顆粒。",
+      "meta": {
+        "semantic": {
+          "tags": [
+            "urban",
+            "outdoor"
+          ]
+        }
+      }
     }
   ]
 }

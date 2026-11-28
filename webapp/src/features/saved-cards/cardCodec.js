@@ -1,3 +1,4 @@
+import { recoverOutdoorWall } from '../../lib/engine/outdoorWalls.js';
 import { isDistressedDenimOveralls, OVERALLS_STRAPS } from '../../lib/engine/denimOveralls.js';
 import { encodeSavedCardExportMetadata as encodePage1MarkdownSnapshot, decodePage1MarkdownSnapshot } from './page1MarkdownSnapshot.js';
 import { createWardrobeRecoveryContext, wardrobeItemRecoveryScope, recoverWardrobeColors } from './wardrobeColorRecovery.js';
@@ -374,6 +375,14 @@ export function parseLocksFromStandardPrompt(promptText, controls, { legacyDress
       locks[control.key] = option.id;
       matchedControls.push({ key: control.key, label: control.label, option });
     });
+    const wall = recoverOutdoorWall(normalizedPrompt, controlMap.get('locationId')?.options || []);
+    if (wall) {
+      locks.locationId = wall.location.id;
+      locks.wallColorId = wall.color.id;
+      const match = matchedControls.find(entry => entry.key === 'locationId');
+      if (match) match.option = wall.location;
+      else matchedControls.push({ key: 'locationId', label: controlMap.get('locationId').label, option: wall.location });
+    }
     for (const role of ['', 'A', 'B']) {
       const topPrompt = topPromptForRole(role);
       const topMatch = matchResolvedUnderbustTop(topPrompt,

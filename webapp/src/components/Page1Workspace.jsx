@@ -31,6 +31,7 @@ import MidjourneyParameterControls from './MidjourneyParameterControls';
 import PromptPreviewCard from './PromptPreviewCard';
 import { PROMPT_APPENDICES } from '../lib/promptAppendices.js';
 import ZImageVisibleTextControls from './ZImageVisibleTextControls';
+import { isOutdoorWall, resolveWallColor } from '../lib/engine/outdoorWalls.js';
 import SceneEnvironmentControls from './SceneEnvironmentControls';
 import PhotographyControls from './PhotographyControls';
 import { SUBJECT_FRAMING_CONTROLS } from '../lib/engine/subjectFraming.js';
@@ -1343,6 +1344,7 @@ export default function Page1Workspace({ workspace, actions, importDialog }) {
           />
         ) : activeSection === 'scene' && control.key === 'locationId' ? (
           <SceneLocationField
+            wallColor={resolveWallColor(locks)}
             control={control}
             value={value}
             disabled={disabled}
@@ -1463,6 +1465,9 @@ export default function Page1Workspace({ workspace, actions, importDialog }) {
         ...control, displayLabel: SCENE_EDITOR_FIELD_LABELS[control.key] || control.label,
       })))}
       renderActions={renderSceneActions}
+      wallColorVisible={source.id === 'space' && isOutdoorWall(locks.locationId)}
+      wallColorId={locks.wallColorId || ''}
+      onWallColorChange={wallColorId => updateLocks({ wallColorId })}
       lawsonPositionVisible={source.id === 'space' && !isDuoMode && !fixedCompositionSetActive && ['室內：日本 Lawson 便利商店內', '戶外：日本 Lawson 便利商店門口'].includes(source.name)}
       lawsonPositionMode={locks.lawsonPositionMode}
       onLawsonPositionModeChange={mode => updateLocks(prev => ({ ...prev, lawsonPositionMode: mode }))}

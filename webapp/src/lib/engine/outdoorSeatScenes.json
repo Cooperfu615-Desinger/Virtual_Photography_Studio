@@ -518,5 +518,8 @@
     ],
     "ground": "sand"
   },
-  "locations:城市與社群感-urban-social-snapshots:outdoor-lawson-storefront": {"ground": "ground", "seats": ["ground"]}
+  "locations:城市與社群感-urban-social-snapshots:outdoor-lawson-storefront": {"ground": "ground", "seats": ["ground"]},
+  "locations:城市與社群感-urban-social-snapshots:cast-concrete-wall": {"ground": "ground", "seats": ["ground"]},
+  "locations:城市與社群感-urban-social-snapshots:painted-brick-wall": {"ground": "ground", "seats": ["ground"]},
+  "locations:城市與社群感-urban-social-snapshots:rough-plaster-wall": {"ground": "ground", "seats": ["ground"]}
 }

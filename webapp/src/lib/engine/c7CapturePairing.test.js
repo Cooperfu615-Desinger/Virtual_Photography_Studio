@@ -1,3 +1,4 @@
+import { isOutdoorWall } from './outdoorWalls.js';
 import {preC1IdentitySource} from '../../../../scripts/lib/c1IdentityReplay.mjs';
 import assert from 'node:assert/strict';
 import test from 'node:test';
@@ -24,7 +25,7 @@ test('C7 manual conflicts and explicitly silent companions remain selected',()=>
 test('C7 exact reviewed sources retain unknown, edited and reasonable exceptions',async()=>{
  const h=await import('./captureCompatibility.js');
  for(const [kind,key]of [['style','styleId'],['location','locationId'],['ambient','lightingId'],['subject','lightDirectionId'],['shutter','shutterId']]){
-  const reviewed = opts(key).filter(item => !item.zh.includes('日本 Lawson 便利商店'));
+  const reviewed = opts(key).filter(item => !item.zh.includes('日本 Lawson 便利商店') && !isOutdoorWall(item.id));
   assert.equal(m.review[kind].length,reviewed.length);
   for(const item of reviewed){const row=m.review[kind].find(x=>x.id===item.id);assert.ok(row);assert.equal(row.en,item.en);assert.ok(row.reason);assert.deepEqual(h.reviewedCaptureFlags(kind,item),row.flags);assert.deepEqual(h.reviewedCaptureFlags(kind,{...item,en:item.en+' edited'}),[]);assert.deepEqual(h.reviewedCaptureFlags(kind,{...item,id:'unknown'}),[]);}
  }

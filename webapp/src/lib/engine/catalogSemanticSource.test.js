@@ -1,3 +1,4 @@
+import { isOutdoorWall } from './outdoorWalls.js';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { getCompiledCatalogForTesting, getKnowledgeBaseSnapshot, getLockControls } from '../engine.js';
@@ -43,7 +44,10 @@ test('formal semantic covers all records, including Negative without tags, and l
     { visibility: 'portrait', tags: ['face_detail'] },
     { visibility: 'close', tags: ['face_detail', 'full_face_tight'] },
   ]);
-  assert.equal(added.length,1);assert.equal(companion.length,1);assert.equal(rows.filter(row => row.stableId?.endsWith('lawson-store') || row.stableId?.endsWith('lawson-storefront')).length,2);assert.equal(rows.length-added.length-companion.length-2-reviewedEyes.length-shirts.length-crops.length,1050);
+  const walls = rows.filter(row => isOutdoorWall(row.stableId));
+  assert.equal(walls.length, 3);
+  for (const wall of walls) assert.deepEqual(wall.meta.semantic.tags, ['urban', 'outdoor']);
+  assert.equal(added.length,1);assert.equal(companion.length,1);assert.equal(rows.filter(row => row.stableId?.endsWith('lawson-store') || row.stableId?.endsWith('lawson-storefront')).length,2);assert.equal(rows.length-added.length-companion.length-2-reviewedEyes.length-shirts.length-crops.length-walls.length,1050);
   assert(rows.every(r=>r.meta && Object.hasOwn(r.meta,'semantic')));
   for(const row of Object.values(source.Negative).flat()){assert(!Object.hasOwn(row.meta.semantic,'tags'));assert(Array.isArray(row.meta.semantic.conflictTags));assert(Array.isArray(row.meta.semantic.useTags));}
   source.Locations[Object.keys(source.Locations)[0]][0].meta.semantic.tags.push('fixture-only');

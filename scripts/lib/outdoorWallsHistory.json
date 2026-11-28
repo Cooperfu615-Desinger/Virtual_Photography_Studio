@@ -1,0 +1,999 @@
+{
+  "base": "40152ed38a791ddf7decdb0d6b09c3dabd709768",
+  "files": [
+    {
+      "path": "knowledge_base/catalog/Locations/城市與社群感-urban-social-snapshots.json",
+      "beforeHash": "c8bd277ca4e39b0e138169e31215d84c439324c6d106f631054e56276b1e4b12",
+      "afterHash": "854624614a5d61d8e50e47a1f14b35f45aa2a984116319a39c1d6bfb48082ae8",
+      "edits": [
+        {
+          "line": 1058,
+          "before": [],
+          "after": [
+            "    },\n",
+            "    {\n",
+            "      \"id\": \"locations:城市與社群感-urban-social-snapshots:cast-concrete-wall\",\n",
+            "      \"legacyIds\": [],\n",
+            "      \"zh\": \"戶外：淺灰清水模牆\",\n",
+            "      \"en\": \"cast-concrete exterior wall in pale gray, fine formwork seams, evenly spaced circular tie holes, subtle mottling across broad concrete panels\",\n",
+            "      \"desc\": \"淺灰清水模外牆，大面模板留有細接縫和規律圓孔，板面有輕微深淺變化。\",\n",
+            "      \"meta\": {\n",
+            "        \"semantic\": {\n",
+            "          \"tags\": [\n",
+            "            \"urban\",\n",
+            "            \"outdoor\"\n",
+            "          ]\n",
+            "        }\n",
+            "      }\n",
+            "    },\n",
+            "    {\n",
+            "      \"id\": \"locations:城市與社群感-urban-social-snapshots:painted-brick-wall\",\n",
+            "      \"legacyIds\": [],\n",
+            "      \"zh\": \"戶外：白漆磚牆\",\n",
+            "      \"en\": \"painted exterior brick wall in white, staggered horizontal brick courses, shallow recessed mortar joints, slightly uneven matte paint\",\n",
+            "      \"desc\": \"白漆覆蓋橫向交錯的磚面，淺凹灰縫凸顯磚塊輪廓，表面略微不平。\",\n",
+            "      \"meta\": {\n",
+            "        \"semantic\": {\n",
+            "          \"tags\": [\n",
+            "            \"urban\",\n",
+            "            \"outdoor\"\n",
+            "          ]\n",
+            "        }\n",
+            "      }\n",
+            "    },\n",
+            "    {\n",
+            "      \"id\": \"locations:城市與社群感-urban-social-snapshots:rough-plaster-wall\",\n",
+            "      \"legacyIds\": [],\n",
+            "      \"zh\": \"戶外：米白粗灰泥牆\",\n",
+            "      \"en\": \"rough exterior plaster wall in warm off-white, irregular hand-troweled ridges, fine mineral grain, continuous matte plaster surface\",\n",
+            "      \"desc\": \"米白灰泥外牆，連續霧面上有不規則手抹起伏與細小礦物顆粒。\",\n",
+            "      \"meta\": {\n",
+            "        \"semantic\": {\n",
+            "          \"tags\": [\n",
+            "            \"urban\",\n",
+            "            \"outdoor\"\n",
+            "          ]\n",
+            "        }\n",
+            "      }\n"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "knowledge_base/catalog/id_registry.json",
+      "beforeHash": "2428b9bbd44949b706f96ea6658434a0ef0eb618c522a89ada654d3fd929c935",
+      "afterHash": "43619a19ec1cbfcc725f0940a8730703687da7f9a0e375c45127492c21378d87",
+      "edits": [
+        {
+          "line": 7440,
+          "before": [],
+          "after": [
+            "    },\n",
+            "    {\n",
+            "      \"id\": \"locations:城市與社群感-urban-social-snapshots:cast-concrete-wall\",\n",
+            "      \"initialGroup\": \"locations\",\n",
+            "      \"initialCategory\": \"城市與社群感 (Urban & Social Snapshots)\",\n",
+            "      \"createdFrom\": \"40152ed38a791ddf7decdb0d6b09c3dabd709768\",\n",
+            "      \"status\": \"active\",\n",
+            "      \"decisionRef\": \"Docs/specs/outdoor-portrait-walls-v1.md\"\n",
+            "    },\n",
+            "    {\n",
+            "      \"id\": \"locations:城市與社群感-urban-social-snapshots:painted-brick-wall\",\n",
+            "      \"initialGroup\": \"locations\",\n",
+            "      \"initialCategory\": \"城市與社群感 (Urban & Social Snapshots)\",\n",
+            "      \"createdFrom\": \"40152ed38a791ddf7decdb0d6b09c3dabd709768\",\n",
+            "      \"status\": \"active\",\n",
+            "      \"decisionRef\": \"Docs/specs/outdoor-portrait-walls-v1.md\"\n",
+            "    },\n",
+            "    {\n",
+            "      \"id\": \"locations:城市與社群感-urban-social-snapshots:rough-plaster-wall\",\n",
+            "      \"initialGroup\": \"locations\",\n",
+            "      \"initialCategory\": \"城市與社群感 (Urban & Social Snapshots)\",\n",
+            "      \"createdFrom\": \"40152ed38a791ddf7decdb0d6b09c3dabd709768\",\n",
+            "      \"status\": \"active\",\n",
+            "      \"decisionRef\": \"Docs/specs/outdoor-portrait-walls-v1.md\"\n"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "knowledge_base/catalog/index.json",
+      "beforeHash": "1f2459722c162b484f5065c6b59ec205038de978db00696a0e0d446d004b702e",
+      "afterHash": "0c9926a53b56d990f4b77d0cec7889d12cc9a8855f7cb054a9b9091c6744aec8",
+      "edits": [
+        {
+          "line": 25157,
+          "before": [],
+          "after": [
+            "          \"id\": \"locations:城市與社群感-urban-social-snapshots:cast-concrete-wall\",\n",
+            "          \"cells\": [\n",
+            "            \"**城市與社群感 (Urban & Social Snapshots)**\",\n",
+            "            \"\",\n",
+            "            \"\",\n",
+            "            \"\"\n",
+            "          ],\n",
+            "          \"columns\": {\n",
+            "            \"1\": \"zh\",\n",
+            "            \"2\": \"en\",\n",
+            "            \"3\": \"desc\"\n",
+            "          },\n",
+            "          \"affixes\": {\n",
+            "            \"1\": [\n",
+            "              \"\",\n",
+            "              \"\"\n",
+            "            ],\n",
+            "            \"2\": [\n",
+            "              \"`\",\n",
+            "              \"`\"\n",
+            "            ],\n",
+            "            \"3\": [\n",
+            "              \"\",\n",
+            "              \"\"\n",
+            "            ]\n",
+            "          }\n",
+            "        },\n",
+            "        {\n",
+            "          \"id\": \"locations:城市與社群感-urban-social-snapshots:painted-brick-wall\",\n",
+            "          \"cells\": [\n",
+            "            \"**城市與社群感 (Urban & Social Snapshots)**\",\n",
+            "            \"\",\n",
+            "            \"\",\n",
+            "            \"\"\n",
+            "          ],\n",
+            "          \"columns\": {\n",
+            "            \"1\": \"zh\",\n",
+            "            \"2\": \"en\",\n",
+            "            \"3\": \"desc\"\n",
+            "          },\n",
+            "          \"affixes\": {\n",
+            "            \"1\": [\n",
+            "              \"\",\n",
+            "              \"\"\n",
+            "            ],\n",
+            "            \"2\": [\n",
+            "              \"`\",\n",
+            "              \"`\"\n",
+            "            ],\n",
+            "            \"3\": [\n",
+            "              \"\",\n",
+            "              \"\"\n",
+            "            ]\n",
+            "          }\n",
+            "        },\n",
+            "        {\n",
+            "          \"id\": \"locations:城市與社群感-urban-social-snapshots:rough-plaster-wall\",\n",
+            "          \"cells\": [\n",
+            "            \"**城市與社群感 (Urban & Social Snapshots)**\",\n",
+            "            \"\",\n",
+            "            \"\",\n",
+            "            \"\"\n",
+            "          ],\n",
+            "          \"columns\": {\n",
+            "            \"1\": \"zh\",\n",
+            "            \"2\": \"en\",\n",
+            "            \"3\": \"desc\"\n",
+            "          },\n",
+            "          \"affixes\": {\n",
+            "            \"1\": [\n",
+            "              \"\",\n",
+            "              \"\"\n",
+            "            ],\n",
+            "            \"2\": [\n",
+            "              \"`\",\n",
+            "              \"`\"\n",
+            "            ],\n",
+            "            \"3\": [\n",
+            "              \"\",\n",
+            "              \"\"\n",
+            "            ]\n",
+            "          }\n",
+            "        },\n",
+            "        {\n"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "knowledge_base/locations_and_sets.md",
+      "beforeHash": "77a9993ca3dbfed49e4dd16bb5b67d7a57202c58a0080330bd75b92e486530c2",
+      "afterHash": "05f193983b07982845276a9bfdd2284fbe4869b004939a0ceb6ad549a8efa53b",
+      "edits": [
+        {
+          "line": 149,
+          "before": [],
+          "after": [
+            "| **城市與社群感 (Urban & Social Snapshots)** | 戶外：淺灰清水模牆 | `cast-concrete exterior wall in pale gray, fine formwork seams, evenly spaced circular tie holes, subtle mottling across broad concrete panels` | 淺灰清水模外牆，大面模板留有細接縫和規律圓孔，板面有輕微深淺變化。 |\n",
+            "| **城市與社群感 (Urban & Social Snapshots)** | 戶外：白漆磚牆 | `painted exterior brick wall in white, staggered horizontal brick courses, shallow recessed mortar joints, slightly uneven matte paint` | 白漆覆蓋橫向交錯的磚面，淺凹灰縫凸顯磚塊輪廓，表面略微不平。 |\n",
+            "| **城市與社群感 (Urban & Social Snapshots)** | 戶外：米白粗灰泥牆 | `rough exterior plaster wall in warm off-white, irregular hand-troweled ridges, fine mineral grain, continuous matte plaster surface` | 米白灰泥外牆，連續霧面上有不規則手抹起伏與細小礦物顆粒。 |\n"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "scripts/test-groups/seatingMatrices.mjs",
+      "beforeHash": "5b1279143d57b3091941a93fee60a5019be683e82a218ddf9d74fb810a4db9a0",
+      "afterHash": "2eb0f949c58b5a5cbeb224dc2402bf98b304d4b4ca8ffc03f1203e9796d4beba",
+      "edits": [
+        {
+          "line": 0,
+          "before": [],
+          "after": [
+            "import { isOutdoorWall } from '../../webapp/src/lib/engine/outdoorWalls.js';\n"
+          ]
+        },
+        {
+          "line": 12,
+          "before": [
+            "const places = attribute => getSceneDependentOptions([], {subjectCount:'1',sceneAttributeId:attribute}).locationOptions.filter(o => o.zh !== '全無' && !o.zh.includes('日本 Lawson 便利商店'));\n"
+          ],
+          "after": [
+            "const places = attribute => getSceneDependentOptions([], {subjectCount:'1',sceneAttributeId:attribute}).locationOptions.filter(o => o.zh !== '全無' && !o.zh.includes('日本 Lawson 便利商店') && !isOutdoorWall(o.id));\n"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "scripts/tests/test_catalog_cutover.py",
+      "beforeHash": "ba8aa79ff5992cb6e54da8a670edb7020c45a585296bfd853b27e3a1d3a3f555",
+      "afterHash": "ed3a9dfed422b957465ac89ec4e226b2e98b67b18a004a3a010846bd2eda7ba6",
+      "edits": [
+        {
+          "line": 75,
+          "before": [
+            "        self.assertEqual(len(entries) - len(crops) - len(added) - len(companion) - len(lawson) - len(eye_expressions) - len(shirts), 1050)\n"
+          ],
+          "after": [
+            "        wall_ids = {'locations:城市與社群感-urban-social-snapshots:' + slug for slug in\n",
+            "                    ['cast-concrete-wall', 'painted-brick-wall', 'rough-plaster-wall']}\n",
+            "        walls = [row for row in entries if row['id'] in wall_ids]\n",
+            "        self.assertCountEqual([row['id'] for row in walls], wall_ids)\n",
+            "        self.assertEqual(len(entries) - len(walls) - len(crops) - len(added) - len(companion) - len(lawson) - len(eye_expressions) - len(shirts), 1050)\n"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "webapp/src/components/Page1Workspace.jsx",
+      "beforeHash": "9dcef5c51d00350849e3445796c10b684bb3d21457d08b3f86104a6756ef9fbe",
+      "afterHash": "e8a2eb7c606e4bb17be8d2ae1f7a08ddd2f4a49293acc410789f82ff62c85f71",
+      "edits": [
+        {
+          "line": 33,
+          "before": [],
+          "after": [
+            "import { isOutdoorWall, resolveWallColor } from '../lib/engine/outdoorWalls.js';\n"
+          ]
+        },
+        {
+          "line": 1346,
+          "before": [],
+          "after": [
+            "            wallColor={resolveWallColor(locks)}\n"
+          ]
+        },
+        {
+          "line": 1467,
+          "before": [],
+          "after": [
+            "      wallColorVisible={source.id === 'space' && isOutdoorWall(locks.locationId)}\n",
+            "      wallColorId={locks.wallColorId || ''}\n",
+            "      onWallColorChange={wallColorId => updateLocks({ wallColorId })}\n"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "webapp/src/components/SceneEnvironmentControls.jsx",
+      "beforeHash": "c3d321b7f5f356e4823d88214322407b0f106190cec6bf9ebd04208d0a86d37e",
+      "afterHash": "9d651aa5e7a3aec1bdec86aa7aec7be78a4542a181185392cfc57717fa005ef3",
+      "edits": [
+        {
+          "line": 0,
+          "before": [],
+          "after": [
+            "import { WALL_COLORS } from '../lib/engine/outdoorWalls.js';\n"
+          ]
+        },
+        {
+          "line": 44,
+          "before": [],
+          "after": [
+            "  wallColorVisible,\n",
+            "  wallColorId,\n",
+            "  onWallColorChange,\n"
+          ]
+        },
+        {
+          "line": 100,
+          "before": [],
+          "after": [
+            "            {wallColorVisible && (\n",
+            "              <label className=\"field\">\n",
+            "                <span>牆面顏色</span>\n",
+            "                <select value={wallColorId} onChange={event => onWallColorChange(event.target.value)}>\n",
+            "                  <option value=\"\">材質原色</option>\n",
+            "                  {WALL_COLORS.map(color => <option key={color.id} value={color.id}>{color.zh}</option>)}\n",
+            "                </select>\n",
+            "              </label>\n",
+            "            )}\n"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "webapp/src/components/SceneLocationField.jsx",
+      "beforeHash": "dd28902af653d19d360f88e1e9337ba1cc3c319128d11ce62e5d7b4d8311c568",
+      "afterHash": "487cf6d2b380e96a50e22e67f351a13fbf385a90e5f731a6b51305160d25a119",
+      "edits": [
+        {
+          "line": 0,
+          "before": [],
+          "after": [
+            "import { colorOutdoorWall } from '../lib/engine/outdoorWalls.js';\n"
+          ]
+        },
+        {
+          "line": 118,
+          "before": [
+            "export default function SceneLocationField({ control, value, onChange, onCopy, disabled = false }) {\n"
+          ],
+          "after": [
+            "export default function SceneLocationField({ control, value, onChange, onCopy, wallColor, disabled = false }) {\n"
+          ]
+        },
+        {
+          "line": 124,
+          "before": [
+            "  const copyText = value && selectedOption?.zh !== '全無' ? selectedOption?.en || '' : '';\n"
+          ],
+          "after": [
+            "  const copyText = value && selectedOption?.zh !== '全無' ? colorOutdoorWall(selectedOption, wallColor)?.en || '' : '';\n"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "webapp/src/data/database.json",
+      "beforeHash": "74e84b41f9ea89371eb661106d0d5939ad24ede35aca66224003b7b7813eeb67",
+      "afterHash": "828c7fddbd0ad3b5b9635d1c54666ef555018d39ef693c0b3564ed800ebab10c",
+      "edits": [
+        {
+          "line": 17923,
+          "before": [],
+          "after": [
+            "      },\n",
+            "      {\n",
+            "        \"zh\": \"戶外：淺灰清水模牆\",\n",
+            "        \"en\": \"cast-concrete exterior wall in pale gray, fine formwork seams, evenly spaced circular tie holes, subtle mottling across broad concrete panels\",\n",
+            "        \"desc\": \"淺灰清水模外牆，大面模板留有細接縫和規律圓孔，板面有輕微深淺變化。\",\n",
+            "        \"meta\": {\n",
+            "          \"semantic\": {\n",
+            "            \"tags\": [\n",
+            "              \"urban\",\n",
+            "              \"outdoor\"\n",
+            "            ]\n",
+            "          }\n",
+            "        },\n",
+            "        \"stableId\": \"locations:城市與社群感-urban-social-snapshots:cast-concrete-wall\",\n",
+            "        \"legacyIds\": []\n",
+            "      },\n",
+            "      {\n",
+            "        \"zh\": \"戶外：白漆磚牆\",\n",
+            "        \"en\": \"painted exterior brick wall in white, staggered horizontal brick courses, shallow recessed mortar joints, slightly uneven matte paint\",\n",
+            "        \"desc\": \"白漆覆蓋橫向交錯的磚面，淺凹灰縫凸顯磚塊輪廓，表面略微不平。\",\n",
+            "        \"meta\": {\n",
+            "          \"semantic\": {\n",
+            "            \"tags\": [\n",
+            "              \"urban\",\n",
+            "              \"outdoor\"\n",
+            "            ]\n",
+            "          }\n",
+            "        },\n",
+            "        \"stableId\": \"locations:城市與社群感-urban-social-snapshots:painted-brick-wall\",\n",
+            "        \"legacyIds\": []\n",
+            "      },\n",
+            "      {\n",
+            "        \"zh\": \"戶外：米白粗灰泥牆\",\n",
+            "        \"en\": \"rough exterior plaster wall in warm off-white, irregular hand-troweled ridges, fine mineral grain, continuous matte plaster surface\",\n",
+            "        \"desc\": \"米白灰泥外牆，連續霧面上有不規則手抹起伏與細小礦物顆粒。\",\n",
+            "        \"meta\": {\n",
+            "          \"semantic\": {\n",
+            "            \"tags\": [\n",
+            "              \"urban\",\n",
+            "              \"outdoor\"\n",
+            "            ]\n",
+            "          }\n",
+            "        },\n",
+            "        \"stableId\": \"locations:城市與社群感-urban-social-snapshots:rough-plaster-wall\",\n",
+            "        \"legacyIds\": []\n"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "webapp/src/features/page1/sceneLocationBrowseGroups.js",
+      "beforeHash": "53a9cc7528932101b7bbeda99fbbf80fecbb276941f7bdc079196965b990b4e8",
+      "afterHash": "42c601b98d2c904208228d7dc23f8368bc1be5d06cbb48a8b3bc8a452051a4b4",
+      "edits": [
+        {
+          "line": 117,
+          "before": [],
+          "after": [
+            "      \"戶外：淺灰清水模牆\",\n",
+            "      \"戶外：白漆磚牆\",\n",
+            "      \"戶外：米白粗灰泥牆\",\n"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "webapp/src/features/saved-cards/cardCodec.js",
+      "beforeHash": "80809295b3375b1448790e9fb2ad8f8e42820f458df3aabc43836bdae6b75e76",
+      "afterHash": "9a634606cbd6cc41cd008e1d31c660aaa6693564b9e5b483c192ec4f3d360727",
+      "edits": [
+        {
+          "line": 0,
+          "before": [],
+          "after": [
+            "import { recoverOutdoorWall } from '../../lib/engine/outdoorWalls.js';\n"
+          ]
+        },
+        {
+          "line": 377,
+          "before": [],
+          "after": [
+            "    const wall = recoverOutdoorWall(normalizedPrompt, controlMap.get('locationId')?.options || []);\n",
+            "    if (wall) {\n",
+            "      locks.locationId = wall.location.id;\n",
+            "      locks.wallColorId = wall.color.id;\n",
+            "      const match = matchedControls.find(entry => entry.key === 'locationId');\n",
+            "      if (match) match.option = wall.location;\n",
+            "      else matchedControls.push({ key: 'locationId', label: controlMap.get('locationId').label, option: wall.location });\n",
+            "    }\n"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "webapp/src/features/saved-cards/page1MarkdownSnapshot.js",
+      "beforeHash": "4f7054461f3e41aa991ac9bcace1309ac39afebfe24de2224d9835a5d3925fce",
+      "afterHash": "7b5ac4a1c6b4ac87570f56ed072d52345b32a6d4ee610e8497b7b913c95c1b90",
+      "edits": [
+        {
+          "line": 1,
+          "before": [],
+          "after": [
+            "import { resolveWallColor } from '../../lib/engine/outdoorWalls.js';\n"
+          ]
+        },
+        {
+          "line": 48,
+          "before": [
+            "  keys(selection, [...Object.keys(defaults), 'indoorSeatId', 'indoorLeanId', 'indoorKneelId', 'lawsonPositionMode', ...underlayerKeys,\n"
+          ],
+          "after": [
+            "  keys(selection, [...Object.keys(defaults), 'indoorSeatId', 'indoorLeanId', 'indoorKneelId', 'lawsonPositionMode', 'wallColorId', ...underlayerKeys,\n"
+          ]
+        },
+        {
+          "line": 58,
+          "before": [],
+          "after": [
+            "      continue;\n",
+            "    }\n",
+            "    if (key === 'wallColorId') {\n",
+            "      if (!resolveWallColor(selection)) fail(key);\n"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "webapp/src/lib/engine.js",
+      "beforeHash": "c8047a55f3ab0c70b5d0565a44221cbaa9fda38d239f35306dddb09f2a0caf35",
+      "afterHash": "ed403a4f04800f8e4ef04dad7902d8b77347a800a83c384187890a2734d5d027",
+      "edits": [
+        {
+          "line": 155,
+          "before": [],
+          "after": [
+            "import { colorOutdoorWall, isOutdoorWall, resolveWallColor } from './engine/outdoorWalls.js';\n"
+          ]
+        },
+        {
+          "line": 3385,
+          "before": [],
+          "after": [
+            "  const wallColor = resolveWallColor(rawLocks);\n",
+            "  if (wallColor) normalized.wallColorId = wallColor.id;\n"
+          ]
+        },
+        {
+          "line": 10101,
+          "before": [],
+          "after": [
+            "  if (isOutdoorWall(location?.id)) return '';\n"
+          ]
+        },
+        {
+          "line": 16825,
+          "before": [],
+          "after": [
+            "  if (isOutdoorWall(context.location?.id) && context.location.id === context.locks?.locationId && resolveWallColor(context.locks)) snapshot.wallColorId = context.locks.wallColorId;\n"
+          ]
+        },
+        {
+          "line": 17024,
+          "before": [
+            "  const location = supineSurfaceOnly\n"
+          ],
+          "after": [
+            "  const selectedLocation = supineSurfaceOnly\n"
+          ]
+        },
+        {
+          "line": 17034,
+          "before": [],
+          "after": [
+            "  const wallColor = selectedLocation?.id === effectiveLocks.locationId ? resolveWallColor(effectiveLocks) : undefined;\n",
+            "  const location = colorOutdoorWall(selectedLocation, wallColor);\n"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "webapp/src/lib/engine/c2SceneOptics.test.js",
+      "beforeHash": "15161947800eccaf88ec820c8ddea9dba7d38e9dd69363febf0022ce0c87c8e2",
+      "afterHash": "92c701573742c82b8244807b1df4c4268e549e84e881287dbcd2685513e0196b",
+      "edits": [
+        {
+          "line": 0,
+          "before": [],
+          "after": [
+            "import { isOutdoorWall } from './outdoorWalls.js';\n"
+          ]
+        },
+        {
+          "line": 21,
+          "before": [
+            "  }now.entries = now.entries.filter(e => e.id !== 'locations:城市與社群感-urban-social-snapshots:outdoor-lawson-storefront');assert.deepEqual(now,before);\n"
+          ],
+          "after": [
+            "  }now.entries = now.entries.filter(e => !isOutdoorWall(e.id) && e.id !== 'locations:城市與社群感-urban-social-snapshots:outdoor-lawson-storefront');assert.deepEqual(now,before);\n"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "webapp/src/lib/engine/c7CapturePairing.test.js",
+      "beforeHash": "726df490e8734a012812df4480b8b6121f22a05219224bb0d8f7f17fbe51297a",
+      "afterHash": "3db951c3e8e393acb01cc0a77fd7efd492a1e33f9e57d53ed4a2cddf52afebac",
+      "edits": [
+        {
+          "line": 0,
+          "before": [],
+          "after": [
+            "import { isOutdoorWall } from './outdoorWalls.js';\n"
+          ]
+        },
+        {
+          "line": 27,
+          "before": [
+            "  const reviewed = opts(key).filter(item => !item.zh.includes('日本 Lawson 便利商店'));\n"
+          ],
+          "after": [
+            "  const reviewed = opts(key).filter(item => !item.zh.includes('日本 Lawson 便利商店') && !isOutdoorWall(item.id));\n"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "webapp/src/lib/engine/catalogSemanticSource.test.js",
+      "beforeHash": "1aed2e6e285944504f8ab452bdd8a9c543983aba09125f34dbf4811274051bb8",
+      "afterHash": "220a26bd0cd902de48c1e6cf6eebf170f3f1eb3f0e103fd7d1431b65b97ff3a9",
+      "edits": [
+        {
+          "line": 0,
+          "before": [],
+          "after": [
+            "import { isOutdoorWall } from './outdoorWalls.js';\n"
+          ]
+        },
+        {
+          "line": 46,
+          "before": [
+            "  assert.equal(added.length,1);assert.equal(companion.length,1);assert.equal(rows.filter(row => row.stableId?.endsWith('lawson-store') || row.stableId?.endsWith('lawson-storefront')).length,2);assert.equal(rows.length-added.length-companion.length-2-reviewedEyes.length-shirts.length-crops.length,1050);\n"
+          ],
+          "after": [
+            "  const walls = rows.filter(row => isOutdoorWall(row.stableId));\n",
+            "  assert.equal(walls.length, 3);\n",
+            "  for (const wall of walls) assert.deepEqual(wall.meta.semantic.tags, ['urban', 'outdoor']);\n",
+            "  assert.equal(added.length,1);assert.equal(companion.length,1);assert.equal(rows.filter(row => row.stableId?.endsWith('lawson-store') || row.stableId?.endsWith('lawson-storefront')).length,2);assert.equal(rows.length-added.length-companion.length-2-reviewedEyes.length-shirts.length-crops.length-walls.length,1050);\n"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "webapp/src/lib/engine/catalogSnapshot.test.js",
+      "beforeHash": "4e0ab0a0a98e91a9a9d44ebf591cfb9ea6e0784bbf803a2d157bd1d19eba35ad",
+      "afterHash": "57038fdfed5df111d39c61a36005d656e49a9f7cefe94e56bef10d446c53624b",
+      "edits": [
+        {
+          "line": 52,
+          "before": [
+            "  assert.equal(originalCount, 1061);\n"
+          ],
+          "after": [
+            "  assert.equal(originalCount, 1064);\n"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "webapp/src/lib/engine/gptSceneVisibilityFixtures.js",
+      "beforeHash": "3f9396268a075211dc02a18b3a6147fd7b69522ae3309fd20ceaf097ddbcb1eb",
+      "afterHash": "31a95cb1f4e4024eee2a39ca1da22fa7f46f36847037c863c3e63fe9ff3a92ba",
+      "edits": [
+        {
+          "line": 0,
+          "before": [],
+          "after": [
+            "import { isOutdoorWall } from './outdoorWalls.js';\n"
+          ]
+        },
+        {
+          "line": 8,
+          "before": [
+            "  .filter(o => /^(室內|戶外)：/.test(o.zh) && o.zh !== '室內：多色塊撞色背景' && !o.zh.includes('日本 Lawson 便利商店')).flatMap(o => FULL_CAMERA_ANGLES.flatMap(angle =>\n"
+          ],
+          "after": [
+            "  .filter(o => /^(室內|戶外)：/.test(o.zh) && o.zh !== '室內：多色塊撞色背景' && !o.zh.includes('日本 Lawson 便利商店') && !isOutdoorWall(o.id)).flatMap(o => FULL_CAMERA_ANGLES.flatMap(angle =>\n"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "webapp/src/lib/engine/indoorKneelFixtures.js",
+      "beforeHash": "c650db25ab18bccd1b148afae3e73f6dca7e71e16d1cbe44a38aeb8bf2fbfd00",
+      "afterHash": "a00240231f4a6d27d4cb2e0a2506191423b1a71441db8d8c100a4a9881d890b6",
+      "edits": [
+        {
+          "line": 0,
+          "before": [],
+          "after": [
+            "import { isOutdoorWall } from './outdoorWalls.js';\n"
+          ]
+        },
+        {
+          "line": 12,
+          "before": [
+            "  const places = attribute => getSceneDependentOptions([], { subjectCount:'1', sceneAttributeId:attribute }).locationOptions.filter(o => o.zh !== '全無' && !o.zh.includes('日本 Lawson 便利商店'));\n"
+          ],
+          "after": [
+            "  const places = attribute => getSceneDependentOptions([], { subjectCount:'1', sceneAttributeId:attribute }).locationOptions.filter(o => o.zh !== '全無' && !o.zh.includes('日本 Lawson 便利商店') && !isOutdoorWall(o.id));\n"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "webapp/src/lib/engine/indoorKneelPrompt.test.js",
+      "beforeHash": "74b3ac6eed3d9cb53a79a1ab6f855c32f082bbea46e89b6021bda0c8542e2391",
+      "afterHash": "8c48cd93ea7866af48e53f31ac510099795b5abe59e2946492282284e96efab5",
+      "edits": [
+        {
+          "line": 0,
+          "before": [],
+          "after": [
+            "import { isOutdoorWall } from './outdoorWalls.js';\n"
+          ]
+        },
+        {
+          "line": 8,
+          "before": [
+            "const controls=getLockControls(),places=getSceneDependentOptions([],{subjectCount:'1',sceneAttributeId:'indoor'}).locationOptions.filter(o=>o.zh!=='全無' && !o.zh.includes('日本 Lawson 便利商店'));\n"
+          ],
+          "after": [
+            "const controls=getLockControls(),places=getSceneDependentOptions([],{subjectCount:'1',sceneAttributeId:'indoor'}).locationOptions.filter(o=>o.zh!=='全無' && !o.zh.includes('日本 Lawson 便利商店') && !isOutdoorWall(o.id));\n"
+          ]
+        },
+        {
+          "line": 25,
+          "before": [
+            "const outdoors = getSceneDependentOptions([], {subjectCount:'1', sceneAttributeId:'outdoor'}).locationOptions.filter(o=>o.zh!=='全無' && !o.zh.includes('日本 Lawson 便利商店'));\n"
+          ],
+          "after": [
+            "const outdoors = getSceneDependentOptions([], {subjectCount:'1', sceneAttributeId:'outdoor'}).locationOptions.filter(o=>o.zh!=='全無' && !o.zh.includes('日本 Lawson 便利商店') && !isOutdoorWall(o.id));\n"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "webapp/src/lib/engine/indoorKneeling.test.js",
+      "beforeHash": "a8444a01c7d675bf87eed5e2198c636efac330ea66495dbad346209d4eaa5521",
+      "afterHash": "238ab97d4528021fcdbea6a18f3f042fcb84bedd311d16df9de463a090eeb0a6",
+      "edits": [
+        {
+          "line": 0,
+          "before": [],
+          "after": [
+            "import { isOutdoorWall } from './outdoorWalls.js';\n"
+          ]
+        },
+        {
+          "line": 47,
+          "before": [
+            "  const outdoor = getSceneDependentOptions([], {subjectCount:'1', sceneAttributeId:'outdoor'}).locationOptions.filter(o => o.zh !== '全無' && !o.zh.includes('日本 Lawson 便利商店'));\n"
+          ],
+          "after": [
+            "  const outdoor = getSceneDependentOptions([], {subjectCount:'1', sceneAttributeId:'outdoor'}).locationOptions.filter(o => o.zh !== '全無' && !o.zh.includes('日本 Lawson 便利商店') && !isOutdoorWall(o.id));\n"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "webapp/src/lib/engine/outdoorKneelScenes.json",
+      "beforeHash": "e41d7b4bd3265001f601c6063ab98ff47ba60d97bc129c4619d452d4dafdd1a0",
+      "afterHash": "cc9fd04970ba392b6ee2ffe3c4842304912b34bf3b136d105cebca13be1a968d",
+      "edits": [
+        {
+          "line": 255,
+          "before": [
+            "  \"locations:城市與社群感-urban-social-snapshots:outdoor-lawson-storefront\": [\"ground\"]\n"
+          ],
+          "after": [
+            "  \"locations:城市與社群感-urban-social-snapshots:outdoor-lawson-storefront\": [\"ground\"],\n",
+            "  \"locations:城市與社群感-urban-social-snapshots:cast-concrete-wall\": [\"ground\"],\n",
+            "  \"locations:城市與社群感-urban-social-snapshots:painted-brick-wall\": [\"ground\"],\n",
+            "  \"locations:城市與社群感-urban-social-snapshots:rough-plaster-wall\": [\"ground\"]\n"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "webapp/src/lib/engine/outdoorLeanFixtures.js",
+      "beforeHash": "824520f8d317b482a539b19cd187ff89bb5a6c3a6c0dbe560edd308d69b7cbda",
+      "afterHash": "df0c8ef71b963a32aab9678d856ea607a3afaffc1c5bfc746326cf43beb3ef39",
+      "edits": [
+        {
+          "line": 0,
+          "before": [],
+          "after": [
+            "import { isOutdoorWall } from './outdoorWalls.js';\n"
+          ]
+        },
+        {
+          "line": 12,
+          "before": [
+            "  const locations=attribute=>getSceneDependentOptions([],{subjectCount:'1',sceneAttributeId:attribute}).locationOptions.filter(o=>o.zh!=='全無' && !o.zh.includes('日本 Lawson 便利商店'));\n"
+          ],
+          "after": [
+            "  const locations=attribute=>getSceneDependentOptions([],{subjectCount:'1',sceneAttributeId:attribute}).locationOptions.filter(o=>o.zh!=='全無' && !o.zh.includes('日本 Lawson 便利商店') && !isOutdoorWall(o.id));\n"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "webapp/src/lib/engine/outdoorLeanPrompt.test.js",
+      "beforeHash": "a75a0711d900bfe2e968fcdd08fd2192b3462d199e757ddd0ed6773d0378bd04",
+      "afterHash": "3cda440d9d93d979850b284a005ccf56e7fb9c6acbcd9e0293d723826324b8af",
+      "edits": [
+        {
+          "line": 0,
+          "before": [],
+          "after": [
+            "import { isOutdoorWall } from './outdoorWalls.js';\n"
+          ]
+        },
+        {
+          "line": 7,
+          "before": [
+            "const locations=getSceneDependentOptions([],{subjectCount:'1',sceneAttributeId:'outdoor'}).locationOptions.filter(o=>o.zh!=='全無' && !o.zh.includes('日本 Lawson 便利商店'));\n"
+          ],
+          "after": [
+            "const locations=getSceneDependentOptions([],{subjectCount:'1',sceneAttributeId:'outdoor'}).locationOptions.filter(o=>o.zh!=='全無' && !o.zh.includes('日本 Lawson 便利商店') && !isOutdoorWall(o.id));\n"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "webapp/src/lib/engine/outdoorLeanScenes.json",
+      "beforeHash": "cf90067abb134b56e3fa9e04cc86abfc523ffee062c0fed7007a6d81e4fb72bf",
+      "afterHash": "ed759478fe5cf60412c078f33476eeeef2e5a313415714b27e7d51a41914ef9f",
+      "edits": [
+        {
+          "line": 602,
+          "before": [
+            "  \"locations:城市與社群感-urban-social-snapshots:outdoor-lawson-storefront\": {\"back\": [\"wall\"], \"shoulder\": [\"wall\"]}\n"
+          ],
+          "after": [
+            "  \"locations:城市與社群感-urban-social-snapshots:outdoor-lawson-storefront\": {\"back\": [\"wall\"], \"shoulder\": [\"wall\"]},\n",
+            "  \"locations:城市與社群感-urban-social-snapshots:cast-concrete-wall\": {\"back\": [\"wall\"], \"shoulder\": [\"wall\"]},\n",
+            "  \"locations:城市與社群感-urban-social-snapshots:painted-brick-wall\": {\"back\": [\"wall\"], \"shoulder\": [\"wall\"]},\n",
+            "  \"locations:城市與社群感-urban-social-snapshots:rough-plaster-wall\": {\"back\": [\"wall\"], \"shoulder\": [\"wall\"]}\n"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "webapp/src/lib/engine/outdoorLeaning.test.js",
+      "beforeHash": "dcab7448f73df06f6a0d5f885fa710c070cf5703195b66b5487e014b47eeb8d4",
+      "afterHash": "e142ed3c85120096f3e5d4289929aecb69c2e3bada132cfebedc96685ce05c8c",
+      "edits": [
+        {
+          "line": 0,
+          "before": [],
+          "after": [
+            "import { isOutdoorWall } from './outdoorWalls.js';\n"
+          ]
+        },
+        {
+          "line": 11,
+          "before": [
+            "const places=getSceneDependentOptions([],{subjectCount:'1',sceneAttributeId:'outdoor'}).locationOptions.filter(o=>o.zh!=='全無' && !o.zh.includes('日本 Lawson 便利商店'));\n"
+          ],
+          "after": [
+            "const places=getSceneDependentOptions([],{subjectCount:'1',sceneAttributeId:'outdoor'}).locationOptions.filter(o=>o.zh!=='全無' && !o.zh.includes('日本 Lawson 便利商店') && !isOutdoorWall(o.id));\n"
+          ]
+        },
+        {
+          "line": 21,
+          "before": [
+            "  assert.deepEqual(new Set(Object.keys(scenes).filter(id=>id!=='locations:城市與社群感-urban-social-snapshots:outdoor-lawson-storefront')),new Set(places.map(o=>o.id)));\n"
+          ],
+          "after": [
+            "  assert.deepEqual(new Set(Object.keys(scenes).filter(id=>!isOutdoorWall(id) && id!=='locations:城市與社群感-urban-social-snapshots:outdoor-lawson-storefront')),new Set(places.map(o=>o.id)));\n"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "webapp/src/lib/engine/outdoorSeatScenes.json",
+      "beforeHash": "35fbcf9ebd52a9a1a8e22cd873298bc100e7bb1e878b7d96759c963d52aa8b8e",
+      "afterHash": "0670e505edacb5793bc6b1af3311ce83b0abf0754039cb95d660130c34dd4c35",
+      "edits": [
+        {
+          "line": 520,
+          "before": [
+            "  \"locations:城市與社群感-urban-social-snapshots:outdoor-lawson-storefront\": {\"ground\": \"ground\", \"seats\": [\"ground\"]}\n"
+          ],
+          "after": [
+            "  \"locations:城市與社群感-urban-social-snapshots:outdoor-lawson-storefront\": {\"ground\": \"ground\", \"seats\": [\"ground\"]},\n",
+            "  \"locations:城市與社群感-urban-social-snapshots:cast-concrete-wall\": {\"ground\": \"ground\", \"seats\": [\"ground\"]},\n",
+            "  \"locations:城市與社群感-urban-social-snapshots:painted-brick-wall\": {\"ground\": \"ground\", \"seats\": [\"ground\"]},\n",
+            "  \"locations:城市與社群感-urban-social-snapshots:rough-plaster-wall\": {\"ground\": \"ground\", \"seats\": [\"ground\"]}\n"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "webapp/src/lib/engine/outdoorSeating.test.js",
+      "beforeHash": "9c1865e4d8d7f7a7cec741711991c4d91884cda6fdf7cad77a0c5d42cf053213",
+      "afterHash": "cd2fa912002436d41ca7cd6c8a42cb9237cab8530972c13708c9995a671514ad",
+      "edits": [
+        {
+          "line": 0,
+          "before": [],
+          "after": [
+            "import { isOutdoorWall } from './outdoorWalls.js';\n"
+          ]
+        },
+        {
+          "line": 12,
+          "before": [
+            "const locations=getSceneDependentOptions([], {subjectCount:'1',sceneAttributeId:'outdoor'}).locationOptions.filter(o=>o.zh!=='全無' && !o.zh.includes('日本 Lawson 便利商店'));\n"
+          ],
+          "after": [
+            "const locations=getSceneDependentOptions([], {subjectCount:'1',sceneAttributeId:'outdoor'}).locationOptions.filter(o=>o.zh!=='全無' && !o.zh.includes('日本 Lawson 便利商店') && !isOutdoorWall(o.id));\n"
+          ]
+        },
+        {
+          "line": 22,
+          "before": [
+            "  assert.deepEqual(new Set(Object.keys(scenes).filter(id=>id!=='locations:城市與社群感-urban-social-snapshots:outdoor-lawson-storefront')),new Set(locations.map(o=>o.id)));\n"
+          ],
+          "after": [
+            "  assert.deepEqual(new Set(Object.keys(scenes).filter(id=>!isOutdoorWall(id) && id!=='locations:城市與社群感-urban-social-snapshots:outdoor-lawson-storefront')),new Set(locations.map(o=>o.id)));\n"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "webapp/src/lib/engine/sceneIntegratedAssemblyTestSupport.js",
+      "beforeHash": "56f0967d8df35f83ea8a4dfa2792b46fb3f6b1ee3c8cb513cc488ffc1051ecc3",
+      "afterHash": "d0dbea5a2f1b96c7d20003b136a347759fb68319b817b1530e8bf622ba3f09b7",
+      "edits": [
+        {
+          "line": 0,
+          "before": [],
+          "after": [
+            "import { isOutdoorWall } from './outdoorWalls.js';\n"
+          ]
+        },
+        {
+          "line": 22,
+          "before": [
+            "  PRE_HOURGLASS_BODY_CATALOG.Locations[category] = items.filter(item => !item.zh.includes('日本 Lawson 便利商店'));\n"
+          ],
+          "after": [
+            "  PRE_HOURGLASS_BODY_CATALOG.Locations[category] = items.filter(item => !item.zh.includes('日本 Lawson 便利商店') && !isOutdoorWall(item.stableId));\n"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "webapp/src/lib/engine/shibuyaCrowdScene.test.js",
+      "beforeHash": "55e241817dc61073ca9f68779732563940dbc8f8e8df1d6a347be527d27a5e7d",
+      "afterHash": "bb20bb0d6228dea92f7d1c83c99af2c57cbed6b5c9bb3d345e300b5b9f833052",
+      "edits": [
+        {
+          "line": 0,
+          "before": [],
+          "after": [
+            "import { isOutdoorWall } from './outdoorWalls.js';\n"
+          ]
+        },
+        {
+          "line": 109,
+          "before": [
+            "  const preLawson = locationOptions.filter(o => !o.zh.includes('日本 Lawson 便利商店'));\n"
+          ],
+          "after": [
+            "  const preLawson = locationOptions.filter(o => !o.zh.includes('日本 Lawson 便利商店') && !isOutdoorWall(o.id));\n"
+          ]
+        },
+        {
+          "line": 167,
+          "before": [
+            "  assert.equal(digest(withoutLyingSurface(historicalOptions.filter(o => o.id !== id && !o.zh.includes('日本 Lawson 便利商店')))), '9e65a646d08541af7ad4b797c39de4cde31893b81ff120821d96d899498f2de6');\n"
+          ],
+          "after": [
+            "  assert.equal(digest(withoutLyingSurface(historicalOptions.filter(o => o.id !== id && !o.zh.includes('日本 Lawson 便利商店') && !isOutdoorWall(o.id)))), '9e65a646d08541af7ad4b797c39de4cde31893b81ff120821d96d899498f2de6');\n"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "webapp/src/lib/engine/specifiedActionUpperBodyStateBatch3Fixtures.js",
+      "beforeHash": "67e78c86b9d53501e2bf03209baaacf66efa3f119822380bd8256e89dcbe687e",
+      "afterHash": "16f509ffb90737fb348e525abc4b9ec9617cff00abb2870207738f82affb722e",
+      "edits": [
+        {
+          "line": 0,
+          "before": [],
+          "after": [
+            "import { isOutdoorWall } from './outdoorWalls.js';\n"
+          ]
+        },
+        {
+          "line": 17,
+          "before": [
+            "export const UPPER_BODY_STATE_BATCH3_SCENES = Object.freeze({...indoorScenes, ...outdoorScenes});\n"
+          ],
+          "after": [
+            "export const UPPER_BODY_STATE_BATCH3_SCENES = Object.freeze({ ...indoorScenes, ...Object.fromEntries(Object.entries(outdoorScenes).filter(([id]) => !isOutdoorWall(id))) });\n"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "webapp/src/lib/engineSceneBaseCleanup.test.js",
+      "beforeHash": "014160d47de32aa5f0e1d7ad1e85eb699101f585004379137bc69186aab6aefc",
+      "afterHash": "274fdaccc0490eeada9d882bf934cfc7e9561ad8a23cca9e520e079a05e0393f",
+      "edits": [
+        {
+          "line": 56,
+          "before": [
+            "  assert.equal(labels.length, 157);\n"
+          ],
+          "after": [
+            "  assert.equal(labels.length, 160);\n"
+          ]
+        }
+      ]
+    }
+  ],
+  "reportRows": {
+    "locations:城市與社群感-urban-social-snapshots:cast-concrete-wall": "a4adf8a2cce954a9d20554f00e9cf2a45465d4ccc22390c9341c2974cdfe9661",
+    "locations:城市與社群感-urban-social-snapshots:painted-brick-wall": "9d289f3bd145f69dfdd5f36fc5c8bbeadccf2077414b7457c661575c1efa42bc",
+    "locations:城市與社群感-urban-social-snapshots:rough-plaster-wall": "278b6a1c29de559c90574fcc768e8bd2c3ea829d538a351bb52a4b9f9d53dfac"
+  }
+}

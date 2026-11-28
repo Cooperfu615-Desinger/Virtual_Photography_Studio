@@ -1,3 +1,4 @@
+import { isOutdoorWall } from './outdoorWalls.js';
 import { SPECIFIED_ACTION_CONCRETE_OPTIONS } from './specifiedActions.js';
 import { getLockControls } from '../engine.js';
 import { PHONE_SELFIE_ID, COMPANION_ORBIT_ID } from './phoneCapture.js';
@@ -14,7 +15,7 @@ export const UPPER_BODY_STATE_BATCH3 = Object.freeze([
   ['side-sit', 'She is kneeling with her torso relaxed and upright.', ''],
   ['one-knee-forward', 'She is half-kneeling.', ''],
 ].map(([key, upper, previousUpper]) => Object.freeze({id:'specified-kneeling-' + key, upper, previousUpper})));
-export const UPPER_BODY_STATE_BATCH3_SCENES = Object.freeze({...indoorScenes, ...outdoorScenes});
+export const UPPER_BODY_STATE_BATCH3_SCENES = Object.freeze({ ...indoorScenes, ...Object.fromEntries(Object.entries(outdoorScenes).filter(([id]) => !isOutdoorWall(id))) });
 const targets = new Set(UPPER_BODY_STATE_BATCH3.map(action => action.id));
 // The new adjustable cat pose has its own coverage, after the immutable batch3
 // evidence. Exclude exactly that addition, retaining every other current action.

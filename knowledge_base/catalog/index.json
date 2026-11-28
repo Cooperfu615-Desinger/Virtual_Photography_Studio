@@ -25155,6 +25155,90 @@
           }
         },
         {
+          "id": "locations:城市與社群感-urban-social-snapshots:cast-concrete-wall",
+          "cells": [
+            "**城市與社群感 (Urban & Social Snapshots)**",
+            "",
+            "",
+            ""
+          ],
+          "columns": {
+            "1": "zh",
+            "2": "en",
+            "3": "desc"
+          },
+          "affixes": {
+            "1": [
+              "",
+              ""
+            ],
+            "2": [
+              "`",
+              "`"
+            ],
+            "3": [
+              "",
+              ""
+            ]
+          }
+        },
+        {
+          "id": "locations:城市與社群感-urban-social-snapshots:painted-brick-wall",
+          "cells": [
+            "**城市與社群感 (Urban & Social Snapshots)**",
+            "",
+            "",
+            ""
+          ],
+          "columns": {
+            "1": "zh",
+            "2": "en",
+            "3": "desc"
+          },
+          "affixes": {
+            "1": [
+              "",
+              ""
+            ],
+            "2": [
+              "`",
+              "`"
+            ],
+            "3": [
+              "",
+              ""
+            ]
+          }
+        },
+        {
+          "id": "locations:城市與社群感-urban-social-snapshots:rough-plaster-wall",
+          "cells": [
+            "**城市與社群感 (Urban & Social Snapshots)**",
+            "",
+            "",
+            ""
+          ],
+          "columns": {
+            "1": "zh",
+            "2": "en",
+            "3": "desc"
+          },
+          "affixes": {
+            "1": [
+              "",
+              ""
+            ],
+            "2": [
+              "`",
+              "`"
+            ],
+            "3": [
+              "",
+              ""
+            ]
+          }
+        },
+        {
           "id": "locations:自然與戶外-nature-outdoors:戶外-金色海灘與浪線:0",
           "cells": [
             "**自然與戶外 (Nature & Outdoors)**",

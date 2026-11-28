@@ -1,3 +1,4 @@
+import { colorOutdoorWall } from '../lib/engine/outdoorWalls.js';
 import { useEffect, useId, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Check, ChevronDown, Copy, Search, X } from 'lucide-react';
@@ -115,13 +116,13 @@ function SceneLocationDialog({ control, value, onClose, onSelect }) {
   );
 }
 
-export default function SceneLocationField({ control, value, onChange, onCopy, disabled = false }) {
+export default function SceneLocationField({ control, value, onChange, onCopy, wallColor, disabled = false }) {
   const [isOpen, setIsOpen] = useState(false);
   const triggerRef = useRef(null);
   const selectedOption = control.options.find((option) => option.id === value);
   const selectedLabel = getLocationLabel(selectedOption);
   const isMuted = !value || selectedOption?.zh === '全無';
-  const copyText = value && selectedOption?.zh !== '全無' ? selectedOption?.en || '' : '';
+  const copyText = value && selectedOption?.zh !== '全無' ? colorOutdoorWall(selectedOption, wallColor)?.en || '' : '';
   const helpId = `${control.key}-help`;
 
   const closeDialog = () => {

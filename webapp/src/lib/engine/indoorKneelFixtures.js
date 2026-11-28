@@ -1,3 +1,4 @@
+import { isOutdoorWall } from './outdoorWalls.js';
 import { testMatrixProgress } from './testMatrixProgress.js';
 import { createHash } from 'node:crypto';
 import { getLockControls, getSceneDependentOptions } from '../engine.js';
@@ -9,7 +10,7 @@ export const kneelActions = SPECIFIED_ACTION_CONCRETE_OPTIONS.filter(action => a
 export function indoorKneelProtectedRows() {
   const progress = testMatrixProgress('indoorKneelProtectedRows', 17220); let completed = 0;
   const controls = getLockControls(), rows = {};
-  const places = attribute => getSceneDependentOptions([], { subjectCount:'1', sceneAttributeId:attribute }).locationOptions.filter(o => o.zh !== '全無' && !o.zh.includes('日本 Lawson 便利商店'));
+  const places = attribute => getSceneDependentOptions([], { subjectCount:'1', sceneAttributeId:attribute }).locationOptions.filter(o => o.zh !== '全無' && !o.zh.includes('日本 Lawson 便利商店') && !isOutdoorWall(o.id));
   const allKneeling = SPECIFIED_ACTION_CONCRETE_OPTIONS.filter(action => action.family === 'kneeling');
   const leans = SPECIFIED_ACTION_CONCRETE_OPTIONS.filter(action => ['specified-standing-back-lean', 'specified-standing-shoulder-lean'].includes(action.id));
   for (const [prefix, locations, actions] of [

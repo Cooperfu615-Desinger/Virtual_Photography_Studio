@@ -7438,6 +7438,30 @@
       "createdFrom": "79eed15ca9def5632a82e9593981ac67170770e7",
       "status": "active",
       "decisionRef": "Docs/specs/portrait-crops-v1.md"
+    },
+    {
+      "id": "locations:城市與社群感-urban-social-snapshots:cast-concrete-wall",
+      "initialGroup": "locations",
+      "initialCategory": "城市與社群感 (Urban & Social Snapshots)",
+      "createdFrom": "40152ed38a791ddf7decdb0d6b09c3dabd709768",
+      "status": "active",
+      "decisionRef": "Docs/specs/outdoor-portrait-walls-v1.md"
+    },
+    {
+      "id": "locations:城市與社群感-urban-social-snapshots:painted-brick-wall",
+      "initialGroup": "locations",
+      "initialCategory": "城市與社群感 (Urban & Social Snapshots)",
+      "createdFrom": "40152ed38a791ddf7decdb0d6b09c3dabd709768",
+      "status": "active",
+      "decisionRef": "Docs/specs/outdoor-portrait-walls-v1.md"
+    },
+    {
+      "id": "locations:城市與社群感-urban-social-snapshots:rough-plaster-wall",
+      "initialGroup": "locations",
+      "initialCategory": "城市與社群感 (Urban & Social Snapshots)",
+      "createdFrom": "40152ed38a791ddf7decdb0d6b09c3dabd709768",
+      "status": "active",
+      "decisionRef": "Docs/specs/outdoor-portrait-walls-v1.md"
     }
   ]
 }

@@ -22,9 +22,11 @@ def pre_copy_report(report, root):
     reviews = reviewed_rows(str(root), path.read_text())
     result = copy.deepcopy(report)
     crops = strict_json((Path(root) / 'scripts/lib/portraitCropsHistory.json').read_text())['reportRows']
+    walls = strict_json((Path(root) / 'scripts/lib/outdoorWallsHistory.json').read_text())['reportRows']
+    added = {**crops, **walls}
     for row in list(result['rows']):
-        if row['id'] in crops:
-            require(row['sourceSha256'] == crops[row['id']], 'Unexpected portrait framing diagnostic')
+        if row['id'] in added:
+            require(row['sourceSha256'] == added[row['id']], 'Unexpected added catalog diagnostic')
             result['summary'][row['status']] -= 1
             result['rows'].remove(row)
     overalls = strict_json((Path(root) / 'scripts/lib/distressedDenimOverallsHistory.json').read_text())['reportRows']

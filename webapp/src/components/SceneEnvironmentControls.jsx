@@ -1,3 +1,4 @@
+import { WALL_COLORS } from '../lib/engine/outdoorWalls.js';
 import IndoorSeatField from './IndoorSeatField.jsx';
 import IndoorLeanField from './IndoorLeanField.jsx';
 import IndoorKneelField from './IndoorKneelField.jsx';
@@ -41,6 +42,9 @@ export default function SceneEnvironmentControls({
   onClearImported,
   visibleTextEnabled,
   renderVisibleText,
+  wallColorVisible,
+  wallColorId,
+  onWallColorChange,
   lawsonPositionVisible,
   lawsonPositionMode,
   onLawsonPositionModeChange,
@@ -94,6 +98,15 @@ export default function SceneEnvironmentControls({
           ) : importedActive ? <p className="scene-editor-switch-note">選擇地點後會切換為一般場景。</p> : null}
           <div className="scene-editor-fields scene-editor-fields--base">
             {renderFields(['sceneAttributeId', 'locationId'])}
+            {wallColorVisible && (
+              <label className="field">
+                <span>牆面顏色</span>
+                <select value={wallColorId} onChange={event => onWallColorChange(event.target.value)}>
+                  <option value="">材質原色</option>
+                  {WALL_COLORS.map(color => <option key={color.id} value={color.id}>{color.zh}</option>)}
+                </select>
+              </label>
+            )}
           </div>
           {lawsonPositionVisible ? (
             <div className="scene-editor-lawson-position" role="group" aria-label="人物位置安排">

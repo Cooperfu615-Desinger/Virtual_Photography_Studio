@@ -73,7 +73,11 @@ class FormalSourceTests(unittest.TestCase):
         crop_ids = {'camera:景別構圖-framing:portrait-headshot', 'camera:景別構圖-framing:intimate-facial-close-up'}
         crops = [row for row in entries if row['id'] in crop_ids]
         self.assertCountEqual([row['id'] for row in crops], crop_ids)
-        self.assertEqual(len(entries) - len(crops) - len(added) - len(companion) - len(lawson) - len(eye_expressions) - len(shirts), 1050)
+        wall_ids = {'locations:城市與社群感-urban-social-snapshots:' + slug for slug in
+                    ['cast-concrete-wall', 'painted-brick-wall', 'rough-plaster-wall']}
+        walls = [row for row in entries if row['id'] in wall_ids]
+        self.assertCountEqual([row['id'] for row in walls], wall_ids)
+        self.assertEqual(len(entries) - len(walls) - len(crops) - len(added) - len(companion) - len(lawson) - len(eye_expressions) - len(shirts), 1050)
         outputs, proof = sync.build_outputs(self.base)
         self.assertEqual(len(outputs), 8); self.assertEqual(proof['historicalIds'], len(entries))
         self.assertEqual(list(self.records), list(sync.FILES_TO_SYNC.values()))

@@ -253,5 +253,8 @@
   "locations:其他專屬場景-other-dedicated-scenes:其他-沙灘海岸線:4": [
     "sand"
   ],
-  "locations:城市與社群感-urban-social-snapshots:outdoor-lawson-storefront": ["ground"]
+  "locations:城市與社群感-urban-social-snapshots:outdoor-lawson-storefront": ["ground"],
+  "locations:城市與社群感-urban-social-snapshots:cast-concrete-wall": ["ground"],
+  "locations:城市與社群感-urban-social-snapshots:painted-brick-wall": ["ground"],
+  "locations:城市與社群感-urban-social-snapshots:rough-plaster-wall": ["ground"]
 }
