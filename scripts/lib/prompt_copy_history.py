@@ -24,7 +24,8 @@ def pre_copy_report(report, root):
     crops = strict_json((Path(root) / 'scripts/lib/portraitCropsHistory.json').read_text())['reportRows']
     walls = strict_json((Path(root) / 'scripts/lib/outdoorWallsHistory.json').read_text())['reportRows']
     materials = strict_json((Path(root) / 'scripts/lib/outdoorWallMaterialsHistory.json').read_text())['reportRows']
-    added = {**crops, **walls, **materials}
+    lace = strict_json((Path(root) / 'scripts/lib/laceBlindfoldEyewearHistory.json').read_text())['reportRows']
+    added = {**crops, **walls, **materials, **lace}
     for row in list(result['rows']):
         if row['id'] in added:
             require(row['sourceSha256'] in {added[row['id']], walls.get(row['id'], added[row['id']])}, 'Unexpected added catalog diagnostic')

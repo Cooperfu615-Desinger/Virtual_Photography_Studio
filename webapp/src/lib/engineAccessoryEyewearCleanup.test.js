@@ -1,8 +1,11 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { createEmptyLocks, generatePrompts, getLockControls, normalizeLocks } from './engine.js';
+import { createEmptyLocks, createSeededRandom, generatePrompts, getLockControls, normalizeLocks } from './engine.js';
+import { getGrokImagineResult } from './grokImagineResult.js';
 import { randomizeLockKeys } from './page1SectionRandom.js';
+import { buildMarkdownExport, buildRestoreLocks, deserializeFavoritePrompt, parseExportedMarkdownPrompt, serializeFavoritePrompt } from '../features/saved-cards/cardCodec.js';
+import { createSavedCardsArchive, parseSavedCardsArchive } from '../features/saved-cards/savedCardArchive.js';
 
 const controlOptions = (key) => getLockControls().find((control) => control.key === key).options;
 const optionLabels = (key) => controlOptions(key).map((option) => option.zh);
@@ -210,6 +213,7 @@ test('eyewear controls split frame, color, and placement dimensions', () => {
     '貓眼眼鏡',
     '無框眼鏡',
     '眼布',
+    '蕾絲眼布',
   ]);
 
   assert.deepEqual(optionLabels('eyewearColorId'), [
@@ -295,5 +299,68 @@ test('eye cloth uses the eyewear layer, preserves hair, and ignores head-top pla
     assert.match(text, /baseball cap/i);
     assert.doesNotMatch(text, /resting on top of the head|lenses aligned over the eyes/i);
     assert.doesNotMatch(text, /black elastic stretch-fabric eye covering/i);
+  }
+});
+
+test('lace eyewear keeps the rear tie across all seven outputs and its full geometry outside compact MJ', () => {
+  const eyewearId = optionByLabel('eyewearId', '蕾絲眼布').id;
+  const eyewearPlacementId = optionByLabel('eyewearPlacementId', '戴在頭頂').id;
+  for (const [colorLabel, color] of [['全無', 'white'], ['紅色', 'red']]) {
+    for (const framing of ['全身鏡頭 (Full Body Shot)', '頭部主導近景']) {
+      const [prompt] = generatePrompts(1, {
+        ...createEmptyLocks(), subjectCount: '1', eyewearId, eyewearPlacementId,
+        eyewearColorId: optionByLabel('eyewearColorId', colorLabel).id,
+        framingId: optionByLabel('framingId', framing).id,
+      }, [], { random: createSeededRandom('lace-eyewear-20261129') });
+      const outputs = [prompt.grokPrompt, prompt.zImagePrompt,
+        prompt.nanoBananaPrompt, ...prompt.extraPrompts.map(({ text }) => text), getGrokImagineResult(prompt)];
+      assert.equal(outputs.length, 6);
+      assert.match(prompt.midjourneyPrompt, /floral lace tie-back blindfold/i);
+      for (const text of outputs) {
+        assert.match(text, new RegExp(`${color} floral lace blindfold`, 'i'));
+        assert.match(text, /over both eyes.*tied at the back of the head.*long lace tails/i);
+        assert.doesNotMatch(text, /resting on top of the head|lenses aligned over the eyes/i);
+      }
+      assert.equal(prompt.selection.eyewearId, eyewearId);
+    }
+  }
+});
+
+test('lace eyewear stays attached to the selected duo role and survives all structured restore paths', async () => {
+  const controls = getLockControls();
+  const eyewearId = optionByLabel('eyewearId', '蕾絲眼布').id;
+  const eyewearColorId = optionByLabel('eyewearColorId', '紅色').id;
+  const natural = optionByLabel('eyewearBId', '細框眼鏡').id;
+  const generate = locks => generatePrompts(1, { ...createEmptyLocks(), ...locks }, [],
+    { random: createSeededRandom('lace-eyewear-restore') })[0];
+  const duo = generate({ subjectCount: '2', eyewearAId: eyewearId, eyewearAColorId: eyewearColorId, eyewearBId: natural });
+  assert.equal(duo.selection.eyewearAId, eyewearId);
+  assert.equal(duo.selection.eyewearBId, natural);
+  const piece = duo.structured.Wardrobe.find(item => item.id === `${eyewearId}:a`);
+  assert.equal(piece?.meta.wardrobeRole, 'a');
+  assert.match(duo.grokPrompt, /red floral lace blindfold/i);
+  assert.match(duo.grokPrompt, /thin-frame glasses/i);
+
+  const source = generate({ subjectCount: '1', eyewearId, eyewearColorId });
+  const records = [deserializeFavoritePrompt(serializeFavoritePrompt(source)),
+    parseExportedMarkdownPrompt(buildMarkdownExport(source), controls, 'lace-eyewear'),
+    ...(await parseSavedCardsArchive(await createSavedCardsArchive([source], 0, 'uint8array'), controls))];
+  for (const record of records) {
+    assert.equal(record.grokPrompt, source.grokPrompt);
+    assert.equal(record.selection.eyewearId, eyewearId);
+    assert.equal(record.selection.eyewearColorId, eyewearColorId);
+    const restored = generate(buildRestoreLocks(record.selection, controls));
+    assert.match(restored.grokPrompt, /red floral lace blindfold/i);
+  }
+});
+
+test('lace eyewear is manual only for both single and shared duo random eyewear', () => {
+  const eyewearId = optionByLabel('eyewearId', '蕾絲眼布').id;
+  for (const subjectCount of ['1', '2']) {
+    for (let index = 0; index < 120; index++) {
+      const [prompt] = generatePrompts(1, { subjectCount }, [],
+        { random: createSeededRandom(`lace-eyewear-random:${index}`) });
+      assert.notEqual(prompt.selection.eyewearId, eyewearId);
+    }
   }
 });

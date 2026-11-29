@@ -77,7 +77,10 @@ class FormalSourceTests(unittest.TestCase):
                     ['cast-concrete-wall', 'painted-brick-wall', 'rough-plaster-wall', 'cement-rendered-wall', 'vintage-european-tile-wall']}
         walls = [row for row in entries if row['id'] in wall_ids]
         self.assertCountEqual([row['id'] for row in walls], wall_ids)
-        self.assertEqual(len(entries) - len(walls) - len(crops) - len(added) - len(companion) - len(lawson) - len(eye_expressions) - len(shirts), 1050)
+        lace_blindfold = [row for row in entries if row['id'] == 'wardrobe:眼鏡-eyewear:lace-blindfold']
+        self.assertEqual(len(lace_blindfold), 1)
+        self.assertEqual(lace_blindfold[0]['eyewearPlacementMode'], 'fixed-face')
+        self.assertEqual(len(entries) - len(walls) - len(crops) - len(added) - len(companion) - len(lawson) - len(eye_expressions) - len(shirts) - len(lace_blindfold), 1050)
         outputs, proof = sync.build_outputs(self.base)
         self.assertEqual(len(outputs), 8); self.assertEqual(proof['historicalIds'], len(entries))
         self.assertEqual(list(self.records), list(sync.FILES_TO_SYNC.values()))

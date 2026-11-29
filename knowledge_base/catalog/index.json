@@ -14127,6 +14127,34 @@
           }
         },
         {
+          "id": "wardrobe:眼鏡-eyewear:lace-blindfold",
+          "cells": [
+            "**眼鏡 (Eyewear)**",
+            "",
+            "",
+            ""
+          ],
+          "columns": {
+            "1": "zh",
+            "2": "en",
+            "3": "desc"
+          },
+          "affixes": {
+            "1": [
+              "",
+              ""
+            ],
+            "2": [
+              "`",
+              "`"
+            ],
+            "3": [
+              "",
+              ""
+            ]
+          }
+        },
+        {
           "id": "wardrobe:眼鏡配色-eyewear-color:全無:0",
           "cells": [
             "**眼鏡配色 (Eyewear Color)**",

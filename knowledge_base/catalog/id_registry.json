@@ -7478,6 +7478,14 @@
       "createdFrom": "14e78a30d1db21ecbf96581b9fd2b1c0fb77752e",
       "status": "active",
       "decisionRef": "Docs/specs/outdoor-portrait-walls-v1.md"
+    },
+    {
+      "id": "wardrobe:眼鏡-eyewear:lace-blindfold",
+      "initialGroup": "wardrobe",
+      "initialCategory": "眼鏡 (Eyewear)",
+      "createdFrom": "d20ad74d19c29c34252f8825528432d83625b888",
+      "status": "active",
+      "decisionRef": "Docs/specs/lace-blindfold-eyewear-v1.md"
     }
   ]
 }

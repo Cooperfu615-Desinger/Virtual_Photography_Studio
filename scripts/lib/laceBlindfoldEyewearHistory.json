@@ -1,0 +1,232 @@
+{
+  "base": "d20ad74d19c29c34252f8825528432d83625b888",
+  "files": [
+    {
+      "path": "knowledge_base/catalog/Wardrobe/眼鏡-eyewear.json",
+      "beforeHash": "a721aa33d61293519480bcb03dbe1efd8893c766cf5d1abecc698be6229f61e4",
+      "afterHash": "a82217ef307348e8fc3a0b7759986c7912dccc68f7641097c93957ea72a96363",
+      "edits": [
+        {
+          "line": 194,
+          "before": [],
+          "after": [
+            "    },\n",
+            "    {\n",
+            "      \"id\": \"wardrobe:眼鏡-eyewear:lace-blindfold\",\n",
+            "      \"legacyIds\": [],\n",
+            "      \"zh\": \"蕾絲眼布\",\n",
+            "      \"en\": \"white floral lace blindfold, a wide openwork band wrapped horizontally over both eyes and tied at the back of the head, with long lace tails draping behind her hair, nose and mouth uncovered\",\n",
+            "      \"desc\": \"寬版白色花卉網紗蕾絲橫覆雙眼，在後腦綁結，長帶尾垂落在髮後，鼻子與嘴巴露出。\",\n",
+            "      \"eyewearColorTarget\": \"white floral lace blindfold\",\n",
+            "      \"eyewearPlacementMode\": \"fixed-face\",\n",
+            "      \"meta\": {\n",
+            "        \"semantic\": {\n",
+            "          \"family\": \"neutral\",\n",
+            "          \"tags\": [\n",
+            "            \"accessory_small\"\n",
+            "          ]\n",
+            "        }\n",
+            "      }\n"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "knowledge_base/catalog/id_registry.json",
+      "beforeHash": "0dca5129857b9b61194cf09a968680a195ea891f199b86c96c6b4b31fde77153",
+      "afterHash": "5aa901fd18233c9fc7868b80c599da1e880217a84a4cd6120b3ceda0504e38c3",
+      "edits": [
+        {
+          "line": 7480,
+          "before": [],
+          "after": [
+            "    },\n",
+            "    {\n",
+            "      \"id\": \"wardrobe:眼鏡-eyewear:lace-blindfold\",\n",
+            "      \"initialGroup\": \"wardrobe\",\n",
+            "      \"initialCategory\": \"眼鏡 (Eyewear)\",\n",
+            "      \"createdFrom\": \"d20ad74d19c29c34252f8825528432d83625b888\",\n",
+            "      \"status\": \"active\",\n",
+            "      \"decisionRef\": \"Docs/specs/lace-blindfold-eyewear-v1.md\"\n"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "knowledge_base/catalog/index.json",
+      "beforeHash": "55452833dea7a0d60f9fa843bc53474b5e77a63b41953b9b1dc1720f649f9b66",
+      "afterHash": "efee3e1274165f44c1d0852e444090434f390b7f1b25433a922adc6c0a0b002d",
+      "edits": [
+        {
+          "line": 14102,
+          "before": [],
+          "after": [
+            "          \"cells\": [\n",
+            "            \"**眼鏡 (Eyewear)**\",\n",
+            "            \"\",\n",
+            "            \"\",\n",
+            "            \"\"\n",
+            "          ],\n",
+            "          \"columns\": {\n",
+            "            \"1\": \"zh\",\n",
+            "            \"2\": \"en\",\n",
+            "            \"3\": \"desc\"\n",
+            "          },\n",
+            "          \"affixes\": {\n",
+            "            \"1\": [\n",
+            "              \"\",\n",
+            "              \"\"\n",
+            "            ],\n",
+            "            \"2\": [\n",
+            "              \"`\",\n",
+            "              \"`\"\n",
+            "            ],\n",
+            "            \"3\": [\n",
+            "              \"\",\n",
+            "              \"\"\n",
+            "            ]\n",
+            "          }\n",
+            "        },\n",
+            "        {\n",
+            "          \"id\": \"wardrobe:眼鏡-eyewear:lace-blindfold\",\n"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "knowledge_base/wardrobe_and_styling.md",
+      "beforeHash": "2c6e85733c18f5b1811b54f3402467e1bbd0d2b780cea20c4ff4b340aeec430c",
+      "afterHash": "23e74f557918a6d88d86bd4417ae5fbc3de0163541d657bf42f5b23e49b5cc0c",
+      "edits": [
+        {
+          "line": 473,
+          "before": [],
+          "after": [
+            "| **眼鏡 (Eyewear)** | 蕾絲眼布 | `white floral lace blindfold, a wide openwork band wrapped horizontally over both eyes and tied at the back of the head, with long lace tails draping behind her hair, nose and mouth uncovered` | 寬版白色花卉網紗蕾絲橫覆雙眼，在後腦綁結，長帶尾垂落在髮後，鼻子與嘴巴露出。 |\n"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "scripts/tests/test_catalog_cutover.py",
+      "beforeHash": "e1574b13998b52748515a934c14f5d0628be27de6a72223bb6e9b464fe9be727",
+      "afterHash": "43918cca030a4c85d1ef7bdb7fcb08e7c67771987ce5efcad94c9490fa181c96",
+      "edits": [
+        {
+          "line": 79,
+          "before": [
+            "        self.assertEqual(len(entries) - len(walls) - len(crops) - len(added) - len(companion) - len(lawson) - len(eye_expressions) - len(shirts), 1050)\n"
+          ],
+          "after": [
+            "        lace_blindfold = [row for row in entries if row['id'] == 'wardrobe:眼鏡-eyewear:lace-blindfold']\n",
+            "        self.assertEqual(len(lace_blindfold), 1)\n",
+            "        self.assertEqual(lace_blindfold[0]['eyewearPlacementMode'], 'fixed-face')\n",
+            "        self.assertEqual(len(entries) - len(walls) - len(crops) - len(added) - len(companion) - len(lawson) - len(eye_expressions) - len(shirts) - len(lace_blindfold), 1050)\n"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "webapp/src/data/database.json",
+      "beforeHash": "50256ea65fa65bf326f5524a99b778af775e47406c49aaf5965dd6cfcf2a7dbf",
+      "afterHash": "e80f92a1bf3bb1e5269b0b30625255781951f2ff883a5bdf40f5e3be78a1596d",
+      "edits": [
+        {
+          "line": 10481,
+          "before": [],
+          "after": [
+            "      },\n",
+            "      {\n",
+            "        \"zh\": \"蕾絲眼布\",\n",
+            "        \"en\": \"white floral lace blindfold, a wide openwork band wrapped horizontally over both eyes and tied at the back of the head, with long lace tails draping behind her hair, nose and mouth uncovered\",\n",
+            "        \"desc\": \"寬版白色花卉網紗蕾絲橫覆雙眼，在後腦綁結，長帶尾垂落在髮後，鼻子與嘴巴露出。\",\n",
+            "        \"meta\": {\n",
+            "          \"semantic\": {\n",
+            "            \"family\": \"neutral\",\n",
+            "            \"tags\": [\n",
+            "              \"accessory_small\"\n",
+            "            ]\n",
+            "          }\n",
+            "        },\n",
+            "        \"eyewearColorTarget\": \"white floral lace blindfold\",\n",
+            "        \"eyewearPlacementMode\": \"fixed-face\",\n",
+            "        \"stableId\": \"wardrobe:眼鏡-eyewear:lace-blindfold\",\n",
+            "        \"legacyIds\": []\n"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "webapp/src/lib/engine.js",
+      "beforeHash": "408c1e8e2b8e3fafa48bda27b1b066e98117e6005d9c41801eb02e1672e4b3c1",
+      "afterHash": "631566ad1773c7a32d8d7dea51944d43fd4cefd5f6dd3d09698c93c60bdd3587",
+      "edits": [
+        {
+          "line": 2684,
+          "before": [],
+          "after": [
+            "const LACE_BLINDFOLD_ID = 'wardrobe:眼鏡-eyewear:lace-blindfold';\n"
+          ]
+        },
+        {
+          "line": 6902,
+          "before": [],
+          "after": [
+            "        item.id !== LACE_BLINDFOLD_ID &&\n"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "webapp/src/lib/engine/catalogSnapshot.test.js",
+      "beforeHash": "c6f4561b5fa0e5e40345688c267bc3280291e0d95e78c557d04d8c7abadb1f10",
+      "afterHash": "5a50c80aaa8ef204f742079f6d6e4f49ec32eb93a2fbeeb7d09b6e0df30d34e3",
+      "edits": [
+        {
+          "line": 52,
+          "before": [
+            "  assert.equal(originalCount, 1066);\n"
+          ],
+          "after": [
+            "  assert.equal(originalCount, 1067);\n"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "webapp/src/lib/engine/midjourneyItemNames.js",
+      "beforeHash": "98a6e7ccec382bf1956fb22fd30b402f5a181739997b1abecf00201af10e0202",
+      "afterHash": "fe70f747e5398ba0b0f8e376a48a7fa00c77d4db18284d363aae5f9a8a497ad0",
+      "edits": [
+        {
+          "line": 232,
+          "before": [],
+          "after": [
+            "  \"wardrobe:眼鏡-eyewear:lace-blindfold\": \"floral lace tie-back blindfold\",\n"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "webapp/src/lib/engine/catalogSemanticSource.test.js",
+      "beforeHash": "76a97e4bef14ee0941b93ebb496a3b6a66f8c043cb954b7f9f4c41c65cca5b7f",
+      "afterHash": "c0933f1dfb11b0108be82601fedd992e2e97e92f0c027bff6cc6aef807c9a7a2",
+      "edits": [
+        {
+          "line": 49,
+          "before": [
+            "  assert.equal(added.length,1);assert.equal(companion.length,1);assert.equal(rows.filter(row => row.stableId?.endsWith('lawson-store') || row.stableId?.endsWith('lawson-storefront')).length,2);assert.equal(rows.length-added.length-companion.length-2-reviewedEyes.length-shirts.length-crops.length-walls.length,1050);\n"
+          ],
+          "after": [
+            "  const laceBlindfold = rows.filter(row => row.stableId === 'wardrobe:眼鏡-eyewear:lace-blindfold');\n",
+            "  assert.deepEqual(laceBlindfold.map(row => row.meta.semantic), [{ family: 'neutral', tags: ['accessory_small'] }]);\n",
+            "  assert.equal(added.length,1);assert.equal(companion.length,1);assert.equal(rows.filter(row => row.stableId?.endsWith('lawson-store') || row.stableId?.endsWith('lawson-storefront')).length,2);assert.equal(rows.length-added.length-companion.length-2-reviewedEyes.length-shirts.length-crops.length-walls.length-laceBlindfold.length,1050);\n"
+          ]
+        }
+      ]
+    }
+  ],
+  "reportRows": {
+    "wardrobe:眼鏡-eyewear:lace-blindfold": "9fac09787ebcf3e287377d840d1ba8469d6f16f06b4ae18da67d874332eb4e47"
+  }
+}

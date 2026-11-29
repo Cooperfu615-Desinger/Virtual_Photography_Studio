@@ -192,6 +192,23 @@
           ]
         }
       }
+    },
+    {
+      "id": "wardrobe:眼鏡-eyewear:lace-blindfold",
+      "legacyIds": [],
+      "zh": "蕾絲眼布",
+      "en": "white floral lace blindfold, a wide openwork band wrapped horizontally over both eyes and tied at the back of the head, with long lace tails draping behind her hair, nose and mouth uncovered",
+      "desc": "寬版白色花卉網紗蕾絲橫覆雙眼，在後腦綁結，長帶尾垂落在髮後，鼻子與嘴巴露出。",
+      "eyewearColorTarget": "white floral lace blindfold",
+      "eyewearPlacementMode": "fixed-face",
+      "meta": {
+        "semantic": {
+          "family": "neutral",
+          "tags": [
+            "accessory_small"
+          ]
+        }
+      }
     }
   ]
 }

@@ -2682,6 +2682,7 @@ const WARDROBE_OUTERWEAR_FIT_CATEGORY = '外套版型 (Outerwear Fit)';
 const WARDROBE_OUTERWEAR_OPENING_CATEGORY = '外套開合 (Outerwear Opening)';
 const WARDROBE_OUTERWEAR_STYLING_CATEGORY = '外套穿法 (Outerwear Styling)';
 const WARDROBE_EYEWEAR_CATEGORY = '眼鏡 (Eyewear)';
+const LACE_BLINDFOLD_ID = 'wardrobe:眼鏡-eyewear:lace-blindfold';
 const WARDROBE_EYEWEAR_COLOR_CATEGORY = '眼鏡配色 (Eyewear Color)';
 const WARDROBE_EYEWEAR_PLACEMENT_CATEGORY = '眼鏡配戴方式 (Eyewear Placement)';
 const REGIONAL_STYLE_CATEGORY = '攝影風格';
@@ -6899,6 +6900,7 @@ function buildWardrobe(context, locks, catalog) {
       (item) =>
         !isFullyClosedOpening(item) &&
         (categoryKey !== '外套穿法 (Outerwear Styling)' || item.meta?.randomEligible !== false) &&
+        item.id !== LACE_BLINDFOLD_ID &&
         !item.meta?.tags?.includes('optional_silence') &&
         (allowNoneWhenUnlocked || !isNoneLikeItem(item)) &&
         wardrobeFitsLocation(item, context.location) &&
