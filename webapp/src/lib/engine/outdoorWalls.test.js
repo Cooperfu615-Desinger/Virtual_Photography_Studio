@@ -15,6 +15,8 @@ const walls = [
   ['淺灰清水模牆', 'cast-concrete exterior wall', 'pale gray'],
   ['白漆磚牆', 'painted exterior brick wall', 'white'],
   ['米白粗灰泥牆', 'rough exterior plaster wall', 'warm off-white'],
+  ['水泥牆面', 'cement-rendered exterior wall', 'cement gray'],
+  ['復古歐洲風格花磚牆面', 'vintage European exterior tile wall', 'predominantly cobalt blue'],
 ];
 
 for (const [name, material, original] of walls) {
@@ -38,7 +40,7 @@ for (const [name, material, original] of walls) {
       for (const { id, value } of buildPage1GenerationPromptCards(result)) {
         if (id === 'full-body-character') continue; // Dedicated character output owns its background.
         assert.doesNotMatch(value, /vending machine|sparse street lamps|softly lit windows/i);
-        assert.ok(value.toLowerCase().includes(material + ' in ' + expected), id + ': ' + value);
+        assert.ok(value.toLowerCase().includes(material.toLowerCase() + ' in ' + (name.includes('花磚') && color ? 'predominantly ' : '') + expected), id + ': ' + value);
       }
       const restored = parseExportedMarkdownPrompt(buildMarkdownExport(result), controls);
       assert.equal(restored.selection.wallColorId, color || undefined);
@@ -57,8 +59,8 @@ test('each wall retains its surface under all palette colors and offers only exi
     const location = locations.find(item => item.zh === '戶外：' + name);
     for (const color of WALL_COLORS) {
       const colored = colorOutdoorWall(location, color);
-      assert.equal(colored.en, location.en.replace(material + ' in ' + original, material + ' in ' + color.en));
-      assert.equal(recoverOutdoorWall(colored.en, locations).color.id, color.id);
+      assert.equal(colored.en, location.en.replace(material + ' in ' + original, material + ' in ' + (name.includes('花磚') ? 'predominantly ' : '') + color.en));
+      assert.equal(recoverOutdoorWall(colored.en.toLowerCase(), locations).color.id, color.id);
     }
     const locks = { subjectCount: '1', locationId: location.id, wallColorId: 'charcoal' };
     for (const [action, model, support] of [
@@ -76,4 +78,40 @@ test('each wall retains its surface under all palette colors and offers only exi
     assert.equal(normalizeLocks({ ...locks, fixedCompositionSetId: 'japan-carriage-bench-front' }).wallColorId, undefined);
     assert.equal(normalizeLocks({ ...locks, wallColorId: 'unknown' }).wallColorId, undefined);
   }
+});
+
+test('painted masonry retains the old white and tinted prose and uses irregular handmade bricks', () => {
+  const old = 'painted exterior brick wall in white, staggered horizontal brick courses, shallow recessed mortar joints, slightly uneven matte paint';
+  const place = controls.find(control => control.key === 'locationId').options.find(option => option.zh === '戶外：白漆磚牆');
+  assert.match(place.en, /uneven handmade bricks/);
+  assert.match(place.en, /chipped corners/);
+  for (const color of [null, ...WALL_COLORS]) {
+    const prose = color ? old.replace('in white', 'in ' + color.en) : old;
+    const { locks } = parseLocksFromStandardPrompt(prose, controls);
+    assert.equal(locks.locationId, place.id);
+    assert.equal(locks.wallColorId, color?.id);
+  }
+});
+
+test('tile motifs vary by seed, match across prompts and survive saving the generated prompt', () => {
+  const selections = {subjectCount:'1', sceneAttributeId:'outdoor', locationId:{byZh:'戶外：復古歐洲風格花磚牆面'}, wallColorId:'terracotta'};
+  const locks = naturalFixtureLocks(selections);
+  function draw(seed) {
+    const [result] = generatePrompts(1, locks, [], {random:createSeededRandom(seed)});
+    const scene = result.structured.Location[0].en;
+    assert.match(scene, /predominantly terracotta red/);
+    assert.match(scene, /cream grounds/);
+    const motifs = scene.split('contrasting motifs of ')[1];
+    assert.ok(motifs);
+    assert.equal(new Set(motifs.split(' and ')).size, 2);
+    for (const card of buildPage1GenerationPromptCards(result)) {
+      if (card.id === 'full-body-character') continue;
+      assert.ok(card.value.toLowerCase().includes(motifs), card.id);
+    }
+    const restored = parseExportedMarkdownPrompt(buildMarkdownExport(result), controls);
+    assert.ok(restored.grokPrompt.includes(motifs));
+    return motifs;
+  }
+  assert.equal(draw('tile-repeat'), draw('tile-repeat'));
+  assert.ok(new Set(Array.from({length:12}, (_, i) => draw('tile-' + i))).size >= 3);
 });

@@ -17939,8 +17939,8 @@
       },
       {
         "zh": "戶外：白漆磚牆",
-        "en": "painted exterior brick wall in white, staggered horizontal brick courses, shallow recessed mortar joints, slightly uneven matte paint",
-        "desc": "白漆覆蓋橫向交錯的磚面，淺凹灰縫凸顯磚塊輪廓，表面略微不平。",
+        "en": "painted exterior brick wall in white, uneven handmade bricks of varied lengths and thicknesses with chipped corners, crooked courses and deep mortar joints of uneven width, matte paint following the rough brick faces",
+        "desc": "白漆沿著粗糙的老磚表面起伏，長短厚薄不一的磚塊帶有缺角，磚列略歪，深凹的灰縫寬窄各異。",
         "meta": {
           "semantic": {
             "tags": [
@@ -17949,6 +17949,9 @@
             ]
           }
         },
+        "legacyPromptAliases": [
+          "painted exterior brick wall in white, staggered horizontal brick courses, shallow recessed mortar joints, slightly uneven matte paint"
+        ],
         "stableId": "locations:城市與社群感-urban-social-snapshots:painted-brick-wall",
         "legacyIds": []
       },
@@ -17965,6 +17968,36 @@
           }
         },
         "stableId": "locations:城市與社群感-urban-social-snapshots:rough-plaster-wall",
+        "legacyIds": []
+      },
+      {
+        "zh": "戶外：水泥牆面",
+        "en": "cement-rendered exterior wall in cement gray, continuous sand-finished surface with fine exposed grit, broad shallow trowel sweeps and softly mottled patches",
+        "desc": "中灰色水泥砂漿外牆，整片砂面可見細砂顆粒、寬淺的抹痕與深淺斑駁。",
+        "meta": {
+          "semantic": {
+            "tags": [
+              "urban",
+              "outdoor"
+            ]
+          }
+        },
+        "stableId": "locations:城市與社群感-urban-social-snapshots:cement-rendered-wall",
+        "legacyIds": []
+      },
+      {
+        "zh": "戶外：復古歐洲風格花磚牆面",
+        "en": "vintage European exterior tile wall in predominantly cobalt blue, mismatched square glazed tiles with cream grounds and multicolored contrasting motifs",
+        "desc": "復古歐式方形花磚交錯拼貼，奶油色磚底襯出主色與對比色紋樣；各磚的花紋組合隨拍攝變化。",
+        "meta": {
+          "semantic": {
+            "tags": [
+              "urban",
+              "outdoor"
+            ]
+          }
+        },
+        "stableId": "locations:城市與社群感-urban-social-snapshots:vintage-european-tile-wall",
         "legacyIds": []
       }
     ],

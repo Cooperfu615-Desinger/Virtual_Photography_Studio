@@ -1,4 +1,4 @@
-import { colorOutdoorWall } from '../lib/engine/outdoorWalls.js';
+import { resolveOutdoorWall } from '../lib/engine/outdoorWalls.js';
 import { useEffect, useId, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Check, ChevronDown, Copy, Search, X } from 'lucide-react';
@@ -122,7 +122,7 @@ export default function SceneLocationField({ control, value, onChange, onCopy, w
   const selectedOption = control.options.find((option) => option.id === value);
   const selectedLabel = getLocationLabel(selectedOption);
   const isMuted = !value || selectedOption?.zh === '全無';
-  const copyText = value && selectedOption?.zh !== '全無' ? colorOutdoorWall(selectedOption, wallColor)?.en || '' : '';
+  const canCopy = value && selectedOption?.zh !== '全無' && selectedOption?.en;
   const helpId = `${control.key}-help`;
 
   const closeDialog = () => {
@@ -134,8 +134,8 @@ export default function SceneLocationField({ control, value, onChange, onCopy, w
     <div className={`field scene-location-field${disabled ? ' field-disabled' : ''}`}>
       <div className="field-heading-row">
         <span>{control.displayLabel || control.label}</span>
-        <button type="button" className="icon-btn control-copy-icon-btn" disabled={disabled || !copyText}
-          onClick={() => onCopy(copyText)} title={`Copy ${control.label} prompt`} aria-label={`Copy ${control.label} prompt`}>
+        <button type="button" className="icon-btn control-copy-icon-btn" disabled={disabled || !canCopy}
+          onClick={() => onCopy(resolveOutdoorWall(selectedOption, wallColor, Math.random).en)} title={`Copy ${control.label} prompt`} aria-label={`Copy ${control.label} prompt`}>
           <Copy size={14} aria-hidden="true" />
         </button>
       </div>

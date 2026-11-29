@@ -45,7 +45,7 @@ test('formal semantic covers all records, including Negative without tags, and l
     { visibility: 'close', tags: ['face_detail', 'full_face_tight'] },
   ]);
   const walls = rows.filter(row => isOutdoorWall(row.stableId));
-  assert.equal(walls.length, 3);
+  assert.equal(walls.length, 5);
   for (const wall of walls) assert.deepEqual(wall.meta.semantic.tags, ['urban', 'outdoor']);
   assert.equal(added.length,1);assert.equal(companion.length,1);assert.equal(rows.filter(row => row.stableId?.endsWith('lawson-store') || row.stableId?.endsWith('lawson-storefront')).length,2);assert.equal(rows.length-added.length-companion.length-2-reviewedEyes.length-shirts.length-crops.length-walls.length,1050);
   assert(rows.every(r=>r.meta && Object.hasOwn(r.meta,'semantic')));

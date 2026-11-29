@@ -43,6 +43,7 @@ export default function SceneEnvironmentControls({
   visibleTextEnabled,
   renderVisibleText,
   wallColorVisible,
+  wallColorLabel,
   wallColorId,
   onWallColorChange,
   lawsonPositionVisible,
@@ -100,7 +101,7 @@ export default function SceneEnvironmentControls({
             {renderFields(['sceneAttributeId', 'locationId'])}
             {wallColorVisible && (
               <label className="field">
-                <span>牆面顏色</span>
+                <span>{wallColorLabel}</span>
                 <select value={wallColorId} onChange={event => onWallColorChange(event.target.value)}>
                   <option value="">材質原色</option>
                   {WALL_COLORS.map(color => <option key={color.id} value={color.id}>{color.zh}</option>)}

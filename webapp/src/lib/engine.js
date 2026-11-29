@@ -153,7 +153,7 @@ import { createPromptSectionModel } from './engine/promptModel.js';
 import { createEngineRuntimeResolver, deepFreezeRuntime } from './engine/runtimeCache.js';
 import { createSelectionSnapshot } from './engine/selectionSchema.js';
 import { isSubjectFramingAvailable, normalizeSubjectFraming, subjectFramingPrompt } from './engine/subjectFraming.js';
-import { colorOutdoorWall, isOutdoorWall, resolveWallColor } from './engine/outdoorWalls.js';
+import { resolveOutdoorWall, isOutdoorWall, resolveWallColor } from './engine/outdoorWalls.js';
 import { isLawsonLocation, lawsonPositionClause, resolveLawsonScenePosition } from './engine/lawsonScenePosition.js';
 import { createZImageTurboPromptSectionModel } from './engine/zImageTurboPromptContract.js';
 import { buildZImageOnLocationCapture } from './engine/zImageOnLocationCapture.js';
@@ -17033,7 +17033,7 @@ function generateSinglePrompt(index, inputLocks, runtime, runtimeOptions = {}) {
       ['locationId'],
     );
   const wallColor = selectedLocation?.id === effectiveLocks.locationId ? resolveWallColor(effectiveLocks) : undefined;
-  const location = colorOutdoorWall(selectedLocation, wallColor);
+  const location = resolveOutdoorWall(selectedLocation, wallColor, random);
   // C7 color pairing owns only ordinary default-catalog random choices.
   // Explicit/legacy locks still use pickWithLock's existing priority.
   const colorImagingLock = effectiveLocks.filmId

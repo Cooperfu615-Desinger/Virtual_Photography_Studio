@@ -1,0 +1,625 @@
+{
+  "base": "14e78a30d1db21ecbf96581b9fd2b1c0fb77752e",
+  "files": [
+    {
+      "path": "knowledge_base/catalog/Locations/城市與社群感-urban-social-snapshots.json",
+      "beforeHash": "854624614a5d61d8e50e47a1f14b35f45aa2a984116319a39c1d6bfb48082ae8",
+      "afterHash": "a7730a6e9064d6c41c6a253e70e8149edb33b696769fac94091f3b310744ff28",
+      "edits": [
+        {
+          "line": 1078,
+          "before": [
+            "      \"en\": \"painted exterior brick wall in white, staggered horizontal brick courses, shallow recessed mortar joints, slightly uneven matte paint\",\n",
+            "      \"desc\": \"白漆覆蓋橫向交錯的磚面，淺凹灰縫凸顯磚塊輪廓，表面略微不平。\",\n",
+            "      \"meta\": {\n",
+            "        \"semantic\": {\n",
+            "          \"tags\": [\n",
+            "            \"urban\",\n",
+            "            \"outdoor\"\n",
+            "          ]\n",
+            "        }\n",
+            "      }\n"
+          ],
+          "after": [
+            "      \"en\": \"painted exterior brick wall in white, uneven handmade bricks of varied lengths and thicknesses with chipped corners, crooked courses and deep mortar joints of uneven width, matte paint following the rough brick faces\",\n",
+            "      \"desc\": \"白漆沿著粗糙的老磚表面起伏，長短厚薄不一的磚塊帶有缺角，磚列略歪，深凹的灰縫寬窄各異。\",\n",
+            "      \"meta\": {\n",
+            "        \"semantic\": {\n",
+            "          \"tags\": [\n",
+            "            \"urban\",\n",
+            "            \"outdoor\"\n",
+            "          ]\n",
+            "        }\n",
+            "      },\n",
+            "      \"legacyPromptAliases\": [\n",
+            "        \"painted exterior brick wall in white, staggered horizontal brick courses, shallow recessed mortar joints, slightly uneven matte paint\"\n",
+            "      ]\n"
+          ]
+        },
+        {
+          "line": 1106,
+          "before": [],
+          "after": [
+            "    },\n",
+            "    {\n",
+            "      \"id\": \"locations:城市與社群感-urban-social-snapshots:cement-rendered-wall\",\n",
+            "      \"legacyIds\": [],\n",
+            "      \"zh\": \"戶外：水泥牆面\",\n",
+            "      \"en\": \"cement-rendered exterior wall in cement gray, continuous sand-finished surface with fine exposed grit, broad shallow trowel sweeps and softly mottled patches\",\n",
+            "      \"desc\": \"中灰色水泥砂漿外牆，整片砂面可見細砂顆粒、寬淺的抹痕與深淺斑駁。\",\n",
+            "      \"meta\": {\n",
+            "        \"semantic\": {\n",
+            "          \"tags\": [\n",
+            "            \"urban\",\n",
+            "            \"outdoor\"\n",
+            "          ]\n",
+            "        }\n",
+            "      }\n",
+            "    },\n",
+            "    {\n",
+            "      \"id\": \"locations:城市與社群感-urban-social-snapshots:vintage-european-tile-wall\",\n",
+            "      \"legacyIds\": [],\n",
+            "      \"zh\": \"戶外：復古歐洲風格花磚牆面\",\n",
+            "      \"en\": \"vintage European exterior tile wall in predominantly cobalt blue, mismatched square glazed tiles with cream grounds and multicolored contrasting motifs\",\n",
+            "      \"desc\": \"復古歐式方形花磚交錯拼貼，奶油色磚底襯出主色與對比色紋樣；各磚的花紋組合隨拍攝變化。\",\n",
+            "      \"meta\": {\n",
+            "        \"semantic\": {\n",
+            "          \"tags\": [\n",
+            "            \"urban\",\n",
+            "            \"outdoor\"\n",
+            "          ]\n",
+            "        }\n",
+            "      }\n"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "knowledge_base/catalog/id_registry.json",
+      "beforeHash": "43619a19ec1cbfcc725f0940a8730703687da7f9a0e375c45127492c21378d87",
+      "afterHash": "0dca5129857b9b61194cf09a968680a195ea891f199b86c96c6b4b31fde77153",
+      "edits": [
+        {
+          "line": 7462,
+          "before": [],
+          "after": [
+            "      \"status\": \"active\",\n",
+            "      \"decisionRef\": \"Docs/specs/outdoor-portrait-walls-v1.md\"\n",
+            "    },\n",
+            "    {\n",
+            "      \"id\": \"locations:城市與社群感-urban-social-snapshots:cement-rendered-wall\",\n",
+            "      \"initialGroup\": \"locations\",\n",
+            "      \"initialCategory\": \"城市與社群感 (Urban & Social Snapshots)\",\n",
+            "      \"createdFrom\": \"14e78a30d1db21ecbf96581b9fd2b1c0fb77752e\",\n",
+            "      \"status\": \"active\",\n",
+            "      \"decisionRef\": \"Docs/specs/outdoor-portrait-walls-v1.md\"\n",
+            "    },\n",
+            "    {\n",
+            "      \"id\": \"locations:城市與社群感-urban-social-snapshots:vintage-european-tile-wall\",\n",
+            "      \"initialGroup\": \"locations\",\n",
+            "      \"initialCategory\": \"城市與社群感 (Urban & Social Snapshots)\",\n",
+            "      \"createdFrom\": \"14e78a30d1db21ecbf96581b9fd2b1c0fb77752e\",\n"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "knowledge_base/catalog/index.json",
+      "beforeHash": "0c9926a53b56d990f4b77d0cec7889d12cc9a8855f7cb054a9b9091c6744aec8",
+      "afterHash": "55452833dea7a0d60f9fa843bc53474b5e77a63b41953b9b1dc1720f649f9b66",
+      "edits": [
+        {
+          "line": 25241,
+          "before": [],
+          "after": [
+            "          \"id\": \"locations:城市與社群感-urban-social-snapshots:cement-rendered-wall\",\n",
+            "          \"cells\": [\n",
+            "            \"**城市與社群感 (Urban & Social Snapshots)**\",\n",
+            "            \"\",\n",
+            "            \"\",\n",
+            "            \"\"\n",
+            "          ],\n",
+            "          \"columns\": {\n",
+            "            \"1\": \"zh\",\n",
+            "            \"2\": \"en\",\n",
+            "            \"3\": \"desc\"\n",
+            "          },\n",
+            "          \"affixes\": {\n",
+            "            \"1\": [\n",
+            "              \"\",\n",
+            "              \"\"\n",
+            "            ],\n",
+            "            \"2\": [\n",
+            "              \"`\",\n",
+            "              \"`\"\n",
+            "            ],\n",
+            "            \"3\": [\n",
+            "              \"\",\n",
+            "              \"\"\n",
+            "            ]\n",
+            "          }\n",
+            "        },\n",
+            "        {\n",
+            "          \"id\": \"locations:城市與社群感-urban-social-snapshots:vintage-european-tile-wall\",\n",
+            "          \"cells\": [\n",
+            "            \"**城市與社群感 (Urban & Social Snapshots)**\",\n",
+            "            \"\",\n",
+            "            \"\",\n",
+            "            \"\"\n",
+            "          ],\n",
+            "          \"columns\": {\n",
+            "            \"1\": \"zh\",\n",
+            "            \"2\": \"en\",\n",
+            "            \"3\": \"desc\"\n",
+            "          },\n",
+            "          \"affixes\": {\n",
+            "            \"1\": [\n",
+            "              \"\",\n",
+            "              \"\"\n",
+            "            ],\n",
+            "            \"2\": [\n",
+            "              \"`\",\n",
+            "              \"`\"\n",
+            "            ],\n",
+            "            \"3\": [\n",
+            "              \"\",\n",
+            "              \"\"\n",
+            "            ]\n",
+            "          }\n",
+            "        },\n",
+            "        {\n"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "knowledge_base/locations_and_sets.md",
+      "beforeHash": "05f193983b07982845276a9bfdd2284fbe4869b004939a0ceb6ad549a8efa53b",
+      "afterHash": "e728542d68b216f9de2279e156632445d7f9f148032d43a2381938855d9a08fc",
+      "edits": [
+        {
+          "line": 150,
+          "before": [
+            "| **城市與社群感 (Urban & Social Snapshots)** | 戶外：白漆磚牆 | `painted exterior brick wall in white, staggered horizontal brick courses, shallow recessed mortar joints, slightly uneven matte paint` | 白漆覆蓋橫向交錯的磚面，淺凹灰縫凸顯磚塊輪廓，表面略微不平。 |\n"
+          ],
+          "after": [
+            "| **城市與社群感 (Urban & Social Snapshots)** | 戶外：白漆磚牆 | `painted exterior brick wall in white, uneven handmade bricks of varied lengths and thicknesses with chipped corners, crooked courses and deep mortar joints of uneven width, matte paint following the rough brick faces` | 白漆沿著粗糙的老磚表面起伏，長短厚薄不一的磚塊帶有缺角，磚列略歪，深凹的灰縫寬窄各異。 |\n"
+          ]
+        },
+        {
+          "line": 152,
+          "before": [],
+          "after": [
+            "| **城市與社群感 (Urban & Social Snapshots)** | 戶外：水泥牆面 | `cement-rendered exterior wall in cement gray, continuous sand-finished surface with fine exposed grit, broad shallow trowel sweeps and softly mottled patches` | 中灰色水泥砂漿外牆，整片砂面可見細砂顆粒、寬淺的抹痕與深淺斑駁。 |\n",
+            "| **城市與社群感 (Urban & Social Snapshots)** | 戶外：復古歐洲風格花磚牆面 | `vintage European exterior tile wall in predominantly cobalt blue, mismatched square glazed tiles with cream grounds and multicolored contrasting motifs` | 復古歐式方形花磚交錯拼貼，奶油色磚底襯出主色與對比色紋樣；各磚的花紋組合隨拍攝變化。 |\n"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "scripts/tests/test_catalog_cutover.py",
+      "beforeHash": "ed3a9dfed422b957465ac89ec4e226b2e98b67b18a004a3a010846bd2eda7ba6",
+      "afterHash": "e1574b13998b52748515a934c14f5d0628be27de6a72223bb6e9b464fe9be727",
+      "edits": [
+        {
+          "line": 76,
+          "before": [
+            "                    ['cast-concrete-wall', 'painted-brick-wall', 'rough-plaster-wall']}\n"
+          ],
+          "after": [
+            "                    ['cast-concrete-wall', 'painted-brick-wall', 'rough-plaster-wall', 'cement-rendered-wall', 'vintage-european-tile-wall']}\n"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "webapp/src/components/Page1Workspace.jsx",
+      "beforeHash": "e8a2eb7c606e4bb17be8d2ae1f7a08ddd2f4a49293acc410789f82ff62c85f71",
+      "afterHash": "ab96b799615ea5d090f962345575c50f3152d391a373acc1c9eb3c5e88ad403a",
+      "edits": [
+        {
+          "line": 33,
+          "before": [
+            "import { isOutdoorWall, resolveWallColor } from '../lib/engine/outdoorWalls.js';\n"
+          ],
+          "after": [
+            "import { isOutdoorWall, isVintageTileWall, resolveWallColor } from '../lib/engine/outdoorWalls.js';\n"
+          ]
+        },
+        {
+          "line": 1468,
+          "before": [],
+          "after": [
+            "      wallColorLabel={isVintageTileWall(locks.locationId) ? '牆面主色系' : '牆面顏色'}\n"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "webapp/src/components/SceneEnvironmentControls.jsx",
+      "beforeHash": "9d651aa5e7a3aec1bdec86aa7aec7be78a4542a181185392cfc57717fa005ef3",
+      "afterHash": "25552d34224e4758bdb9484e135beb34e9c8f9cdfeb06aa6564d945ee0f030c6",
+      "edits": [
+        {
+          "line": 45,
+          "before": [],
+          "after": [
+            "  wallColorLabel,\n"
+          ]
+        },
+        {
+          "line": 103,
+          "before": [
+            "                <span>牆面顏色</span>\n"
+          ],
+          "after": [
+            "                <span>{wallColorLabel}</span>\n"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "webapp/src/components/SceneLocationField.jsx",
+      "beforeHash": "487cf6d2b380e96a50e22e67f351a13fbf385a90e5f731a6b51305160d25a119",
+      "afterHash": "c5b1be18217348a57eee2622e137a08f995b1c2725d13dfb0ae51d8999a2a166",
+      "edits": [
+        {
+          "line": 0,
+          "before": [
+            "import { colorOutdoorWall } from '../lib/engine/outdoorWalls.js';\n"
+          ],
+          "after": [
+            "import { resolveOutdoorWall } from '../lib/engine/outdoorWalls.js';\n"
+          ]
+        },
+        {
+          "line": 124,
+          "before": [
+            "  const copyText = value && selectedOption?.zh !== '全無' ? colorOutdoorWall(selectedOption, wallColor)?.en || '' : '';\n"
+          ],
+          "after": [
+            "  const canCopy = value && selectedOption?.zh !== '全無' && selectedOption?.en;\n"
+          ]
+        },
+        {
+          "line": 136,
+          "before": [
+            "        <button type=\"button\" className=\"icon-btn control-copy-icon-btn\" disabled={disabled || !copyText}\n",
+            "          onClick={() => onCopy(copyText)} title={`Copy ${control.label} prompt`} aria-label={`Copy ${control.label} prompt`}>\n"
+          ],
+          "after": [
+            "        <button type=\"button\" className=\"icon-btn control-copy-icon-btn\" disabled={disabled || !canCopy}\n",
+            "          onClick={() => onCopy(resolveOutdoorWall(selectedOption, wallColor, Math.random).en)} title={`Copy ${control.label} prompt`} aria-label={`Copy ${control.label} prompt`}>\n"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "webapp/src/data/database.json",
+      "beforeHash": "828c7fddbd0ad3b5b9635d1c54666ef555018d39ef693c0b3564ed800ebab10c",
+      "afterHash": "50256ea65fa65bf326f5524a99b778af775e47406c49aaf5965dd6cfcf2a7dbf",
+      "edits": [
+        {
+          "line": 17941,
+          "before": [
+            "        \"en\": \"painted exterior brick wall in white, staggered horizontal brick courses, shallow recessed mortar joints, slightly uneven matte paint\",\n",
+            "        \"desc\": \"白漆覆蓋橫向交錯的磚面，淺凹灰縫凸顯磚塊輪廓，表面略微不平。\",\n"
+          ],
+          "after": [
+            "        \"en\": \"painted exterior brick wall in white, uneven handmade bricks of varied lengths and thicknesses with chipped corners, crooked courses and deep mortar joints of uneven width, matte paint following the rough brick faces\",\n",
+            "        \"desc\": \"白漆沿著粗糙的老磚表面起伏，長短厚薄不一的磚塊帶有缺角，磚列略歪，深凹的灰縫寬窄各異。\",\n"
+          ]
+        },
+        {
+          "line": 17951,
+          "before": [],
+          "after": [
+            "        \"legacyPromptAliases\": [\n",
+            "          \"painted exterior brick wall in white, staggered horizontal brick courses, shallow recessed mortar joints, slightly uneven matte paint\"\n",
+            "        ],\n"
+          ]
+        },
+        {
+          "line": 17970,
+          "before": [],
+          "after": [
+            "        \"legacyIds\": []\n",
+            "      },\n",
+            "      {\n",
+            "        \"zh\": \"戶外：水泥牆面\",\n",
+            "        \"en\": \"cement-rendered exterior wall in cement gray, continuous sand-finished surface with fine exposed grit, broad shallow trowel sweeps and softly mottled patches\",\n",
+            "        \"desc\": \"中灰色水泥砂漿外牆，整片砂面可見細砂顆粒、寬淺的抹痕與深淺斑駁。\",\n",
+            "        \"meta\": {\n",
+            "          \"semantic\": {\n",
+            "            \"tags\": [\n",
+            "              \"urban\",\n",
+            "              \"outdoor\"\n",
+            "            ]\n",
+            "          }\n",
+            "        },\n",
+            "        \"stableId\": \"locations:城市與社群感-urban-social-snapshots:cement-rendered-wall\",\n",
+            "        \"legacyIds\": []\n",
+            "      },\n",
+            "      {\n",
+            "        \"zh\": \"戶外：復古歐洲風格花磚牆面\",\n",
+            "        \"en\": \"vintage European exterior tile wall in predominantly cobalt blue, mismatched square glazed tiles with cream grounds and multicolored contrasting motifs\",\n",
+            "        \"desc\": \"復古歐式方形花磚交錯拼貼，奶油色磚底襯出主色與對比色紋樣；各磚的花紋組合隨拍攝變化。\",\n",
+            "        \"meta\": {\n",
+            "          \"semantic\": {\n",
+            "            \"tags\": [\n",
+            "              \"urban\",\n",
+            "              \"outdoor\"\n",
+            "            ]\n",
+            "          }\n",
+            "        },\n",
+            "        \"stableId\": \"locations:城市與社群感-urban-social-snapshots:vintage-european-tile-wall\",\n"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "webapp/src/features/page1/sceneLocationBrowseGroups.js",
+      "beforeHash": "42c601b98d2c904208228d7dc23f8368bc1be5d06cbb48a8b3bc8a452051a4b4",
+      "afterHash": "a8f536858d2a6407568468f70dc55fbe94f002e19dd297c715fa40b019044421",
+      "edits": [
+        {
+          "line": 120,
+          "before": [],
+          "after": [
+            "      \"戶外：水泥牆面\",\n",
+            "      \"戶外：復古歐洲風格花磚牆面\",\n"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "webapp/src/lib/engine.js",
+      "beforeHash": "ed403a4f04800f8e4ef04dad7902d8b77347a800a83c384187890a2734d5d027",
+      "afterHash": "408c1e8e2b8e3fafa48bda27b1b066e98117e6005d9c41801eb02e1672e4b3c1",
+      "edits": [
+        {
+          "line": 155,
+          "before": [
+            "import { colorOutdoorWall, isOutdoorWall, resolveWallColor } from './engine/outdoorWalls.js';\n"
+          ],
+          "after": [
+            "import { resolveOutdoorWall, isOutdoorWall, resolveWallColor } from './engine/outdoorWalls.js';\n"
+          ]
+        },
+        {
+          "line": 17035,
+          "before": [
+            "  const location = colorOutdoorWall(selectedLocation, wallColor);\n"
+          ],
+          "after": [
+            "  const location = resolveOutdoorWall(selectedLocation, wallColor, random);\n"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "webapp/src/lib/engine/catalogSemanticSource.test.js",
+      "beforeHash": "220a26bd0cd902de48c1e6cf6eebf170f3f1eb3f0e103fd7d1431b65b97ff3a9",
+      "afterHash": "76a97e4bef14ee0941b93ebb496a3b6a66f8c043cb954b7f9f4c41c65cca5b7f",
+      "edits": [
+        {
+          "line": 47,
+          "before": [
+            "  assert.equal(walls.length, 3);\n"
+          ],
+          "after": [
+            "  assert.equal(walls.length, 5);\n"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "webapp/src/lib/engine/catalogSnapshot.test.js",
+      "beforeHash": "57038fdfed5df111d39c61a36005d656e49a9f7cefe94e56bef10d446c53624b",
+      "afterHash": "c6f4561b5fa0e5e40345688c267bc3280291e0d95e78c557d04d8c7abadb1f10",
+      "edits": [
+        {
+          "line": 52,
+          "before": [
+            "  assert.equal(originalCount, 1064);\n"
+          ],
+          "after": [
+            "  assert.equal(originalCount, 1066);\n"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "webapp/src/lib/engine/outdoorKneelScenes.json",
+      "beforeHash": "cc9fd04970ba392b6ee2ffe3c4842304912b34bf3b136d105cebca13be1a968d",
+      "afterHash": "325ef9a73fe8ea552a11b9139600871206b7f97db00bde95e2a9fe96d1dd0afa",
+      "edits": [
+        {
+          "line": 258,
+          "before": [
+            "  \"locations:城市與社群感-urban-social-snapshots:rough-plaster-wall\": [\"ground\"]\n"
+          ],
+          "after": [
+            "  \"locations:城市與社群感-urban-social-snapshots:rough-plaster-wall\": [\"ground\"],\n",
+            "  \"locations:城市與社群感-urban-social-snapshots:cement-rendered-wall\": [\"ground\"],\n",
+            "  \"locations:城市與社群感-urban-social-snapshots:vintage-european-tile-wall\": [\"ground\"]\n"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "webapp/src/lib/engine/outdoorLeanScenes.json",
+      "beforeHash": "ed759478fe5cf60412c078f33476eeeef2e5a313415714b27e7d51a41914ef9f",
+      "afterHash": "46bfd04d17778baf1995e7d87b636222592438f9226579c1b4882d8828de382e",
+      "edits": [
+        {
+          "line": 605,
+          "before": [
+            "  \"locations:城市與社群感-urban-social-snapshots:rough-plaster-wall\": {\"back\": [\"wall\"], \"shoulder\": [\"wall\"]}\n"
+          ],
+          "after": [
+            "  \"locations:城市與社群感-urban-social-snapshots:rough-plaster-wall\": {\"back\": [\"wall\"], \"shoulder\": [\"wall\"]},\n",
+            "  \"locations:城市與社群感-urban-social-snapshots:cement-rendered-wall\": {\"back\": [\"wall\"], \"shoulder\": [\"wall\"]},\n",
+            "  \"locations:城市與社群感-urban-social-snapshots:vintage-european-tile-wall\": {\"back\": [\"wall\"], \"shoulder\": [\"wall\"]}\n"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "webapp/src/lib/engine/outdoorSeatScenes.json",
+      "beforeHash": "0670e505edacb5793bc6b1af3311ce83b0abf0754039cb95d660130c34dd4c35",
+      "afterHash": "0be744170efe2486d67a932748b1198dd89050999acdc5266883eaa54492d9ca",
+      "edits": [
+        {
+          "line": 523,
+          "before": [
+            "  \"locations:城市與社群感-urban-social-snapshots:rough-plaster-wall\": {\"ground\": \"ground\", \"seats\": [\"ground\"]}\n"
+          ],
+          "after": [
+            "  \"locations:城市與社群感-urban-social-snapshots:rough-plaster-wall\": {\"ground\": \"ground\", \"seats\": [\"ground\"]},\n",
+            "  \"locations:城市與社群感-urban-social-snapshots:cement-rendered-wall\": {\"ground\": \"ground\", \"seats\": [\"ground\"]},\n",
+            "  \"locations:城市與社群感-urban-social-snapshots:vintage-european-tile-wall\": {\"ground\": \"ground\", \"seats\": [\"ground\"]}\n"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "webapp/src/lib/engine/outdoorWalls.js",
+      "beforeHash": "6f5f57fb2c97f459357eabc24f42e01c2424b7f6cb85660eff8f49861f3713b8",
+      "afterHash": "3380f69bf6c91505804dad8ac43dc1637b1a0652bf6b90d63372a8440af69693",
+      "edits": [
+        {
+          "line": 1,
+          "before": [
+            "const wallIds = new Set(['cast-concrete-wall', 'painted-brick-wall', 'rough-plaster-wall'].map(slug => prefix + slug));\n"
+          ],
+          "after": [
+            "const wallIds = new Set(['cast-concrete-wall', 'painted-brick-wall', 'rough-plaster-wall', 'cement-rendered-wall', 'vintage-european-tile-wall'].map(slug => prefix + slug));\n",
+            "export const isVintageTileWall = id => id === prefix + 'vintage-european-tile-wall';\n"
+          ]
+        },
+        {
+          "line": 25,
+          "before": [
+            "  return { ...location, en: location.en.replace(/ in [^,]+,/, ' in ' + color.en + ',') };\n"
+          ],
+          "after": [
+            "  return { ...location, en: location.en.replace(/ in (predominantly )?[^,]+,/, (_, qualifier = '') => ' in ' + qualifier + color.en + ',') };\n",
+            "}\n",
+            "\n",
+            "const tileMotifs = [\n",
+            "  'floral rosettes', 'eight-pointed stars', 'scrolling leaves',\n",
+            "  'interlocking diamonds', 'scalloped fans', 'quatrefoils',\n",
+            "];\n",
+            "\n",
+            "export function resolveOutdoorWall(location, color, random) {\n",
+            "  const colored = colorOutdoorWall(location, color);\n",
+            "  if (!isVintageTileWall(location?.id)) return colored;\n",
+            "  const first = tileMotifs[Math.floor(random() * tileMotifs.length)];\n",
+            "  const remaining = tileMotifs.filter(motif => motif !== first);\n",
+            "  const second = remaining[Math.floor(random() * remaining.length)];\n",
+            "  return { ...colored, en: colored.en + ' of ' + first + ' and ' + second };\n"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "webapp/src/lib/engine/outdoorWalls.test.js",
+      "beforeHash": "cc3480997c0c77ad2da879e071b3c40ebeca4bc81ab0a891529d3ce3ada218e6",
+      "afterHash": "84eb94ceda8961e1a3122c159efc0e4432aca971e6b818abcf9f70505033004d",
+      "edits": [
+        {
+          "line": 17,
+          "before": [],
+          "after": [
+            "  ['水泥牆面', 'cement-rendered exterior wall', 'cement gray'],\n",
+            "  ['復古歐洲風格花磚牆面', 'vintage European exterior tile wall', 'predominantly cobalt blue'],\n"
+          ]
+        },
+        {
+          "line": 42,
+          "before": [
+            "        assert.ok(value.toLowerCase().includes(material + ' in ' + expected), id + ': ' + value);\n"
+          ],
+          "after": [
+            "        assert.ok(value.toLowerCase().includes(material.toLowerCase() + ' in ' + (name.includes('花磚') && color ? 'predominantly ' : '') + expected), id + ': ' + value);\n"
+          ]
+        },
+        {
+          "line": 61,
+          "before": [
+            "      assert.equal(colored.en, location.en.replace(material + ' in ' + original, material + ' in ' + color.en));\n",
+            "      assert.equal(recoverOutdoorWall(colored.en, locations).color.id, color.id);\n"
+          ],
+          "after": [
+            "      assert.equal(colored.en, location.en.replace(material + ' in ' + original, material + ' in ' + (name.includes('花磚') ? 'predominantly ' : '') + color.en));\n",
+            "      assert.equal(recoverOutdoorWall(colored.en.toLowerCase(), locations).color.id, color.id);\n"
+          ]
+        },
+        {
+          "line": 81,
+          "before": [],
+          "after": [
+            "\n",
+            "test('painted masonry retains the old white and tinted prose and uses irregular handmade bricks', () => {\n",
+            "  const old = 'painted exterior brick wall in white, staggered horizontal brick courses, shallow recessed mortar joints, slightly uneven matte paint';\n",
+            "  const place = controls.find(control => control.key === 'locationId').options.find(option => option.zh === '戶外：白漆磚牆');\n",
+            "  assert.match(place.en, /uneven handmade bricks/);\n",
+            "  assert.match(place.en, /chipped corners/);\n",
+            "  for (const color of [null, ...WALL_COLORS]) {\n",
+            "    const prose = color ? old.replace('in white', 'in ' + color.en) : old;\n",
+            "    const { locks } = parseLocksFromStandardPrompt(prose, controls);\n",
+            "    assert.equal(locks.locationId, place.id);\n",
+            "    assert.equal(locks.wallColorId, color?.id);\n",
+            "  }\n",
+            "});\n",
+            "\n",
+            "test('tile motifs vary by seed, match across prompts and survive saving the generated prompt', () => {\n",
+            "  const selections = {subjectCount:'1', sceneAttributeId:'outdoor', locationId:{byZh:'戶外：復古歐洲風格花磚牆面'}, wallColorId:'terracotta'};\n",
+            "  const locks = naturalFixtureLocks(selections);\n",
+            "  function draw(seed) {\n",
+            "    const [result] = generatePrompts(1, locks, [], {random:createSeededRandom(seed)});\n",
+            "    const scene = result.structured.Location[0].en;\n",
+            "    assert.match(scene, /predominantly terracotta red/);\n",
+            "    assert.match(scene, /cream grounds/);\n",
+            "    const motifs = scene.split('contrasting motifs of ')[1];\n",
+            "    assert.ok(motifs);\n",
+            "    assert.equal(new Set(motifs.split(' and ')).size, 2);\n",
+            "    for (const card of buildPage1GenerationPromptCards(result)) {\n",
+            "      if (card.id === 'full-body-character') continue;\n",
+            "      assert.ok(card.value.toLowerCase().includes(motifs), card.id);\n",
+            "    }\n",
+            "    const restored = parseExportedMarkdownPrompt(buildMarkdownExport(result), controls);\n",
+            "    assert.ok(restored.grokPrompt.includes(motifs));\n",
+            "    return motifs;\n",
+            "  }\n",
+            "  assert.equal(draw('tile-repeat'), draw('tile-repeat'));\n",
+            "  assert.ok(new Set(Array.from({length:12}, (_, i) => draw('tile-' + i))).size >= 3);\n",
+            "});\n"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "webapp/src/lib/engineSceneBaseCleanup.test.js",
+      "beforeHash": "274fdaccc0490eeada9d882bf934cfc7e9561ad8a23cca9e520e079a05e0393f",
+      "afterHash": "c974ef1da53fe7eaf1de14a3975a023281257c3e7d243bc3c0dbca8b1134a823",
+      "edits": [
+        {
+          "line": 56,
+          "before": [
+            "  assert.equal(labels.length, 160);\n"
+          ],
+          "after": [
+            "  assert.equal(labels.length, 162);\n"
+          ]
+        }
+      ]
+    }
+  ],
+  "reportRows": {
+    "locations:城市與社群感-urban-social-snapshots:painted-brick-wall": "9a50fd8d0f116589a922851fe10e46cca97b07654c4c6021e7c04fb90497f97f",
+    "locations:城市與社群感-urban-social-snapshots:cement-rendered-wall": "61cce038e8c30a5d707cb9f902a034774fb8d24ca06eb18e34c571132b9e1ecc",
+    "locations:城市與社群感-urban-social-snapshots:vintage-european-tile-wall": "3667136ed3651ba1872ce7d85c7782e975da1a380c7b0ac40deedbf3414e59cc"
+  }
+}

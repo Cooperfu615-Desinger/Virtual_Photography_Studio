@@ -256,5 +256,7 @@
   "locations:城市與社群感-urban-social-snapshots:outdoor-lawson-storefront": ["ground"],
   "locations:城市與社群感-urban-social-snapshots:cast-concrete-wall": ["ground"],
   "locations:城市與社群感-urban-social-snapshots:painted-brick-wall": ["ground"],
-  "locations:城市與社群感-urban-social-snapshots:rough-plaster-wall": ["ground"]
+  "locations:城市與社群感-urban-social-snapshots:rough-plaster-wall": ["ground"],
+  "locations:城市與社群感-urban-social-snapshots:cement-rendered-wall": ["ground"],
+  "locations:城市與社群感-urban-social-snapshots:vintage-european-tile-wall": ["ground"]
 }

@@ -7462,6 +7462,22 @@
       "createdFrom": "40152ed38a791ddf7decdb0d6b09c3dabd709768",
       "status": "active",
       "decisionRef": "Docs/specs/outdoor-portrait-walls-v1.md"
+    },
+    {
+      "id": "locations:城市與社群感-urban-social-snapshots:cement-rendered-wall",
+      "initialGroup": "locations",
+      "initialCategory": "城市與社群感 (Urban & Social Snapshots)",
+      "createdFrom": "14e78a30d1db21ecbf96581b9fd2b1c0fb77752e",
+      "status": "active",
+      "decisionRef": "Docs/specs/outdoor-portrait-walls-v1.md"
+    },
+    {
+      "id": "locations:城市與社群感-urban-social-snapshots:vintage-european-tile-wall",
+      "initialGroup": "locations",
+      "initialCategory": "城市與社群感 (Urban & Social Snapshots)",
+      "createdFrom": "14e78a30d1db21ecbf96581b9fd2b1c0fb77752e",
+      "status": "active",
+      "decisionRef": "Docs/specs/outdoor-portrait-walls-v1.md"
     }
   ]
 }

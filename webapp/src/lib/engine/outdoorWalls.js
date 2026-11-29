@@ -1,5 +1,6 @@
 const prefix = 'locations:城市與社群感-urban-social-snapshots:';
-const wallIds = new Set(['cast-concrete-wall', 'painted-brick-wall', 'rough-plaster-wall'].map(slug => prefix + slug));
+const wallIds = new Set(['cast-concrete-wall', 'painted-brick-wall', 'rough-plaster-wall', 'cement-rendered-wall', 'vintage-european-tile-wall'].map(slug => prefix + slug));
+export const isVintageTileWall = id => id === prefix + 'vintage-european-tile-wall';
 export const isOutdoorWall = id => wallIds.has(id);
 
 export const WALL_COLORS = [
@@ -22,7 +23,21 @@ export function resolveWallColor(locks) {
 // renderer and the text-only importer use that same source.
 export function colorOutdoorWall(location, color) {
   if (!color || !isOutdoorWall(location?.id)) return location;
-  return { ...location, en: location.en.replace(/ in [^,]+,/, ' in ' + color.en + ',') };
+  return { ...location, en: location.en.replace(/ in (predominantly )?[^,]+,/, (_, qualifier = '') => ' in ' + qualifier + color.en + ',') };
+}
+
+const tileMotifs = [
+  'floral rosettes', 'eight-pointed stars', 'scrolling leaves',
+  'interlocking diamonds', 'scalloped fans', 'quatrefoils',
+];
+
+export function resolveOutdoorWall(location, color, random) {
+  const colored = colorOutdoorWall(location, color);
+  if (!isVintageTileWall(location?.id)) return colored;
+  const first = tileMotifs[Math.floor(random() * tileMotifs.length)];
+  const remaining = tileMotifs.filter(motif => motif !== first);
+  const second = remaining[Math.floor(random() * remaining.length)];
+  return { ...colored, en: colored.en + ' of ' + first + ' and ' + second };
 }
 
 export function recoverOutdoorWall(text, locations) {
