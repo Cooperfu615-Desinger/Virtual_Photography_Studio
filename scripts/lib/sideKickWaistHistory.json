@@ -1,0 +1,146 @@
+{
+  "base": "39b4f4f8b4b436afb3f9ce2f99ae4dd4d98476d0",
+  "files": [
+    {
+      "path": "webapp/src/lib/engine/specifiedActions.js",
+      "beforeHash": "d7c386e1bfa70d4d2e74d3be0e1ab8b4051926442882d5555e3384ad586d98f0",
+      "afterHash": "a5b31981819adcc65dbee2ff1215405a2ecc466cd0e0edd7a33d9441f5401c5f",
+      "edits": [
+        {
+          "line": 26,
+          "before": [
+            "  upperBodyOmitted = false, upperBodyOmittedFramings = [], upperBodyIdentity = '', cameraOrbit = '' }) {\n"
+          ],
+          "after": [
+            "  upperBodyOmitted = false, upperBodyOmittedFramings = [], upperBodyIdentity = '', upperBodyEnByFraming, cameraOrbit = '' }) {\n"
+          ]
+        },
+        {
+          "line": 38,
+          "before": [
+            "      ...(upperBodyIdentity ? { upperBodyEnByFraming: { '頭部主導近景': upperBodyEn } } : {}),\n"
+          ],
+          "after": [
+            "      ...(upperBodyIdentity || upperBodyEnByFraming ? { upperBodyEnByFraming: {\n",
+            "        ...(upperBodyIdentity ? { '頭部主導近景': upperBodyEn } : {}),\n",
+            "        ...upperBodyEnByFraming,\n",
+            "      } } : {}),\n"
+          ]
+        },
+        {
+          "line": 288,
+          "before": [
+            "      clause('lower', '. ', 'Her other leg kicks out to the side with the knee bent and the foot raised well off the ground')]],\n"
+          ],
+          "after": [
+            "      clause('lower', '. ', 'Her other leg kicks out to the side with the knee bent and the foot raised well off the ground')], '', {\n",
+            "        '中景鏡頭 (Medium Shot)': 'She balances on one leg, her weight shifted over the supporting hip. Her free thigh angles slightly out to the side, with the knee bent and the heel drawn back behind her. Both hands form loose fists in front of her chest.',\n",
+            "      }],\n"
+          ]
+        },
+        {
+          "line": 309,
+          "before": [
+            "  ].map(([key, zh, descriptionZh, reference, clauses, requiresWardrobeRole = '']) => createAction({\n"
+          ],
+          "after": [
+            "  ].map(([key, zh, descriptionZh, reference, clauses, requiresWardrobeRole = '', upperBodyEnByFraming]) => createAction({\n"
+          ]
+        },
+        {
+          "line": 311,
+          "before": [
+            "    upperBodyEn: joinSpecifiedActionClauses(clauses, ['core', 'upper']), requiresWardrobeRole,\n"
+          ],
+          "after": [
+            "    upperBodyEn: joinSpecifiedActionClauses(clauses, ['core', 'upper']), requiresWardrobeRole, upperBodyEnByFraming,\n"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "webapp/src/lib/engine/specifiedActionUpperBodyStateBatch3.test.js",
+      "beforeHash": "e16d438c484e31e3b947da3da4c71cdb35917a9d2e823305ededd674839ed757",
+      "afterHash": "e97e404a01f28a4d594167858b6ad97adcc56ef0167400a1da684c2dea08c9b3",
+      "edits": [
+        {
+          "line": 14,
+          "before": [
+            "  upperBodyStateBatch3SupportCases, upperBodyStateBatch3SourceRows, runUpperBodyStateCase, upperBodyStateRow,\n"
+          ],
+          "after": [
+            "  upperBodyStateBatch3SupportCases, upperBodyStateBatch3SourceRows, runUpperBodyStateCase, upperBodyStateRow, upperBodyStateHash,\n"
+          ]
+        },
+        {
+          "line": 20,
+          "before": [],
+          "after": [
+            "// Compare the later waist-only side-kick revision to the sealed batch 3 text.\n",
+            "const sideKickId = 'specified-standing-side-kick-fists';\n",
+            "const mediumFrame = '中景鏡頭 (Medium Shot)';\n",
+            "const sideKick = SPECIFIED_ACTION_CONCRETE_OPTIONS.find(action => action.id === sideKickId);\n",
+            "const sideKickWaist = sideKick.meta.upperBodyEnByFraming[mediumFrame];\n"
+          ]
+        },
+        {
+          "line": 50,
+          "before": [],
+          "after": [
+            "    if (id === sideKickId) {\n",
+            "      assert.deepEqual(source.meta.upperBodyEnByFraming, { [mediumFrame]: sideKickWaist });\n",
+            "      delete source.meta.upperBodyEnByFraming;\n",
+            "    }\n"
+          ]
+        },
+        {
+          "line": 85,
+          "before": [],
+          "after": [
+            "      if (fixture.key === 'protected/' + sideKickId + '/' + mediumFrame && mainOutputs.has(card.id)) {\n",
+            "        assert.ok(card.value.includes(sideKickWaist), label);\n",
+            "        assert.equal(upperBodyStateHash(card.value.replace(sideKickWaist, sideKick.upperBodyEn)), original.outputs[card.id], label);\n",
+            "        continue;\n",
+            "      }\n"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "webapp/src/lib/engine/specifiedActionIntegration.test.js",
+      "beforeHash": "d2fa36452b9b20662af89ac7b056bea3989ea99b8b7412b7cc6093925c0bdf4d",
+      "afterHash": "67beb631bec47eab50c47eac4aceecdca411db3f512e482cca96d00ea6923f2a",
+      "edits": [
+        {
+          "line": 39,
+          "before": [
+            "test('upper-body crops and chest derivatives reuse the same resolved action projection', () => {\n"
+          ],
+          "after": [
+            "test('waist and chest outputs use their respective projections of the same resolved action', () => {\n"
+          ]
+        },
+        {
+          "line": 41,
+          "before": [
+            "    const p = generate(locksFor(action, '中景鏡頭 (Medium Shot)'));\n"
+          ],
+          "after": [
+            "    const frame = '中景鏡頭 (Medium Shot)';\n",
+            "    const p = generate(locksFor(action, frame));\n",
+            "    const waistSource = action.meta.upperBodyEnByFraming?.[frame] ?? action.upperBodyEn;\n",
+            "    for (const text of main(p)) assert.ok(text.includes(waistSource), `${action.id} waist source missing`);\n",
+            "    assert.ok(extra(p, 'chest-up-portrait').includes(action.upperBodyEn), `${action.id} chest source missing`);\n"
+          ]
+        },
+        {
+          "line": 47,
+          "before": [
+            "      assert.ok(text.includes(action.upperBodyEn), `${action.id} upper source missing`);\n"
+          ],
+          "after": []
+        }
+      ]
+    }
+  ]
+}

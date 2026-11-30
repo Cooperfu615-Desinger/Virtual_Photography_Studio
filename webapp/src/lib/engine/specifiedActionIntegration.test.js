@@ -37,11 +37,14 @@ test('all eight actions share full canonical source across four main outputs wit
   }
 });
 
-test('upper-body crops and chest derivatives reuse the same resolved action projection', () => {
+test('waist and chest outputs use their respective projections of the same resolved action', () => {
   for (const action of SPECIFIED_ACTION_CONCRETE_OPTIONS) {
-    const p = generate(locksFor(action, '中景鏡頭 (Medium Shot)'));
+    const frame = '中景鏡頭 (Medium Shot)';
+    const p = generate(locksFor(action, frame));
+    const waistSource = action.meta.upperBodyEnByFraming?.[frame] ?? action.upperBodyEn;
+    for (const text of main(p)) assert.ok(text.includes(waistSource), `${action.id} waist source missing`);
+    assert.ok(extra(p, 'chest-up-portrait').includes(action.upperBodyEn), `${action.id} chest source missing`);
     for (const text of [...main(p), extra(p, 'chest-up-portrait')]) {
-      assert.ok(text.includes(action.upperBodyEn), `${action.id} upper source missing`);
       assert.doesNotMatch(text, /feet lifted|both feet|knees grounded|palms planted|right thigh crossed/i);
     }
   }

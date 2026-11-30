@@ -26,6 +26,7 @@ import page3Person from './page3PersonHistory.json' with { type: 'json' };
 import page3Compression from './page3PromptCompressionHistory.json' with { type: 'json' };
 import closedEyeReview from './closedEyeGazeHistory.json' with { type: 'json' };
 import outdoorWallMaterials from './outdoorWallMaterialsHistory.json' with { type: 'json' };
+import sideKickWaist from './sideKickWaistHistory.json' with { type: 'json' };
 import laceBlindfoldEyewear from './laceBlindfoldEyewearHistory.json' with { type: 'json' };
 import outdoorWalls from './outdoorWallsHistory.json' with { type: 'json' };
 import portraitCrops from './portraitCropsHistory.json' with { type: 'json' };
@@ -38,7 +39,7 @@ export function prePortraitCropsSource(path, source) {
 }
 
 export function preLaceBlindfoldEyewearSource(path, source) {
-  return reverseReviewedSource(laceBlindfoldEyewear, path, source);
+  return reverseReviewedSource(laceBlindfoldEyewear, path, reverseReviewedSource(sideKickWaist, path, source));
 }
 
 export function preDistressedDenimOverallsSource(path, source) {
@@ -52,7 +53,7 @@ export function preOpenButtonShirtTopsSource(path, source) {
 const hash = source => createHash('sha256').update(source).digest('hex');
 const copyFiles = [...promptCopyHistoricalPaths.map(path => ({ path })), ...copyInfrastructure.files];
 export const gestureExpressionGazeHistoricalPaths = [...new Set(
-  [...laceBlindfoldEyewear.files, ...outdoorWallMaterials.files, ...outdoorWalls.files, ...portraitCrops.files, ...distressedOveralls.files, ...openButtonShirtTops.files, ...copyFiles, ...threeHandGestures.files, ...subjectFramingCrop.files, ...subjectFraming.files, ...observationCaptureExpansion.files, ...page3PersonPerformance.files, ...page3LocationExpansion.files, ...page3LocationPilot.files, ...waistbandStrings.files, ...waistbandHeight.files, ...biteHemGesture.files, ...bodyTightFit.files, ...adjustTopGesture.files, ...waistbandLiftGesture.files, ...underbustTeeGesture.files, ...raisedTopHem.files, ...page3FieldActions.files, ...page3Person.files, ...page3Compression.files, ...closedEyeReview.files, ...review.files].map(file => file.path)
+  [...sideKickWaist.files, ...laceBlindfoldEyewear.files, ...outdoorWallMaterials.files, ...outdoorWalls.files, ...portraitCrops.files, ...distressedOveralls.files, ...openButtonShirtTops.files, ...copyFiles, ...threeHandGestures.files, ...subjectFramingCrop.files, ...subjectFraming.files, ...observationCaptureExpansion.files, ...page3PersonPerformance.files, ...page3LocationExpansion.files, ...page3LocationPilot.files, ...waistbandStrings.files, ...waistbandHeight.files, ...biteHemGesture.files, ...bodyTightFit.files, ...adjustTopGesture.files, ...waistbandLiftGesture.files, ...underbustTeeGesture.files, ...raisedTopHem.files, ...page3FieldActions.files, ...page3Person.files, ...page3Compression.files, ...closedEyeReview.files, ...review.files].map(file => file.path)
 )];
 export function preGestureExpressionGazeSource(path, source) {
   const prePage3PromptSource = reverseReviewedSource(page3Compression, path, prePage3PersonSource(path, source));

@@ -12,12 +12,17 @@ import { createSavedCardsArchive, parseSavedCardsArchive } from '../../features/
 import { withGrokImagineForSave } from '../grokImagineResult.js';
 import { buildPage1DisplayOutputs } from '../page1PromptOutputs.js';
 import { UPPER_BODY_STATE_BATCH3, UPPER_BODY_STATE_BATCH3_SCENES, UPPER_BODY_STATE_PARIS, upperBodyStateBatch3Cases,
-  upperBodyStateBatch3SupportCases, upperBodyStateBatch3SourceRows, runUpperBodyStateCase, upperBodyStateRow,
+  upperBodyStateBatch3SupportCases, upperBodyStateBatch3SourceRows, runUpperBodyStateCase, upperBodyStateRow, upperBodyStateHash,
   upperBodyStateLocks, upperBodyStateOption, batch3PreviousProjection, batch3ComparableText } from './specifiedActionUpperBodyStateBatch3Fixtures.js';
 
 const before = JSON.parse(gunzipSync(readFileSync(new URL('../../../../Docs/reports/pose-upper-body-state-batch3-2026-11-12/before.json.gz', import.meta.url))));
 const controls = getLockControls();
 const targets = new Map(UPPER_BODY_STATE_BATCH3.map(target=>[target.id,target]));
+// Compare the later waist-only side-kick revision to the sealed batch 3 text.
+const sideKickId = 'specified-standing-side-kick-fists';
+const mediumFrame = '中景鏡頭 (Medium Shot)';
+const sideKick = SPECIFIED_ACTION_CONCRETE_OPTIONS.find(action => action.id === sideKickId);
+const sideKickWaist = sideKick.meta.upperBodyEnByFraming[mediumFrame];
 const mainOutputs = new Set(['gpt','grok','ai','nano-banana-2.1']);
 const outputValues = card=>buildPage1DisplayOutputs(card).cards.map(output=>[output.id,output.value]);
 const isUpperCrop = result=>['中景鏡頭 (Medium Shot)','胸上特寫'].includes(controls.find(control=>control.key==='framingId').options.find(frame=>frame.id===result.prompt.selection.framingId)?.zh);
@@ -43,6 +48,10 @@ test('batch 3 changes only six reviewed kneeling projections, retaining original
   assert.deepEqual(sources.map(row=>row.id),before.actions.map(row=>row.id));
   for(const [index,{id,source}] of sources.entries()){
     const original=before.actions[index].source,target=targets.get(id);
+    if (id === sideKickId) {
+      assert.deepEqual(source.meta.upperBodyEnByFraming, { [mediumFrame]: sideKickWaist });
+      delete source.meta.upperBodyEnByFraming;
+    }
     if(!target){assert.deepEqual(source,original,id);continue;}
     assert.equal(original.upperBodyEn,target.previousUpper,id);
     assert.equal(source.upperBodyEn,target.upper,id);
@@ -74,6 +83,11 @@ test('same-seed seven-output scenarios preserve all words outside approved postu
     for(const card of result.cards){
       compared++;
       const label=fixture.key+'/'+card.id;
+      if (fixture.key === 'protected/' + sideKickId + '/' + mediumFrame && mainOutputs.has(card.id)) {
+        assert.ok(card.value.includes(sideKickWaist), label);
+        assert.equal(upperBodyStateHash(card.value.replace(sideKickWaist, sideKick.upperBodyEn)), original.outputs[card.id], label);
+        continue;
+      }
       if(!mayChange(fixture,result,card)){assert.equal(row.outputs[card.id],original.outputs[card.id],label);continue;}
       const target=targets.get(fixture.locks.specifiedActionId);
       assertPosture(card.value,target,label);

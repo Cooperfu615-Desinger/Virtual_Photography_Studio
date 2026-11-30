@@ -164,6 +164,10 @@
 | upper | `, ` | `both hands curled into loose fists in front of her chest` |
 | lower | `. ` | `Her other leg kicks out to the side with the knee bent and the foot raised well off the ground` |
 
+2026-11-30 腰上中景專用英文（僅「中景鏡頭 (Medium Shot)」取代上身投影）：
+
+> She balances on one leg, her weight shifted over the supporting hip. Her free thigh angles slightly out to the side, with the knee bent and the heel drawn back behind her. Both hands form loose fists in front of her chest.
+
 ### 6.6 單腳站・前踢抬腿・一手舉高
 
 | region | join | en |

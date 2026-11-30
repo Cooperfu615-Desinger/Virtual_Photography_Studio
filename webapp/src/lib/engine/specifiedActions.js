@@ -24,7 +24,7 @@ export function joinSpecifiedActionClauses(clauses, regions = SPECIFIED_ACTION_R
 function createAction({ id, zh, baseId, orientationId = 'none', clauses, upperBodyEn,
   descriptionZh, referenceNumber, supineGroundOnly = false, legacyCardId = '', ownsExpression = false, ownsHead = false, expressionLabel = '', headLabel = '', faceEn = '', supportSurface = 'ground',
   family = baseId && baseId !== 'none' ? baseId : 'free', handsMode = 'fixed', validation = { status: 'accepted', evidence: '' }, requiresWardrobeRole = '',
-  upperBodyOmitted = false, upperBodyOmittedFramings = [], upperBodyIdentity = '', cameraOrbit = '' }) {
+  upperBodyOmitted = false, upperBodyOmittedFramings = [], upperBodyIdentity = '', upperBodyEnByFraming, cameraOrbit = '' }) {
   const en = joinSpecifiedActionClauses(clauses);
   const projectedUpperBodyEn = upperBodyIdentity ? `${upperBodyIdentity} ${upperBodyEn}` : upperBodyEn;
   return deepFreeze({ id, zh, baseId, orientationId, en, upperBodyEn: projectedUpperBodyEn, descriptionZh, referenceNumber, legacyCardId, ownsExpression, ownsHead, expressionLabel, headLabel, faceEn,
@@ -36,7 +36,10 @@ function createAction({ id, zh, baseId, orientationId = 'none', clauses, upperBo
       ...(cameraOrbit ? { cameraOrbit } : {}),
       ...(upperBodyOmitted ? { upperBodyOmitted } : {}),
       ...(upperBodyOmittedFramings.length ? { upperBodyOmittedFramings } : {}),
-      ...(upperBodyIdentity ? { upperBodyEnByFraming: { '頭部主導近景': upperBodyEn } } : {}),
+      ...(upperBodyIdentity || upperBodyEnByFraming ? { upperBodyEnByFraming: {
+        ...(upperBodyIdentity ? { '頭部主導近景': upperBodyEn } : {}),
+        ...upperBodyEnByFraming,
+      } } : {}),
       randomEligible: false,
       supineGroundOnly,
       projectionByBucket: {
@@ -283,7 +286,9 @@ export const SPECIFIED_ACTION_CONCRETE_OPTIONS = Object.freeze([
       clause('lower', '. ', 'One foot steps forward ahead of the other, the back heel slightly lifted')], 'pants'],
     ['side-kick-fists', '單腳站・側後抬腿・雙拳胸前', '活潑的單腳站姿，雙手握拳放在胸前；另一腳屈膝往側邊踢起、腳明顯離地。', '824cc953f4a58d4bcd9bd9fe84dde35b.jpg', [
       clause('core', '', 'She stands on one leg in a playful pose'), clause('upper', ', ', 'both hands curled into loose fists in front of her chest'),
-      clause('lower', '. ', 'Her other leg kicks out to the side with the knee bent and the foot raised well off the ground')]],
+      clause('lower', '. ', 'Her other leg kicks out to the side with the knee bent and the foot raised well off the ground')], '', {
+        '中景鏡頭 (Medium Shot)': 'She balances on one leg, her weight shifted over the supporting hip. Her free thigh angles slightly out to the side, with the knee bent and the heel drawn back behind her. Both hands form loose fists in front of her chest.',
+      }],
     ['front-kick-hand-up', '單腳站・前踢抬腿・一手舉高', '活潑的單腳站姿，一手舉在頭側、食指朝上，另一手往後擺；另一腳往前上方踢到約髖部高度。', 'c4ca80214af80abd58b0ad30bb543f0a.jpg', [
       clause('core', '', 'She stands on one leg in a playful pose'), clause('upper', ', ', 'one hand raised beside her head with the index finger pointing up and the other arm swinging back'),
       clause('lower', '. ', 'Her other leg kicks forward and up, the foot raised to hip height')]],
@@ -302,9 +307,9 @@ export const SPECIFIED_ACTION_CONCRETE_OPTIONS = Object.freeze([
     ['arms-open-v', '雙手向上張開', '雙腿打直、一膝微彎，雙臂向上舉起並張開成 V 字，掌心打開。', 'v2-c5761de237bb95a4fc2f108b89902da3_1440w.jpg', [
       clause('core', '', 'She stands with her legs straight and one knee softly bent'),
       clause('upper', ', ', 'both arms raised overhead and spread wide in a V, palms open')]],
-  ].map(([key, zh, descriptionZh, reference, clauses, requiresWardrobeRole = '']) => createAction({
+  ].map(([key, zh, descriptionZh, reference, clauses, requiresWardrobeRole = '', upperBodyEnByFraming]) => createAction({
     id: `specified-standing-${key}`, zh, baseId: 'standing', descriptionZh, clauses,
-    upperBodyEn: joinSpecifiedActionClauses(clauses, ['core', 'upper']), requiresWardrobeRole,
+    upperBodyEn: joinSpecifiedActionClauses(clauses, ['core', 'upper']), requiresWardrobeRole, upperBodyEnByFraming,
     validation: { status: 'pending', evidence: `reference Docs/站姿/${reference}; image round deferred (Cooper 2026-10-20)` },
   })),
   // Manual scene-aware standing actions; external image acceptance is separate.
