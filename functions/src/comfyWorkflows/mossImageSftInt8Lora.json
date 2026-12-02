@@ -20,7 +20,7 @@
     "class_type": "CLIPTextEncode"
   },
   "18:5": {
-    "inputs": { "text": "nsfw, worst quality, bad anatomy, watermark, jpeg artifact", "clip": ["18:2", 0] },
+    "inputs": { "text": "", "clip": ["18:2", 0] },
     "class_type": "CLIPTextEncode"
   },
   "18:6": {

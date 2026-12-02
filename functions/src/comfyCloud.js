@@ -41,7 +41,10 @@ function buildComfyWorkflow(payload, seed) {
   const [width, height] = settings55 ? [settings55.customWidth, settings55.customHeight] : model.nativeAspectRatio ? [null, null]
     : model.sizes?.[input.resolution]?.[input.aspectRatio] || [a * unit * multiple, b * unit * multiple];
   const workflow = structuredClone(model.template);
-  workflow[model.textNode].inputs[model.textKey] = input.prompt;
+  // Apply the fixed LoRA trigger at submission; keep source prompts and saved drafts intact.
+  const prompt = input.modelKey === 'mossImageSftInt8Lora' && !/\bmoss_xvstyle\b/.test(input.prompt)
+    ? `moss_xvstyle\n${input.prompt}` : input.prompt;
+  workflow[model.textNode].inputs[model.textKey] = prompt;
   workflow[model.seedNode].inputs[model.seedKey] = seed;
   if (model.loraNode) workflow[model.loraNode].inputs.strength_model = input.loraStrength;
   if (settings55) {

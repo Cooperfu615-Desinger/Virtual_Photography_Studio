@@ -1,5 +1,22 @@
 # DLL：MOSS-Image SFT INT8 與可選 LoRA v1
 
+## 2026-12-02：自動觸發詞與空白負面提示詞（本機修改）
+
+- 使用者授權：選用現有 MOSS LoRA 時，送出生成工作流前自動在正面 Prompt 前加一行純文字 `moss_xvstyle`；原文已包含完整、大小寫相同的觸發詞時不再追加。不使用 `<lora:...>` 語法。關閉 LoRA 後不自動添加，也不刪除使用者自行輸入的文字。
+- MOSS 基底與 LoRA 兩份工作流的 `18:5` 負面文字均改為空字串；保留 KSampler 必需的 conditioning 接線，不注入其他負面詞。其他模型的負面提示詞保持。
+- 兩個提交入口共用後端 builder，快速面板與完整版均適用。畫面 Prompt、草稿、來源及舊歷史原文保持，觸發詞僅加到送往模型的工作流；重新生成依當下選定 variant 套用此規則。
+- 沿用目前 2000-step LoRA 相容副本與固定強度 0.7；本批不新增 1750-step 版本、不匯入權重、不付費生成、不部署。
+- 此更新取代下方 2026-10-20 歷史規格中的「不加作者觸發詞」及固定負面詞條款；歷史驗收原文保留。驗證採 Functions／provider 路徑，不修改 PAGE1 Prompt renderer 或 catalog。
+- 額度估算沿用既有固定工作流比對，原本含負面詞的歷史樣本會被排除；新工作流尚未累積足夠樣本時不提供張數估算。歷史任務與圖片不因此改寫。
+
+本機驗證（基準 `37cdee166aa492873bd6faf509ddf40549bf167f`）：
+
+- Functions 使用 Node 24.22.3：完整 158／158 與 lint 通過。新增案例涵蓋觸發詞去重、原文保留、基底不自動添加、固定空白負面詞、實際 POST body、重複 request ID 與歷史額度樣本排除；外部請求均由測試 mock 處理。
+- 21 個模型固定 Seed 42 前後比較，只允許 MOSS LoRA 的正面詞及兩份 MOSS 負面詞差異；其他模型、metadata、Seed、尺寸、權重及採樣設定完全相同。另由真實前端 adapter／Firebase proxy 接入本機 builder，驗證兩 variant 的雙張序列 Seed 42／43。
+- Node 22.22.3 前端 lint／build 通過；build 保留既有大型 chunk 提示。第一次環境預設 `npm test` 實際使用 Node 25.8.2，2,489／2,493 通過，其餘為測試 reporter 格式斷言及子程序問題；不改測試，改用 CI 指定的 Node 22，相關兩檔單獨重跑 25／25 通過。
+- 固定 Node 22.22.3，以 `node ../scripts/run_webapp_tests.mjs --test-concurrency=2 src/lib/*.test.js src/lib/engine/*.test.js src/features/*/*.test.js` 完整重跑，2,493／2,493 通過、零 skipped，耗時 763.3 秒。未放寬逾時、修改基準或跳過案例；本輪 `git diff --check` 通過，未提交／推送／部署。
+- `http://127.0.0.1:5175/Virtual_Photography_Studio/?dllAcceptance=1`，1440×1000／390×900：開關、原文保留、模擬生成與歷史原文、六工作區導覽通過，無 console／page error 或 document 橫向溢位。一次導覽逾時後以相同條件重查通過。使用隔離儲存、阻擋外部 POST，範例圖片不是模型生成。截圖與結果在 `/private/tmp/moss-browser-qa/`。
+
 > 2026-10-31 現行狀態：使用者確認 DLL 日常使用大致正常，決定更新紀錄、不因舊文件缺少逐項證據而全面重新驗收。交付核對與少數未確認事項見[使用狀態紀錄](../decisions/2026-10-31-dll-usage-status.md)。以下正文保留當時的實作／驗收狀態；「未部署」「未實測」「待驗收」等歷史文字不作目前自動待辦。此回饋不等於每個模型、尺寸、費用或異常情境均已逐項通過，既有驗收限制保持。
 
 日期：2026-10-20。使用者確認本機整合並授權 commit／push、合併 main 發布正式 DLL，以及部署四項 Functions；不含新的付費生成。

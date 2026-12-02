@@ -10,15 +10,15 @@ const payload = modelKey => ({ modelKey, prompt, aspectRatio: '1:1', resolution:
 const ids = Array.from({ length: 6 }, (_, index) => `aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeee${index}`);
 const importedLora = 'Nailai__moss-image-comfy-lora__moss_image_axiomofmind_comfy_native_naming.safetensors';
 
-test('MOSS variants preserve direct prompt and verified sampling, differing only by the fixed model adapter', () => {
+test('MOSS variants keep sampling and source text, with an automatic trigger only for LoRA and empty negatives', () => {
   const base = buildComfyWorkflow(payload(models[0]), 42);
   const adapted = buildComfyWorkflow(payload(models[1]), 42);
   for (const { workflow: w, meta } of [base, adapted]) {
     assert.equal(w['18:1'].inputs.unet_name, 'moss_image_sft_int8_convrot.safetensors');
     assert.deepEqual(w['18:2'].inputs, { clip_name: 'qwen3.5_9b_w4a8_gptq.safetensors', type: 'moss_image', device: 'default' });
     assert.equal(w['18:3'].inputs.vae_name, 'flux2-vae_small.safetensors');
-    assert.equal(w['18:4'].inputs.text, prompt);
-    assert.equal(w['18:5'].inputs.text, 'nsfw, worst quality, bad anatomy, watermark, jpeg artifact');
+    assert.equal(w['18:4'].inputs.text, meta.modelKey === models[1] ? `moss_xvstyle\n${prompt}` : prompt);
+    assert.equal(w['18:5'].inputs.text, '');
     assert.deepEqual(w['18:6'], { class_type: 'EmptyFlux2LatentImage', inputs: { width: 1024, height: 1024, batch_size: 1 } });
     assert.deepEqual(w['18:7'].inputs, { seed: 42, steps: 30, cfg: 3, sampler_name: 'euler', scheduler: 'simple', denoise: 1,
       model: [meta.modelKey === models[0] ? '18:1' : '18:25', 0], positive: ['18:4', 0], negative: ['18:5', 0], latent_image: ['18:6', 0] });
@@ -34,10 +34,26 @@ test('MOSS variants preserve direct prompt and verified sampling, differing only
   const withoutAdapter = structuredClone(adapted.workflow);
   delete withoutAdapter['18:25'];
   withoutAdapter['18:7'].inputs.model = ['18:1', 0];
+  withoutAdapter['18:4'].inputs.text = prompt;
   assert.deepEqual(withoutAdapter, base.workflow);
   // Each request receives a clone, so a prior job cannot alter the next one's template.
   adapted.workflow['18:25'].inputs.strength_model = 0;
   assert.equal(buildComfyWorkflow(payload(models[1]), 42).workflow['18:25'].inputs.strength_model, 0.7);
+});
+
+test('MOSS automatically adds a plain trigger once without rewriting the source or leaking into the base', () => {
+  for (const source of [prompt, `moss_xvstyle\n${prompt}`, `${prompt}\nmoss_xvstyle`,
+    'A cup, moss_xvstyle, on a table.', 'A cup (moss_xvstyle).',
+    'A cup, moss_xvstyle_v2.', 'A cup, premoss_xvstyle.']) {
+    const input = { ...payload(models[1]), prompt: source };
+    const original = structuredClone(input);
+    const text = buildComfyWorkflow(input, 42).workflow['18:4'].inputs.text;
+    const hasTrigger = ['moss_xvstyle\n', '\nmoss_xvstyle', ', moss_xvstyle,', '(moss_xvstyle)'].some(part => source.includes(part));
+    assert.equal(text, hasTrigger ? source : `moss_xvstyle\n${source}`);
+    assert.equal(buildComfyWorkflow({ ...input, prompt: text }, 42).workflow['18:4'].inputs.text, text);
+    assert.deepEqual(input, original);
+    assert.equal(buildComfyWorkflow({ ...input, modelKey: models[0] }, 42).workflow['18:4'].inputs.text, source);
+  }
 });
 
 test('both MOSS variants expose one-megapixel six-ratio canvases with a single image per job', () => {
@@ -70,7 +86,7 @@ test('MOSS cannot accept arbitrary LoRA, sampling, negative prompt, graph or cre
     const clean = buildComfyWorkflow(payload(modelKey), 42);
     const untrusted = buildComfyWorkflow({ ...payload(modelKey), workflow: { injected: {} },
       lora_name: 'untrusted.safetensors', strength_model: 100, steps: 1, cfg: 100,
-      negativePrompt: '', enable_prompt_upsampler: true,
+      negativePrompt: 'untrusted negative text', enable_prompt_upsampler: true,
       extra_data: { api_key_comfy_org: 'untrusted-token' } }, 42);
     assert.deepEqual(untrusted, clean);
   }
@@ -107,6 +123,8 @@ test('MOSS paid requests use no partner credential and duplicate IDs preserve th
     assert.deepEqual(calls.map(call => call.options.method), ['POST', 'GET']);
     const body = JSON.parse(calls[0].options.body);
     assert.deepEqual(Object.keys(body), ['workflow']);
+    assert.equal(body.workflow['18:4'].inputs.text, modelKey === models[1] ? `moss_xvstyle\n${prompt}` : prompt);
+    assert.equal(body.workflow['18:5'].inputs.text, '');
     assert.equal(duplicate.meta.modelKey, modelKey);
     assert.equal(record.meta.modelKey, modelKey);
     for (const secret of ['server-only-secret', 'untrusted-token']) {
@@ -126,6 +144,7 @@ function quotaFixture() {
   const records = ids.map((jobId, index) => ({ jobId, meta: built[index < 3 ? 0 : 1].meta }));
   const calls = [];
   let alteredStrength = false;
+  let legacyNegative = false;
   const fetchImpl = async url => {
     calls.push(url);
     let body;
@@ -135,14 +154,24 @@ function quotaFixture() {
       if (url.endsWith('/workflow')) {
         const workflow = structuredClone(built[ids.indexOf(jobId) < 3 ? 0 : 1].workflow);
         if (alteredStrength && workflow['18:25']) workflow['18:25'].inputs.strength_model = 0.5;
+        if (legacyNegative) workflow['18:5'].inputs.text = 'nsfw, worst quality, bad anatomy, watermark, jpeg artifact';
         body = { format: 'api', workflow };
       } else body = { id: jobId, status: 'succeeded', metrics: { execution_ms: ids.indexOf(jobId) < 3 ? 10000 : 20000 },
         outputs: [{ type: 'image', node_id: '9' }] };
     }
     return { ok: true, json: async () => body };
   };
-  return { records, calls, fetchImpl, changeStrength: () => { alteredStrength = true; } };
+  return { records, calls, fetchImpl, changeStrength: () => { alteredStrength = true; }, useLegacyNegative: () => { legacyNegative = true; } };
 }
+
+test('MOSS quota does not reuse samples from the previous fixed negative prompt workflow', async () => {
+  const fixture = quotaFixture();
+  fixture.useLegacyNegative();
+  for (const modelKey of models) {
+    const result = await readComfyQuota({ apiKey: 'fixture', records: fixture.records, fetchImpl: fixture.fetchImpl, payload: payload(modelKey) });
+    assert.equal(result.sampleCount, 0);
+  }
+});
 
 test('MOSS quota uses separate base and LoRA samples and rejects other adapter strengths', async () => {
   const fixture = quotaFixture();
