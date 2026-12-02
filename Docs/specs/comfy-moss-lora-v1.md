@@ -1,5 +1,13 @@
 # DLL：MOSS-Image SFT INT8 與可選 LoRA v1
 
+## 2026-12-03：MOSS Prompt 調整已部署
+
+- 使用者另行授權部署必要的三項 Firebase Functions；來源為已推送的 `28e6569a3784d2bb5ed4854a32b025a103760751`。該提交 [GitHub Actions 46920386333](https://github.com/Cooperfu615-Desinger/Virtual_Photography_Studio/actions/runs/46920386333) 已成功。
+- 台北時間 00:13 完成 `virtualphotographystudio/us-central1` 的 `comfyCloudSubmit`、`comfyCloudWorkspaceSubmit`、`comfyCloudQuota` 更新；三者均 ACTIVE／Node.js 24，全部流量指向新 revision。自動加入 `moss_xvstyle` 及兩份 MOSS 工作流空白負面詞已隨後端發布。
+- 最新 revision 依序為 `comfycloudsubmit-00024-xow`、`comfycloudworkspacesubmit-00017-kij`、`comfycloudquota-00019-loy`；共用來源 hash `b167b201c720dcdbc43351e0fc7ce7ff7575e56d`。環境設定、資源與 Secret v1 綁定保持；其餘九項 Functions（含 `comfyCloudStatus`）部署 metadata 完全相同。
+- 三項匿名 callable POST 均為 401／UNAUTHENTICATED，正式網站 origin 的 CORS OPTIONS 均為 204。未登入檢查不會建立生成任務；未進行付費出圖，因此不代表外部模型效果或扣額驗收。
+- [部署與檢查紀錄](../reports/moss-prompt-deployment-2026-12-03/functions-deployment.json)。Krea Noct V4 依使用者指示暫緩，未匯入、實作或付費生成。下方「本機修改／未部署」保留為 12 月 2 日驗證時的歷史狀態。
+
 ## 2026-12-02：自動觸發詞與空白負面提示詞（本機修改）
 
 - 使用者授權：選用現有 MOSS LoRA 時，送出生成工作流前自動在正面 Prompt 前加一行純文字 `moss_xvstyle`；原文已包含完整、大小寫相同的觸發詞時不再追加。不使用 `<lora:...>` 語法。關閉 LoRA 後不自動添加，也不刪除使用者自行輸入的文字。

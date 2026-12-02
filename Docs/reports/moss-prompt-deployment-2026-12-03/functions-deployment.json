@@ -1,0 +1,83 @@
+{
+  "checkedAt": "2026-12-02T16:13:48.704Z",
+  "commit": "28e6569a3784d2bb5ed4854a32b025a103760751",
+  "project": "virtualphotographystudio",
+  "region": "us-central1",
+  "targets": [
+    {
+      "name": "comfyCloudQuota",
+      "beforeRevision": "comfycloudquota-00018-rug",
+      "afterRevision": "comfycloudquota-00019-loy",
+      "updateTime": "2026-12-02T16:12:57.644671198Z",
+      "state": "ACTIVE",
+      "runtime": "nodejs24",
+      "allTrafficOnLatestRevision": true,
+      "sourceHash": "b167b201c720dcdbc43351e0fc7ce7ff7575e56d",
+      "serviceConfigurationUnchanged": true,
+      "secretRefsUnchanged": true,
+      "build": "projects/125438971546/locations/us-central1/builds/7e5d95b2-c761-4354-a451-16fa4823949e"
+    },
+    {
+      "name": "comfyCloudSubmit",
+      "beforeRevision": "comfycloudsubmit-00023-cod",
+      "afterRevision": "comfycloudsubmit-00024-xow",
+      "updateTime": "2026-12-02T16:12:52.989450264Z",
+      "state": "ACTIVE",
+      "runtime": "nodejs24",
+      "allTrafficOnLatestRevision": true,
+      "sourceHash": "b167b201c720dcdbc43351e0fc7ce7ff7575e56d",
+      "serviceConfigurationUnchanged": true,
+      "secretRefsUnchanged": true,
+      "build": "projects/125438971546/locations/us-central1/builds/7e5d95b2-c761-4354-a451-16fa4823949e"
+    },
+    {
+      "name": "comfyCloudWorkspaceSubmit",
+      "beforeRevision": "comfycloudworkspacesubmit-00016-tas",
+      "afterRevision": "comfycloudworkspacesubmit-00017-kij",
+      "updateTime": "2026-12-02T16:13:04.148318505Z",
+      "state": "ACTIVE",
+      "runtime": "nodejs24",
+      "allTrafficOnLatestRevision": true,
+      "sourceHash": "b167b201c720dcdbc43351e0fc7ce7ff7575e56d",
+      "serviceConfigurationUnchanged": true,
+      "secretRefsUnchanged": true,
+      "build": "projects/125438971546/locations/us-central1/builds/7e5d95b2-c761-4354-a451-16fa4823949e"
+    }
+  ],
+  "unchangedFunctions": [
+    "bytePlusGenerate",
+    "comfyCloudImageWorkspace",
+    "comfyCloudStatus",
+    "comfyCloudVideo",
+    "comfyCloudVideoDownload",
+    "magnificDownloadImage",
+    "magnificGenerate",
+    "magnificGenerateClassic",
+    "openAIImageGenerate"
+  ],
+  "smoke": [
+    {
+      "name": "comfyCloudSubmit",
+      "corsStatus": 204,
+      "allowedOrigin": "https://cooperfu615-desinger.github.io",
+      "anonymousStatus": 401,
+      "anonymousError": "UNAUTHENTICATED"
+    },
+    {
+      "name": "comfyCloudWorkspaceSubmit",
+      "corsStatus": 204,
+      "allowedOrigin": "https://cooperfu615-desinger.github.io",
+      "anonymousStatus": 401,
+      "anonymousError": "UNAUTHENTICATED"
+    },
+    {
+      "name": "comfyCloudQuota",
+      "corsStatus": 204,
+      "allowedOrigin": "https://cooperfu615-desinger.github.io",
+      "anonymousStatus": 401,
+      "anonymousError": "UNAUTHENTICATED"
+    }
+  ],
+  "paidGeneration": false,
+  "modelImport": false
+}
