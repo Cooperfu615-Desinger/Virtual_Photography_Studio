@@ -1,0 +1,146 @@
+{
+  "base": "32df0fb01e53f8fcd047030d8018825b562ae950",
+  "files": [
+    {
+      "path": "webapp/src/lib/engine/gazeGesture.js",
+      "beforeHash": "34802d1a75074db02a1e94f3d04f65fd42593ad225c3c20b3c1e64991f51209f",
+      "afterHash": "51117350d7b27f5361a7112c536bbb075ed04255084de6457d881cb3432057fc",
+      "edits": [
+        {
+          "line": 274,
+          "before": [],
+          "after": [
+            "  gesture('gesture-pinch-fabric-at-hips', '雙手輕抓下身兩側',\n",
+            "    'She pinches a small fold of material just below each hip, one in each hand, and lifts both folds slightly. Short diagonal creases radiate from her fingertips.',\n",
+            "    'general', { randomEligible: false, standaloneSentence: true, omitInChestUp: true }),\n"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "webapp/src/lib/engine/gazeGesture.test.js",
+      "beforeHash": "794d2ded614d5663e6295ab370a6ae6d62f2464ad64428cf149739bfb48887fc",
+      "afterHash": "9a021ce5059df26d06d18b1d75f5be162d192d24d445419bb751e4da0deb3659",
+      "edits": [
+        {
+          "line": 74,
+          "before": [
+            "  assert.equal(GESTURE_OPTIONS.filter(o => o.scope).length, 50);\n"
+          ],
+          "after": [
+            "  assert.equal(GESTURE_OPTIONS.filter(o => o.scope).length, 51);\n"
+          ]
+        },
+        {
+          "line": 168,
+          "before": [
+            "  assert.equal(applicableGestureOptions(natural).length, 33);\n"
+          ],
+          "after": [
+            "  assert.equal(applicableGestureOptions(natural).length, 34);\n"
+          ]
+        },
+        {
+          "line": 248,
+          "before": [
+            "    assert.equal(applicableGestureOptions(a).length, 33, a.id);\n"
+          ],
+          "after": [
+            "    assert.equal(applicableGestureOptions(a).length, 34, a.id);\n"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "webapp/src/lib/engine/gestureExpressionGaze.test.js",
+      "beforeHash": "aa96deda183bd6003efe34f0f13efab2562920d95fe9ea4664caf292a96eab69",
+      "afterHash": "04db8a041bccee269f9bb133a28c1b80ca71a4c6a8c1c354ef56342a9dc60388",
+      "edits": [
+        {
+          "line": 31,
+          "before": [],
+          "after": [
+            "const hipFabricPinch = 'gesture-pinch-fabric-at-hips';\n",
+            "const hipFabricText = /She pinches a small fold of material just below each hip, one in each hand, and lifts both folds slightly\\. Short diagonal creases radiate from her fingertips\\./i;\n"
+          ]
+        },
+        {
+          "line": 36,
+          "before": [
+            "  { gestureId: waistbandGrip, lock: { pantsId }, text: /both hands gripping the sides of her trouser waistband/i },\n"
+          ],
+          "after": [
+            "  { gestureId: waistbandGrip, lock: { pantsId }, text: /both hands gripping the sides of her trouser waistband/i, belowChest: true },\n"
+          ]
+        },
+        {
+          "line": 39,
+          "before": [],
+          "after": [
+            "  { gestureId: hipFabricPinch, lock: {}, text: hipFabricText, belowChest: true },\n"
+          ]
+        },
+        {
+          "line": 42,
+          "before": [
+            "test('the three added hand poses use the existing manual-only free-hand menu', () => {\n"
+          ],
+          "after": [
+            "test('the added hand poses use the existing manual-only free-hand menu', () => {\n"
+          ]
+        },
+        {
+          "line": 56,
+          "before": [
+            "  for (const { gestureId, lock, text } of handCases) {\n"
+          ],
+          "after": [
+            "  for (const { gestureId, lock, text, belowChest } of handCases) {\n"
+          ]
+        },
+        {
+          "line": 60,
+          "before": [
+            "      const waistHidden = gestureId === waistbandGrip && /胸上|頭部主導/.test(framing);\n"
+          ],
+          "after": [
+            "      const waistHidden = belowChest && /胸上|頭部主導/.test(framing);\n"
+          ]
+        },
+        {
+          "line": 63,
+          "before": [
+            "      (gestureId === waistbandGrip ? assert.doesNotMatch : assert.match)(derived(p, 'chest-up-portrait'), text);\n"
+          ],
+          "after": [
+            "      (belowChest ? assert.doesNotMatch : assert.match)(derived(p, 'chest-up-portrait'), text);\n"
+          ]
+        },
+        {
+          "line": 68,
+          "before": [],
+          "after": [
+            "  }\n",
+            "});\n",
+            "\n",
+            "test('pinching the fabric at the hips works with separates, special outfits, presets and one-piece dresses', () => {\n",
+            "  const cases = [\n",
+            "    ['pantsId', '直筒牛仔褲', /straight-leg jeans/i],\n",
+            "    ['skirtId', '短窄裙', /narrow mini skirt/i],\n",
+            "    ['specialOutfitId', '橄欖亮面長外套奶油針織牛仔造型', /olive-green glossy leather or vinyl trench coat/i],\n",
+            "    ['outfitPresetId', '套裝：空服員制服', /flight attendant uniform/i],\n",
+            "    ['dressId', '連身：短版｜亮面乳膠迷你洋裝', /glossy latex mini dress/i],\n",
+            "  ];\n",
+            "  const emptyWardrobe = Object.fromEntries(cases.map(([key]) => [key, byZh(key, '全無').id]));\n",
+            "  for (const [key, label, garmentText] of cases) {\n",
+            "    const id = byZh(key, label).id;\n",
+            "    const prompt = generate({ ...emptyWardrobe, [key]: id, gestureId: hipFabricPinch });\n",
+            "    assert.equal(prompt.selection[key], id);\n",
+            "    assert.match(prompt.grokPrompt, garmentText);\n",
+            "    assert.match(prompt.grokPrompt, hipFabricText);\n"
+          ]
+        }
+      ]
+    }
+  ]
+}

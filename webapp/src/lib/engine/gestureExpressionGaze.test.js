@@ -29,15 +29,18 @@ const captureOutputs = p => [...primary(p), derived(p, 'chest-up-portrait'), get
 const waistbandGrip = 'gesture-grip-waistband-sides';
 const mouthOops = 'gesture-cover-mouth-oops';
 const headphoneCup = 'gesture-cup-headphone-earcups';
+const hipFabricPinch = 'gesture-pinch-fabric-at-hips';
+const hipFabricText = /She pinches a small fold of material just below each hip, one in each hand, and lifts both folds slightly\. Short diagonal creases radiate from her fingertips\./i;
 const pantsId = byZh('pantsId', '直筒牛仔褲').id;
 const headphonesId = byZh('headphonesId', '耳罩式耳機（戴在頭上）').id;
 const handCases = [
-  { gestureId: waistbandGrip, lock: { pantsId }, text: /both hands gripping the sides of her trouser waistband/i },
+  { gestureId: waistbandGrip, lock: { pantsId }, text: /both hands gripping the sides of her trouser waistband/i, belowChest: true },
   { gestureId: mouthOops, lock: {}, text: /one hand lightly covering her mouth in a playful .?oops/i },
   { gestureId: headphoneCup, lock: { headphonesId }, text: /cupping the left and right earcups of her headphones with both palms/i },
+  { gestureId: hipFabricPinch, lock: {}, text: hipFabricText, belowChest: true },
 ];
 
-test('the three added hand poses use the existing manual-only free-hand menu', () => {
+test('the added hand poses use the existing manual-only free-hand menu', () => {
   for (const { gestureId } of handCases) {
     const option = GESTURE_OPTIONS.find(item => item.id === gestureId);
     assert.equal(option?.meta.randomEligible, false, gestureId);
@@ -51,18 +54,36 @@ test('the three added hand poses use the existing manual-only free-hand menu', (
 });
 
 test('hand poses share the resolved pose across capture outputs and respect the crop', () => {
-  for (const { gestureId, lock, text } of handCases) {
+  for (const { gestureId, lock, text, belowChest } of handCases) {
     for (const framing of REVIEW_FRAMINGS) {
       const p = generate({ gestureId, ...lock, framingId: byZh('framingId', framing).id });
       const tight = framing.includes('臉');
-      const waistHidden = gestureId === waistbandGrip && /胸上|頭部主導/.test(framing);
+      const waistHidden = belowChest && /胸上|頭部主導/.test(framing);
       for (const output of primary(p)) (tight || waistHidden ? assert.doesNotMatch : assert.match)(output, text, framing);
       assert.match(getGrokImagineResult(p), text, framing);
-      (gestureId === waistbandGrip ? assert.doesNotMatch : assert.match)(derived(p, 'chest-up-portrait'), text);
+      (belowChest ? assert.doesNotMatch : assert.match)(derived(p, 'chest-up-portrait'), text);
       assert.doesNotMatch(derived(p, 'full-body-character'), text);
       assert.equal(p.selection.gestureId, gestureId);
       if (gestureId === waistbandGrip) assert.doesNotMatch(p.grokPrompt, /waistband.*(?:pull|mid-thigh)/i);
     }
+  }
+});
+
+test('pinching the fabric at the hips works with separates, special outfits, presets and one-piece dresses', () => {
+  const cases = [
+    ['pantsId', '直筒牛仔褲', /straight-leg jeans/i],
+    ['skirtId', '短窄裙', /narrow mini skirt/i],
+    ['specialOutfitId', '橄欖亮面長外套奶油針織牛仔造型', /olive-green glossy leather or vinyl trench coat/i],
+    ['outfitPresetId', '套裝：空服員制服', /flight attendant uniform/i],
+    ['dressId', '連身：短版｜亮面乳膠迷你洋裝', /glossy latex mini dress/i],
+  ];
+  const emptyWardrobe = Object.fromEntries(cases.map(([key]) => [key, byZh(key, '全無').id]));
+  for (const [key, label, garmentText] of cases) {
+    const id = byZh(key, label).id;
+    const prompt = generate({ ...emptyWardrobe, [key]: id, gestureId: hipFabricPinch });
+    assert.equal(prompt.selection[key], id);
+    assert.match(prompt.grokPrompt, garmentText);
+    assert.match(prompt.grokPrompt, hipFabricText);
   }
 });
 

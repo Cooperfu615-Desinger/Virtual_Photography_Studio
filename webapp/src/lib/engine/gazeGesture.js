@@ -272,6 +272,9 @@ export const GESTURE_OPTIONS = freeze([
   gesture('gesture-cup-headphone-earcups', '雙手摀住耳罩',
     'cupping the left and right earcups of her headphones with both palms',
     'general', { randomEligible: false, wardrobeCheck: 'headWornEarcups' }),
+  gesture('gesture-pinch-fabric-at-hips', '雙手輕抓下身兩側',
+    'She pinches a small fold of material just below each hip, one in each hand, and lifts both folds slightly. Short diagonal creases radiate from her fingertips.',
+    'general', { randomEligible: false, standaloneSentence: true, omitInChestUp: true }),
 ]);
 
 // The editor passes an unknown pants choice as undefined. Generation passes
