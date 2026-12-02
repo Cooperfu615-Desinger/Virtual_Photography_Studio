@@ -1,0 +1,178 @@
+{
+  "base": "5c9ceb6ad2b7cc2c53e060eaabdbccad1392a9a0",
+  "files": [
+    {
+      "path": "knowledge_base/catalog/Wardrobe/眼鏡-eyewear.json",
+      "beforeHash": "a82217ef307348e8fc3a0b7759986c7912dccc68f7641097c93957ea72a96363",
+      "afterHash": "d5f1d4c0f29b525f95c7e35b82d016c68c9d456987dc10e5491990ed2ebf2f92",
+      "edits": [
+        {
+          "line": 199,
+          "before": [
+            "      \"en\": \"white floral lace blindfold, a wide openwork band wrapped horizontally over both eyes and tied at the back of the head, with long lace tails draping behind her hair, nose and mouth uncovered\",\n",
+            "      \"desc\": \"寬版白色花卉網紗蕾絲橫覆雙眼，在後腦綁結，長帶尾垂落在髮後，鼻子與嘴巴露出。\",\n",
+            "      \"eyewearColorTarget\": \"white floral lace blindfold\",\n"
+          ],
+          "after": [
+            "      \"en\": \"a wide, straight-edged, slightly translucent white fabric band with a simple floral lace pattern, covering her eyes and tied at the back of her head, with long ends hanging behind her hair\",\n",
+            "      \"desc\": \"寬版白色布帶，邊緣平直、布面微透，帶有簡單的蕾絲花紋，橫覆雙眼，在後腦繫結，長帶尾垂在髮後。\",\n",
+            "      \"eyewearColorTarget\": \"white fabric band\",\n"
+          ]
+        },
+        {
+          "line": 210,
+          "before": [
+            "      }\n"
+          ],
+          "after": [
+            "      },\n",
+            "      \"legacyPromptAliases\": [\n",
+            "        \"white floral lace blindfold, a wide openwork band wrapped horizontally over both eyes and tied at the back of the head, with long lace tails draping behind her hair, nose and mouth uncovered\"\n",
+            "      ]\n"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "knowledge_base/catalog/field_mapping.json",
+      "beforeHash": "704d51464e79b750059271ecbfdf142788920a92a21e37ba7d75b9da65e5e314",
+      "afterHash": "a5e01db774d8bae7154af081d4be2d781d41baacd88666f140f46fc0a557bac0",
+      "edits": [
+        {
+          "line": 361,
+          "before": [
+            "        \"Locations/城市與社群感 (Urban & Social Snapshots)\"\n"
+          ],
+          "after": [
+            "        \"Locations/城市與社群感 (Urban & Social Snapshots)\",\n",
+            "        \"Wardrobe/眼鏡 (Eyewear)\"\n"
+          ]
+        },
+        {
+          "line": 1165,
+          "before": [
+            "        \"Locations/城市與社群感 (Urban & Social Snapshots)\"\n"
+          ],
+          "after": [
+            "        \"Locations/城市與社群感 (Urban & Social Snapshots)\",\n",
+            "        \"Wardrobe/眼鏡 (Eyewear)\"\n"
+          ]
+        },
+        {
+          "line": 1189,
+          "before": [
+            "        \"Locations/城市與社群感 (Urban & Social Snapshots)\"\n"
+          ],
+          "after": [
+            "        \"Locations/城市與社群感 (Urban & Social Snapshots)\",\n",
+            "        \"Wardrobe/眼鏡 (Eyewear)\"\n"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "knowledge_base/catalog/schema.json",
+      "beforeHash": "eb175850d52237659fac03bb9783b0d28e406e9e0d553846bc6a9edcfb0c30f1",
+      "afterHash": "cff13c5c0c9e38e0c4be4b779631e74b8cf910ef831111ae848386f06472c3e7",
+      "edits": [
+        {
+          "line": 1582,
+          "before": [],
+          "after": [
+            "            \"legacyPromptAliases\": {\n",
+            "              \"type\": \"array\",\n",
+            "              \"items\": {\n",
+            "                \"type\": \"string\"\n",
+            "              }\n",
+            "            },\n"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "knowledge_base/wardrobe_and_styling.md",
+      "beforeHash": "23e74f557918a6d88d86bd4417ae5fbc3de0163541d657bf42f5b23e49b5cc0c",
+      "afterHash": "bfcf9d3e8aa8dfbbac34756c32f977437c0a5b1280c34c89c6bc48bb104f0dc8",
+      "edits": [
+        {
+          "line": 473,
+          "before": [
+            "| **眼鏡 (Eyewear)** | 蕾絲眼布 | `white floral lace blindfold, a wide openwork band wrapped horizontally over both eyes and tied at the back of the head, with long lace tails draping behind her hair, nose and mouth uncovered` | 寬版白色花卉網紗蕾絲橫覆雙眼，在後腦綁結，長帶尾垂落在髮後，鼻子與嘴巴露出。 |\n"
+          ],
+          "after": [
+            "| **眼鏡 (Eyewear)** | 蕾絲眼布 | `a wide, straight-edged, slightly translucent white fabric band with a simple floral lace pattern, covering her eyes and tied at the back of her head, with long ends hanging behind her hair` | 寬版白色布帶，邊緣平直、布面微透，帶有簡單的蕾絲花紋，橫覆雙眼，在後腦繫結，長帶尾垂在髮後。 |\n"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "webapp/src/data/database.json",
+      "beforeHash": "e80f92a1bf3bb1e5269b0b30625255781951f2ff883a5bdf40f5e3be78a1596d",
+      "afterHash": "567d39539c5f7818e04dbcab73e00e2b291b665e5487150ec22dd01f96cc813c",
+      "edits": [
+        {
+          "line": 10484,
+          "before": [
+            "        \"en\": \"white floral lace blindfold, a wide openwork band wrapped horizontally over both eyes and tied at the back of the head, with long lace tails draping behind her hair, nose and mouth uncovered\",\n",
+            "        \"desc\": \"寬版白色花卉網紗蕾絲橫覆雙眼，在後腦綁結，長帶尾垂落在髮後，鼻子與嘴巴露出。\",\n"
+          ],
+          "after": [
+            "        \"en\": \"a wide, straight-edged, slightly translucent white fabric band with a simple floral lace pattern, covering her eyes and tied at the back of her head, with long ends hanging behind her hair\",\n",
+            "        \"desc\": \"寬版白色布帶，邊緣平直、布面微透，帶有簡單的蕾絲花紋，橫覆雙眼，在後腦繫結，長帶尾垂在髮後。\",\n"
+          ]
+        },
+        {
+          "line": 10494,
+          "before": [
+            "        \"eyewearColorTarget\": \"white floral lace blindfold\",\n"
+          ],
+          "after": [
+            "        \"eyewearColorTarget\": \"white fabric band\",\n"
+          ]
+        },
+        {
+          "line": 10496,
+          "before": [],
+          "after": [
+            "        \"legacyPromptAliases\": [\n",
+            "          \"white floral lace blindfold, a wide openwork band wrapped horizontally over both eyes and tied at the back of the head, with long lace tails draping behind her hair, nose and mouth uncovered\"\n",
+            "        ],\n"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "webapp/src/lib/engine/midjourneyItemNames.js",
+      "beforeHash": "fe70f747e5398ba0b0f8e376a48a7fa00c77d4db18284d363aae5f9a8a497ad0",
+      "afterHash": "b990f8f9b2b2165773002484c7899de8fc1e73fe0c48ce6eeef91ea97e125614",
+      "edits": [
+        {
+          "line": 232,
+          "before": [
+            "  \"wardrobe:眼鏡-eyewear:lace-blindfold\": \"floral lace tie-back blindfold\",\n"
+          ],
+          "after": [
+            "  \"wardrobe:眼鏡-eyewear:lace-blindfold\": \"slightly translucent tie-back fabric blindfold patterned in floral lace\",\n"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "scripts/tests/test_c2_scene_optics.py",
+      "afterHash": "bc1d4016f6b86eb4e51056c4542a8bf54d3a174304d18ad6c41fb8bc98277d93",
+      "edits": [
+        {
+          "line": 41,
+          "before": [],
+          "after": [
+            "    @historical_policy_test\n"
+          ]
+        }
+      ],
+      "beforeHash": "8ca995ad86683aa4a3302004e3a78f211393c954620a855b90d32ba375a3f35c"
+    }
+  ],
+  "reportRows": {
+    "wardrobe:眼鏡-eyewear:lace-blindfold": "a50cbffd198a264141389ea0a0bc9dc806000a4fd23c5e51b91cf68f88d0b7f8"
+  }
+}

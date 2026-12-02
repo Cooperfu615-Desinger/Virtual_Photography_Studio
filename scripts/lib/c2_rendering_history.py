@@ -9,14 +9,19 @@ import shutil
 import subprocess
 import tempfile
 from scripts import check_authoring_lengths as diagnostic
+from scripts.ci_prompt_copy import reverse_file
 
 
 @contextmanager
 def historical_policy_context():
     root = diagnostic.ROOT
     patches = json.loads((root/'scripts/lib/c2RenderingClassificationPatches.json').read_text())
+    lace_history = json.loads((root/'scripts/lib/laceBlindfoldFabricHistory.json').read_text())
+    lace_files = {record['path']: record for record in lace_history['files']}
     for item in patches['files']:
         data = (root/item['path']).read_bytes()
+        if item['path'] in lace_files:
+            data = reverse_file(lace_files[item['path']], data.decode()).encode()
         if item['path'] == 'scripts/tests/test_c2_scene_optics.py' and hashlib.sha256(data).hexdigest() == '8ca995ad86683aa4a3302004e3a78f211393c954620a855b90d32ba375a3f35c':
             data = data.replace("        schema['sections']['Wardrobe']['categories']['套裝 (Outfit Presets)']['properties']['meta']['properties'].pop('referenceImageOptional')\n".encode(), b'').replace("        mapping['paths'].pop('meta.referenceImageOptional')\n".encode(), b'')
         if item['path'] == 'scripts/lib/c2SceneOpticsReplay.mjs':
@@ -43,6 +48,9 @@ def historical_policy_context():
         directory = Path(temp)
         for path in ['knowledge_base', 'Docs/specs', 'scripts/lib']:
             shutil.copytree(root/path, directory/path)
+        for path in ['knowledge_base/catalog/schema.json', 'knowledge_base/catalog/field_mapping.json']:
+            target = directory/path
+            target.write_text(reverse_file(lace_files[path], target.read_text()))
         for item in patches['files']:
             target = directory/item['path']
             target.parent.mkdir(parents=True, exist_ok=True)

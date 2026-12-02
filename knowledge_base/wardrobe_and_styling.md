@@ -471,7 +471,7 @@
 | **眼鏡 (Eyewear)** | 貓眼眼鏡 | `cat-eye glasses` | 以外側上揚的貓眼鏡框比例為主。 |
 | **眼鏡 (Eyewear)** | 無框眼鏡 | `rimless glasses` | 以無明顯鏡框、鏡片直接連接鼻橋與鏡腳的輕量結構為主。 |
 | **眼鏡 (Eyewear)** | 眼布 | `black elastic stretch-fabric eye covering fitted directly over both eyes, smooth flat surface, hair fully visible and hairstyle preserved, nose and mouth uncovered` | 黑色彈性布質眼布直接貼合雙眼，平整覆蓋眼部；不包覆頭頂或頭髮，原有髮型保持可見且不被改變，鼻子與嘴巴露出。 |
-| **眼鏡 (Eyewear)** | 蕾絲眼布 | `white floral lace blindfold, a wide openwork band wrapped horizontally over both eyes and tied at the back of the head, with long lace tails draping behind her hair, nose and mouth uncovered` | 寬版白色花卉網紗蕾絲橫覆雙眼，在後腦綁結，長帶尾垂落在髮後，鼻子與嘴巴露出。 |
+| **眼鏡 (Eyewear)** | 蕾絲眼布 | `a wide, straight-edged, slightly translucent white fabric band with a simple floral lace pattern, covering her eyes and tied at the back of her head, with long ends hanging behind her hair` | 寬版白色布帶，邊緣平直、布面微透，帶有簡單的蕾絲花紋，橫覆雙眼，在後腦繫結，長帶尾垂在髮後。 |
 | **眼鏡配色 (Eyewear Color)** | 全無 | `no specified eyewear frame color` | 不指定眼鏡顏色或材質，保留眼鏡本體輪廓。 |
 | **眼鏡配色 (Eyewear Color)** | 黑色 | `black frame` | 以黑色鏡框表面為主。 |
 | **眼鏡配色 (Eyewear Color)** | 白色 | `white frame` | 以白色鏡框表面為主。 |

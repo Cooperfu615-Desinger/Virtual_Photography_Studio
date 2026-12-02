@@ -16,15 +16,26 @@ import page3LocationExpansion from '../../../../scripts/lib/page3LocationExpansi
 import page3PersonPerformance from '../../../../scripts/lib/page3PersonPerformanceHistory.json' with { type: 'json' };
 import subjectFraming from '../../../../scripts/lib/subjectFramingHistory.json' with { type: 'json' };
 import subjectFramingCrop from '../../../../scripts/lib/subjectFramingCropHistory.json' with { type: 'json' };
-import { preDistressedDenimOverallsSource, preLaceBlindfoldEyewearSource, preSubjectFramingCropSource, preThreeHandGesturesSource } from '../../../../scripts/lib/gestureExpressionGazeHistoricalReplay.mjs';
+import { preDistressedDenimOverallsSource, preLaceBlindfoldFabricSource, preLaceBlindfoldEyewearSource, preSubjectFramingCropSource, preThreeHandGesturesSource } from '../../../../scripts/lib/gestureExpressionGazeHistoricalReplay.mjs';
+import laceBlindfoldFabric from '../../../../scripts/lib/laceBlindfoldFabricHistory.json' with { type: 'json' };
 import laceBlindfoldEyewear from '../../../../scripts/lib/laceBlindfoldEyewearHistory.json' with { type: 'json' };
 import threeHandGestures from '../../../../scripts/lib/threeHandGesturesHistory.json' with { type: 'json' };
 
 const readSource = path => readFileSync(new URL(`../../../../${path}`, import.meta.url));
 const hash = value => createHash('sha256').update(value).digest('hex');
+test('lace fabric wording reverses to its reviewed source and rejects unreviewed bytes', () => {
+  for (const file of laceBlindfoldFabric.files) {
+    const source = readSource(file.path);
+    assert.equal(hash(source), file.afterHash, file.path);
+    assert.equal(hash(preLaceBlindfoldFabricSource(file.path, source)), file.beforeHash, file.path);
+    const unknown = Buffer.concat([source, Buffer.from('unreviewed')]);
+    assert.equal(preLaceBlindfoldFabricSource(file.path, unknown), unknown);
+  }
+});
+
 test('lace blindfold restores the preceding reviewed sources exactly', () => {
   for (const file of laceBlindfoldEyewear.files) {
-    const source = readSource(file.path);
+    const source = preLaceBlindfoldFabricSource(file.path, readSource(file.path));
     assert.equal(hash(source), file.afterHash, file.path);
     assert.equal(hash(preLaceBlindfoldEyewearSource(file.path, source)), file.beforeHash, file.path);
     const unknown = Buffer.concat([source, Buffer.from('\n// unreviewed change\n')]);

@@ -39,6 +39,7 @@ class C2SceneOpticsTests(unittest.TestCase):
         changed=next(r for r in review['changes'] if r['key']=='locationId');self.assertEqual(rows[changed['id']]['status'],'within');self.assertIsNone(rows[changed['id']]['review'])
         self.assertEqual(len([r for r in result['rows'] if 'Camera & Film Simulation' in r['category'] and r['status']=='unclassified']),25)
 
+    @historical_policy_test
     def test_new_alias_schema_and_mapping_are_only_two_category_extensions(self):
         root=c.ROOT;review=json.loads((root/'scripts/lib/c2SceneOpticsReview.json').read_text())
         schema=json.loads((root/'knowledge_base/catalog/schema.json').read_text());mapping=json.loads((root/'knowledge_base/catalog/field_mapping.json').read_text())

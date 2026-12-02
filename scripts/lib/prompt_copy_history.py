@@ -25,10 +25,11 @@ def pre_copy_report(report, root):
     walls = strict_json((Path(root) / 'scripts/lib/outdoorWallsHistory.json').read_text())['reportRows']
     materials = strict_json((Path(root) / 'scripts/lib/outdoorWallMaterialsHistory.json').read_text())['reportRows']
     lace = strict_json((Path(root) / 'scripts/lib/laceBlindfoldEyewearHistory.json').read_text())['reportRows']
+    lace_fabric = strict_json((Path(root) / 'scripts/lib/laceBlindfoldFabricHistory.json').read_text())['reportRows']
     added = {**crops, **walls, **materials, **lace}
     for row in list(result['rows']):
         if row['id'] in added:
-            require(row['sourceSha256'] in {added[row['id']], walls.get(row['id'], added[row['id']])}, 'Unexpected added catalog diagnostic')
+            require(row['sourceSha256'] in {added[row['id']], walls.get(row['id']), lace_fabric.get(row['id'])} - {None}, 'Unexpected added catalog diagnostic')
             result['summary'][row['status']] -= 1
             result['rows'].remove(row)
     overalls = strict_json((Path(root) / 'scripts/lib/distressedDenimOverallsHistory.json').read_text())['reportRows']

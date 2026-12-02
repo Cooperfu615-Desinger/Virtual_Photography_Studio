@@ -230,7 +230,7 @@ export const MIDJOURNEY_ITEM_NAMES = Object.freeze({
   "wardrobe:眼鏡-eyewear:貓眼眼鏡:8": "cat-eye glasses",
   "wardrobe:眼鏡-eyewear:無框眼鏡:9": "rimless glasses",
   "wardrobe:眼鏡-eyewear:眼布:10": "fabric eye covering",
-  "wardrobe:眼鏡-eyewear:lace-blindfold": "floral lace tie-back blindfold",
+  "wardrobe:眼鏡-eyewear:lace-blindfold": "slightly translucent tie-back fabric blindfold patterned in floral lace",
   "wardrobe:耳環-earrings:小型金屬耳環:1": "metallic earring",
   "wardrobe:耳環-earrings:珍珠耳釘:2": "pearl stud earring",
   "wardrobe:耳環-earrings:水滴寶石耳墜:3": "teardrop gemstone earring",

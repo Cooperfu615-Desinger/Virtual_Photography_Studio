@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import { createEmptyLocks, createSeededRandom, generatePrompts, getLockControls, normalizeLocks } from './engine.js';
 import { getGrokImagineResult } from './grokImagineResult.js';
 import { randomizeLockKeys } from './page1SectionRandom.js';
-import { buildMarkdownExport, buildRestoreLocks, deserializeFavoritePrompt, parseExportedMarkdownPrompt, serializeFavoritePrompt } from '../features/saved-cards/cardCodec.js';
+import { buildMarkdownExport, buildRestoreLocks, deserializeFavoritePrompt, parseExportedMarkdownPrompt, parseLocksFromStandardPrompt, serializeFavoritePrompt } from '../features/saved-cards/cardCodec.js';
 import { createSavedCardsArchive, parseSavedCardsArchive } from '../features/saved-cards/savedCardArchive.js';
 
 const controlOptions = (key) => getLockControls().find((control) => control.key === key).options;
@@ -315,11 +315,11 @@ test('lace eyewear keeps the rear tie across all seven outputs and its full geom
       const outputs = [prompt.grokPrompt, prompt.zImagePrompt,
         prompt.nanoBananaPrompt, ...prompt.extraPrompts.map(({ text }) => text), getGrokImagineResult(prompt)];
       assert.equal(outputs.length, 6);
-      assert.match(prompt.midjourneyPrompt, /floral lace tie-back blindfold/i);
+      assert.match(prompt.midjourneyPrompt, /slightly translucent tie-back fabric blindfold patterned in floral lace/i);
       for (const text of outputs) {
-        assert.match(text, new RegExp(`${color} floral lace blindfold`, 'i'));
-        assert.match(text, /over both eyes.*tied at the back of the head.*long lace tails/i);
-        assert.doesNotMatch(text, /resting on top of the head|lenses aligned over the eyes/i);
+        assert.match(text, new RegExp(`slightly translucent ${color} fabric band with a simple floral lace pattern, covering her eyes`, 'i'));
+        assert.match(text, /tied at the back of her head, with long ends hanging behind her hair/i);
+        assert.doesNotMatch(text, /she wears a [^.]* covers her eyes|resting on top of the head|lenses aligned over the eyes/i);
       }
       assert.equal(prompt.selection.eyewearId, eyewearId);
     }
@@ -338,7 +338,7 @@ test('lace eyewear stays attached to the selected duo role and survives all stru
   assert.equal(duo.selection.eyewearBId, natural);
   const piece = duo.structured.Wardrobe.find(item => item.id === `${eyewearId}:a`);
   assert.equal(piece?.meta.wardrobeRole, 'a');
-  assert.match(duo.grokPrompt, /red floral lace blindfold/i);
+  assert.match(duo.grokPrompt, /slightly translucent red fabric band with a simple floral lace pattern/i);
   assert.match(duo.grokPrompt, /thin-frame glasses/i);
 
   const source = generate({ subjectCount: '1', eyewearId, eyewearColorId });
@@ -350,7 +350,23 @@ test('lace eyewear stays attached to the selected duo role and survives all stru
     assert.equal(record.selection.eyewearId, eyewearId);
     assert.equal(record.selection.eyewearColorId, eyewearColorId);
     const restored = generate(buildRestoreLocks(record.selection, controls));
-    assert.match(restored.grokPrompt, /red floral lace blindfold/i);
+    assert.match(restored.grokPrompt, /slightly translucent red fabric band with a simple floral lace pattern/i);
+  }
+});
+
+test('both lace blindfold descriptions restore the same eyewear and preserve the saved text', () => {
+  const controls = getLockControls();
+  const item = optionByLabel('eyewearId', '蕾絲眼布');
+  const previous = 'white floral lace blindfold, a wide openwork band wrapped horizontally over both eyes and tied at the back of the head, with long lace tails draping behind her hair, nose and mouth uncovered';
+  assert.deepEqual(item.meta.legacyPromptAliases, [previous]);
+  for (const source of [previous, item.en]) {
+    const { locks } = parseLocksFromStandardPrompt(source, controls);
+    assert.equal(locks.eyewearId, item.id);
+    const favorite = deserializeFavoritePrompt(serializeFavoritePrompt({
+      id: 'lace-blindfold', grokPrompt: source, selection: locks,
+    }));
+    assert.equal(favorite.grokPrompt, source);
+    assert.equal(favorite.selection.eyewearId, item.id);
   }
 });
 

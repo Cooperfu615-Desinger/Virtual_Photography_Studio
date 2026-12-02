@@ -1580,6 +1580,12 @@
         },
         "眼鏡 (Eyewear)": {
           "properties": {
+            "legacyPromptAliases": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
             "eyewearColorTarget": {
               "type": "string"
             },
