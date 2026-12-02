@@ -1,7 +1,8 @@
 import h3Sizes from '../../../functions/shared/minimaxH3ImageSizes.json';
 import Seedream55Controls from './Seedream55Controls.jsx';
 import { seedream55Settings } from '../lib/seedream55.js';
-import { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import { createPortal } from 'react-dom';
 import { ImagePlus, ListPlus } from 'lucide-react';
 import { dllWorkspace, openDllWorkspace, DLL_LOCAL_ACCEPTANCE } from '../lib/dllWorkspaceRuntime.js';
 import '../styles/generation.css';
@@ -138,6 +139,7 @@ export default function DllPicProPanel({
   compact = false,
   workspaceId = 'Prompt 工作台',
   full = false,
+  generationRegion,
   onPickFace,
   initialSettings = {},
   onBringSources,
@@ -151,10 +153,16 @@ export default function DllPicProPanel({
   const [faceReference, setFaceReference] = useState(initialSettings.faceReference || '');
   const [faceError, setFaceError] = useState('');
   const hasFaceSupport = full && modelKey === 'comfySeedream5Pro';
-  const [custom, setCustom] = useState(Boolean(initialSettings.custom));
+  const [promptMode, setPromptMode] = useState(() => {
+    if (initialSettings.directInput) return 'direct';
+    return initialSettings.custom ? 'edited' : 'source';
+  });
+  const custom = promptMode !== 'source';
+  const directInput = promptMode === 'direct';
   const [customPrompt, setCustomPrompt] = useState(initialSettings.customPrompt || '');
+  const promptInput = useRef(null);
   const [seed, setSeed] = useState(initialSettings.seed ?? '');
-  const [promptExpanded, setPromptExpanded] = useState(Boolean(initialSettings.custom));
+  const [promptExpanded, setPromptExpanded] = useState(false);
   const [loraStrength, setLoraStrength] = useState(() => initialSettings.loraStrength ?? loadStoredLoraStrength(modelKey));
   const [apiKeys, setApiKeys] = useState(loadStoredProviderApiKeys);
   const [apiKeyDrafts, setApiKeyDrafts] = useState(loadStoredProviderApiKeys);
@@ -228,14 +236,28 @@ export default function DllPicProPanel({
     promptSources.find((source) => source.id === selectedSourceId) || availableSources[0] || promptSources[0] || null
   ), [availableSources, promptSources, selectedSourceId]);
   const selectedPrompt = full && custom ? customPrompt : selectedSource?.value || '';
+  const sourceAspectRatio = directInput ? undefined : selectedSource?.aspectRatio;
+  const isAspectRatioLocked = Boolean(sourceAspectRatio && selectedSource?.lockAspectRatio);
+  const editPrompt = value => {
+    setCustomPrompt(value);
+    setPromptMode(mode => value && mode !== 'direct' ? 'edited' : 'direct');
+  };
+  const clearPrompt = () => {
+    editPrompt('');
+    promptInput.current?.focus({ preventScroll: true });
+  };
+  const chooseWorkspaceSource = id => {
+    if (custom && customPrompt.trim() && !window.confirm('帶入新來源將取代目前自訂 Prompt，確定帶入？')) return;
+    setSelectedSourceId(id);
+    setPromptMode('source');
+  };
   let seedreamError = '';
   try { if (is55) seedream55Settings({ ...seedreamSettings, resolution: activeResolution, aspectRatio }); } catch (error) { seedreamError = error.message; }
   const snapshot = () => ({ ...(is55 ? { ...seedreamSettings, ...seedream55Settings({ ...seedreamSettings, resolution: activeResolution, aspectRatio }) } : {}), modelKey, ...(hasFaceSupport && faceReference ? { faceReference } : {}), ...getDllPicLoraSettings(modelKey, loraStrength), prompt: selectedPrompt, aspectRatio, resolution: activeResolution, count, quality, thinkingMode, ...(is26 ? openAI26Settings({ ...openaiSettings, quality, resolution: activeResolution }) : {}),
     seed: (full || is55) && activeModel.provider === 'comfyCloud' ? seed : '', sourceId: custom ? 'custom' : selectedSource?.id,
-    sourceLabel: custom ? '自訂' : selectedSource?.label, workspace: workspaceId, lockAspectRatio: Boolean(selectedSource?.lockAspectRatio) });
-  const draftSignature = JSON.stringify({ sources: promptSources, modelKey, loraStrength, selectedSourceId, aspectRatio, resolution: activeResolution, count, thinkingMode, ...(is55 ? { ...seedreamSettings, referenceImages: undefined } : {}), ...(is26 ? openaiSettings : {}), quality, custom, customPrompt, seed, workspaceId });
+    sourceLabel: custom ? '自訂' : selectedSource?.label, workspace: directInput ? '完整版' : workspaceId, lockAspectRatio: !directInput && Boolean(selectedSource?.lockAspectRatio) });
+  const draftSignature = JSON.stringify({ sources: promptSources, modelKey, loraStrength, selectedSourceId, aspectRatio, resolution: activeResolution, count, thinkingMode, ...(is55 ? { ...seedreamSettings, referenceImages: undefined } : {}), ...(is26 ? openaiSettings : {}), quality, custom, customPrompt, directInput, seed, workspaceId });
   useEffect(() => { if (full && shared.ready) dllWorkspace.draft({ ...JSON.parse(draftSignature), faceReference, ...(is55 ? { referenceImages: seedreamSettings.referenceImages } : {}) }); }, [full, shared.ready, draftSignature, faceReference, is55, seedreamSettings.referenceImages]);
-  const isAspectRatioLocked = Boolean(selectedSource?.lockAspectRatio && selectedSource?.aspectRatio);
   const isAspectRatioSupported = isDllPicAspectRatioSupported(modelKey, aspectRatio);
   const invalidLockedSize = (is55 && isAspectRatioLocked && activeResolution === 'custom') || is26 && isAspectRatioLocked && (['auto', 'custom'].includes(activeResolution) || openaiSettings.outputFormat === 'gif');
   const activeApiKey = getDllPicApiKeyForModel(modelKey, apiKeys);
@@ -259,8 +281,8 @@ export default function DllPicProPanel({
       : `目前模型不支援固定 ${aspectRatio}，請改用 Google Gemini Nano Banana 2 Lite`;
 
   useEffect(() => {
-    if (selectedSource?.aspectRatio) setAspectRatio(selectedSource.aspectRatio);
-  }, [selectedSource?.aspectRatio, selectedSource?.id]);
+    if (sourceAspectRatio) setAspectRatio(sourceAspectRatio);
+  }, [sourceAspectRatio, selectedSource?.id]);
 
   const openApiKeyModal = () => {
     setApiKeyDrafts(apiKeys);
@@ -395,33 +417,81 @@ export default function DllPicProPanel({
         </div>}
   </>;
 
-  return (
+  const feedback = <>
+    {(shared.error || sharedTask?.message) && <p role="status" className="dll-pic-message">{shared.error || sharedTask.message}</p>}
+    {message && <div className="dll-pic-message" role="status">{message}</div>}
+  </>;
+  const generationNotice = (retiredOmni && 'Omni LoRA 已移除，請在進階設定切換模型。')
+    || modelCompatibilityNote || loraError || openaiError || seedreamError
+    || (invalidLockedSize && '來源已固定比例，請選擇 1K 或 2K 靜態圖片。')
+    || (!selectedPrompt.trim() && '請先輸入 Prompt。')
+    || (referenceBusy && '正在處理參考圖片…')
+    || (comfyPending && '請先查詢上次 Comfy 任務，再開始生成。')
+    || (!DLL_LOCAL_ACCEPTANCE && !activeModel.usesServerProxy && !activeApiKey && '請先在 API Keys 設定此模型的金鑰。');
+  const generationBar = generationRegion && createPortal(
     <>
-      {full && <div className="dll-generation-bar" aria-label="生成操作">
-        <div className="dll-generation-buttons">
-          <button className="primary-copy-btn dll-pic-generate-btn" type="button" onClick={handleGenerate} disabled={!canGenerate}><ImagePlus size={18} />{isGenerating ? '生成中...' : '生成圖像'}</button>
-          <button type="button" className="secondary" disabled={retiredOmni || !selectedPrompt.trim() || !shared.ready || !isAspectRatioSupported || Boolean(loraError) || Boolean(openaiError) || Boolean(seedreamError) || referenceBusy || invalidLockedSize} onClick={async () => { try { await dllWorkspace.enqueue(snapshot()); setMessage('已加入待生成清單'); } catch (error) { setMessage(error.message); } }}><ListPlus size={18} />加入待生成</button>
-
-        </div>
-        <p className="dll-generation-summary">{activeModel.label} · {is55 && activeResolution === 'custom' ? `${seedreamSettings.customWidth} × ${seedreamSettings.customHeight}` : is26 && openaiSettings.outputFormat === 'gif' ? `${gifSizeLabel(openaiSettings.gifSize)}（GIF）` : is26 && activeResolution === 'auto' ? '自動尺寸' : is26 && activeResolution === 'custom' ? `${openaiSettings.customWidth} × ${openaiSettings.customHeight}` : `${aspectRatio} · ${activeModel.resolutionLabels?.[activeResolution] || activeResolution.toUpperCase()}`} · {count} 張{activeModel.provider === 'openai' && ` · 畫質：${{ auto: '自動', low: '低', medium: '中', high: '高', xhigh: '超高', max: '最高' }[quality]}`}</p>
-        {faceReference && <p className="dll-face-summary"><img src={faceReference} alt="" />{hasFaceSupport ? '已套用臉部參考' : '此模型不會使用臉部參考'}</p>}
-        <p className="dll-generation-context">{custom ? '自訂 Prompt' : selectedSource?.label || '尚未帶入來源'}{activeModel.provider === 'comfyCloud' && ` · Seed：${seed === '' ? '隨機' : seed}`}{loraSelection.enabled && ` · ${loraLabel} ${loraSelection.adjustable ? loraStrength : loraSelection.strength}`}</p>
-        {(retiredOmni || modelCompatibilityNote || loraError || openaiError || invalidLockedSize || !selectedPrompt.trim() || comfyPending || (!DLL_LOCAL_ACCEPTANCE && !activeModel.usesServerProxy && !activeApiKey)) && <p className="dll-generation-notice" role="status">{(retiredOmni ? 'Omni LoRA 已移除，請在進階設定切換模型。' : '') || modelCompatibilityNote || loraError || openaiError || (invalidLockedSize ? '來源已固定比例，請選擇 1K 或 2K 靜態圖片。' : '') || (!selectedPrompt.trim() ? '請先帶入來源或編輯本次 Prompt。' : comfyPending ? '請先查詢上次 Comfy 任務，再開始生成。' : '請先在 API Keys 設定此模型的金鑰。')}</p>}
-        {activeModel.provider === 'comfyCloud' && !DLL_LOCAL_ACCEPTANCE && !loraError && <ComfyQuotaPanel compact modelKey={activeModel.comfyModel} {...loraSettings} {...(is55 ? { customWidth: seedreamSettings.customWidth, customHeight: seedreamSettings.customHeight, referenceCount: seedreamSettings.referenceImages.length } : {})} resolution={activeResolution} aspectRatio={aspectRatio} refreshToken={images} />}
-      </div>}
-    <section className={`dll-pic-panel ${full ? 'dll-full-settings' : ''} ${compact ? 'dll-pic-panel-compact' : ''}`} aria-label={title} aria-description={description}>
+      <div className="dll-generation-buttons">
+        <button className="primary-copy-btn dll-pic-generate-btn" type="button" onClick={handleGenerate} disabled={!canGenerate}><ImagePlus size={18} />{isGenerating ? '生成中...' : '生成圖像'}</button>
+        <button type="button" className="secondary" disabled={retiredOmni || !selectedPrompt.trim() || !shared.ready || !isAspectRatioSupported || Boolean(loraError) || Boolean(openaiError) || Boolean(seedreamError) || referenceBusy || invalidLockedSize} onClick={async () => { try { await dllWorkspace.enqueue(snapshot()); setMessage('已加入待生成清單'); } catch (error) { setMessage(error.message); } }}><ListPlus size={18} />加入待生成</button>
+      </div>
+      <p className="dll-generation-summary"><strong>所選資訊</strong> {activeModel.label} · {is55 && activeResolution === 'custom' ? `${seedreamSettings.customWidth} × ${seedreamSettings.customHeight}` : is26 && openaiSettings.outputFormat === 'gif' ? `${gifSizeLabel(openaiSettings.gifSize)}（GIF）` : is26 && activeResolution === 'auto' ? '自動尺寸' : is26 && activeResolution === 'custom' ? `${openaiSettings.customWidth} × ${openaiSettings.customHeight}` : `${aspectRatio} · ${activeModel.resolutionLabels?.[activeResolution] || activeResolution.toUpperCase()}`} · {count} 張{activeModel.provider === 'openai' && ` · 畫質：${{ auto: '自動', low: '低', medium: '中', high: '高', xhigh: '超高', max: '最高' }[quality]}`}</p>
+      {faceReference && <p className="dll-face-summary"><img src={faceReference} alt="" />{hasFaceSupport ? '已套用臉部參考' : '此模型不會使用臉部參考'}</p>}
+      <p className="dll-generation-context">{custom ? '自訂 Prompt' : selectedSource?.label || '尚未帶入來源'}{activeModel.provider === 'comfyCloud' && ` · Seed：${seed === '' ? '隨機' : seed}`}{loraSelection.enabled && ` · ${loraLabel} ${loraSelection.adjustable ? loraStrength : loraSelection.strength}`}</p>
+      {generationNotice && <p className="dll-generation-notice" role="status">{generationNotice}</p>}
+      {activeModel.provider === 'comfyCloud' && !DLL_LOCAL_ACCEPTANCE && !loraError && <ComfyQuotaPanel compact modelKey={activeModel.comfyModel} {...loraSettings} {...(is55 ? { customWidth: seedreamSettings.customWidth, customHeight: seedreamSettings.customHeight, referenceCount: seedreamSettings.referenceImages.length } : {})} resolution={activeResolution} aspectRatio={aspectRatio} refreshToken={images} />}
+      {feedback}
+    </>,
+    generationRegion,
+  );
+  const promptPanel = full && (
+    <section className="dll-prompt-panel" aria-labelledby="dll-full-prompt-label">
       <div className="dll-pic-header">
-        <div>
-          <div className="control-section-title">{title}</div>
-        </div>
-        <div className="dll-pic-header-actions">
-          {!full && <button type="button" className="secondary" onClick={() => openDllWorkspace({ sources: fullWorkspacePromptSources ?? promptSources, settings: { modelKey, loraStrength, selectedSourceId, aspectRatio, resolution: activeResolution, count, thinkingMode, ...openaiSettings, ...(is55 ? seedreamSettings : {}), seed, quality }, workspaceId, taskId: sharedTask?.id })}>開啟完整版</button>}
-          <button className="secondary dll-pic-api-settings-btn" type="button" onClick={openApiKeyModal}>
-            API Keys
+        <label id="dll-full-prompt-label" className="control-section-title" htmlFor="dll-full-prompt">自訂本次 Prompt</label>
+        <button type="button" className="dll-text-button" disabled={!selectedPrompt} onClick={clearPrompt}>清除</button>
+      </div>
+
+      <div className={`dll-prompt-editor ${promptExpanded ? 'expanded' : ''}`}>
+        <textarea id="dll-full-prompt" ref={promptInput} rows={promptExpanded ? 10 : 3}
+          value={selectedPrompt} placeholder="在此貼上或輸入要生成的 Prompt"
+          onChange={event => editPrompt(event.target.value)}
+          onPaste={event => {
+            const { value, selectionStart, selectionEnd } = event.currentTarget;
+            if (!directInput && selectionStart === 0 && selectionEnd === value.length && event.clipboardData.getData('text/plain')) {
+              // Keep the current value in place for the browser's native paste and undo.
+              setCustomPrompt(value);
+              setPromptMode('direct');
+            }
+          }} />
+        <div className="dll-prompt-tools">
+          <details className="dll-workspace-sources">
+            <summary>工作區來源{!directInput && selectedSource?.label ? ` · ${selectedSource.label}` : ''}</summary>
+            <div className="dll-source-controls">
+              <select aria-label="Prompt 來源" value={custom ? '' : selectedSource?.id || ''}
+                onChange={event => chooseWorkspaceSource(event.target.value)}>
+                <option value="" disabled>選擇工作區來源</option>
+                {promptSources.map(source => <option key={source.id} value={source.id} disabled={!source.value?.trim()}>{source.label}</option>)}
+              </select>
+              {onBringSources && <button type="button" className="dll-text-button" onClick={onBringSources}>帶入{sourceWorkspace || 'Prompt 工作台'}來源</button>}
+              {promptMode === 'edited' && selectedSource?.value && <button type="button" className="dll-text-button" onClick={() => setPromptMode('source')}>還原來源文字</button>}
+            </div>
+          </details>
+          <button type="button" className="dll-text-button" aria-expanded={promptExpanded} aria-controls="dll-full-prompt" onClick={() => setPromptExpanded(value => !value)}>
+            {promptExpanded ? '收合全文' : '展開全文'}
           </button>
         </div>
       </div>
+    </section>
+  );
 
+  const settingsPanel = (
+    <section className={`dll-pic-panel ${full ? 'dll-full-settings' : ''} ${compact ? 'dll-pic-panel-compact' : ''}`} aria-label={title} aria-description={description}>
+      <div className="dll-pic-header">
+        <div className="control-section-title">{title}</div>
+        <div className="dll-pic-header-actions">
+          {!full && <button type="button" className="secondary" onClick={() => openDllWorkspace({ sources: fullWorkspacePromptSources ?? promptSources, settings: { modelKey, loraStrength, selectedSourceId, aspectRatio, resolution: activeResolution, count, thinkingMode, ...openaiSettings, ...(is55 ? seedreamSettings : {}), seed, quality }, workspaceId, taskId: sharedTask?.id })}>開啟完整版</button>}
+          <button className="secondary dll-pic-api-settings-btn" type="button" onClick={openApiKeyModal}>API Keys</button>
+        </div>
+      </div>
       <div className="dll-pic-settings-grid">
         {!full && <label className="field dll-pic-field">
           <select
@@ -429,7 +499,7 @@ export default function DllPicProPanel({
             className={!selectedPrompt ? 'select-muted' : ''}
             value={selectedSource?.id || ''}
             disabled={!full && isGenerating}
-            onChange={(event) => { setSelectedSourceId(event.target.value); setCustom(false); }}
+            onChange={(event) => setSelectedSourceId(event.target.value)}
           >
             {promptSources.map((source) => (
               <option key={source.id} value={source.id} disabled={!source.value?.trim()}>
@@ -466,44 +536,6 @@ export default function DllPicProPanel({
           </select>
         </label>
 
-        {hasFaceSupport && <div className="dll-face-field">
-          <strong>臉部參考圖（選用）</strong>
-          <div className="dll-row">
-            {faceReference && <img src={faceReference} alt="已選臉部參考圖" />}
-            <label className="secondary dll-file-button">{faceReference ? '更換' : '上傳圖片'}
-              <input type="file" aria-label="上傳臉部參考圖" accept="image/jpeg,image/png,image/webp" onChange={async event => {
-                const file = event.target.files?.[0];
-                event.target.value = '';
-                if (!file) return;
-                setFaceError('');
-                if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
-                  setFaceError('請選擇 JPEG、PNG 或 WebP 圖片');
-                  return;
-                }
-                const url = URL.createObjectURL(file);
-                try { setFaceReference((await prepareVideoPng(url)).src); }
-                catch (error) { setFaceError(error.message); }
-                finally { URL.revokeObjectURL(url); }
-              }} />
-            </label>
-            <button type="button" className="secondary" onClick={onPickFace}>從成果選取</button>
-            {faceReference && <button className="dll-text-button" type="button" onClick={() => setFaceReference('')}>移除</button>}
-          </div>
-          {faceError && <p role="alert">{faceError}</p>}
-        </div>}
-      {full && <section className="dll-prompt-section" aria-label="Prompt 設定">
-        <div className="dll-source-heading"><span>Prompt 來源</span>{onBringSources && <button className="dll-text-button" type="button" onClick={onBringSources}>帶入{sourceWorkspace || 'Prompt 工作台'}來源</button>}</div>
-        <div className="dll-source-choices">{promptSources.map(source => <button type="button" key={source.id} className={selectedSource?.id === source.id && !custom ? 'tab-primary-active' : 'secondary'} disabled={!source.value?.trim()} onClick={() => { setSelectedSourceId(source.id); setCustom(false); }}>{source.label}</button>)}</div>
-        <div className={`dll-prompt-editor ${promptExpanded ? 'expanded' : ''}`}>
-          <label htmlFor="dll-full-prompt">{custom ? '自訂本次 Prompt' : '目前使用的 Prompt'}</label>
-          <textarea id="dll-full-prompt" rows={promptExpanded ? 10 : 3} value={selectedPrompt} readOnly={!custom} onChange={event => setCustomPrompt(event.target.value)} placeholder="帶入工作區來源，或編輯本次 Prompt" />
-          <div className="dll-prompt-actions">
-            <button type="button" className="dll-text-button" aria-expanded={promptExpanded} aria-controls="dll-full-prompt" onClick={() => setPromptExpanded(value => !value)}>{promptExpanded ? '收合全文' : '展開全文'}</button>
-            {!custom && <button type="button" className="dll-text-button" onClick={() => { setCustomPrompt(selectedPrompt); setCustom(true); setPromptExpanded(true); }}>編輯本次 Prompt</button>}
-            {custom && <button type="button" className="dll-text-button" onClick={() => setCustom(false)}>還原來源文字</button>}
-          </div>
-        </div>
-      </section>}
         {!full && loraControls}
         {activeModel.comfyModel === 'minimaxH3Image' && h3Sizes[activeResolution]?.[aspectRatio] && <p className="dll-pic-model-note">輸出尺寸：{h3Sizes[activeResolution][aspectRatio].join(' × ')} px</p>}
 
@@ -568,21 +600,46 @@ export default function DllPicProPanel({
         </label>
       </div>
 
-      {is55 && <Seedream55Controls settings={seedreamSettings} onChange={setSeedreamSettings} resolution={activeResolution} aspectRatio={aspectRatio} count={count} disabled={referenceBusy || (!full && isGenerating)} onBusy={setReferenceBusy} />}
+      {hasFaceSupport && <div className="dll-face-field">
+        <strong>臉部參考圖（選用）</strong>
+        <div className="dll-row">
+          {faceReference && <img src={faceReference} alt="已選臉部參考圖" />}
+          <label className="secondary dll-file-button">{faceReference ? '更換' : '上傳圖片'}
+            <input type="file" aria-label="上傳臉部參考圖" accept="image/jpeg,image/png,image/webp" onChange={async event => {
+              const file = event.target.files?.[0];
+              event.target.value = '';
+              if (!file) return;
+              setFaceError('');
+              if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
+                setFaceError('請選擇 JPEG、PNG 或 WebP 圖片');
+                return;
+              }
+              const url = URL.createObjectURL(file);
+              try { setFaceReference((await prepareVideoPng(url)).src); }
+              catch (error) { setFaceError(error.message); }
+              finally { URL.revokeObjectURL(url); }
+            }} />
+          </label>
+          <button type="button" className="secondary" onClick={onPickFace}>從成果選取</button>
+          {faceReference && <button className="dll-text-button" type="button" onClick={() => setFaceReference('')}>移除</button>}
+        </div>
+        {faceError && <p role="alert">{faceError}</p>}
+      </div>}
+      {is55 && <Seedream55Controls collapsible={full} settings={seedreamSettings} onChange={setSeedreamSettings} resolution={activeResolution} aspectRatio={aspectRatio} count={count} disabled={referenceBusy || (!full && isGenerating)} onBusy={setReferenceBusy} />}
       {is55 && seedreamError && <p role="status" className="dll-pic-message">{seedreamError}</p>}
       {is26 && <OpenAI26Controls resolution={activeResolution} settings={{ ...openaiSettings, quality }} setSettings={setOpenaiSettings} disabled={!full && isGenerating} />}
       {is26 && (openaiError || invalidLockedSize) && <p role="status" className="dll-pic-message">{openaiError || '來源已固定比例，請選擇 1K 或 2K 靜態圖片。'}</p>}
+
+      {full && loraSelection.supported && <details className="dll-advanced-settings">
+        <summary>進階設定 · {loraVariants && !loraSelection.enabled ? 'LoRA' : loraLabel}{loraSelection.enabled ? ` 已套用（${loraSelection.adjustable ? loraStrength : loraSelection.strength}）` : ' 未套用'}</summary>
+        <div>{loraControls}</div>
+      </details>}
 
       {(full || is55) && activeModel.provider === 'comfyCloud' && <div className="dll-seed-settings">
         <label className="field"><span>Seed</span><input aria-label="Seed" type="number" min="0" step="1" value={seed} onChange={event => setSeed(event.target.value)} placeholder="隨機（留空）" /></label>
         <button type="button" className="secondary" disabled={seed === ''} onClick={() => setSeed('')}>改用隨機</button>
         <small>留空為隨機；2 張時第二張使用 Seed + 1。</small>
       </div>}
-
-      {full && loraSelection.supported && <details className="dll-advanced-settings">
-        <summary>進階設定 · {loraVariants && !loraSelection.enabled ? 'LoRA' : loraLabel}{loraSelection.enabled ? ` 已套用（${loraSelection.adjustable ? loraStrength : loraSelection.strength}）` : ' 未套用'}</summary>
-        <div>{loraControls}</div>
-      </details>}
 
       {activeModel.provider === 'openai' && <div className="dll-pic-model-note">使用 OpenAI API 額度。<a href="https://platform.openai.com/settings/organization/billing/credit-grants" target="_blank" rel="noreferrer">查看額度</a></div>}
       {activeModel.provider === 'comfyCloud' ? <div className="dll-pic-model-note">{full ? `依序取得每張圖片後才送下一張。成果保存於此瀏覽器，請下載重要圖片。${activeModel.comfyModel === 'krea3' ? ' Krea 3 可能改寫 Prompt，同一 Seed 不保證重現相同圖像。' : ''}` : getComfyGenerationNote(activeModel, loraStrength)}</div> : null}
@@ -610,8 +667,7 @@ export default function DllPicProPanel({
           {isGenerating ? '生成中...' : '生成圖像'}
         </button>
       </div>}
-      {(shared.error || sharedTask?.message) && <p role="status" className="dll-pic-message">{shared.error || sharedTask.message}</p>}
-      {message ? <div className="dll-pic-message" role="status" aria-live="polite">{message}</div> : null}
+      {!full && feedback}
 
       {isApiKeyModalOpen ? (
         <div className="modal-backdrop dll-pic-api-modal-backdrop" onClick={closeApiKeyModal}>
@@ -768,6 +824,6 @@ export default function DllPicProPanel({
         </div>
       ) : null}
     </section>
-    </>
   );
+  return <>{promptPanel}{settingsPanel}{generationBar}</>;
 }

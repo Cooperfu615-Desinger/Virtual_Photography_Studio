@@ -1,6 +1,6 @@
 import { gifSizeLabel } from '../lib/openaiImage26.js';
 import { useCallback, useEffect, useState, useSyncExternalStore } from 'react';
-import { Download, Film, Images, ArrowUpRight, UserRound, Trash2, RotateCcw, Play, Pause } from 'lucide-react';
+import { Download, Film, History, Images, ArrowUpRight, UserRound, Trash2, RotateCcw, Play, Pause, X } from 'lucide-react';
 import DllPicProPanel from './DllPicProPanel.jsx';
 import DllHistoryPreview from './DllHistoryPreview.jsx';
 import DllDialog from './DllDialog.jsx';
@@ -21,11 +21,13 @@ export default function DllPicWorkspace({ sources, incoming }) {
   const [imageIndex, setImageIndex] = useState(0);
   const [pickerPage, setPickerPage] = useState(0);
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const closeSidebar = useCallback(() => setSidebarOpen(false), []);
   const [picking, setPicking] = useState(false);
   const closePicker = useCallback(() => setPicking(false), []);
   const [page, setPage] = useState(0);
   const [taskLimit, setTaskLimit] = useState(20);
   const [mobile, setMobile] = useState('settings');
+  const [generationRegion, setGenerationRegion] = useState(null);
   const [checked, setChecked] = useState([]);
   const [viewer, setViewer] = useState(null);
   const [upscale, setUpscale] = useState(null);
@@ -54,14 +56,14 @@ export default function DllPicWorkspace({ sources, incoming }) {
   const reuse = (task, seed) => run(async () => {
     const { snapshot } = await dllWorkspace.readTask(task);
     const source = { id: snapshot.sourceId, label: snapshot.sourceLabel, value: snapshot.prompt, aspectRatio: snapshot.lockAspectRatio ? snapshot.aspectRatio : undefined, lockAspectRatio: snapshot.lockAspectRatio };
-    applyDraft({ ...snapshot, sources: seed === undefined ? [source] : draft.sources, selectedSourceId: snapshot.sourceId, custom: true, customPrompt: snapshot.prompt, workspaceId: snapshot.workspace, ...(seed === undefined ? {} : { seed, count: 1 }) });
+    applyDraft({ ...snapshot, sources: seed === undefined ? [source] : draft.sources, selectedSourceId: snapshot.sourceId, custom: true, customPrompt: snapshot.prompt, directInput: snapshot.workspace === '完整版' && snapshot.sourceId === 'custom' && !snapshot.lockAspectRatio, workspaceId: snapshot.workspace, ...(seed === undefined ? {} : { seed, count: 1 }) });
   });
   const selectedImages = allImages.filter(image => checked.includes(image.key));
-  const draft = state.draft || { sources, workspaceId: 'Prompt 工作台' };
+  const draft = state.draft || { sources, workspaceId: 'Prompt 工作台', custom: true, directInput: true };
   const applyDraft = next => { dllWorkspace.draft(next); setRevision(value => value + 1); setMobile('settings'); };
   const bringSources = () => {
     if (draft.custom && draft.customPrompt && !window.confirm('帶入新來源將取代目前自訂 Prompt，確定帶入？')) return;
-    applyDraft({ ...draft, ...(incoming?.settings || {}), sources: incoming?.sources || sources, workspaceId: incoming?.workspaceId || 'Prompt 工作台', custom: false, customPrompt: '' });
+    applyDraft({ ...draft, ...(incoming?.settings || {}), sources: incoming?.sources || sources, workspaceId: incoming?.workspaceId || 'Prompt 工作台', custom: false, customPrompt: '', directInput: false });
   };
   const run = async work => { setError(''); try { await work(); } catch (e) { setError(e.message); } };
   const faceChoices = allImages.filter(image => !['image/gif', 'image/svg+xml'].includes(image.mimeType));
@@ -85,21 +87,29 @@ export default function DllPicWorkspace({ sources, incoming }) {
     return () => { active = false; };
   }, [previewTask, displayedIndex]);
   const showHistory = task => { setHistoryId(task.id); setImageIndex(0); setSidebarOpen(false); setMobile('results'); };
+  const historyButton = <button type="button" className="secondary dll-history-toggle" aria-haspopup="dialog" aria-expanded={sidebarOpen} onClick={() => setSidebarOpen(true)}>
+    <History size={16} aria-hidden="true" />任務與歷史{activeTasks.length > 0 && <span aria-label={`${activeTasks.length} 筆進行中`}>{activeTasks.length}</span>}
+  </button>;
   if (!state.ready) return <p role="status">{state.error || '正在載入此瀏覽器的圖片工作區…'}</p>;
   return <main className="dll-workspace">
     {DLL_LOCAL_ACCEPTANCE && <p className="dll-workspace-error" role="status">本機模擬驗收 · 不呼叫生成服務、不扣額；範例圖片與放大效果均為測試資料，使用獨立儲存空間。</p>}
 
-    <div className="dll-mobile-tabs"><button className={mobile === 'settings' ? 'tab-primary-active' : 'secondary'} onClick={() => setMobile('settings')}>設定</button><button className={mobile === 'results' ? 'tab-primary-active' : 'secondary'} onClick={() => setMobile('results')}>成果（{allImages.length}）</button></div>
+    <div className="dll-mobile-tabs"><button aria-pressed={mobile === 'settings'} className={mobile === 'settings' ? 'tab-primary-active' : 'secondary'} onClick={() => setMobile('settings')}>設定</button><button aria-pressed={mobile === 'results'} className={mobile === 'results' ? 'tab-primary-active' : 'secondary'} onClick={() => setMobile('results')}>成果（{allImages.length}）</button>{historyButton}</div>
     {(error || state.error) && <p role="alert" className="dll-workspace-error">{error || state.error}</p>}
-    <button type="button" className="secondary dll-sidebar-toggle" aria-expanded={sidebarOpen} onClick={() => setSidebarOpen(!sidebarOpen)}>任務與歷史（{activeTasks.length} 筆進行中）</button>
-    <div className={`dll-workspace-grid ${sidebarOpen ? 'sidebar-open' : ''} mobile-${mobile}`}>
-      <aside className="dll-workspace-form"><DllPicProPanel key={`${state.owner}:${revision}`} full onPickFace={() => { setPickerPage(0); setPicking(true); }} title="生成設定" onBringSources={bringSources} sourceWorkspace={incoming?.workspaceId} workspaceId={draft.workspaceId || '完整版'} promptSources={draft.sources || sources} initialSettings={draft} /></aside>
+    <div className={`dll-workspace-grid mobile-${mobile}`}>
+      <aside className="dll-workspace-form">
+        <DllPicProPanel key={`${state.owner}:${revision}`} full generationRegion={generationRegion}
+          onPickFace={() => { setPickerPage(0); setPicking(true); }} title="生成設定"
+          onBringSources={bringSources} sourceWorkspace={incoming?.workspaceId} workspaceId={draft.workspaceId || '完整版'}
+          promptSources={draft.sources || sources} initialSettings={draft} />
+      </aside>
       <div className="dll-workspace-main">
+        <section className="dll-generation-bar" aria-label="生成操作" ref={setGenerationRegion} />
         <section className="dll-results" aria-label="圖片成果">
           <div className="dll-results-toolbar"><strong>{historical ? '歷史成果' : '本次成果'}</strong>
             {historical && <button className="dll-text-button" onClick={() => { setHistoryId(null); setImageIndex(0); }}>回到本次成果</button>}
             {displayed?.images.length > 1 && <div className="dll-row"><button className="secondary" disabled={!displayedIndex} onClick={() => setImageIndex(displayedIndex - 1)}>上一張</button><span>{displayedIndex + 1} / {displayed.images.length}</span><button className="secondary" disabled={displayedIndex + 1 >= displayed.images.length} onClick={() => setImageIndex(displayedIndex + 1)}>下一張</button></div>}
-            <button className="secondary" disabled={selectedImages.length !== 2} onClick={() => view(selectedImages)}>比較已選（{selectedImages.length}/2）</button></div>
+            <div className="dll-row"><button className="secondary" disabled={selectedImages.length !== 2} onClick={() => view(selectedImages)}>比較已選（{selectedImages.length}/2）</button>{historyButton}</div></div>
           {!visible.some(t => t.images?.length) && <div className="dll-empty"><Images size={40} /><h2>{displayed ? DLL_TASK_LABELS[displayed.status] || '等待結果' : '從一張圖片開始'}</h2><p>{displayed && taskNeedsAttention(displayed) ? '請在任務與歷史查看目前進度或核對任務。' : '生成後可在這裡查看圖片。'}</p></div>}
           {visible.map(task => <section key={task.id} className="dll-result-group">
             <div className="dll-result-heading"><div><strong>{task.snapshot.kind === 'upscale' ? '提升解析度' : task.snapshot.sourceLabel || '生成圖片'}</strong><small>{new Date(task.createdAt).toLocaleString('zh-TW')} · {DLL_TASK_LABELS[task.status]}</small></div>
@@ -117,7 +127,12 @@ export default function DllPicWorkspace({ sources, incoming }) {
           </section>)}
         </section>
       </div>
-        <section className="dll-tasks" aria-label="任務清單"><button type="button" className="dll-sidebar-close secondary" onClick={() => setSidebarOpen(false)}>收合任務與歷史</button><div className="dll-results-toolbar"><strong>任務與歷史 <small>待執行 {tasks.filter(t => t.status === 'waiting').length} 筆</small></strong>
+    </div>
+    {sidebarOpen && <DllDialog label="任務與歷史" side onClose={closeSidebar}>
+        <section className="dll-tasks" aria-label="任務清單">
+          <div className="dll-drawer-heading"><h2>任務與歷史</h2><button type="button" className="secondary dll-drawer-close" aria-label="收合任務與歷史" onClick={closeSidebar}><X size={18} /></button></div>
+          {(error || state.error) && <p role="alert" className="dll-workspace-error">{error || state.error}</p>}
+          <div className="dll-results-toolbar"><strong>待執行 {tasks.filter(t => t.status === 'waiting').length} 筆</strong>
           <div className="dll-row"><button className="secondary" disabled={!tasks.some(t => t.status === 'waiting') || state.busy} onClick={() => run(dllWorkspace.start)}><Play size={14} />開始清單</button><button className="secondary" disabled={!state.busy || state.paused} onClick={dllWorkspace.pause}><Pause size={14} />暫停清單</button></div></div>
           <p className="dll-help">依序執行；暫停只停止下一筆。重新開啟後，待生成清單需手動開始。</p>
           {pending && <button className="secondary" disabled={state.busy} onClick={() => run(() => dllWorkspace.recoverLegacy(pending))}>查詢上次 Comfy 任務</button>}
@@ -139,7 +154,7 @@ export default function DllPicWorkspace({ sources, incoming }) {
           })}
           {lastPage > 0 && <nav className="dll-row" aria-label="歷史成果分頁"><button className="secondary" disabled={!currentPage} onClick={() => setPage(currentPage - 1)}>上一頁</button><span>{currentPage + 1} / {lastPage + 1}</span><button className="secondary" disabled={currentPage === lastPage} onClick={() => setPage(currentPage + 1)}>下一頁</button></nav>}
         </section>
-    </div>
+    </DllDialog>}
     {picking && <DllDialog onClose={closePicker} label="從成果選取"><h2>從成果選取</h2>
       {error && <p role="alert">{error}</p>}
       <div className="dll-face-choices">{faceChoices.slice(pickerPage * 10, pickerPage * 10 + 10).map(image =>
