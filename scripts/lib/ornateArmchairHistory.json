@@ -1,0 +1,121 @@
+{
+  "base": "97e785cd666cd080f22336407b0569298bc1c4ae",
+  "files": [
+    {
+      "path": "webapp/src/lib/engine/indoorSeating.js",
+      "beforeHash": "1fbcf6c993d8c551cfb7f1108e20b95e24f003e6f03860a050e8d5d5a7594581",
+      "afterHash": "739791cec906a337d0524d68c7885f8e6518461482a3612714433209fa9034b5",
+      "edits": [
+        {
+          "line": 34,
+          "before": [],
+          "after": [
+            "const armchair = {\n",
+            "  id: 'ornate-velvet-armchair',\n",
+            "  label: '單人雕花絨布扶手椅',\n",
+            "  phrase: 'in an ornate carved velvet armchair',\n",
+            "};\n",
+            "const armchairLocations = new Set([\n",
+            "  'locations:生活感室內-indoor-lifestyle:室內-英倫復古窗邊房間:5',\n",
+            "  'locations:生活感室內-indoor-lifestyle:室內-精品飯店房間:0',\n",
+            "  'locations:生活感室內-indoor-lifestyle:室內-現代高樓公寓客廳:1',\n",
+            "]);\n",
+            "const armchairSupportEdits = {\n",
+            "  'specified-sitting-side-fold-back-support': [\n",
+            "    ['and the folded legs and sides of her feet resting on the ground', 'and her folded legs resting on the chair cushion'],\n",
+            "    ['both palms planted just behind either side of her hips', 'both palms braced on the chair cushion just behind either side of her hips'],\n",
+            "  ],\n",
+            "  'specified-sitting-raised-right-knee': [\n",
+            "    ['her right foot flat on the ground in front of her', 'her right foot flat on the chair cushion'],\n",
+            "    ['the outside of her left leg rests on the ground', 'the outside of her left leg rests on the chair cushion'],\n",
+            "    ['her left palm planted behind her left hip', 'her left palm braced on the chair cushion behind her left hip'],\n",
+            "  ],\n",
+            "  'specified-sitting-hug-knees': [\n",
+            "    ['both feet flat on the ground', 'both feet resting on the chair cushion'],\n",
+            "  ],\n",
+            "};\n",
+            "\n"
+          ]
+        },
+        {
+          "line": 60,
+          "before": [
+            "export const isIndoorSeatId = id => typeof id === 'string' && Object.hasOwn(seats, id);\n"
+          ],
+          "after": [
+            "export const isIndoorSeatId = id => typeof id === 'string' && (Object.hasOwn(seats, id) || id === armchair.id);\n"
+          ]
+        },
+        {
+          "line": 74,
+          "before": [],
+          "after": [
+            "  // A manually placed armchair is offered separately from the scene's existing furniture.\n",
+            "  const extraSeat = action?.baseId === 'sitting' && armchairLocations.has(location.id) ? armchair : null;\n",
+            "  const selectedArmchair = extraSeat && locks.indoorSeatId === extraSeat.id ? extraSeat : null;\n"
+          ]
+        },
+        {
+          "line": 84,
+          "before": [
+            "      phrase: !scene || bedOnly ? '' : tatami ? 'on the tatami floor' : 'on the floor' };\n"
+          ],
+          "after": [
+            "      ...(extraSeat ? { extraSeat, selectedId: selectedArmchair?.id || '' } : {}),\n",
+            "      phrase: selectedArmchair?.phrase || (!scene || bedOnly ? '' : tatami ? 'on the tatami floor' : 'on the floor') };\n"
+          ]
+        },
+        {
+          "line": 93,
+          "before": [
+            "  const selected = options.find(option => option.id === locks.indoorSeatId);\n",
+            "  return { mode: 'choice', action, options, selectedId: selected?.id || '', phrase: selected?.phrase || '' };\n"
+          ],
+          "after": [
+            "  const selected = selectedArmchair || options.find(option => option.id === locks.indoorSeatId);\n",
+            "  return { mode: 'choice', action, options, ...(extraSeat ? { extraSeat } : {}),\n",
+            "    selectedId: selected?.id || '', phrase: selected?.phrase || '' };\n"
+          ]
+        },
+        {
+          "line": 100,
+          "before": [],
+          "after": [
+            "  if (model.mode === 'ground' && model.selectedId === armchair.id) {\n",
+            "    const seated = text.replace(/^She sits (?:with her hips (?:directly )?|low )on the ground/, 'She sits ' + armchair.phrase);\n",
+            "    return (armchairSupportEdits[model.action.id] || []).reduce(\n",
+            "      (pose, [ground, seat]) => pose.replace(ground, seat), seated,\n",
+            "    );\n",
+            "  }\n"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "webapp/src/components/Page1Workspace.jsx",
+      "beforeHash": "ab96b799615ea5d090f962345575c50f3152d391a373acc1c9eb3c5e88ad403a",
+      "afterHash": "eccbcf1c5922a52f6232777121544c084a156a1fd61508486ef6808a99bc3cb9",
+      "edits": [
+        {
+          "line": 35,
+          "before": [],
+          "after": [
+            "import IndoorSeatField from './IndoorSeatField';\n"
+          ]
+        },
+        {
+          "line": 1364,
+          "before": [],
+          "after": [
+            "        if (control.key === 'propId' && activeSection === 'pose' && indoorSeat?.extraSeat) {\n",
+            "          return <div key={control.key}>\n",
+            "            {field}\n",
+            "            <IndoorSeatField model={indoorSeat} label=\"坐具\" onChange={id => updateLocks({ indoorSeatId: id })} />\n",
+            "          </div>;\n",
+            "        }\n"
+          ]
+        }
+      ]
+    }
+  ]
+}

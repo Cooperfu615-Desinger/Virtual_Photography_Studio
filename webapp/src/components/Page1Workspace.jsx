@@ -33,6 +33,7 @@ import { PROMPT_APPENDICES } from '../lib/promptAppendices.js';
 import ZImageVisibleTextControls from './ZImageVisibleTextControls';
 import { isOutdoorWall, isVintageTileWall, resolveWallColor } from '../lib/engine/outdoorWalls.js';
 import SceneEnvironmentControls from './SceneEnvironmentControls';
+import IndoorSeatField from './IndoorSeatField';
 import PhotographyControls from './PhotographyControls';
 import { SUBJECT_FRAMING_CONTROLS } from '../lib/engine/subjectFraming.js';
 import SceneLocationField from './SceneLocationField';
@@ -1361,6 +1362,12 @@ export default function Page1Workspace({ workspace, actions, importDialog }) {
           />
         );
 
+        if (control.key === 'propId' && activeSection === 'pose' && indoorSeat?.extraSeat) {
+          return <div key={control.key}>
+            {field}
+            <IndoorSeatField model={indoorSeat} label="坐具" onChange={id => updateLocks({ indoorSeatId: id })} />
+          </div>;
+        }
         const skirtGestureField = !selectedPoseActionLocksOrbit && isSkirtLiftGesture(locks.gestureId) && underlayerField(locks, lockControls, 'gestureId');
         const gestureGarment = control.key === 'gestureId' ? adjustedTop || waistbandLift : null;
         const inner = !disabled && !(control.key === 'bottomRiseId' && skirtGestureField)

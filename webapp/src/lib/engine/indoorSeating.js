@@ -32,8 +32,33 @@ const grounded = new Set(['specified-sitting-side-fold-back-support', 'specified
   'specified-sitting-hug-knees', 'specified-low-seated-aloof-cats-street-mood',
   'specified-sitting-low-aloof-cats-adjustable-angle']);
 
+const armchair = {
+  id: 'ornate-velvet-armchair',
+  label: '單人雕花絨布扶手椅',
+  phrase: 'in an ornate carved velvet armchair',
+};
+const armchairLocations = new Set([
+  'locations:生活感室內-indoor-lifestyle:室內-英倫復古窗邊房間:5',
+  'locations:生活感室內-indoor-lifestyle:室內-精品飯店房間:0',
+  'locations:生活感室內-indoor-lifestyle:室內-現代高樓公寓客廳:1',
+]);
+const armchairSupportEdits = {
+  'specified-sitting-side-fold-back-support': [
+    ['and the folded legs and sides of her feet resting on the ground', 'and her folded legs resting on the chair cushion'],
+    ['both palms planted just behind either side of her hips', 'both palms braced on the chair cushion just behind either side of her hips'],
+  ],
+  'specified-sitting-raised-right-knee': [
+    ['her right foot flat on the ground in front of her', 'her right foot flat on the chair cushion'],
+    ['the outside of her left leg rests on the ground', 'the outside of her left leg rests on the chair cushion'],
+    ['her left palm planted behind her left hip', 'her left palm braced on the chair cushion behind her left hip'],
+  ],
+  'specified-sitting-hug-knees': [
+    ['both feet flat on the ground', 'both feet resting on the chair cushion'],
+  ],
+};
+
 const active = value => Boolean(value && value !== 'none');
-export const isIndoorSeatId = id => typeof id === 'string' && Object.hasOwn(seats, id);
+export const isIndoorSeatId = id => typeof id === 'string' && (Object.hasOwn(seats, id) || id === armchair.id);
 
 /** Only explicit location/action locks own a seating decision. Random results are never input here. */
 export function indoorSeatingModel(locks, location, cameraControls = []) {
@@ -47,6 +72,9 @@ export function indoorSeatingModel(locks, location, cameraControls = []) {
   if (!scene && !(location.zh?.startsWith('室內') || (!location.zh?.startsWith('戶外') && location.meta?.tags?.includes('indoor')))) return null;
   const action = getSpecifiedAction(locks, { cameraControls });
   const tatami = location.lyingSurface?.type === 'tatami';
+  // A manually placed armchair is offered separately from the scene's existing furniture.
+  const extraSeat = action?.baseId === 'sitting' && armchairLocations.has(location.id) ? armchair : null;
+  const selectedArmchair = extraSeat && locks.indoorSeatId === extraSeat.id ? extraSeat : null;
   if (grounded.has(action?.id)) {
     if (outdoor) return { mode: 'ground', action, bedOnly: false,
       groundLabel: outdoor.ground === 'deck-top' ? '平台' : seats[outdoor.ground][0],
@@ -54,7 +82,8 @@ export function indoorSeatingModel(locks, location, cameraControls = []) {
     // A close bed surface has no floor in this scene. Keep the original pose and explain the conflict.
     const bedOnly = scene?.every(id => id === 'bed-edge' || id === 'bed-top');
     return { mode: 'ground', action, bedOnly, groundLabel: tatami ? '榻榻米' : '地面',
-      phrase: !scene || bedOnly ? '' : tatami ? 'on the tatami floor' : 'on the floor' };
+      ...(extraSeat ? { extraSeat, selectedId: selectedArmchair?.id || '' } : {}),
+      phrase: selectedArmchair?.phrase || (!scene || bedOnly ? '' : tatami ? 'on the tatami floor' : 'on the floor') };
   }
   const compatible = actionSeats[action?.id];
   if (!compatible) return { mode: 'pending' };
@@ -62,12 +91,19 @@ export function indoorSeatingModel(locks, location, cameraControls = []) {
     const [label, phrase] = seats[id];
     return id === 'floor' && tatami ? {id, label:'榻榻米', phrase:'on the tatami floor'} : {id, label, phrase};
   });
-  const selected = options.find(option => option.id === locks.indoorSeatId);
-  return { mode: 'choice', action, options, selectedId: selected?.id || '', phrase: selected?.phrase || '' };
+  const selected = selectedArmchair || options.find(option => option.id === locks.indoorSeatId);
+  return { mode: 'choice', action, options, ...(extraSeat ? { extraSeat } : {}),
+    selectedId: selected?.id || '', phrase: selected?.phrase || '' };
 }
 
 export function applyIndoorSeat(text, model) {
   if (!model?.phrase) return text;
+  if (model.mode === 'ground' && model.selectedId === armchair.id) {
+    const seated = text.replace(/^She sits (?:with her hips (?:directly )?|low )on the ground/, 'She sits ' + armchair.phrase);
+    return (armchairSupportEdits[model.action.id] || []).reduce(
+      (pose, [ground, seat]) => pose.replace(ground, seat), seated,
+    );
+  }
   if (model.mode === 'ground') return text.replaceAll('on the ground', model.phrase);
   if (model.action.id === 'specified-sitting-forward-lean')
     return text.replace(/^She sits leaning/, 'She sits ' + model.phrase + ', leaning');
