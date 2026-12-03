@@ -13,6 +13,7 @@ import { openVideoWorkspace, prepareVideoPng } from '../lib/comfyVideoClient.js'
 import {
   DLL_PIC_ASPECT_RATIOS,
   KREA3_EXTRA_ASPECT_RATIOS,
+  DLL_MOSS_MODEL_KEYS,
   DLL_ASIAN_MIX_MODEL_KEYS,
   DLL_QWEN_MODEL_KEYS,
   DLL_PIC_STORAGE_KEYS,
@@ -373,17 +374,19 @@ export default function DllPicProPanel({
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [apiKeys, isApiKeyModalOpen]);
 
-  const loraVariants = Object.values(DLL_QWEN_MODEL_KEYS).includes(modelKey)
-    ? [[DLL_QWEN_MODEL_KEYS.lora, 'v1.3b LoRA']]
-    : Object.values(DLL_ASIAN_MIX_MODEL_KEYS).includes(modelKey)
-      ? [[DLL_ASIAN_MIX_MODEL_KEYS.lora, 'Asian Mix LoKr'], [DLL_ASIAN_MIX_MODEL_KEYS.radiance, 'Radiance LoRA']]
-      : null;
+  const loraVariants = Object.values(DLL_MOSS_MODEL_KEYS).includes(modelKey)
+    ? [[DLL_MOSS_MODEL_KEYS.lora, 'MOSS LoRA', '2000 steps · 強度 0.7'], [DLL_MOSS_MODEL_KEYS.focused, 'MOSS LoRA 新版（1750）', '1750 steps · 強度 0.8']]
+    : Object.values(DLL_QWEN_MODEL_KEYS).includes(modelKey)
+      ? [[DLL_QWEN_MODEL_KEYS.lora, 'v1.3b LoRA']]
+      : Object.values(DLL_ASIAN_MIX_MODEL_KEYS).includes(modelKey)
+        ? [[DLL_ASIAN_MIX_MODEL_KEYS.lora, 'Asian Mix LoKr'], [DLL_ASIAN_MIX_MODEL_KEYS.radiance, 'Radiance LoRA']]
+        : null;
   const loraControls = <>
         {retiredOmni && <div role="status">Omni LoRA 已移除；請切換為原生 Qwen 或選擇 v1.3b LoRA。
           <button type="button" className="secondary" onClick={() => { setModelKey(DLL_QWEN_MODEL_KEYS.base); setLoraStrength(loadStoredLoraStrength(DLL_QWEN_MODEL_KEYS.base)); saveStoredGenerationSettings(DLL_QWEN_MODEL_KEYS.base, activeResolution); }}>切換為原生 Qwen</button>
         </div>}
         {loraVariants ?
-          loraVariants.map(([variant, label]) =>
+          loraVariants.map(([variant, label, detail]) =>
             <label className="dll-pic-lora-control" key={variant}>
               <input type="checkbox" aria-label={`套用 ${label}`} checked={modelKey === variant} disabled={!full && isGenerating}
                 onChange={event => {
@@ -393,7 +396,7 @@ export default function DllPicProPanel({
                   setLoraStrength(loadStoredLoraStrength(nextModelKey));
                   saveStoredGenerationSettings(nextModelKey, activeResolution);
                 }} />
-              <span>套用 {label}</span>
+              <span>套用 {label}{detail && <small>{detail}</small>}</span>
             </label>) : loraSelection.supported && <label className="dll-pic-lora-control">
           <input type="checkbox" aria-label={`套用 ${loraLabel}`} checked={loraSelection.enabled} disabled={!full && isGenerating}
             onChange={event => {

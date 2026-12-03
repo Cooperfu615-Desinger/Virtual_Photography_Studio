@@ -41,6 +41,9 @@ export function getComfyGenerationNote(model, loraStrength = model.comfyModel ==
   if (model.comfyModel === 'zImageTurboRadiance') {
     return `${start}已套用 Radiance LoRA（強度 ${loraStrength}），直接使用目前 Prompt。${end}`;
   }
+  if (model.comfyModel === 'mossImageSftInt8Lora1750') {
+    return `${start}1K，依比例決定尺寸。已套用 MOSS LoRA 新版（1750），強度 0.8；自動加入 moss_xvstyle。${end}`;
+  }
   if (['mossImageSftInt8', 'mossImageSftInt8Lora'].includes(model.comfyModel)) {
     const lora = model.comfyModel === 'mossImageSftInt8Lora' ? '已套用 MOSS LoRA（強度 0.7）' : '未套用 LoRA';
     return `${start}1K，依比例決定尺寸。${lora}，直接使用目前 Prompt。${end}`;

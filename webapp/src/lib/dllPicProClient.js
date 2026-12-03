@@ -8,6 +8,7 @@ const COMFY_CONTRACT = getProviderContract('comfyCloud');
 export const DLL_MOSS_MODEL_KEYS = Object.freeze({
   base: 'comfyMossImageSftInt8',
   lora: 'comfyMossImageSftInt8Lora',
+  focused: 'comfyMossImageSftInt8Lora1750',
 });
 export const DLL_ASIAN_MIX_MODEL_KEYS = Object.freeze({
   base: 'comfyZImageTurbo', lora: 'comfyZImageTurboAsianMix', radiance: 'comfyZImageTurboRadiance',
@@ -201,7 +202,7 @@ export const DLL_PIC_MODEL_CONFIG = {
       maxCount: model.maxCount, aspectRatios: model.aspectRatios,
       partnerPricing: Boolean(model.partnerPricing),
       ...(model.loraStrength ? { loraStrength: model.loraStrength } : {}),
-      ...(['krea2TurboNativeV5Lora', 'mossImageSftInt8Lora', 'zImageTurboAsianMix', 'zImageTurboRadiance', 'qwenImage21Lora', 'qwenImage21OmniLora'].includes(key) ? { hidden: true } : {}) },
+      ...(['krea2TurboNativeV5Lora', 'mossImageSftInt8Lora', 'mossImageSftInt8Lora1750', 'zImageTurboAsianMix', 'zImageTurboRadiance', 'qwenImage21Lora', 'qwenImage21OmniLora'].includes(key) ? { hidden: true } : {}) },
   ])),
 };
 
@@ -314,7 +315,7 @@ export function normalizeDllPicModelKey(modelKey, fallback = 'google31FlashLiteI
   if (modelKey === 'grok') return 'xaiGrokImagineQuality';
   const modelConfig = DLL_PIC_MODEL_CONFIG[modelKey];
   if (modelConfig?.redirectModelKey) return modelConfig.redirectModelKey;
-  return modelConfig && (!modelConfig.hidden || [DLL_KREA_V5_MODEL_KEYS.lora, DLL_MOSS_MODEL_KEYS.lora, DLL_ASIAN_MIX_MODEL_KEYS.lora, DLL_ASIAN_MIX_MODEL_KEYS.radiance, DLL_QWEN_MODEL_KEYS.lora, DLL_QWEN_MODEL_KEYS.omni].includes(modelKey)) ? modelKey : fallback;
+  return modelConfig && (!modelConfig.hidden || [DLL_KREA_V5_MODEL_KEYS.lora, DLL_MOSS_MODEL_KEYS.lora, DLL_MOSS_MODEL_KEYS.focused, DLL_ASIAN_MIX_MODEL_KEYS.lora, DLL_ASIAN_MIX_MODEL_KEYS.radiance, DLL_QWEN_MODEL_KEYS.lora, DLL_QWEN_MODEL_KEYS.omni].includes(modelKey)) ? modelKey : fallback;
 }
 
 export function getDllPicLoraSelection(modelKey) {
@@ -344,8 +345,10 @@ export function getDllPicLoraSelection(modelKey) {
       hint: '直接使用目前 Prompt。' };
   }
   const supported = Object.values(DLL_MOSS_MODEL_KEYS).includes(modelKey);
+  const focused = modelKey === DLL_MOSS_MODEL_KEYS.focused;
   return { modelKey: supported ? DLL_MOSS_MODEL_KEYS.base : modelKey,
-    supported, enabled: modelKey === DLL_MOSS_MODEL_KEYS.lora, strength: supported ? 0.7 : null };
+    supported, enabled: supported && modelKey !== DLL_MOSS_MODEL_KEYS.base, strength: supported ? (focused ? 0.8 : 0.7) : null,
+    ...(focused ? { label: 'MOSS LoRA 新版（1750）' } : {}) };
 }
 
 export function getDllPicLoraModelKey(modelKey, enabled) {
@@ -354,7 +357,7 @@ export function getDllPicLoraModelKey(modelKey, enabled) {
   if (selection.adjustable) {
     return enabled === true ? selection.loraModelKey : selection.modelKey;
   }
-  return enabled === true ? DLL_MOSS_MODEL_KEYS.lora : DLL_MOSS_MODEL_KEYS.base;
+  return enabled === true ? (modelKey === DLL_MOSS_MODEL_KEYS.focused ? modelKey : DLL_MOSS_MODEL_KEYS.lora) : DLL_MOSS_MODEL_KEYS.base;
 }
 
 export function getDllPicLoraSettings(modelKey, strength) {

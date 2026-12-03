@@ -52,6 +52,12 @@ const models = {
   mossImageSftInt8Lora: { ...local('mossImageSftInt8Lora', '18:4', 'text', '18:6', '18:7'), pixelMultiple: 16 },
 };
 
+// Keep the existing 2000-step graph and its historical identity intact.
+const moss1750 = { ...models.mossImageSftInt8Lora, template: structuredClone(models.mossImageSftInt8Lora.template) };
+moss1750.template['18:25'].inputs.lora_name = 'axiomofmind__Moss-image-nsfw-uncensored-lora__MOSS-Image-NSFW-Uncensored-LoRA-ComfyUI.safetensors';
+moss1750.template['18:25'].inputs.strength_model = 0.8;
+models.mossImageSftInt8Lora1750 = moss1750;
+
 // Derive from the unchanged BF16 template; only the verified adapter is added.
 const asianMix = local('zImageTurbo', '57:27', 'text', '57:13', '57:3');
 asianMix.template = structuredClone(asianMix.template);

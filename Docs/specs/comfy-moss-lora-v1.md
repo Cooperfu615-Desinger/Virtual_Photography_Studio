@@ -1,5 +1,7 @@
 # DLL：MOSS-Image SFT INT8 與可選 LoRA v1
 
+> 2026-12-03：另有 [1750-step 新版 LoRA 選項](comfy-moss-lora-1750-v1.md)的實作與 Cloud 匯入紀錄；下方保留原 2000-step 與當時部署紀錄。
+
 ## 2026-12-03：MOSS Prompt 調整已部署
 
 - 使用者另行授權部署必要的三項 Firebase Functions；來源為已推送的 `28e6569a3784d2bb5ed4854a32b025a103760751`。該提交 [GitHub Actions 46920386333](https://github.com/Cooperfu615-Desinger/Virtual_Photography_Studio/actions/runs/46920386333) 已成功。

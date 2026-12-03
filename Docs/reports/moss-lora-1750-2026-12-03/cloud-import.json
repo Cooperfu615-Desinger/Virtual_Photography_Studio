@@ -1,0 +1,41 @@
+{
+  "checkedAt": "2026-12-03T01:17:09.100Z",
+  "sourceRevision": "5f24e258ebb2a7d8aa77ee4940504dd57b54d5b9",
+  "sourceSha256FromModelCard": "4480e3154fd663d5ee6daa86ac59d0fd211ce495b9dfeedfb914c38f777f3a0b",
+  "sourceFilename": "MOSS-Image-NSFW-Uncensored-LoRA-ComfyUI.safetensors",
+  "newAssetSha256Verified": false,
+  "assets": [
+    {
+      "name": "axiomofmind__Moss-image-nsfw-uncensored-lora__MOSS-Image-NSFW-Uncensored-LoRA-ComfyUI.safetensors",
+      "size": 74379592,
+      "loader_path": "axiomofmind__Moss-image-nsfw-uncensored-lora__MOSS-Image-NSFW-Uncensored-LoRA-ComfyUI.safetensors",
+      "tags": [
+        "models",
+        "loras"
+      ]
+    },
+    {
+      "name": "Nailai__moss-image-comfy-lora__moss_image_axiomofmind_comfy_native_naming.safetensors",
+      "size": 74379640,
+      "loader_path": "Nailai__moss-image-comfy-lora__moss_image_axiomofmind_comfy_native_naming.safetensors",
+      "tags": [
+        "models",
+        "loras"
+      ]
+    }
+  ],
+  "nodes": {
+    "UNETLoader": true,
+    "CLIPLoader": true,
+    "VAELoader": true,
+    "CLIPTextEncode": true,
+    "EmptyFlux2LatentImage": true,
+    "KSampler": true,
+    "VAEDecode": true,
+    "SaveImage": true,
+    "LoraLoaderModelOnly": true
+  },
+  "clipSupportsMoss": true,
+  "imported": true,
+  "paidGeneration": false
+}
