@@ -1,5 +1,5 @@
 import { isPhoneProp, phoneCaptureStatus, migratePhoneCaptureLocks, COMPANION_ORBIT_ID } from './engine/phoneCapture.js';
-import { applyIndoorSeat, indoorSeatingModel, isIndoorSeatId } from './engine/indoorSeating.js';
+import { applyIndoorSeat, indoorSeatingModel, indoorSeatLockId, isIndoorSeatId, projectIndoorSeatUpperBody } from './engine/indoorSeating.js';
 import { applyIndoorLean, indoorLeaningModel, isIndoorLeanId } from './engine/indoorLeaning.js';
 import { isSkirtLiftGesture } from './engine/skirtUnderlayers.js';
 import { THIGH_RISE, UNDERBUST_TEE_PAUSED_KEYS, WAISTBAND_LIFT_PAUSED_KEYS, adjustTopField, attachUnderlayers, describeRevealGesture, normalizeUnderlayers, prepareUnderlayerHosts, underbustTeeActive, underlayerField, upperUnderlayerFront, waistbandLiftField } from './engine/manualUnderlayers.js';
@@ -3541,8 +3541,8 @@ export function normalizeLocks(rawLocks = {}, controls = getLockControls()) {
   if (isIndoorSeatId(rawLocks.indoorSeatId)) {
     const location = getControlOptionById(controls, 'locationId', normalizedWithLegacyColors.locationId);
     const choice = { ...normalizedWithLegacyColors, indoorSeatId: rawLocks.indoorSeatId };
-    // Capture temporarily owns the pose; preserve the manual lock while it is dormant.
-    if (choice.captureMode === 'observation' || indoorSeatingModel(choice, location, controls)?.selectedId)
+    // Capture and incompatible cat-pose cameras can temporarily pause a manual seat.
+    if (choice.captureMode === 'observation' || indoorSeatLockId(indoorSeatingModel(choice, location, controls)))
       normalizedWithLegacyColors.indoorSeatId = rawLocks.indoorSeatId;
   }
   if (isIndoorLeanId(rawLocks.indoorLeanId)) {
@@ -5882,7 +5882,11 @@ function buildProjectedCanonicalPoseText(context, poseComposer, { omitAnchor = f
     const projectedAction = specifiedAction.meta?.upperBodyOmittedFramings?.includes(context.framing?.zh)
       ? { ...specifiedAction, meta: { ...specifiedAction.meta, upperBodyOmitted: true } }
       : upperBodyOverride !== undefined ? { ...specifiedAction, upperBodyEn: upperBodyOverride } : specifiedAction;
-    return [withLyingSurface(applyIndoorLean(actionTextWithGesture(projectedAction, gesture, { chestUp }, prop).upperBodyEn, context.indoorLean, { upperBody: true }), lyingSurfaceFor(specifiedAction, context.location)),
+    const upperBody = actionTextWithGesture(projectedAction, gesture, { chestUp }, prop).upperBodyEn;
+    const seatedUpperBody = projectIndoorSeatUpperBody(upperBody, context.indoorSeat, {
+      waistUp: projection.bucket === COMPOSITION_VISIBILITY_BUCKETS.MEDIUM_WAIST,
+    });
+    return [withLyingSurface(applyIndoorLean(seatedUpperBody, context.indoorLean, { upperBody: true }), lyingSurfaceFor(specifiedAction, context.location)),
       isActivePoseComposerOption(head) ? `She has ${normalizePoseComposerHeadPhrase(head)}.` : '',
     ].filter(Boolean).join(' ');
   }

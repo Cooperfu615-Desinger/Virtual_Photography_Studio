@@ -1,0 +1,257 @@
+{
+  "base": "7df99c02032d48757c3abc228aa4ed87f742cdbc",
+  "files": [
+    {
+      "path": "webapp/src/lib/engine.js",
+      "beforeHash": "631566ad1773c7a32d8d7dea51944d43fd4cefd5f6dd3d09698c93c60bdd3587",
+      "afterHash": "f4c48d226a89d030eaccdb13dd16fed7a25d862d536c834e3520564988fd2d29",
+      "edits": [
+        {
+          "line": 1,
+          "before": [
+            "import { applyIndoorSeat, indoorSeatingModel, isIndoorSeatId } from './engine/indoorSeating.js';\n"
+          ],
+          "after": [
+            "import { applyIndoorSeat, indoorSeatingModel, indoorSeatLockId, isIndoorSeatId, projectIndoorSeatUpperBody } from './engine/indoorSeating.js';\n"
+          ]
+        },
+        {
+          "line": 3543,
+          "before": [
+            "    // Capture temporarily owns the pose; preserve the manual lock while it is dormant.\n",
+            "    if (choice.captureMode === 'observation' || indoorSeatingModel(choice, location, controls)?.selectedId)\n"
+          ],
+          "after": [
+            "    // Capture and incompatible cat-pose cameras can temporarily pause a manual seat.\n",
+            "    if (choice.captureMode === 'observation' || indoorSeatLockId(indoorSeatingModel(choice, location, controls)))\n"
+          ]
+        },
+        {
+          "line": 5884,
+          "before": [
+            "    return [withLyingSurface(applyIndoorLean(actionTextWithGesture(projectedAction, gesture, { chestUp }, prop).upperBodyEn, context.indoorLean, { upperBody: true }), lyingSurfaceFor(specifiedAction, context.location)),\n"
+          ],
+          "after": [
+            "    const upperBody = actionTextWithGesture(projectedAction, gesture, { chestUp }, prop).upperBodyEn;\n",
+            "    const seatedUpperBody = projectIndoorSeatUpperBody(upperBody, context.indoorSeat, {\n",
+            "      waistUp: projection.bucket === COMPOSITION_VISIBILITY_BUCKETS.MEDIUM_WAIST,\n",
+            "    });\n",
+            "    return [withLyingSurface(applyIndoorLean(seatedUpperBody, context.indoorLean, { upperBody: true }), lyingSurfaceFor(specifiedAction, context.location)),\n"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "webapp/src/lib/engine/indoorSeating.js",
+      "beforeHash": "739791cec906a337d0524d68c7885f8e6518461482a3612714433209fa9034b5",
+      "afterHash": "5dae107470b0e2642e90a05c53b2a19ec9020d8ec8017452f24881035e45f192",
+      "edits": [
+        {
+          "line": 2,
+          "before": [
+            "import { getSpecifiedAction } from './specifiedActions.js';\n"
+          ],
+          "after": [
+            "import { getSpecifiedAction, getSpecifiedActionCameraConflict } from './specifiedActions.js';\n"
+          ]
+        },
+        {
+          "line": 39,
+          "before": [
+            "const armchairLocations = new Set([\n",
+            "  'locations:生活感室內-indoor-lifestyle:室內-英倫復古窗邊房間:5',\n",
+            "  'locations:生活感室內-indoor-lifestyle:室內-精品飯店房間:0',\n",
+            "  'locations:生活感室內-indoor-lifestyle:室內-現代高樓公寓客廳:1',\n"
+          ],
+          "after": [
+            "const catPoses = new Set([\n",
+            "  'specified-low-seated-aloof-cats-street-mood',\n",
+            "  'specified-sitting-low-aloof-cats-adjustable-angle',\n"
+          ]
+        },
+        {
+          "line": 60,
+          "before": [],
+          "after": [
+            "export const indoorSeatLockId = model => model?.selectedId || model?.pausedSeatId || '';\n"
+          ]
+        },
+        {
+          "line": 68,
+          "before": [],
+          "after": [
+            "  const action = getSpecifiedAction(locks, { cameraControls });\n",
+            "  const namedLocation = location.en && !['全無', '隨機'].includes(location.zh);\n",
+            "  const extraSeat = action?.baseId === 'sitting' && namedLocation ? { extraSeat: armchair } : null;\n",
+            "  if (!action && namedLocation && catPoses.has(locks.specifiedActionId)) {\n",
+            "    const catPose = getSpecifiedAction(locks, { ignoreOwners: true });\n",
+            "    if (getSpecifiedActionCameraConflict(catPose, locks, cameraControls)) {\n",
+            "      return { mode: 'paused', action: catPose, extraSeat: armchair,\n",
+            "        pausedSeatId: locks.indoorSeatId === armchair.id ? armchair.id : '' };\n",
+            "    }\n",
+            "  }\n",
+            "  if (extraSeat && locks.indoorSeatId === armchair.id) {\n",
+            "    return { mode: 'portable', action, ...extraSeat, selectedId: armchair.id, phrase: armchair.phrase };\n",
+            "  }\n"
+          ]
+        },
+        {
+          "line": 84,
+          "before": [
+            "  if (!scene && !(location.zh?.startsWith('室內') || (!location.zh?.startsWith('戶外') && location.meta?.tags?.includes('indoor')))) return null;\n",
+            "  const action = getSpecifiedAction(locks, { cameraControls });\n"
+          ],
+          "after": [
+            "  if (!scene && !(location.zh?.startsWith('室內') || (!location.zh?.startsWith('戶外') && location.meta?.tags?.includes('indoor')))) {\n",
+            "    return extraSeat ? { mode: 'unavailable', action, ...extraSeat } : null;\n",
+            "  }\n"
+          ]
+        },
+        {
+          "line": 88,
+          "before": [
+            "  // A manually placed armchair is offered separately from the scene's existing furniture.\n",
+            "  const extraSeat = action?.baseId === 'sitting' && armchairLocations.has(location.id) ? armchair : null;\n",
+            "  const selectedArmchair = extraSeat && locks.indoorSeatId === extraSeat.id ? extraSeat : null;\n"
+          ],
+          "after": []
+        },
+        {
+          "line": 89,
+          "before": [
+            "    if (outdoor) return { mode: 'ground', action, bedOnly: false,\n"
+          ],
+          "after": [
+            "    if (outdoor) return { mode: 'ground', action, ...extraSeat, bedOnly: false,\n"
+          ]
+        },
+        {
+          "line": 94,
+          "before": [
+            "    return { mode: 'ground', action, bedOnly, groundLabel: tatami ? '榻榻米' : '地面',\n",
+            "      ...(extraSeat ? { extraSeat, selectedId: selectedArmchair?.id || '' } : {}),\n",
+            "      phrase: selectedArmchair?.phrase || (!scene || bedOnly ? '' : tatami ? 'on the tatami floor' : 'on the floor') };\n"
+          ],
+          "after": [
+            "    return { mode: 'ground', action, ...extraSeat, bedOnly, groundLabel: tatami ? '榻榻米' : '地面',\n",
+            "      phrase: !scene || bedOnly ? '' : tatami ? 'on the tatami floor' : 'on the floor' };\n"
+          ]
+        },
+        {
+          "line": 103,
+          "before": [
+            "  const selected = selectedArmchair || options.find(option => option.id === locks.indoorSeatId);\n",
+            "  return { mode: 'choice', action, options, ...(extraSeat ? { extraSeat } : {}),\n"
+          ],
+          "after": [
+            "  const selected = options.find(option => option.id === locks.indoorSeatId);\n",
+            "  return { mode: 'choice', action, options, ...extraSeat,\n"
+          ]
+        },
+        {
+          "line": 110,
+          "before": [
+            "  if (model.mode === 'ground' && model.selectedId === armchair.id) {\n"
+          ],
+          "after": [
+            "  if (model.mode === 'portable' && grounded.has(model.action.id)) {\n"
+          ]
+        },
+        {
+          "line": 112,
+          "before": [],
+          "after": [
+            "    if (catPoses.has(model.action.id)) {\n",
+            "      return seated.replace('surrounded by several small cats resting or lingering close around her',\n",
+            "        'with several small cats resting or lingering near the feet of the armchair');\n",
+            "    }\n"
+          ]
+        },
+        {
+          "line": 125,
+          "before": [],
+          "after": [
+            "\n",
+            "export function projectIndoorSeatUpperBody(text, model, { waistUp = false } = {}) {\n",
+            "  if (model?.mode !== 'portable' || !catPoses.has(model.action.id)) return text;\n",
+            "  return text.replace(/^She is seated low/, waistUp ? 'She is seated ' + model.phrase : 'She is seated');\n",
+            "}\n"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "webapp/src/components/Page1Workspace.jsx",
+      "beforeHash": "eccbcf1c5922a52f6232777121544c084a156a1fd61508486ef6808a99bc3cb9",
+      "afterHash": "56876605d3d456b4f9c26c5443a741cee8d4a610ab61f8ae2c9813d3a4bec0b7",
+      "edits": [
+        {
+          "line": 0,
+          "before": [
+            "import { indoorSeatingModel } from '../lib/engine/indoorSeating.js';\n"
+          ],
+          "after": [
+            "import { indoorSeatingModel, indoorSeatLockId } from '../lib/engine/indoorSeating.js';\n"
+          ]
+        },
+        {
+          "line": 35,
+          "before": [
+            "import IndoorSeatField from './IndoorSeatField';\n"
+          ],
+          "after": []
+        },
+        {
+          "line": 1364,
+          "before": [],
+          "after": [
+            "          const { extraSeat } = indoorSeat;\n"
+          ]
+        },
+        {
+          "line": 1367,
+          "before": [
+            "            <IndoorSeatField model={indoorSeat} label=\"坐具\" onChange={id => updateLocks({ indoorSeatId: id })} />\n"
+          ],
+          "after": [
+            "            <SelectControlField\n",
+            "              control={{\n",
+            "                key: 'indoorSeatId', label: '坐具', suppressDefaultRandomOption: true,\n",
+            "                options: [{ id: '', zh: '未指定' }, { id: extraSeat.id, zh: extraSeat.label, en: extraSeat.phrase }],\n",
+            "                helpText: indoorSeat.mode === 'paused' ? '目前鏡位暫停了坐姿。可先選坐具，調整鏡位後會套用。' : '',\n",
+            "              }}\n",
+            "              value={indoorSeat.mode === 'portable' || indoorSeat.mode === 'paused' ? indoorSeatLockId(indoorSeat) : ''}\n",
+            "              onChange={id => updateLocks({ indoorSeatId: id })}\n",
+            "              onCopy={text => handleCopyText('坐具 copied', text)}\n",
+            "            />\n"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "webapp/src/features/page1/lockTransitions.js",
+      "beforeHash": "8e8f2d14a9d4a88128e0815379afe879dcb624c417702bca8209e68e9530f594",
+      "afterHash": "3d7f564bbbee9f9c1d6f615e42db866ae920e2bd93912cebfacbcb948122387d",
+      "edits": [
+        {
+          "line": 0,
+          "before": [
+            "import { indoorSeatingModel } from '../../lib/engine/indoorSeating.js';\n"
+          ],
+          "after": [
+            "import { indoorSeatingModel, indoorSeatLockId } from '../../lib/engine/indoorSeating.js';\n"
+          ]
+        },
+        {
+          "line": 163,
+          "before": [
+            "    if (!indoorSeatingModel(next, location, lockControls)?.selectedId) delete next.indoorSeatId;\n"
+          ],
+          "after": [
+            "    if (!indoorSeatLockId(indoorSeatingModel(next, location, lockControls))) delete next.indoorSeatId;\n"
+          ]
+        }
+      ]
+    }
+  ]
+}

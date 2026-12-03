@@ -1,4 +1,4 @@
-import { indoorSeatingModel } from '../../lib/engine/indoorSeating.js';
+import { indoorSeatingModel, indoorSeatLockId } from '../../lib/engine/indoorSeating.js';
 import { indoorLeaningModel } from '../../lib/engine/indoorLeaning.js';
 import { indoorKneelingModel } from '../../lib/engine/indoorKneeling.js';
 import { CAPTURE_OWNED_KEYS } from '../../lib/observationCaptureMode.js';
@@ -161,7 +161,7 @@ export function transitionPage1Locks({
     }
     if (next.indoorSeatId && next.captureMode !== 'observation') {
     const location = sceneOptions.locationOptions.find(item => item.id === next.locationId);
-    if (!indoorSeatingModel(next, location, lockControls)?.selectedId) delete next.indoorSeatId;
+    if (!indoorSeatLockId(indoorSeatingModel(next, location, lockControls))) delete next.indoorSeatId;
   }
   return next;
   }

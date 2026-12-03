@@ -1,4 +1,4 @@
-import { indoorSeatingModel } from '../lib/engine/indoorSeating.js';
+import { indoorSeatingModel, indoorSeatLockId } from '../lib/engine/indoorSeating.js';
 import { indoorLeaningModel } from '../lib/engine/indoorLeaning.js';
 import { isSkirtLiftGesture } from '../lib/engine/skirtUnderlayers.js';
 import { THIGH_RISE, UNDERBUST_TEE_PAUSED_KEYS, WAISTBAND_LIFT_PAUSED_KEYS, adjustTopField, canUseUnderbustTee, isRevealGesture, underbustTeeActive, underlayerField, waistbandLiftField } from '../lib/engine/manualUnderlayers.js';
@@ -33,7 +33,6 @@ import { PROMPT_APPENDICES } from '../lib/promptAppendices.js';
 import ZImageVisibleTextControls from './ZImageVisibleTextControls';
 import { isOutdoorWall, isVintageTileWall, resolveWallColor } from '../lib/engine/outdoorWalls.js';
 import SceneEnvironmentControls from './SceneEnvironmentControls';
-import IndoorSeatField from './IndoorSeatField';
 import PhotographyControls from './PhotographyControls';
 import { SUBJECT_FRAMING_CONTROLS } from '../lib/engine/subjectFraming.js';
 import SceneLocationField from './SceneLocationField';
@@ -1363,9 +1362,19 @@ export default function Page1Workspace({ workspace, actions, importDialog }) {
         );
 
         if (control.key === 'propId' && activeSection === 'pose' && indoorSeat?.extraSeat) {
+          const { extraSeat } = indoorSeat;
           return <div key={control.key}>
             {field}
-            <IndoorSeatField model={indoorSeat} label="坐具" onChange={id => updateLocks({ indoorSeatId: id })} />
+            <SelectControlField
+              control={{
+                key: 'indoorSeatId', label: '坐具', suppressDefaultRandomOption: true,
+                options: [{ id: '', zh: '未指定' }, { id: extraSeat.id, zh: extraSeat.label, en: extraSeat.phrase }],
+                helpText: indoorSeat.mode === 'paused' ? '目前鏡位暫停了坐姿。可先選坐具，調整鏡位後會套用。' : '',
+              }}
+              value={indoorSeat.mode === 'portable' || indoorSeat.mode === 'paused' ? indoorSeatLockId(indoorSeat) : ''}
+              onChange={id => updateLocks({ indoorSeatId: id })}
+              onCopy={text => handleCopyText('坐具 copied', text)}
+            />
           </div>;
         }
         const skirtGestureField = !selectedPoseActionLocksOrbit && isSkirtLiftGesture(locks.gestureId) && underlayerField(locks, lockControls, 'gestureId');
