@@ -48,6 +48,9 @@ const models = {
   krea2Large: krea('krea2Large'),
   krea2TurboNative: { ...local('krea2TurboNative', '30:6', 'text', '30:5', '30:3'), outputNode: '29' },
   flux3KleinBaseInt8: { ...local('flux3KleinBaseInt8', '18:4', 'text', '18:6', '18:7'), pixelMultiple: 16 },
+  flux31Image: { template: require('./comfyWorkflows/flux31Image.json'), textNode: '1', textKey: 'prompt',
+    seedNode: '1', seedKey: 'seed', seedLimit: 2 ** 32, outputNode: '2',
+    partnerPricing: true, nativeAspectRatio: true, nativeRootInputs: true },
   mossImageSftInt8: { ...local('mossImageSftInt8', '18:4', 'text', '18:6', '18:7'), pixelMultiple: 16 },
   mossImageSftInt8Lora: { ...local('mossImageSftInt8Lora', '18:4', 'text', '18:6', '18:7'), pixelMultiple: 16 },
 };

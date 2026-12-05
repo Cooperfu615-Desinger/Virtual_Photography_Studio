@@ -21,7 +21,7 @@ function generateComfySeed(seedLimit, previousSeed, randomIntImpl = randomInt) {
 }
 
 function buildComfyWorkflow(payload, seed) {
-  if (!['seedream55', 'minimaxH3Image'].includes(payload.modelKey) && payload.resolution && !['1k', '2k'].includes(payload.resolution)) throw new Error('不支援的 Comfy Cloud 解析度');
+  if (!['seedream55', 'minimaxH3Image', 'flux31Image'].includes(payload.modelKey) && payload.resolution && !['1k', '2k'].includes(payload.resolution)) throw new Error('不支援的 Comfy Cloud 解析度');
   const input = normalizeGenerationRequest('comfyCloud', payload);
   const model = getComfyModel(input.modelKey);
   if (input.modelKey === 'minimaxH3Image' && !payload.aspectRatio) input.aspectRatio = '1:1';
@@ -31,6 +31,9 @@ function buildComfyWorkflow(payload, seed) {
   const thinkingMode = input.modelKey === 'krea3' ? (payload.thinkingMode ?? 'fast') : undefined;
   if (input.modelKey === 'krea3' && !limits.thinkingModes.includes(thinkingMode)) throw new Error('不支援的 Krea 3 思考模式');
   if (input.modelKey !== 'krea3' && payload.thinkingMode !== undefined) throw new Error('此模型不支援 Krea 3 思考模式');
+  const flux31Mode = input.modelKey === 'flux31Image' ? (payload.flux31Mode ?? 'quality') : undefined;
+  if (input.modelKey === 'flux31Image' && !limits.generationModes.includes(flux31Mode)) throw new Error('不支援的 FLUX 3.1 生成模式');
+  if (input.modelKey !== 'flux31Image' && payload.flux31Mode !== undefined) throw new Error('此模型不支援 FLUX 3.1 生成模式');
   seed ??= payload.seed ?? generateComfySeed(model.seedLimit, payload.previousSeed);
   if (!Number.isSafeInteger(seed) || seed < 0 || seed >= model.seedLimit) throw new Error('Seed 超出此模型的範圍');
   if (Number(payload.count ?? 1) !== 1) throw new Error('Comfy Cloud 每個任務固定一張，請以獨立任務序列生成多張');
@@ -51,9 +54,10 @@ function buildComfyWorkflow(payload, seed) {
     Object.assign(workflow['1'].inputs, { 'model.size_preset': 'Custom', 'model.width': width, 'model.height': height, 'model.background': settings55.background, 'model.watermark': settings55.watermark });
   } else if (model.nativeAspectRatio) {
     const inputs = workflow[model.textNode].inputs;
-    inputs['model.aspect_ratio'] = input.aspectRatio;
-    inputs['model.resolution'] = input.resolution.toUpperCase();
+    inputs[model.nativeRootInputs ? 'aspect_ratio' : 'model.aspect_ratio'] = input.aspectRatio;
+    inputs[model.nativeRootInputs ? 'resolution' : 'model.resolution'] = input.resolution.toUpperCase();
     if (input.modelKey === 'krea3') inputs['model.thinking_mode'] = thinkingMode;
+    if (input.modelKey === 'flux31Image') inputs.mode = flux31Mode;
   } else if (model.latentNode) {
     workflow[model.latentNode].inputs.width = width;
     workflow[model.latentNode].inputs.height = height;
@@ -68,7 +72,7 @@ function buildComfyWorkflow(payload, seed) {
   }
   return { workflow, meta: { modelKey: input.modelKey, aspectRatio: input.aspectRatio, resolution: input.resolution, width, height, seed,
     ...(model.loraNode ? { loraStrength: input.loraStrength } : {}),
-    ...(thinkingMode ? { thinkingMode } : {}), ...(settings55 || {}) } };
+    ...(thinkingMode ? { thinkingMode } : {}), ...(flux31Mode ? { flux31Mode } : {}), ...(settings55 || {}) } };
 }
 
 function getJobUrl({ id }) {

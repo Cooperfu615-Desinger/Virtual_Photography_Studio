@@ -4,6 +4,7 @@ import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import assert from 'node:assert/strict';
+import { preFlux31Source } from './flux31Replay.mjs';
 
 const base = 'c1cb196773323a268fae88e4b2e8290cce2d9be9';
 const root = fileURLToPath(new URL('../../', import.meta.url));
@@ -20,6 +21,7 @@ const revisions = new Map([
 const hash = value => createHash('sha256').update(value).digest('hex');
 
 export function preMoss1750Source(path, source) {
+  source = preFlux31Source(path, source);
   const revision = revisions.get(path);
   if (!revision || hash(source) !== revision.after) return source;
   const before = execFileSync('git', ['-C', root, 'show', `${base}:${path}`]);

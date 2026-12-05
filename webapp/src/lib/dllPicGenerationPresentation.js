@@ -17,7 +17,7 @@ export function formatDllPicGenerationMessage(result) {
       ? `${meta.width} × ${meta.height}`
       : [meta.resolution?.toUpperCase(), meta.aspectRatio].filter(Boolean).join(' / ');
     if (size) details += `｜${size}`;
-    if (meta.seed !== null && meta.seed !== undefined) details += `｜Seed ${meta.seed}`;
+    if (meta.modelKey !== 'flux31Image' && meta.seed !== null && meta.seed !== undefined) details += `｜Seed ${meta.seed}`;
   }
   return `已生成 ${images.length} 張圖像${details}`;
 }
@@ -50,6 +50,9 @@ export function getComfyGenerationNote(model, loraStrength = model.comfyModel ==
   }
   if (model.comfyModel === 'krea3') {
     return `${start}1K / 2K，合作夥伴節點另計耗額；同一 Seed 可能不會重現相同圖像。${end}`;
+  }
+  if (model.comfyModel === 'flux31Image') {
+    return `${start}合作夥伴節點另計耗額；此模型無法使用 Seed 重現圖片，聯網參考為自動。${end}`;
   }
   if (model.comfyModel === 'krea2TurboNativeV5Lora') return `${start}已套用 Krea 2 NSFW V5 LoRA（強度 ${loraStrength}），直接使用目前 Prompt。${end}`;
   if (model.comfyModel === 'krea2TurboNative') {

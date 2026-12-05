@@ -358,6 +358,7 @@ test('model option helpers hide legacy aliases and keep analyzer to analysis-cap
     'comfyKrea2Large',
     'comfyKrea2TurboNative',
     'comfyFlux3KleinBaseInt8',
+    'comfyFlux31Image',
     'comfyMossImageSftInt8',
   ]);
 

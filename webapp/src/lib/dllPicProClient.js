@@ -210,7 +210,9 @@ export const DLL_PIC_RESOLUTIONS = [
   { value: '1k', label: '1K' },
   { value: '1.5k', label: '1.5K' },
   { value: '2k', label: '2K' },
+  { value: '2.5k', label: '2.5K' },
   { value: '3k', label: '3K' },
+  { value: '3.5k', label: '3.5K' },
   { value: '4k', label: '4K' },
   { value: 'auto', label: '自動' },
   { value: 'custom', label: '自訂尺寸' },
@@ -600,7 +602,7 @@ export async function generateDllPicImages({
   magnificGenerate = null,
   bytePlusGenerate = null,
   comfyGenerate = null,
-  seed, requestId, loraStrength, thinkingMode, faceSourceId, background, watermark, customWidth, customHeight, referenceSourceIds,
+  seed, requestId, loraStrength, thinkingMode, flux31Mode, faceSourceId, background, watermark, customWidth, customHeight, referenceSourceIds,
   onProgress,
   onImages,
 }) {
@@ -620,7 +622,8 @@ export async function generateDllPicImages({
       ...(modelConfig.comfyModel === 'seedream5Pro' && faceSourceId ? { faceSourceId } : {}),
       ...getDllPicLoraSettings(modelKey, loraStrength),
       ...(modelConfig.comfyModel === 'krea3' ? { thinkingMode: thinkingMode ?? 'fast' } : {}),
-      ...(seed !== undefined ? { seed } : {}), ...(requestId ? { requestId } : {}),
+      ...(modelConfig.comfyModel === 'flux31Image' ? { flux31Mode: flux31Mode ?? 'quality' } : {}),
+      ...(modelConfig.comfyModel !== 'flux31Image' && seed !== undefined ? { seed } : {}), ...(requestId ? { requestId } : {}),
     }, { onProgress, onImages });
     if (result.images.length === 0) throw new Error(result.errors[0] || 'API 回應中未包含圖像資料。');
     return result;

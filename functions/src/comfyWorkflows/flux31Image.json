@@ -1,0 +1,25 @@
+{
+  "1": {
+    "inputs": {
+      "prompt": "",
+      "mode": "quality",
+      "aspect_ratio": "auto",
+      "resolution": "2K",
+      "grounding": "auto",
+      "seed": 42,
+      "safety_tolerance": 4
+    },
+    "class_type": "Flux31ImageNode"
+  },
+  "2": {
+    "inputs": {
+      "filename_prefix": "dll_flux31_image",
+      "format": "png",
+      "format.bit_depth": "8-bit",
+      "format.input_color_space": "sRGB",
+      "format.channels": "auto",
+      "images": ["1", 0]
+    },
+    "class_type": "SaveImageAdvanced"
+  }
+}

@@ -181,6 +181,8 @@ export default function DllPicProPanel({
   const [referenceBusy, setReferenceBusy] = useState(false);
   const is55 = modelKey === 'comfySeedream55';
   const [thinkingMode, setThinkingMode] = useState(initialSettings.thinkingMode || 'fast');
+  const isFlux31 = modelKey === 'comfyFlux31Image';
+  const [flux31Mode, setFlux31Mode] = useState(initialSettings.flux31Mode || 'quality');
   const comfyPending = DLL_LOCAL_ACCEPTANCE ? null : readComfyPending();
   const [quickResult, setQuickResult] = useState(null);
   useEffect(() => {
@@ -254,10 +256,10 @@ export default function DllPicProPanel({
   };
   let seedreamError = '';
   try { if (is55) seedream55Settings({ ...seedreamSettings, resolution: activeResolution, aspectRatio }); } catch (error) { seedreamError = error.message; }
-  const snapshot = () => ({ ...(is55 ? { ...seedreamSettings, ...seedream55Settings({ ...seedreamSettings, resolution: activeResolution, aspectRatio }) } : {}), modelKey, ...(hasFaceSupport && faceReference ? { faceReference } : {}), ...getDllPicLoraSettings(modelKey, loraStrength), prompt: selectedPrompt, aspectRatio, resolution: activeResolution, count, quality, thinkingMode, ...(is26 ? openAI26Settings({ ...openaiSettings, quality, resolution: activeResolution }) : {}),
-    seed: (full || is55) && activeModel.provider === 'comfyCloud' ? seed : '', sourceId: custom ? 'custom' : selectedSource?.id,
+  const snapshot = () => ({ ...(is55 ? { ...seedreamSettings, ...seedream55Settings({ ...seedreamSettings, resolution: activeResolution, aspectRatio }) } : {}), modelKey, ...(hasFaceSupport && faceReference ? { faceReference } : {}), ...getDllPicLoraSettings(modelKey, loraStrength), prompt: selectedPrompt, aspectRatio, resolution: activeResolution, count, quality, thinkingMode, ...(isFlux31 ? { flux31Mode } : {}), ...(is26 ? openAI26Settings({ ...openaiSettings, quality, resolution: activeResolution }) : {}),
+    seed: !isFlux31 && (full || is55) && activeModel.provider === 'comfyCloud' ? seed : '', sourceId: custom ? 'custom' : selectedSource?.id,
     sourceLabel: custom ? '自訂' : selectedSource?.label, workspace: directInput ? '完整版' : workspaceId, lockAspectRatio: !directInput && Boolean(selectedSource?.lockAspectRatio) });
-  const draftSignature = JSON.stringify({ sources: promptSources, modelKey, loraStrength, selectedSourceId, aspectRatio, resolution: activeResolution, count, thinkingMode, ...(is55 ? { ...seedreamSettings, referenceImages: undefined } : {}), ...(is26 ? openaiSettings : {}), quality, custom, customPrompt, directInput, seed, workspaceId });
+  const draftSignature = JSON.stringify({ sources: promptSources, modelKey, loraStrength, selectedSourceId, aspectRatio, resolution: activeResolution, count, thinkingMode, ...(isFlux31 ? { flux31Mode } : {}), ...(is55 ? { ...seedreamSettings, referenceImages: undefined } : {}), ...(is26 ? openaiSettings : {}), quality, custom, customPrompt, directInput, seed: isFlux31 ? '' : seed, workspaceId });
   useEffect(() => { if (full && shared.ready) dllWorkspace.draft({ ...JSON.parse(draftSignature), faceReference, ...(is55 ? { referenceImages: seedreamSettings.referenceImages } : {}) }); }, [full, shared.ready, draftSignature, faceReference, is55, seedreamSettings.referenceImages]);
   const isAspectRatioSupported = isDllPicAspectRatioSupported(modelKey, aspectRatio);
   const invalidLockedSize = (is55 && isAspectRatioLocked && activeResolution === 'custom') || is26 && isAspectRatioLocked && (['auto', 'custom'].includes(activeResolution) || openaiSettings.outputFormat === 'gif');
@@ -275,9 +277,16 @@ export default function DllPicProPanel({
     && !isGenerating
     && !(activeModel.provider === 'comfyCloud' && comfyPending)
   );
+  const baseRatioOptions = activeModel.comfyModel === 'minimaxH3Image' || isFlux31
+    ? [...new Set([...activeModel.aspectRatios, aspectRatio])].map(value => ({ value, label: value === 'auto' ? '自動' : value }))
+    : [...DLL_PIC_ASPECT_RATIOS, ...(is55 || activeModel.comfyModel === 'krea3' || KREA3_EXTRA_ASPECT_RATIOS.some(option => option.value === aspectRatio) ? KREA3_EXTRA_ASPECT_RATIOS : [])];
+  const ratioOptions = baseRatioOptions.some(option => option.value === aspectRatio)
+    ? baseRatioOptions : [...baseRatioOptions, { value: aspectRatio, label: aspectRatio }];
+  const fluxExtraRatio = !DLL_PIC_ASPECT_RATIOS.some(option => option.value === aspectRatio)
+    && getDllPicModelConfig('comfyFlux31Image').aspectRatios.includes(aspectRatio);
   const modelCompatibilityNote = isAspectRatioSupported
     ? ''
-    : KREA3_EXTRA_ASPECT_RATIOS.some(option => option.value === aspectRatio)
+    : fluxExtraRatio || KREA3_EXTRA_ASPECT_RATIOS.some(option => option.value === aspectRatio)
       ? `目前模型不支援 ${aspectRatio}，請選擇支援的比例。`
       : `目前模型不支援固定 ${aspectRatio}，請改用 Google Gemini Nano Banana 2 Lite`;
 
@@ -439,7 +448,7 @@ export default function DllPicProPanel({
       </div>
       <p className="dll-generation-summary"><strong>所選資訊</strong> {activeModel.label} · {is55 && activeResolution === 'custom' ? `${seedreamSettings.customWidth} × ${seedreamSettings.customHeight}` : is26 && openaiSettings.outputFormat === 'gif' ? `${gifSizeLabel(openaiSettings.gifSize)}（GIF）` : is26 && activeResolution === 'auto' ? '自動尺寸' : is26 && activeResolution === 'custom' ? `${openaiSettings.customWidth} × ${openaiSettings.customHeight}` : `${aspectRatio} · ${activeModel.resolutionLabels?.[activeResolution] || activeResolution.toUpperCase()}`} · {count} 張{activeModel.provider === 'openai' && ` · 畫質：${{ auto: '自動', low: '低', medium: '中', high: '高', xhigh: '超高', max: '最高' }[quality]}`}</p>
       {faceReference && <p className="dll-face-summary"><img src={faceReference} alt="" />{hasFaceSupport ? '已套用臉部參考' : '此模型不會使用臉部參考'}</p>}
-      <p className="dll-generation-context">{custom ? '自訂 Prompt' : selectedSource?.label || '尚未帶入來源'}{activeModel.provider === 'comfyCloud' && ` · Seed：${seed === '' ? '隨機' : seed}`}{loraSelection.enabled && ` · ${loraLabel} ${loraSelection.adjustable ? loraStrength : loraSelection.strength}`}</p>
+      <p className="dll-generation-context">{custom ? '自訂 Prompt' : selectedSource?.label || '尚未帶入來源'}{activeModel.provider === 'comfyCloud' && !isFlux31 && ` · Seed：${seed === '' ? '隨機' : seed}`}{loraSelection.enabled && ` · ${loraLabel} ${loraSelection.adjustable ? loraStrength : loraSelection.strength}`}</p>
       {generationNotice && <p className="dll-generation-notice" role="status">{generationNotice}</p>}
       {activeModel.provider === 'comfyCloud' && !DLL_LOCAL_ACCEPTANCE && !loraError && <ComfyQuotaPanel compact modelKey={activeModel.comfyModel} {...loraSettings} {...(is55 ? { customWidth: seedreamSettings.customWidth, customHeight: seedreamSettings.customHeight, referenceCount: seedreamSettings.referenceImages.length } : {})} resolution={activeResolution} aspectRatio={aspectRatio} refreshToken={images} />}
       {feedback}
@@ -491,7 +500,7 @@ export default function DllPicProPanel({
       <div className="dll-pic-header">
         <div className="control-section-title">{title}</div>
         <div className="dll-pic-header-actions">
-          {!full && <button type="button" className="secondary" onClick={() => openDllWorkspace({ sources: fullWorkspacePromptSources ?? promptSources, settings: { modelKey, loraStrength, selectedSourceId, aspectRatio, resolution: activeResolution, count, thinkingMode, ...openaiSettings, ...(is55 ? seedreamSettings : {}), seed, quality }, workspaceId, taskId: sharedTask?.id })}>開啟完整版</button>}
+          {!full && <button type="button" className="secondary" onClick={() => openDllWorkspace({ sources: fullWorkspacePromptSources ?? promptSources, settings: { modelKey, loraStrength, selectedSourceId, aspectRatio, resolution: activeResolution, count, thinkingMode, ...(isFlux31 ? { flux31Mode } : {}), ...openaiSettings, ...(is55 ? seedreamSettings : {}), seed: isFlux31 ? '' : seed, quality }, workspaceId, taskId: sharedTask?.id })}>開啟完整版</button>}
           <button className="secondary dll-pic-api-settings-btn" type="button" onClick={openApiKeyModal}>API Keys</button>
         </div>
       </div>
@@ -550,7 +559,7 @@ export default function DllPicProPanel({
             onChange={(event) => setAspectRatio(event.target.value)}
             disabled={isAspectRatioLocked || (is55 && activeResolution === 'custom') || (is26 && (openaiSettings.outputFormat === 'gif' || ['auto', 'custom'].includes(activeResolution))) || (!full && isGenerating)}
           >
-            {(activeModel.comfyModel === 'minimaxH3Image' ? [...new Set([...activeModel.aspectRatios, aspectRatio])].map(value => ({value, label:value})) : [...DLL_PIC_ASPECT_RATIOS, ...(is55 || activeModel.comfyModel === 'krea3' || KREA3_EXTRA_ASPECT_RATIOS.some(option => option.value === aspectRatio) ? KREA3_EXTRA_ASPECT_RATIOS : [])]).map((option) => (
+            {ratioOptions.map((option) => (
               <option key={option.value} value={option.value} disabled={!isDllPicAspectRatioSupported(modelKey, option.value)}>
                 {option.label}
               </option>
@@ -582,6 +591,12 @@ export default function DllPicProPanel({
         {activeModel.comfyModel === 'krea3' && <label className="field dll-pic-field">
           <span>思考模式</span><select aria-label="思考模式" value={thinkingMode} disabled={!full && isGenerating} onChange={event => setThinkingMode(event.target.value)}>
             <option value="fast">Fast</option><option value="high">High</option>
+          </select>
+        </label>}
+
+        {isFlux31 && <label className="field dll-pic-field">
+          <span>生成模式</span><select aria-label="生成模式" value={flux31Mode} disabled={!full && isGenerating} onChange={event => setFlux31Mode(event.target.value)}>
+            <option value="quality">Quality</option><option value="fast">Fast</option>
           </select>
         </label>}
 
@@ -638,14 +653,14 @@ export default function DllPicProPanel({
         <div>{loraControls}</div>
       </details>}
 
-      {(full || is55) && activeModel.provider === 'comfyCloud' && <div className="dll-seed-settings">
+      {(full || is55) && activeModel.provider === 'comfyCloud' && !isFlux31 && <div className="dll-seed-settings">
         <label className="field"><span>Seed</span><input aria-label="Seed" type="number" min="0" step="1" value={seed} onChange={event => setSeed(event.target.value)} placeholder="隨機（留空）" /></label>
         <button type="button" className="secondary" disabled={seed === ''} onClick={() => setSeed('')}>改用隨機</button>
         <small>留空為隨機；2 張時第二張使用 Seed + 1。</small>
       </div>}
 
       {activeModel.provider === 'openai' && <div className="dll-pic-model-note">使用 OpenAI API 額度。<a href="https://platform.openai.com/settings/organization/billing/credit-grants" target="_blank" rel="noreferrer">查看額度</a></div>}
-      {activeModel.provider === 'comfyCloud' ? <div className="dll-pic-model-note">{full ? `依序取得每張圖片後才送下一張。成果保存於此瀏覽器，請下載重要圖片。${activeModel.comfyModel === 'krea3' ? ' Krea 3 可能改寫 Prompt，同一 Seed 不保證重現相同圖像。' : ''}` : getComfyGenerationNote(activeModel, loraStrength)}</div> : null}
+      {activeModel.provider === 'comfyCloud' ? <div className="dll-pic-model-note">{full ? `依序取得每張圖片後才送下一張。成果保存於此瀏覽器，請下載重要圖片。${activeModel.comfyModel === 'krea3' ? ' Krea 3 可能改寫 Prompt，同一 Seed 不保證重現相同圖像。' : ''}${isFlux31 ? ' FLUX 3.1 無法使用 Seed 重現圖片，聯網參考為自動；合作夥伴節點另計耗額。' : ''}` : getComfyGenerationNote(activeModel, loraStrength)}</div> : null}
       {comfyPending ? <div className="dll-pic-actions">
         <button type="button" className="secondary" disabled={isGenerating} onClick={handleResumeComfy}>查詢上次任務</button>
         <button type="button" className="secondary" disabled={isGenerating} onClick={async () => {

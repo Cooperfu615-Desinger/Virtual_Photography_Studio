@@ -19,12 +19,14 @@ export function generationSnapshot(input) {
   if (modelKey === 'comfySeedream55' && (!Array.isArray(input.referenceImages ?? []) || (input.referenceImages ?? []).length > 10)) throw new Error('最多 10 張參考圖片');
   if (['comfyKrea3', 'comfySeedream55'].includes(modelKey) && seed !== '' && Number(seed) + Number(count) - 1 > 2147483647) throw new Error('Seed 超出目前模型支援範圍');
   if (modelKey === 'comfyKrea3' && !['fast', 'high'].includes(input.thinkingMode ?? 'fast')) throw new Error('不支援的 Krea 3 思考模式');
+  if (modelKey === 'comfyFlux31Image' && !['quality', 'fast'].includes(input.flux31Mode ?? 'quality')) throw new Error('不支援的 FLUX 3.1 生成模式');
   if (modelKey === 'openaiImage2' && !['low', 'medium', 'high'].includes(quality)) throw new Error('不支援的畫質');
-  return structuredClone({ ...(modelKey === 'comfySeedream55' ? { ...seedream55Settings(input), referenceImages: input.referenceImages || [] } : {}), modelKey, prompt, aspectRatio, resolution, count: Number(count), seed,
+  return structuredClone({ ...(modelKey === 'comfySeedream55' ? { ...seedream55Settings(input), referenceImages: input.referenceImages || [] } : {}), modelKey, prompt, aspectRatio, resolution, count: Number(count), seed: modelKey === 'comfyFlux31Image' ? '' : seed,
     ...(kind === 'generate' && modelKey === 'comfySeedream5Pro' && input.faceReference ? { faceReference: input.faceReference } : {}),
     ...(modelKey === 'openaiImage2' ? { quality } : {}),
     ...(kind === 'generate' && isOpenAI26(modelKey) ? openAI26Settings(input) : {}),
     ...(modelKey === 'comfyKrea3' ? { thinkingMode: input.thinkingMode ?? 'fast' } : {}),
+    ...(modelKey === 'comfyFlux31Image' ? { flux31Mode: input.flux31Mode ?? 'quality' } : {}),
     ...(kind === 'generate' ? getDllPicLoraSettings(modelKey, input.loraStrength) : {}),
     sourceId, sourceLabel, workspace, lockAspectRatio, kind, parentId, sourceImage, scale });
 }
