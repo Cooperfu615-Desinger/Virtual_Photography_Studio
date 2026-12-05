@@ -1,13 +1,15 @@
 const FULL_BODY_FRAMING_ID = 'camera:景別構圖-framing:全身鏡頭-full-body-shot:8';
+const WORM_EYE_ANGLE_ID = 'camera:相機視角-angle:蟲眼視角鏡頭:7';
 
 const CROPPED_FRAMING = {
   'camera:景別構圖-framing:中景鏡頭-medium-shot:6': 'at the waist',
   'camera:景別構圖-framing:牛仔中景-cowboy-shot:7': 'just above her knees',
 };
 
-const CROPPED_SIZES = {
-  small: 'Her visible figure, from the top of her head to the crop, occupies about one-third of the image height.',
-  tiny: 'Her visible figure, from the top of her head to the crop, occupies about one-fifth of the image height.',
+const SIZE_FRACTIONS = {
+  small: 'one-third',
+  tiny: 'one-fifth',
+  micro: 'one-tenth',
 };
 
 const CROPPED_POSITIONS = {
@@ -27,9 +29,9 @@ export const SUBJECT_FRAMING_CONTROLS = [
     suppressDefaultRandomOption: true,
     options: [
       { id: '', zh: '預設', en: '' },
-      { id: 'small', zh: '小（約畫面高度 1/3）', en: 'Her complete figure, from head to footwear, occupies about one-third of the image height.' },
-      { id: 'tiny', zh: '極小（約畫面高度 1/5）', en: 'Her complete figure, from head to footwear, occupies about one-fifth of the image height.' },
-      { id: 'micro', zh: '微小（約畫面高度 1/10）', en: 'Her complete figure, from head to footwear, occupies only about one-tenth of the image height.' },
+      { id: 'small', zh: '小（約畫面高度 1/3）', en: `Her complete figure, from head to footwear, occupies about ${SIZE_FRACTIONS.small} of the image height.` },
+      { id: 'tiny', zh: '極小（約畫面高度 1/5）', en: `Her complete figure, from head to footwear, occupies about ${SIZE_FRACTIONS.tiny} of the image height.` },
+      { id: 'micro', zh: '微小（約畫面高度 1/10）', en: `Her complete figure, from head to footwear, occupies only about ${SIZE_FRACTIONS.micro} of the image height.` },
     ],
   },
   {
@@ -64,8 +66,10 @@ export function subjectFramingControlsFor(framingId) {
   return [
     {
       ...size,
-      options: size.options.filter(option => !option.id || Object.hasOwn(CROPPED_SIZES, option.id))
-        .map(option => ({ ...option, en: CROPPED_SIZES[option.id] || '' })),
+      options: size.options.filter(option => option.id !== 'micro').map(option => ({
+        ...option,
+        en: option.id ? `Her visible figure, from the top of her head to the crop, occupies about ${SIZE_FRACTIONS[option.id]} of the image height.` : '',
+      })),
     },
     {
       ...placement,
@@ -85,13 +89,32 @@ export function normalizeSubjectFraming(locks) {
   return selection;
 }
 
-export function subjectFramingPrompt(locks) {
-  const selected = subjectFramingControlsFor(locks.framingId)
-    .map(({ key, options }) => options.find(option => option.id === locks[key])?.en);
-  if (Object.hasOwn(CROPPED_FRAMING, locks.framingId)) {
-    const [size, position] = selected;
-    if (!size && !position) return '';
-    return [position || `The bottom edge crops her ${CROPPED_FRAMING[locks.framingId]}.`, size].filter(Boolean).join(' ');
+function selectedSubjectFramingOptions(locks) {
+  return subjectFramingControlsFor(locks.framingId)
+    .map(({ key, options }) => options.find(option => option.id === locks[key]));
+}
+
+export function effectiveSubjectFraming(locks) {
+  const [size, placement] = selectedSubjectFramingOptions(locks);
+  return { framingId: locks.framingId, subjectSizeId: size?.id, subjectPlacementId: placement?.id };
+}
+
+export function isSubjectSizePausedForCloseWormEye({ framingId, angleId, subjectSizeId }) {
+  return angleId === WORM_EYE_ANGLE_ID && Object.hasOwn(SIZE_FRACTIONS, subjectSizeId)
+    && (framingId === FULL_BODY_FRAMING_ID
+      || (Object.hasOwn(CROPPED_FRAMING, framingId) && subjectSizeId !== 'micro'));
+}
+
+export function subjectFramingPrompt(locks, { compact = false } = {}) {
+  if (!locks) return '';
+  const [size, position] = selectedSubjectFramingOptions(locks);
+  const cropped = Object.hasOwn(CROPPED_FRAMING, locks.framingId);
+  const sizeText = compact && size?.id
+    ? `${cropped ? 'Her visible figure' : 'Her full figure, including footwear,'} occupies about ${SIZE_FRACTIONS[size.id]} of the image height.`
+    : size?.en;
+  if (cropped) {
+    if (!sizeText && !position?.en) return '';
+    return [position?.en || `The bottom edge crops her ${CROPPED_FRAMING[locks.framingId]}.`, sizeText].filter(Boolean).join(' ');
   }
-  return selected.filter(Boolean).join(' ');
+  return [sizeText, position?.en].filter(Boolean).join(' ');
 }

@@ -1,0 +1,388 @@
+{
+  "files": [
+    {
+      "path": "webapp/src/components/Page1Workspace.jsx",
+      "beforeHash": "56876605d3d456b4f9c26c5443a741cee8d4a610ab61f8ae2c9813d3a4bec0b7",
+      "afterHash": "e14b141b9dcc9589d63def26353f0e2d5a55eb4c36d1139299794b20ed7ecf38",
+      "edits": [
+        {
+          "line": 1508,
+          "after": [
+            "    const previewSelection = previewPrompt?.selection;\n",
+            "    const previewLying = isLyingAction(getSpecifiedAction(previewSelection, { cameraControls: lockControls }));\n"
+          ],
+          "before": []
+        },
+        {
+          "line": 1514,
+          "after": [
+            "      subjectFraming: {\n",
+            "        locks,\n",
+            "        managed: captureActive || fixedCompositionSetActive || isDedicatedSubjectMode,\n",
+            "        previewSelection: previewLying ? { ...previewSelection, angleId: '' } : previewSelection,\n",
+            "      },\n"
+          ],
+          "before": [
+            "      subjectFraming: { locks, managed: captureActive || fixedCompositionSetActive || isDedicatedSubjectMode },\n"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "webapp/src/features/page1/photographyEditor.js",
+      "beforeHash": "1af1725916df7ca90392a938375f4cf26e05289ad121455ed1f9be522f8ac51d",
+      "afterHash": "11862e1369d0b66c2168e71c51b51911677f76c318775f46589a99cf9f43f578",
+      "edits": [
+        {
+          "line": 5,
+          "after": [
+            "import { isSubjectFramingAvailable, isSubjectSizePausedForCloseWormEye, subjectFramingControlsFor } from '../../lib/engine/subjectFraming.js';\n"
+          ],
+          "before": [
+            "import { isSubjectFramingAvailable, subjectFramingControlsFor } from '../../lib/engine/subjectFraming.js';\n"
+          ]
+        },
+        {
+          "line": 87,
+          "after": [
+            "      const { locks, managed, previewSelection } = context.subjectFraming;\n"
+          ],
+          "before": [
+            "      const { locks, managed } = context.subjectFraming;\n"
+          ]
+        },
+        {
+          "line": 89,
+          "after": [
+            "      const previewMatches = previewSelection?.framingId === locks.framingId\n",
+            "        && previewSelection?.subjectSizeId === locks.subjectSizeId;\n",
+            "      const sizePaused = enabled && !context.lyingActionActive && isSubjectSizePausedForCloseWormEye({\n",
+            "        framingId: locks.framingId,\n",
+            "        angleId: previewMatches ? previewSelection?.angleId : locks.angleId,\n",
+            "        subjectSizeId: locks.subjectSizeId,\n",
+            "      });\n",
+            "      const helpText = enabled ? '套用於 Grok Imagine、GPT、Z-Image、MIDJOURNEY 的主 Prompt。'\n",
+            "        : '限一般單人選定中景、牛仔中景或全身鏡頭時使用。';\n"
+          ],
+          "before": []
+        },
+        {
+          "line": 102,
+          "after": [
+            "          helpText: sizePaused && control.key === 'subjectSizeId'\n",
+            "            ? 'GPT、Z-Image 保留蟲眼鏡位，暫停套用人物大小。Grok Imagine、MIDJOURNEY 仍套用。'\n",
+            "            : helpText,\n"
+          ],
+          "before": [
+            "          helpText: enabled ? '僅套用到 Grok Imagine。' : '限一般單人選定中景、牛仔中景或全身鏡頭時使用。',\n"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "webapp/src/lib/engine.js",
+      "beforeHash": "f4c48d226a89d030eaccdb13dd16fed7a25d862d536c834e3520564988fd2d29",
+      "afterHash": "74a8ae26bc13137bca508723c7376e4776572825c1fc1f34b5b67c51d35c879e",
+      "edits": [
+        {
+          "line": 154,
+          "after": [
+            "import { effectiveSubjectFraming, isSubjectFramingAvailable, isSubjectSizePausedForCloseWormEye, normalizeSubjectFraming, subjectFramingPrompt } from './engine/subjectFraming.js';\n"
+          ],
+          "before": [
+            "import { isSubjectFramingAvailable, normalizeSubjectFraming, subjectFramingPrompt } from './engine/subjectFraming.js';\n"
+          ]
+        },
+        {
+          "line": 12744,
+          "after": [
+            "  subjectFramingText = '',\n"
+          ],
+          "before": []
+        },
+        {
+          "line": 12786,
+          "after": [
+            "  const cameraComposition = joinCompositionPromptText(\n"
+          ],
+          "before": [
+            "  const compositionLine = joinCompositionPromptText(\n"
+          ]
+        },
+        {
+          "line": 12793,
+          "after": [
+            "  const compositionLine = subjectFramingText\n",
+            "    ? [ensureTerminalPeriod(cameraComposition), subjectFramingText].filter(Boolean).join(' ')\n",
+            "    : cameraComposition;\n"
+          ],
+          "before": []
+        },
+        {
+          "line": 13241,
+          "after": [
+            "function renderZImagePrompt(promptModel, { sceneMirrorReflectionText = '', subjectFramingText = '' } = {}) {\n"
+          ],
+          "before": [
+            "function renderZImagePrompt(promptModel, { sceneMirrorReflectionText = '' } = {}) {\n"
+          ]
+        },
+        {
+          "line": 13762,
+          "after": [
+            "    subjectFramingText,\n"
+          ],
+          "before": []
+        },
+        {
+          "line": 16175,
+          "after": [
+            "function renderMainNaturalMidjourney(promptModel, sceneMirrorReflectionText, subjectFraming) {\n"
+          ],
+          "before": [
+            "function renderMainNaturalMidjourney(promptModel, sceneMirrorReflectionText) {\n"
+          ]
+        },
+        {
+          "line": 16177,
+          "after": [
+            "  const adaptation = buildMidjourneyFramingPoseAdaptation(context, {\n",
+            "    manualSubjectPlacement: Boolean(subjectFraming?.subjectPlacementId),\n",
+            "  });\n"
+          ],
+          "before": [
+            "  const adaptation = buildMidjourneyFramingPoseAdaptation(context);\n"
+          ]
+        },
+        {
+          "line": 16197,
+          "after": [
+            "    composition: [\n",
+            "      joinCompositionPromptText(ensureTerminalPeriod(buildCompositionPromptLine(context, { adaptation })), extractCharacterSlots(character).poseComposer),\n",
+            "      subjectFramingPrompt(subjectFraming, { compact: true }),\n",
+            "    ].filter(Boolean).join(' '),\n"
+          ],
+          "before": [
+            "    composition: joinCompositionPromptText(ensureTerminalPeriod(buildCompositionPromptLine(context, { adaptation })), extractCharacterSlots(character).poseComposer),\n"
+          ]
+        },
+        {
+          "line": 16207,
+          "after": [
+            "}\n",
+            "\n",
+            "function resolveMainSubjectFraming(context) {\n",
+            "  const framingId = context.framing?.id;\n",
+            "  if (!isSubjectFramingAvailable({\n",
+            "    subjectCount: context.subject?.count,\n",
+            "    framingId,\n",
+            "    managed: isFixedCompositionSetActive(context.fixedCompositionSet) || isSpecialSubject(context.subject) || context.subject?.reference\n",
+            "      || context.referencePersonPreview || context.characterProfilePrompt || context.observationCapture\n",
+            "      || context.rawLocks?.framingId !== framingId,\n",
+            "  })) return null;\n",
+            "  return effectiveSubjectFraming(context.rawLocks);\n"
+          ],
+          "before": []
+        },
+        {
+          "line": 16341,
+          "after": [
+            "  const subjectFraming = subjectFramingPrompt(resolveMainSubjectFraming(context));\n"
+          ],
+          "before": [
+            "  const subjectFraming = isSubjectFramingAvailable({\n",
+            "    subjectCount: context.subject.count,\n",
+            "    framingId: context.framing?.id,\n",
+            "    managed: fixed || isSpecialSubject(context.subject) || context.subject.reference\n",
+            "      || context.referencePersonPreview || context.characterProfilePrompt || context.observationCapture\n",
+            "      || context.rawLocks?.framingId !== context.framing?.id,\n",
+            "  }) ? subjectFramingPrompt(context.rawLocks) : '';\n"
+          ]
+        },
+        {
+          "line": 16525,
+          "after": [
+            "  const subjectFraming = resolveMainSubjectFraming(context);\n",
+            "  const cameraPriorityFraming = subjectFraming\n",
+            "    && isSubjectSizePausedForCloseWormEye({ ...subjectFraming, angleId: mainContext.angle?.id })\n",
+            "    ? { ...subjectFraming, subjectSizeId: '' }\n",
+            "    : subjectFraming;\n"
+          ],
+          "before": []
+        },
+        {
+          "line": 16534,
+          "after": [
+            "    subjectFramingText: subjectFramingPrompt(cameraPriorityFraming),\n"
+          ],
+          "before": []
+        },
+        {
+          "line": 16536,
+          "after": [
+            "  const zImagePrompt = renderZImagePrompt(ambientPromptModel, {\n",
+            "    sceneMirrorReflectionText,\n",
+            "    subjectFramingText: subjectFramingPrompt(cameraPriorityFraming, { compact: true }),\n",
+            "  });\n"
+          ],
+          "before": [
+            "  const zImagePrompt = renderZImagePrompt(ambientPromptModel, { sceneMirrorReflectionText });\n"
+          ]
+        },
+        {
+          "line": 16541,
+          "after": [
+            "    renderMainNaturalMidjourney(promptModel, sceneMirrorReflectionText, subjectFraming),\n"
+          ],
+          "before": [
+            "    renderMainNaturalMidjourney(promptModel, sceneMirrorReflectionText),\n"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "webapp/src/lib/engine/midjourneyFramingPoseAdaptation.js",
+      "beforeHash": "ffe2372b24b9cd1c0484ea5129d498083efc5c1719d37202f8a737979651cf91",
+      "afterHash": "97c85d1c4976e9845ab67d5f6592fc56918b3e9fb59c6d0cf8a5bf11ed2a3427",
+      "edits": [
+        {
+          "line": 81,
+          "after": [
+            "function buildCompositionAdditions({ aspectRatio, bucket, lensBehavior, framingOpening = '', manualSubjectPlacement }) {\n"
+          ],
+          "before": [
+            "function buildCompositionAdditions({ aspectRatio, bucket, lensBehavior, framingOpening = '' }) {\n"
+          ]
+        },
+        {
+          "line": 96,
+          "after": [
+            "    && !hasExplicitEdgeComposition && !manualSubjectPlacement\n"
+          ],
+          "before": [
+            "    && !hasExplicitEdgeComposition\n"
+          ]
+        },
+        {
+          "line": 133,
+          "after": [
+            "export function buildMidjourneyFramingPoseAdaptation(context = {}, { manualSubjectPlacement = false } = {}) {\n"
+          ],
+          "before": [
+            "export function buildMidjourneyFramingPoseAdaptation(context = {}) {\n"
+          ]
+        },
+        {
+          "line": 158,
+          "after": [
+            "      manualSubjectPlacement,\n"
+          ],
+          "before": []
+        }
+      ]
+    },
+    {
+      "path": "webapp/src/lib/engine/subjectFraming.js",
+      "beforeHash": "0d814315a8912f7b4656a73a80ac61215b42071b5cfb0c5219ab8cd3df9b13c3",
+      "afterHash": "936d8ce7fcad95f63e7f814eb1b8b0dcc87b4a6cdbfb04146e51a8324f24d652",
+      "edits": [
+        {
+          "line": 1,
+          "after": [
+            "const WORM_EYE_ANGLE_ID = 'camera:相機視角-angle:蟲眼視角鏡頭:7';\n"
+          ],
+          "before": []
+        },
+        {
+          "line": 8,
+          "after": [
+            "const SIZE_FRACTIONS = {\n",
+            "  small: 'one-third',\n",
+            "  tiny: 'one-fifth',\n",
+            "  micro: 'one-tenth',\n"
+          ],
+          "before": [
+            "const CROPPED_SIZES = {\n",
+            "  small: 'Her visible figure, from the top of her head to the crop, occupies about one-third of the image height.',\n",
+            "  tiny: 'Her visible figure, from the top of her head to the crop, occupies about one-fifth of the image height.',\n"
+          ]
+        },
+        {
+          "line": 31,
+          "after": [
+            "      { id: 'small', zh: '小（約畫面高度 1/3）', en: `Her complete figure, from head to footwear, occupies about ${SIZE_FRACTIONS.small} of the image height.` },\n",
+            "      { id: 'tiny', zh: '極小（約畫面高度 1/5）', en: `Her complete figure, from head to footwear, occupies about ${SIZE_FRACTIONS.tiny} of the image height.` },\n",
+            "      { id: 'micro', zh: '微小（約畫面高度 1/10）', en: `Her complete figure, from head to footwear, occupies only about ${SIZE_FRACTIONS.micro} of the image height.` },\n"
+          ],
+          "before": [
+            "      { id: 'small', zh: '小（約畫面高度 1/3）', en: 'Her complete figure, from head to footwear, occupies about one-third of the image height.' },\n",
+            "      { id: 'tiny', zh: '極小（約畫面高度 1/5）', en: 'Her complete figure, from head to footwear, occupies about one-fifth of the image height.' },\n",
+            "      { id: 'micro', zh: '微小（約畫面高度 1/10）', en: 'Her complete figure, from head to footwear, occupies only about one-tenth of the image height.' },\n"
+          ]
+        },
+        {
+          "line": 68,
+          "after": [
+            "      options: size.options.filter(option => option.id !== 'micro').map(option => ({\n",
+            "        ...option,\n",
+            "        en: option.id ? `Her visible figure, from the top of her head to the crop, occupies about ${SIZE_FRACTIONS[option.id]} of the image height.` : '',\n",
+            "      })),\n"
+          ],
+          "before": [
+            "      options: size.options.filter(option => !option.id || Object.hasOwn(CROPPED_SIZES, option.id))\n",
+            "        .map(option => ({ ...option, en: CROPPED_SIZES[option.id] || '' })),\n"
+          ]
+        },
+        {
+          "line": 91,
+          "after": [
+            "function selectedSubjectFramingOptions(locks) {\n",
+            "  return subjectFramingControlsFor(locks.framingId)\n",
+            "    .map(({ key, options }) => options.find(option => option.id === locks[key]));\n",
+            "}\n",
+            "\n",
+            "export function effectiveSubjectFraming(locks) {\n",
+            "  const [size, placement] = selectedSubjectFramingOptions(locks);\n",
+            "  return { framingId: locks.framingId, subjectSizeId: size?.id, subjectPlacementId: placement?.id };\n",
+            "}\n",
+            "\n",
+            "export function isSubjectSizePausedForCloseWormEye({ framingId, angleId, subjectSizeId }) {\n",
+            "  return angleId === WORM_EYE_ANGLE_ID && Object.hasOwn(SIZE_FRACTIONS, subjectSizeId)\n",
+            "    && (framingId === FULL_BODY_FRAMING_ID\n",
+            "      || (Object.hasOwn(CROPPED_FRAMING, framingId) && subjectSizeId !== 'micro'));\n",
+            "}\n",
+            "\n",
+            "export function subjectFramingPrompt(locks, { compact = false } = {}) {\n",
+            "  if (!locks) return '';\n",
+            "  const [size, position] = selectedSubjectFramingOptions(locks);\n",
+            "  const cropped = Object.hasOwn(CROPPED_FRAMING, locks.framingId);\n",
+            "  const sizeText = compact && size?.id\n",
+            "    ? `${cropped ? 'Her visible figure' : 'Her full figure, including footwear,'} occupies about ${SIZE_FRACTIONS[size.id]} of the image height.`\n",
+            "    : size?.en;\n",
+            "  if (cropped) {\n",
+            "    if (!sizeText && !position?.en) return '';\n",
+            "    return [position?.en || `The bottom edge crops her ${CROPPED_FRAMING[locks.framingId]}.`, sizeText].filter(Boolean).join(' ');\n"
+          ],
+          "before": [
+            "export function subjectFramingPrompt(locks) {\n",
+            "  const selected = subjectFramingControlsFor(locks.framingId)\n",
+            "    .map(({ key, options }) => options.find(option => option.id === locks[key])?.en);\n",
+            "  if (Object.hasOwn(CROPPED_FRAMING, locks.framingId)) {\n",
+            "    const [size, position] = selected;\n",
+            "    if (!size && !position) return '';\n",
+            "    return [position || `The bottom edge crops her ${CROPPED_FRAMING[locks.framingId]}.`, size].filter(Boolean).join(' ');\n"
+          ]
+        },
+        {
+          "line": 118,
+          "after": [
+            "  return [sizeText, position?.en].filter(Boolean).join(' ');\n"
+          ],
+          "before": [
+            "  return selected.filter(Boolean).join(' ');\n"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -3,7 +3,7 @@ import { fixedSetAllowsLensVariation } from '../../lib/engine/stationFixedCompos
 import { fixedSetAllowsFramingVariation } from '../../lib/engine/carriageFixedComposition.js';
 import { getFixedSceneCameraStatus } from './sceneEditor.js';
 import { COMPANION_ORBIT_ID } from '../../lib/engine/phoneCapture.js';
-import { isSubjectFramingAvailable, subjectFramingControlsFor } from '../../lib/engine/subjectFraming.js';
+import { isSubjectFramingAvailable, isSubjectSizePausedForCloseWormEye, subjectFramingControlsFor } from '../../lib/engine/subjectFraming.js';
 
 export function prepareCompanionOrbitControl(control, locks = {}, { fixedCompositionSetActive = false } = {}) {
   if (control.key !== 'orbitId' || (locks.subjectCount === '1' && locks.captureMode !== 'observation' && !fixedCompositionSetActive)) return control;
@@ -85,13 +85,24 @@ export function buildPhotographyEditorModel(fields = [], context = {}) {
       .map(field => enrichField(field, fixedSet, Boolean(context.handLocksOrbit)));
     const actionKeys = preparedFields.filter(field => !field.disabled).map(field => field.control.key);
     if (group.id === 'composition' && context.subjectFraming) {
-      const { locks, managed } = context.subjectFraming;
+      const { locks, managed, previewSelection } = context.subjectFraming;
       const enabled = isSubjectFramingAvailable({ subjectCount: locks.subjectCount, framingId: locks.framingId, managed });
+      const previewMatches = previewSelection?.framingId === locks.framingId
+        && previewSelection?.subjectSizeId === locks.subjectSizeId;
+      const sizePaused = enabled && !context.lyingActionActive && isSubjectSizePausedForCloseWormEye({
+        framingId: locks.framingId,
+        angleId: previewMatches ? previewSelection?.angleId : locks.angleId,
+        subjectSizeId: locks.subjectSizeId,
+      });
+      const helpText = enabled ? '套用於 Grok Imagine、GPT、Z-Image、MIDJOURNEY 的主 Prompt。'
+        : '限一般單人選定中景、牛仔中景或全身鏡頭時使用。';
       const framingIndex = preparedFields.findIndex(field => field.control.key === 'framingId');
       preparedFields.splice(framingIndex + 1, 0, ...subjectFramingControlsFor(locks.framingId).map(control => ({
         control: {
           ...control,
-          helpText: enabled ? '僅套用到 Grok Imagine。' : '限一般單人選定中景、牛仔中景或全身鏡頭時使用。',
+          helpText: sizePaused && control.key === 'subjectSizeId'
+            ? 'GPT、Z-Image 保留蟲眼鏡位，暫停套用人物大小。Grok Imagine、MIDJOURNEY 仍套用。'
+            : helpText,
         },
         value: control.options.some(option => option.id === locks[control.key]) ? locks[control.key] : '',
         disabled: !enabled,

@@ -16,13 +16,24 @@ import page3LocationExpansion from '../../../../scripts/lib/page3LocationExpansi
 import page3PersonPerformance from '../../../../scripts/lib/page3PersonPerformanceHistory.json' with { type: 'json' };
 import subjectFraming from '../../../../scripts/lib/subjectFramingHistory.json' with { type: 'json' };
 import subjectFramingCrop from '../../../../scripts/lib/subjectFramingCropHistory.json' with { type: 'json' };
-import { preDistressedDenimOverallsSource, preLaceBlindfoldFabricSource, preLaceBlindfoldEyewearSource, preSubjectFramingCropSource, preThreeHandGesturesSource } from '../../../../scripts/lib/gestureExpressionGazeHistoricalReplay.mjs';
+import { preDistressedDenimOverallsSource, preLaceBlindfoldFabricSource, preLaceBlindfoldEyewearSource, preMainSubjectFramingSource, preSubjectFramingCropSource, preThreeHandGesturesSource } from '../../../../scripts/lib/gestureExpressionGazeHistoricalReplay.mjs';
+import mainSubjectFraming from '../../../../scripts/lib/mainSubjectFramingHistory.json' with { type: 'json' };
 import laceBlindfoldFabric from '../../../../scripts/lib/laceBlindfoldFabricHistory.json' with { type: 'json' };
 import laceBlindfoldEyewear from '../../../../scripts/lib/laceBlindfoldEyewearHistory.json' with { type: 'json' };
 import threeHandGestures from '../../../../scripts/lib/threeHandGesturesHistory.json' with { type: 'json' };
 
 const readSource = path => readFileSync(new URL(`../../../../${path}`, import.meta.url));
 const hash = value => createHash('sha256').update(value).digest('hex');
+test('shared main subject framing restores the previous sources exactly', () => {
+  for (const file of mainSubjectFraming.files) {
+    const source = readSource(file.path);
+    assert.equal(hash(source), file.afterHash, file.path);
+    assert.equal(hash(preMainSubjectFramingSource(file.path, source)), file.beforeHash, file.path);
+    const unknown = Buffer.concat([source, Buffer.from('\n// unreviewed change\n')]);
+    assert.equal(preMainSubjectFramingSource(file.path, unknown), unknown);
+  }
+});
+
 test('lace fabric wording reverses to its reviewed source and rejects unreviewed bytes', () => {
   for (const file of laceBlindfoldFabric.files) {
     const source = readSource(file.path);
@@ -55,7 +66,7 @@ test('the three added gestures restore the previous reviewed sources exactly', (
 
 test('medium and cowboy framing restore the previous runtime sources exactly', () => {
   for (const file of subjectFramingCrop.files) {
-    const source = readSource(file.path);
+    const source = preMainSubjectFramingSource(file.path, readSource(file.path));
     assert.equal(hash(source), file.afterHash, file.path);
     assert.equal(hash(preSubjectFramingCropSource(file.path, source)), file.beforeHash, file.path);
     const unknown = Buffer.concat([source, Buffer.from('\n// unreviewed change\n')]);

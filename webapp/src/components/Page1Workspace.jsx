@@ -1506,11 +1506,17 @@ export default function Page1Workspace({ workspace, actions, importDialog }) {
   const renderPhotographyControls = () => {
     const fields = filterControlsByKeys(coreLockControls, PHOTOGRAPHY_EDITOR_GROUPS.flatMap(group => group.keys))
       .map(control => prepareControlField(control));
+    const previewSelection = previewPrompt?.selection;
+    const previewLying = isLyingAction(getSpecifiedAction(previewSelection, { cameraControls: lockControls }));
     const model = buildPhotographyEditorModel(fields, {
       fixedSet: selectedFixedCompositionSetOption,
       handLocksOrbit: selectedPoseActionLocksOrbit,
       lyingActionActive: isLyingAction(activeSpecifiedAction),
-      subjectFraming: { locks, managed: captureActive || fixedCompositionSetActive || isDedicatedSubjectMode },
+      subjectFraming: {
+        locks,
+        managed: captureActive || fixedCompositionSetActive || isDedicatedSubjectMode,
+        previewSelection: previewLying ? { ...previewSelection, angleId: '' } : previewSelection,
+      },
     });
     return <PhotographyControls
       model={model}

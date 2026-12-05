@@ -10,15 +10,18 @@ import { createSavedCardsArchive, parseSavedCardsArchive } from '../../features/
 import { buildPhotographyEditorModel } from '../../features/page1/photographyEditor.js';
 
 const controls = getLockControls();
-const frame = label => controls.find(control => control.key === 'framingId').options.find(option => option.zh === label).id;
+const optionId = (key, label) => controls.find(control => control.key === key).options.find(option => option.zh === label).id;
+const frame = label => optionId('framingId', label);
 const full = frame('全身鏡頭 (Full Body Shot)');
 const medium = frame('中景鏡頭 (Medium Shot)');
 const cowboy = frame('牛仔中景 (Cowboy Shot)');
 const run = (locks = {}, framing = full) => seatFixture('室內：莫蘭迪灰背景', '自然坐姿', framing, locks);
 const text = (cards, id = 'grok-imagine') => cards.find(card => card.id === id)?.value;
 const choices = { subjectSizeId: 'small', subjectPlacementId: 'low' };
+const mainIds = ['gpt', 'grok', 'ai', 'grok-imagine'];
+const otherCards = ({ cards }) => cards.filter(card => !mainIds.includes(card.id));
 
-test('full-body size and position vary independently in Grok Imagine only', () => {
+test('full-body size and position vary independently in all four main prompts', () => {
   const original = run();
   const low = run(choices);
   const tiny = run({ ...choices, subjectSizeId: 'tiny' });
@@ -28,7 +31,13 @@ test('full-body size and position vary independently in Grok Imagine only', () =
   assert.match(text(run({ subjectPlacementId: 'right' }).cards), /right third.*open space on the left/);
   assert.match(text(run({ subjectPlacementId: 'center' }).cards), /Center her horizontally and vertically/);
   assert.match(text(run({ subjectSizeId: 'small' }).cards), /one-third of the image height/);
-  assert.deepEqual(low.cards.filter(card => card.id !== 'grok-imagine'), original.cards.filter(card => card.id !== 'grok-imagine'));
+  for (const id of mainIds) {
+    assert.match(text(low.cards, id), /one-third of the image height/);
+    assert.match(text(low.cards, id), /90%.*open space above/);
+    assert.match(text(tiny.cards, id), /one-fifth of the image height/);
+    assert.match(text(run({ subjectPlacementId: 'left' }).cards, id), /left third.*open space on the right/);
+  }
+  assert.deepEqual(otherCards(low), otherCards(original));
   assert.equal(low.draws, original.draws);
   assert.deepEqual(low.prompt.selection, { ...original.prompt.selection, ...choices });
   assert.deepEqual(run({ subjectSizeId: '', subjectPlacementId: '' }).cards, original.cards);
@@ -43,7 +52,11 @@ test('micro size and bottom placement combine without changing earlier choices o
   assert.match(text(run({ subjectSizeId: 'tiny', subjectPlacementId: 'bottom' }).cards), /one-fifth of the image height.*98%/s);
   assert.match(text(run({ subjectSizeId: 'micro', subjectPlacementId: 'left' }).cards), /one-tenth of the image height.*left third/s);
   assert.doesNotMatch(text(run({ subjectPlacementId: 'bottom' }).cards), /occupies about/);
-  assert.deepEqual(micro.cards.filter(card => card.id !== 'grok-imagine'), original.cards.filter(card => card.id !== 'grok-imagine'));
+  for (const id of mainIds) {
+    assert.match(text(micro.cards, id), /one-tenth of the image height/);
+    assert.match(text(micro.cards, id), /98%.*space above/);
+  }
+  assert.deepEqual(otherCards(micro), otherCards(original));
   assert.equal(micro.draws, original.draws);
   assert.deepEqual(micro.prompt.selection, { ...original.prompt.selection, subjectSizeId: 'micro', subjectPlacementId: 'bottom' });
 });
@@ -59,7 +72,14 @@ test('medium and cowboy frame the visible portion at the selected size and lower
       assert.ok(output.includes(`occupies about ${fraction} of the image height`));
       assert.ok(output.includes(`lower ${side}`));
       assert.doesNotMatch(output, /complete figure, from head to footwear|90%|98%/);
-      assert.deepEqual(result.cards.filter(card => card.id !== 'grok-imagine'), original.cards.filter(card => card.id !== 'grok-imagine'));
+      for (const id of mainIds) {
+        const composed = text(result.cards, id);
+        assert.ok(composed.includes(crop), id);
+        assert.ok(composed.includes(`about ${fraction} of the image height`), id);
+        assert.ok(composed.includes(`lower ${side}`), id);
+        assert.doesNotMatch(composed, /head to footwear|90%|98%/, id);
+      }
+      assert.deepEqual(otherCards(result), otherCards(original));
       assert.deepEqual(result.prompt.selection, { ...original.prompt.selection, ...selection });
       assert.equal(result.draws, original.draws);
     }
@@ -70,8 +90,41 @@ test('medium and cowboy frame the visible portion at the selected size and lower
   assert.deepEqual(run({ subjectPlacementId: 'right-low' }).cards, run().cards);
 });
 
+test('worm’s-eye keeps the approved GPT and Z angle and placement but pauses size', () => {
+  const angleId = optionId('angleId', '蟲眼視角鏡頭');
+  for (const framing of [full, medium, cowboy]) {
+    const position = framing === full ? 'left' : 'left-low';
+    const placementOnly = run({ angleId, subjectPlacementId: position }, framing);
+    const combined = run({ angleId, subjectPlacementId: position, subjectSizeId: 'tiny' }, framing);
+    const sizeOnly = run({ angleId, subjectSizeId: 'tiny' }, framing);
+    const unmodified = run({ angleId }, framing);
+    for (const id of ['gpt', 'grok']) {
+      assert.equal(text(combined.cards, id), text(placementOnly.cards, id));
+      assert.equal(text(sizeOnly.cards, id), text(unmodified.cards, id));
+      assert.match(text(combined.cards, id), /worm.s-eye view/i);
+      assert.match(text(combined.cards, id), /left third|lower left/);
+    }
+    for (const id of ['ai', 'grok-imagine']) {
+      assert.match(text(combined.cards, id), /one-fifth of the image height/);
+    }
+    assert.equal(combined.prompt.selection.subjectSizeId, 'tiny');
+  }
+});
+
+test('Midjourney manual position overrides lens centering and leaves the parameter tail intact', () => {
+  const settings = { lensId: optionId('lensId', '20mm 超廣角'), mjAspectRatio: '16:9' };
+  const noPosition = text(run({ ...settings, subjectSizeId: 'small' }, cowboy).cards, 'ai');
+  const withPosition = text(run({ ...settings, subjectPlacementId: 'left-low' }, cowboy).cards, 'ai');
+  assert.match(noPosition, /subject kept near the center of the frame/);
+  assert.match(withPosition, /lower left.*just above her knees/s);
+  assert.doesNotMatch(withPosition, /subject kept near the center of the frame/);
+  assert.equal(withPosition.match(/--v .*$/)?.[0], noPosition.match(/--v .*$/)?.[0]);
+  assert.match(withPosition, /--ar 16:9/);
+});
+
 test('full-body reference, other crops and excluded subject modes retain their own framing', () => {
   for (const [overrides, framing] of [
+    [{ framingId: 'random' }, full],
     [{}, frame('半臉傾斜特寫')],
     [{}, frame('全臉傾斜特寫')],
     [{ subjectCount: '2' }, full],
@@ -129,4 +182,41 @@ test('workbench places the two manual controls after framing and pauses them out
   const close = group({ subjectCount: '1', framingId: frame('半臉傾斜特寫'), ...choices });
   assert.equal(close.fields[1].disabled, true);
   assert.equal(close.fields[2].disabled, true);
+});
+
+test('workbench explains the GPT and Z-Image size pause for the effective worm’s-eye angle', () => {
+  const angleId = controls.find(control => control.key === 'angleId').options
+    .find(option => option.zh === '蟲眼視角鏡頭').id;
+  const locks = { subjectCount: '1', framingId: cowboy, subjectSizeId: 'tiny', subjectPlacementId: 'left-low' };
+  const framing = { control: controls.find(control => control.key === 'framingId'), value: cowboy };
+  const getFields = (input, context = {}) => buildPhotographyEditorModel([framing], {
+    lyingActionActive: context.lyingActionActive,
+    subjectFraming: { locks: input, previewSelection: context.previewSelection },
+  }).groups.find(group => group.id === 'composition').fields.slice(1);
+
+  for (const fields of [
+    getFields({ ...locks, angleId }),
+    getFields({ ...locks, angleId: 'random' }, { previewSelection: { ...locks, angleId } }),
+  ]) {
+    const [size, position] = fields;
+    assert.match(size.control.helpText, /GPT、Z-Image 保留蟲眼鏡位，暫停套用人物大小/);
+    assert.match(size.control.helpText, /Grok Imagine、MIDJOURNEY 仍套用/);
+    assert.equal(size.value, 'tiny');
+    assert.equal(size.disabled, false);
+    assert.match(position.control.helpText, /Grok Imagine、GPT、Z-Image、MIDJOURNEY/);
+    assert.equal(position.value, 'left-low');
+    assert.equal(position.disabled, false);
+  }
+
+  for (const fields of [
+    getFields(locks),
+    getFields({ ...locks, angleId, subjectSizeId: '' }),
+    getFields({ ...locks, angleId }, { previewSelection: { ...locks, angleId: 'none' } }),
+    getFields({ ...locks, angleId }, { lyingActionActive: true, previewSelection: { ...locks, angleId } }),
+    getFields({ ...locks, angleId: 'random' }, { previewSelection: { ...locks, framingId: medium, angleId } }),
+    getFields({ ...locks, angleId: 'random' }, { previewSelection: { ...locks, subjectSizeId: 'small', angleId } }),
+  ]) {
+    assert.match(fields[0].control.helpText, /Grok Imagine、GPT、Z-Image、MIDJOURNEY/);
+    assert.doesNotMatch(fields[0].control.helpText, /暫停套用/);
+  }
 });

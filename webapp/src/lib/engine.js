@@ -152,7 +152,7 @@ import {
 import { createPromptSectionModel } from './engine/promptModel.js';
 import { createEngineRuntimeResolver, deepFreezeRuntime } from './engine/runtimeCache.js';
 import { createSelectionSnapshot } from './engine/selectionSchema.js';
-import { isSubjectFramingAvailable, normalizeSubjectFraming, subjectFramingPrompt } from './engine/subjectFraming.js';
+import { effectiveSubjectFraming, isSubjectFramingAvailable, isSubjectSizePausedForCloseWormEye, normalizeSubjectFraming, subjectFramingPrompt } from './engine/subjectFraming.js';
 import { resolveOutdoorWall, isOutdoorWall, resolveWallColor } from './engine/outdoorWalls.js';
 import { isLawsonLocation, lawsonPositionClause, resolveLawsonScenePosition } from './engine/lawsonScenePosition.js';
 import { createZImageTurboPromptSectionModel } from './engine/zImageTurboPromptContract.js';
@@ -12742,6 +12742,7 @@ function renderGptPrompt(promptModel, {
   characterProfileWardrobeSection = false,
   wardrobeFallbackText = '',
   sceneMirrorReflectionText = '',
+  subjectFramingText = '',
 } = {}) {
   const {
     valuesByLabel,
@@ -12783,13 +12784,16 @@ function renderGptPrompt(promptModel, {
       buildGptAspectRatioPromptLine(context),
       buildCompositionPromptLine(context),
     ].filter(Boolean).join(', ');
-  const compositionLine = joinCompositionPromptText(
+  const cameraComposition = joinCompositionPromptText(
     cameraSpatial ? composeGptCameraSpatial(baseCompositionLine,
       compactCameraDescriptor(context.angle, 'angle'), context.angle,
       getCompositionVisibilityProjection(context).bucket,
       characterSlots.poseComposer?.meta?.poseBaseId || '', context.framing) : baseCompositionLine,
     useRoleOrderedDuo ? null : characterSlots.poseComposer,
   );
+  const compositionLine = subjectFramingText
+    ? [ensureTerminalPeriod(cameraComposition), subjectFramingText].filter(Boolean).join(' ')
+    : cameraComposition;
   const duoCharacterSlots = useRoleOrderedDuo ? extractCharacterSlots(character) : null;
   const duoWardrobeSlots = useRoleOrderedDuo ? extractWardrobeSlots(wardrobe) : null;
   const singleCharacterProfileSubjectBlock = !useRoleOrderedDuo && isCharacterProfileSubject(context.subject)
@@ -13235,7 +13239,7 @@ function renderFixedFramingDerivedPrompt(promptModel, preset, { cameraSpatial = 
   });
 }
 
-function renderZImagePrompt(promptModel, { sceneMirrorReflectionText = '' } = {}) {
+function renderZImagePrompt(promptModel, { sceneMirrorReflectionText = '', subjectFramingText = '' } = {}) {
   const {
     context,
     character,
@@ -13756,6 +13760,7 @@ function renderZImagePrompt(promptModel, { sceneMirrorReflectionText = '' } = {}
     context.subject.count === 1
       ? buildPoseComposerCompositionModifier(characterSlots.poseComposer)
       : '',
+    subjectFramingText,
   ].filter(Boolean).join(' ');
   const buildZImageDuoSubjectText = () => applyDefaultEthnicity('Two stunning seductive 20-year-old adult women', context.defaultEthnicity);
   const buildZImageDuoRoleSubjectText = (role) => {
@@ -16168,9 +16173,11 @@ function buildNaturalMjSubject(promptModel) {
     !context.characterProfilePrompt && value('Body Type') ? midjourneyBodyDescription(slots.bodyType) : ''].filter(Boolean).join(' ');
 }
 
-function renderMainNaturalMidjourney(promptModel, sceneMirrorReflectionText) {
+function renderMainNaturalMidjourney(promptModel, sceneMirrorReflectionText, subjectFraming) {
   const { context, character, valuesByLabel } = promptModel;
-  const adaptation = buildMidjourneyFramingPoseAdaptation(context);
+  const adaptation = buildMidjourneyFramingPoseAdaptation(context, {
+    manualSubjectPlacement: Boolean(subjectFraming?.subjectPlacementId),
+  });
   const duo = context.subject.count === 2 && !isSpecialSubject(context.subject);
   let clothing;
   if (duo) {
@@ -16188,13 +16195,28 @@ function renderMainNaturalMidjourney(promptModel, sceneMirrorReflectionText) {
   const film = compactPromptClauses(firstStructuredValue(valuesByLabel, ['Camera / Film']), 6);
   return renderNaturalMidjourney({
     imageType: context.observationCapture ? context.imageTypePreset.en : buildMidjourneyImageTypePromptLine(context),
-    composition: joinCompositionPromptText(ensureTerminalPeriod(buildCompositionPromptLine(context, { adaptation })), extractCharacterSlots(character).poseComposer),
+    composition: [
+      joinCompositionPromptText(ensureTerminalPeriod(buildCompositionPromptLine(context, { adaptation })), extractCharacterSlots(character).poseComposer),
+      subjectFramingPrompt(subjectFraming, { compact: true }),
+    ].filter(Boolean).join(' '),
     subject: buildNaturalMjSubject(promptModel),
     pose: duo ? buildAiDuoDirectSentence(buildAiDuoPoseText(valuesByLabel)) : buildAiFreedomPoseSentence(context, character),
     wardrobe: clothing,
     scene: [buildAiFreedomSceneWithLightingSentence(valuesByLabel, context), naturalSentence(sceneMirrorReflectionText)].filter(Boolean).join(' '),
     imaging: [naturalSentence(style), optics, naturalSentence(film)].filter(Boolean).join(' '),
   });
+}
+
+function resolveMainSubjectFraming(context) {
+  const framingId = context.framing?.id;
+  if (!isSubjectFramingAvailable({
+    subjectCount: context.subject?.count,
+    framingId,
+    managed: isFixedCompositionSetActive(context.fixedCompositionSet) || isSpecialSubject(context.subject) || context.subject?.reference
+      || context.referencePersonPreview || context.characterProfilePrompt || context.observationCapture
+      || context.rawLocks?.framingId !== framingId,
+  })) return null;
+  return effectiveSubjectFraming(context.rawLocks);
 }
 
 // Build the independent Grok Imagine output from this generation’s resolved sources.
@@ -16317,13 +16339,7 @@ function buildGrokImaginePrototype(context, character, wardrobe, wardrobeColors)
   const cardLead = groups?.identityAndBody?.match(/^a\s+20-year-old\s+adult\s+[^,]*?\bwoman\b/i)?.[0] || '';
   const cardIdentity = cardMode ? [cardLead, groups.facialGeometry, groups.eyeSignature, groups.noseSignature, groups.mouthSignature, groups.skinSignature, groups.makeup, groups.body, groups.distinctiveFeatures, groups.hair, buildCharacterCardHairVariantText(context.subject, context.locks)].filter(Boolean).join(', ') : '';
   if (cardMode && !cardLead) return null;
-  const subjectFraming = isSubjectFramingAvailable({
-    subjectCount: context.subject.count,
-    framingId: context.framing?.id,
-    managed: fixed || isSpecialSubject(context.subject) || context.subject.reference
-      || context.referencePersonPreview || context.characterProfilePrompt || context.observationCapture
-      || context.rawLocks?.framingId !== context.framing?.id,
-  }) ? subjectFramingPrompt(context.rawLocks) : '';
+  const subjectFraming = subjectFramingPrompt(resolveMainSubjectFraming(context));
   const values = [
     duo ? `${context.subject.en}. ${duoRoles}` : cardMode ? cardIdentity : source.subjectText ? `${source.subjectLead} ${source.subjectText}` : '',
     pose,
@@ -16507,14 +16523,23 @@ function buildPrompts(context, character, wardrobe, wardrobeColors, lightDirecti
   const sceneMirrorReflectionText = ambientEligible
     ? buildBathroomVanityMirrorReflectionText(mainContext)
     : '';
+  const subjectFraming = resolveMainSubjectFraming(context);
+  const cameraPriorityFraming = subjectFraming
+    && isSubjectSizePausedForCloseWormEye({ ...subjectFraming, angleId: mainContext.angle?.id })
+    ? { ...subjectFraming, subjectSizeId: '' }
+    : subjectFraming;
   const grokPrompt = renderGptPrompt(gptPromptModel, {
     compositionSection: true,
     cameraSpatial: ambientEligible,
     sceneMirrorReflectionText,
+    subjectFramingText: subjectFramingPrompt(cameraPriorityFraming),
   });
-  const zImagePrompt = renderZImagePrompt(ambientPromptModel, { sceneMirrorReflectionText });
+  const zImagePrompt = renderZImagePrompt(ambientPromptModel, {
+    sceneMirrorReflectionText,
+    subjectFramingText: subjectFramingPrompt(cameraPriorityFraming, { compact: true }),
+  });
   const midjourneyPrompt = appendMidjourneyParameterTail(
-    renderMainNaturalMidjourney(promptModel, sceneMirrorReflectionText),
+    renderMainNaturalMidjourney(promptModel, sceneMirrorReflectionText, subjectFraming),
     {
       ...context.locks,
       aspectRatio: context.aspectRatio.id,

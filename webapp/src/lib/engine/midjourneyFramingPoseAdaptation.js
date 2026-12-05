@@ -79,7 +79,7 @@ function resolveFramingBucket(context) {
     || COMPOSITION_VISIBILITY_BUCKETS.UNCONSTRAINED;
 }
 
-function buildCompositionAdditions({ aspectRatio, bucket, lensBehavior, framingOpening = '' }) {
+function buildCompositionAdditions({ aspectRatio, bucket, lensBehavior, framingOpening = '', manualSubjectPlacement }) {
   const additions = [];
   const wideCanvas = WIDE_CANVAS_RATIOS.has(aspectRatio);
   const hasExplicitEdgeComposition = /off-center|frame edge|negative space|flush against/i.test(framingOpening);
@@ -94,7 +94,7 @@ function buildCompositionAdditions({ aspectRatio, bucket, lensBehavior, framingO
       || lensBehavior === 'barrel_distortion'
       || (lensBehavior === 'anamorphic_optics' && wideCanvas)
     )
-    && !hasExplicitEdgeComposition
+    && !hasExplicitEdgeComposition && !manualSubjectPlacement
   ) {
     additions.push('subject kept near the center of the frame');
   }
@@ -131,7 +131,7 @@ function buildImagingAdditions(lens) {
  * intentionally carried through unchanged; exact canonical pose reuse remains
  * a shared-output contract rather than an AI-only rewrite opportunity.
  */
-export function buildMidjourneyFramingPoseAdaptation(context = {}) {
+export function buildMidjourneyFramingPoseAdaptation(context = {}, { manualSubjectPlacement = false } = {}) {
   const aspectRatio = resolveMidjourneyAspectRatio(context);
   const bucket = resolveFramingBucket(context);
   const lensBehavior = classifyMidjourneyLens(context.lens);
@@ -156,6 +156,7 @@ export function buildMidjourneyFramingPoseAdaptation(context = {}) {
       bucket,
       lensBehavior,
       framingOpening: context.fixedFramingCompositionOpening,
+      manualSubjectPlacement,
     }),
   });
 }
