@@ -17,6 +17,8 @@ import page3PersonPerformance from '../../../../scripts/lib/page3PersonPerforman
 import subjectFraming from '../../../../scripts/lib/subjectFramingHistory.json' with { type: 'json' };
 import subjectFramingCrop from '../../../../scripts/lib/subjectFramingCropHistory.json' with { type: 'json' };
 import { preDistressedDenimOverallsSource, preLaceBlindfoldFabricSource, preLaceBlindfoldEyewearSource, preMainSubjectFramingSource, preSubjectFramingCropSource, preThreeHandGesturesSource } from '../../../../scripts/lib/gestureExpressionGazeHistoricalReplay.mjs';
+import { preWritingVersionsSource } from '../../../../scripts/lib/gestureExpressionGazeHistoricalReplay.mjs';
+import writingVersions from '../../../../scripts/lib/promptWritingVersionHistory.json' with { type: 'json' };
 import mainSubjectFraming from '../../../../scripts/lib/mainSubjectFramingHistory.json' with { type: 'json' };
 import laceBlindfoldFabric from '../../../../scripts/lib/laceBlindfoldFabricHistory.json' with { type: 'json' };
 import laceBlindfoldEyewear from '../../../../scripts/lib/laceBlindfoldEyewearHistory.json' with { type: 'json' };
@@ -24,9 +26,19 @@ import threeHandGestures from '../../../../scripts/lib/threeHandGesturesHistory.
 
 const readSource = path => readFileSync(new URL(`../../../../${path}`, import.meta.url));
 const hash = value => createHash('sha256').update(value).digest('hex');
+test('writing versions reverse only reviewed bytes for historical replay', () => {
+  for (const file of writingVersions.files) {
+    const source = readSource(file.path);
+    assert.equal(hash(source), file.afterHash, file.path);
+    assert.equal(hash(preWritingVersionsSource(file.path, source)), file.beforeHash, file.path);
+    const unknown = Buffer.concat([source, Buffer.from('drift')]);
+    assert.equal(preWritingVersionsSource(file.path, unknown), unknown);
+  }
+});
+
 test('shared main subject framing restores the previous sources exactly', () => {
   for (const file of mainSubjectFraming.files) {
-    const source = readSource(file.path);
+    const source = preWritingVersionsSource(file.path, readSource(file.path));
     assert.equal(hash(source), file.afterHash, file.path);
     assert.equal(hash(preMainSubjectFramingSource(file.path, source)), file.beforeHash, file.path);
     const unknown = Buffer.concat([source, Buffer.from('\n// unreviewed change\n')]);

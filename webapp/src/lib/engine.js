@@ -4,6 +4,7 @@ import { applyIndoorLean, indoorLeaningModel, isIndoorLeanId } from './engine/in
 import { isSkirtLiftGesture } from './engine/skirtUnderlayers.js';
 import { THIGH_RISE, UNDERBUST_TEE_PAUSED_KEYS, WAISTBAND_LIFT_PAUSED_KEYS, adjustTopField, attachUnderlayers, describeRevealGesture, normalizeUnderlayers, prepareUnderlayerHosts, underbustTeeActive, underlayerField, upperUnderlayerFront, waistbandLiftField } from './engine/manualUnderlayers.js';
 import { applyIndoorKneel, indoorKneelingModel, isIndoorKneelId } from './engine/indoorKneeling.js';
+import { registerWritingVersions, renderSubjectFirstZ, renderWritingGrok, renderWritingMj } from './promptWritingVersions.js';
 import { registerGrokImagineResult } from './grokImagineResult.js';
 import { seasonAllowsAmbient, styleAllowsLocation, styleAllowsAmbient, styleAllowsSubject, styleAllowsShutter } from './engine/captureCompatibility.js';
 import { pickColorCompatibleStyle, pickColorCompatibleFilm } from './engine/imagingColorCompatibility.js';
@@ -9948,16 +9949,7 @@ function buildSubjectAccessoryPrompt({ eyewear, eyewearColor, eyewearPlacement, 
 const ACCESSORY_FILLER_CLAUSE = /^(?:a |an )?(?:subtle|understated)\b[^,]*\b(?:accent|styling|detail)$/i;
 const DEFAULT_EYEWEAR_PLACEMENT_TEXT = 'worn normally on the face, lenses aligned over the eyes';
 
-/** Accessory v1 (Cooper 2026-10-23): one list for a single subject's head, face and neck accessories,
- * item first (eyewear name before its colour, then its placement). `compact` is for Z-Image and Nano:
- * it drops filler clauses and the default "worn normally on the face" placement. GPT keeps every
- * selected description. */
-function buildSingleSubjectAccessoryList(wardrobeSlots, wardrobeColors, { compact = false } = {}) {
-  const clean = (text) => {
-    if (!compact) return text;
-    return String(text || '').replace(DEFAULT_EYEWEAR_PLACEMENT_TEXT, '').split(/\s*,\s*/).map((clause) => clause.trim())
-      .filter((clause) => clause && !ACCESSORY_FILLER_CLAUSE.test(clause)).join(', ');
-  };
+function singleSubjectAccessoryFields(wardrobeSlots, wardrobeColors) {
   const eyewearBase = buildAccessoryPrompt(wardrobeSlots.eyewear);
   const eyewearItem = wardrobeSlots.eyewear && !isNoneLikeItem(wardrobeSlots.eyewear)
     ? (() => {
@@ -9970,16 +9962,29 @@ function buildSingleSubjectAccessoryList(wardrobeSlots, wardrobeColors, { compac
         return [targeted || [eyewearBase, colorText].filter(Boolean).join(', '), placementText].filter(Boolean).join(', ');
       })()
     : '';
-  const parts = [
-    cleanSubjectAccessoryPrompt(buildHeadAccessoryPrompt(wardrobeSlots.headAccessory, wardrobeColors?.headAccessoryColor)),
-    eyewearItem,
-    cleanSubjectAccessoryPrompt(wardrobeSlots.earrings),
-    cleanSubjectAccessoryPrompt(wardrobeSlots.headphones),
-    cleanSubjectAccessoryPrompt(wardrobeSlots.faceCovering),
-    cleanSubjectAccessoryPrompt(wardrobeSlots.nosePiercing),
-    cleanSubjectAccessoryPrompt(wardrobeSlots.lipPiercing),
-    cleanSubjectAccessoryPrompt(wardrobeSlots.neckAccessory),
-  ].map(clean).filter(Boolean);
+  return [
+    ['Head Accessory', cleanSubjectAccessoryPrompt(buildHeadAccessoryPrompt(wardrobeSlots.headAccessory, wardrobeColors?.headAccessoryColor))],
+    ['Eyewear', eyewearItem],
+    ['Earrings', cleanSubjectAccessoryPrompt(wardrobeSlots.earrings)],
+    ['Headphones', cleanSubjectAccessoryPrompt(wardrobeSlots.headphones)],
+    ['Face Covering', cleanSubjectAccessoryPrompt(wardrobeSlots.faceCovering)],
+    ['Nose Piercing', cleanSubjectAccessoryPrompt(wardrobeSlots.nosePiercing)],
+    ['Lip Piercing', cleanSubjectAccessoryPrompt(wardrobeSlots.lipPiercing)],
+    ['Neck Accessory', cleanSubjectAccessoryPrompt(wardrobeSlots.neckAccessory)],
+  ];
+}
+
+/** Accessory v1 (Cooper 2026-10-23): one list for a single subject's head, face and neck accessories,
+ * item first (eyewear name before its colour, then its placement). `compact` is for Z-Image and Nano:
+ * it drops filler clauses and the default "worn normally on the face" placement. GPT keeps every
+ * selected description. */
+function buildSingleSubjectAccessoryList(wardrobeSlots, wardrobeColors, { compact = false } = {}) {
+  const clean = (text) => {
+    if (!compact) return text;
+    return String(text || '').replace(DEFAULT_EYEWEAR_PLACEMENT_TEXT, '').split(/\s*,\s*/).map((clause) => clause.trim())
+      .filter((clause) => clause && !ACCESSORY_FILLER_CLAUSE.test(clause)).join(', ');
+  };
+  const parts = singleSubjectAccessoryFields(wardrobeSlots, wardrobeColors).map(([, text]) => clean(text)).filter(Boolean);
   const deduped = dedupeRepeatedCommaFragments(parts);
   // Items carry their own commas, so they are separated by semicolons to keep the boundaries readable.
   if (deduped.length <= 1) return deduped[0] || '';
@@ -13816,27 +13821,31 @@ function renderZImagePrompt(promptModel, { sceneMirrorReflectionText = '', subje
       ? compactZImageSubjectLightText(skeletonMode ? sanitizeSkeletonPromptText(resolvePromptVariant(lightDirection, 'lightDirection', context.subject.count)) : resolvePromptVariant(lightDirection, 'lightDirection', context.subject.count))
       : '',
   ]);
-  const renderSections = (sections) => createZImageTurboPromptSectionModel({
-    sceneIntegrated,
-    sections: sections.map((section) => {
-      const normalizedText = ensureTerminalPeriod(section.text);
-      const isProjectedCanonicalPose = section.id === 'pose'
-        && context.subject.count === 1
-        && Boolean(context.projectedCanonicalPoseText)
-        && stripMarkdown(section.text || '').replace(/\s+/g, ' ').trim()
-          === stripMarkdown(context.projectedCanonicalPoseText).replace(/\s+/g, ' ').trim();
-      return {
-        ...section,
-        text: section.preserveSourceLines
-          ? section.text.split('\n').filter(Boolean).map((line, index) => index === 1
-            ? ensureTerminalPeriod(line) // unchanged projected pose source
-            : cleanZImageTurboInternalLanguage(ensureTerminalPeriod(capitalizePromptLead(line)))).join('\n')
-          : isProjectedCanonicalPose
-          ? normalizedText
-          : cleanZImageTurboInternalLanguage(ensureTerminalPeriod(capitalizePromptLead(section.text))),
-      };
-    }),
-  }).text;
+  const renderSections = (sections) => {
+    const model = createZImageTurboPromptSectionModel({
+      sceneIntegrated,
+      sections: sections.map((section) => {
+        const normalizedText = ensureTerminalPeriod(section.text);
+        const isProjectedCanonicalPose = section.id === 'pose'
+          && context.subject.count === 1
+          && Boolean(context.projectedCanonicalPoseText)
+          && stripMarkdown(section.text || '').replace(/\s+/g, ' ').trim()
+            === stripMarkdown(context.projectedCanonicalPoseText).replace(/\s+/g, ' ').trim();
+        return {
+          ...section,
+          text: section.preserveSourceLines
+            ? section.text.split('\n').filter(Boolean).map((line, index) => index === 1
+              ? ensureTerminalPeriod(line) // unchanged projected pose source
+              : cleanZImageTurboInternalLanguage(ensureTerminalPeriod(capitalizePromptLead(line)))).join('\n')
+            : isProjectedCanonicalPose
+            ? normalizedText
+            : cleanZImageTurboInternalLanguage(ensureTerminalPeriod(capitalizePromptLead(section.text))),
+        };
+      }),
+    });
+    if (context.writingVersions) context.writingVersions.grok = { '1.0': renderSubjectFirstZ(model.sections) };
+    return model.text;
+  };
 
   if (context.subject.count === 2 && !specialSubjectMode) {
     const roleText = [buildZImageDuoRoleSubjectText('a'), buildZImageDuoRoleSubjectText('b')]
@@ -16193,7 +16202,7 @@ function renderMainNaturalMidjourney(promptModel, sceneMirrorReflectionText, sub
   // Restore selected style/film in main MJ while preserving the optical policy.
   const optics = buildAiFreedomImagingSentence(valuesByLabel, { adaptation, sceneIntegrated: true, stationFixed });
   const film = compactPromptClauses(firstStructuredValue(valuesByLabel, ['Camera / Film']), 6);
-  return renderNaturalMidjourney({
+  const parts = {
     imageType: context.observationCapture ? context.imageTypePreset.en : buildMidjourneyImageTypePromptLine(context),
     composition: [
       joinCompositionPromptText(ensureTerminalPeriod(buildCompositionPromptLine(context, { adaptation })), extractCharacterSlots(character).poseComposer),
@@ -16204,7 +16213,17 @@ function renderMainNaturalMidjourney(promptModel, sceneMirrorReflectionText, sub
     wardrobe: clothing,
     scene: [buildAiFreedomSceneWithLightingSentence(valuesByLabel, context), naturalSentence(sceneMirrorReflectionText)].filter(Boolean).join(' '),
     imaging: [naturalSentence(style), optics, naturalSentence(film)].filter(Boolean).join(' '),
+  };
+  if (context.writingVersions) context.writingVersions.ai = renderWritingMj(parts, {
+    optics, styleFilm: [style, film].filter(Boolean).map(naturalSentence).join(' '),
+    location: [buildAiFreedomSceneSentence(valuesByLabel, context, { maxClauses: 4 }), naturalSentence(sceneMirrorReflectionText)].filter(Boolean).join(' '),
+    lighting: naturalSentence(buildAiFreedomLightingText(valuesByLabel)),
+    compactLocation: buildAiFreedomSceneSentence(valuesByLabel, context, { maxClauses: 2 }),
+    compactLighting: buildAiFreedomLightingText(valuesByLabel, { compact: true }),
+    reflection: naturalSentence(sceneMirrorReflectionText),
+    hair: ['Hairstyle', 'Hair Styling State', 'Hair Color'].map(label => compactPromptClauses(firstStructuredValue(valuesByLabel, [label]), 1)).filter(Boolean).join(', '),
   });
+  return renderNaturalMidjourney(parts);
 }
 
 function resolveMainSubjectFraming(context) {
@@ -16355,6 +16374,35 @@ function buildGrokImaginePrototype(context, character, wardrobe, wardrobeColors)
   ];
   const text = polishPublicPromptText(values.map(x => ensureTerminalPeriod(cleanGptSinglePromptText(x))).filter(Boolean).join(' '));
   if (/\b(?:controlled by|selection control|fallback|wardrobe integrity|fixed-set rule)\b/i.test(text)) return null;
+  if (context.writingVersions && text) {
+    const byLabel = sections.valuesByLabel;
+    const field = label => cleanGptSinglePromptText(joinNaturalPromptValues(getStructuredValues(byLabel, [label])));
+    const labels = names => names.map(label => [label, field(label)]);
+    const ordinary = !duo && !cardMode;
+    const identityFields = ordinary
+      ? labels(['Subject Count', 'Reference Guidance', 'Body Type'])
+      : [['Subject', values[0]]];
+    const clothingLabels = ['Outerwear', 'Special Outfit', 'Outfit Preset', 'Dress', 'Top', 'Pants', 'Skirt', 'Legwear', 'Shoes', 'Waist Accessory'];
+    const clothingFields = ordinary ? clothingLabels.map(label => [label,
+      getStructuredValues(byLabel, [label]).map(cleanGptDuoFullWardrobePart).join(', ')]) : [['Wardrobe', values[3]]];
+    const appearance = ordinary ? labels(['Facial Features', 'Hairstyle', 'Hair Styling State', 'Hair Color', 'Skin Details',
+      'Expression', 'Character Identity', ...(byLabel.has('Subject Accessories') ? [] : ['Head Accessory'])]) : [];
+    const fields = [
+      ...identityFields, ...(ordinary && byLabel.has('Subject Accessories') ? singleSubjectAccessoryFields(duoSlots, prototypeColors) : []),
+      ...clothingFields, ['Pose', pose], ...appearance, ['Shared Expression', values[2]],
+      ['Location', scene], ['Environment Mood', value(context.lighting)], ['Light Style', value(context.lightDirection)],
+      ['Aspect Ratio', aspect], ['Film', value(context.film)], ['Angle', value(context.angle)], ['Orbit Angle', orbitText],
+      ['Lens', value(context.lens)], ['Aperture', value(context.aperture)], ['Shutter', value(context.shutter)],
+      ['Optical Effect', value(context.opticalEffect)], ['Framing', value(context.framing)], ['Composition', subjectFraming],
+      ['Image Type', value(context.imageTypePreset)], ['Photography Style', value(context.style)], ['Photographic Direction', values[10]],
+    ];
+    context.writingVersions['grok-imagine'] = renderWritingGrok({
+      fields, identity: values[0], pose, expression: values[2], clothes: values[3], scene,
+      camera: { view: [value(context.framing), value(context.angle), orbitText].filter(Boolean).join(', '), aspect, placement: subjectFraming },
+      lighting: values[7], imaging: { optics: [context.lens, context.aperture, context.shutter, context.opticalEffect].map(value).filter(Boolean).join(', '), film: value(context.film) },
+      imageType: values[9], direction: [value(context.style), values[10]].filter(Boolean).join('. '), plural: duo,
+    });
+  }
   return text;
 }
 
@@ -17321,6 +17369,7 @@ function generateSinglePrompt(index, inputLocks, runtime, runtimeOptions = {}) {
     previewRerollExclusions,
     characterProfilePrompt: String(runtimeOptions.characterProfilePrompt || '').trim(),
   };
+  if (runtimeOptions.writingVersions) context.writingVersions = {};
   if (capture) Object.assign(context, captureContext(capture.selections), { importedCapturePerson });
   const character = buildCharacter(context, runtime.catalog);
   const resolvedPose = extractCharacterSlots(character).poseComposer;
@@ -17432,10 +17481,12 @@ function generateSinglePrompt(index, inputLocks, runtime, runtimeOptions = {}) {
     const grokWardrobe = preCropPage1 ? applyUnderlayers(resolveBottomRiseCompatibility([...cardLayers, ...preCropPage1])) : wardrobe;
     const grokImagine = buildGrokImaginePrototype(context, promptCharacter, grokWardrobe, wardrobeColors);
     registerGrokImagineResult(prompt, grokImagine);
+    if (context.writingVersions) context.writingVersions.originalImagine = grokImagine;
   }
   if (subject.count === 1 && !isSpecialSubject(subject) && !context.characterProfilePrompt) {
     let referenceOutputs;
     let referencePrototype;
+    const referenceVersions = context.writingVersions && { referenceInstruction: REFERENCE_PERSON_INSTRUCTION };
     registerReferencePersonPreview(prompt, (preview) => {
       if (!referenceOutputs) {
         const slots = extractCharacterSlots(character);
@@ -17443,6 +17494,7 @@ function generateSinglePrompt(index, inputLocks, runtime, runtimeOptions = {}) {
         const referenceContext = {
           ...context,
           referencePersonPreview: true,
+          writingVersions: referenceVersions,
           defaultEthnicity: null,
           subject: { ...subject, en: 'one adult person from the attached reference image' },
           wardrobe: [],
@@ -17470,9 +17522,12 @@ function generateSinglePrompt(index, inputLocks, runtime, runtimeOptions = {}) {
         ) })),
       };
       if (runtimeOptions.experimentalGrok7 !== false) registerGrokImagineResult(referencePreview, referencePrototype, { override: true });
+      if (referenceVersions) referenceVersions.originalImagine = referencePrototype;
+      registerWritingVersions(referencePreview, referenceVersions, true);
       return referencePreview;
     });
   }
+  registerWritingVersions(prompt, context.writingVersions);
   if (renderScenePersonAppearance) registerScenePersonAppearance(prompt, renderScenePersonAppearance, renderScenePersonPerformance);
   if (!capture && subject.count === 1 && !isSpecialSubject(subject) && !context.characterProfilePrompt) {
     const slots = extractCharacterSlots(character);

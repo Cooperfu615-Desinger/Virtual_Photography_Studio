@@ -1,3 +1,4 @@
+import { applyWritingVersions, WRITING_VERSIONS } from '../lib/promptWritingVersions.js';
 import { indoorSeatingModel, indoorSeatLockId } from '../lib/engine/indoorSeating.js';
 import { indoorLeaningModel } from '../lib/engine/indoorLeaning.js';
 import { isSkirtLiftGesture } from '../lib/engine/skirtUnderlayers.js';
@@ -710,12 +711,12 @@ export default function Page1Workspace({ workspace, actions, importDialog }) {
     closeupAllowedKeys,
     isOutfitPresetActive,
     lockControls,
-    previewPrompt,
+    previewPrompt, versionedPreview, writingVersions,
   } = workspace;
   const {
     updateLocks,
     handleCopyText,
-    handleGenerate,
+    handleGenerate, setWritingVersions,
     handleRerollPreview,
     handleApplyPreviewSelection,
     onApplyPage3WorldSceneArchitecture,
@@ -747,8 +748,9 @@ export default function Page1Workspace({ workspace, actions, importDialog }) {
   const customText = customAppendix.source === previewPrompt ? customAppendix.text : '';
   const referenceAvailable = hasReferencePersonPreview(previewPrompt);
   const referenceEnabled = referenceAvailable && referenceState.source === previewPrompt && referenceState.enabled;
-  const displayPrompt = useMemo(() => referenceEnabled ? getReferencePersonPreview(previewPrompt) : previewPrompt,
-    [previewPrompt, referenceEnabled]);
+  const displayPrompt = useMemo(() => referenceEnabled
+    ? applyWritingVersions(getReferencePersonPreview(previewPrompt), writingVersions)
+    : versionedPreview, [previewPrompt, referenceEnabled, versionedPreview, writingVersions]);
   const wardrobePickerTriggerRef = useRef(null);
   const [activeWardrobePickerKey, setActiveWardrobePickerKey] = useState('');
   const [wardrobePickerQuery, setWardrobePickerQuery] = useState('');
@@ -1825,7 +1827,7 @@ export default function Page1Workspace({ workspace, actions, importDialog }) {
   );
   const hasPromptOutput = originalPromptCards.some((card) => card.value.trim());
   const activeAppendix = PROMPT_APPENDICES.find(({ id }) => id === appendixId);
-  const dllPromptSources = buildPage1DllPromptSources(previewPrompt);
+  const dllPromptSources = buildPage1DllPromptSources(versionedPreview);
 
   const handleClearSelected = () => {
     updateLocks((previousLocks) => ({
@@ -2062,6 +2064,9 @@ export default function Page1Workspace({ workspace, actions, importDialog }) {
                 <PromptPreviewCard
                   key={card.id}
                   {...card}
+                  writingOptions={WRITING_VERSIONS[card.id]}
+                  writingVersion={writingVersions[card.id]}
+                  onWritingChange={value => setWritingVersions(current => ({ ...current, [card.id]: value }))}
                   onCopy={(text) => handleCopyText(card.copyLabel, text)}
                 />
               ))}

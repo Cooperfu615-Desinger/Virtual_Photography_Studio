@@ -1,0 +1,399 @@
+{
+  "files": [
+    {
+      "path": "webapp/src/App.jsx",
+      "beforeHash": "3152fd669d3d5ac1e418f217b12f61b58c72d58a6bd0c1b8c35741da84d82c04",
+      "afterHash": "b0e44736971d8382fbdb90e3ebe945645c819ebe2d02dfc7611f0fca5ae6ca70",
+      "edits": [
+        {
+          "line": 3,
+          "after": [
+            "import { applyWritingVersions, normalizeWritingVersions } from './lib/promptWritingVersions.js';\n"
+          ],
+          "before": []
+        },
+        {
+          "line": 57,
+          "after": [
+            "const WRITING_VERSIONS_KEY = 'vps.page1.writingVersions';\n"
+          ],
+          "before": []
+        },
+        {
+          "line": 137,
+          "after": [
+            "  const [writingVersions, setWritingVersions] = useState(() =>\n",
+            "    normalizeWritingVersions(loadJsonStorage(WRITING_VERSIONS_KEY, {})));\n",
+            "  useEffect(() => {\n",
+            "    saveJsonStorage(WRITING_VERSIONS_KEY, writingVersions);\n",
+            "  }, [writingVersions]);\n",
+            "  const versionedPreview = useMemo(() => applyWritingVersions(previewPrompt, writingVersions), [previewPrompt, writingVersions]);\n"
+          ],
+          "before": []
+        },
+        {
+          "line": 190,
+          "after": [
+            "    if (!versionedPreview) return;\n"
+          ],
+          "before": [
+            "    if (!previewPrompt) return;\n"
+          ]
+        },
+        {
+          "line": 192,
+          "after": [
+            "      ...versionedPreview,\n"
+          ],
+          "before": [
+            "      ...previewPrompt,\n"
+          ]
+        },
+        {
+          "line": 199,
+          "after": [
+            "  }, [addFavoritePrompt, versionedPreview, showToast]);\n"
+          ],
+          "before": [
+            "  }, [addFavoritePrompt, previewPrompt, showToast]);\n"
+          ]
+        },
+        {
+          "line": 563,
+          "after": [
+            "        {pageMode === 'video' ? null : pageMode === 'dll' ? <DllPicWorkspace sources={buildPage1DllPromptSources(versionedPreview)} incoming={dllIncoming} /> : pageMode === 'page1' ? (\n"
+          ],
+          "before": [
+            "        {pageMode === 'video' ? null : pageMode === 'dll' ? <DllPicWorkspace sources={buildPage1DllPromptSources(previewPrompt)} incoming={dllIncoming} /> : pageMode === 'page1' ? (\n"
+          ]
+        },
+        {
+          "line": 575,
+          "after": [
+            "              previewPrompt, versionedPreview, writingVersions,\n"
+          ],
+          "before": [
+            "              previewPrompt,\n"
+          ]
+        },
+        {
+          "line": 582,
+          "after": [
+            "              setWritingVersions,\n"
+          ],
+          "before": []
+        }
+      ]
+    },
+    {
+      "path": "webapp/src/components/Page1Workspace.jsx",
+      "beforeHash": "e14b141b9dcc9589d63def26353f0e2d5a55eb4c36d1139299794b20ed7ecf38",
+      "afterHash": "e877cf748a694222be1c30414562e560b73957afffcec5f1454c388de60ca0cb",
+      "edits": [
+        {
+          "line": 0,
+          "after": [
+            "import { applyWritingVersions, WRITING_VERSIONS } from '../lib/promptWritingVersions.js';\n"
+          ],
+          "before": []
+        },
+        {
+          "line": 713,
+          "after": [
+            "    previewPrompt, versionedPreview, writingVersions,\n"
+          ],
+          "before": [
+            "    previewPrompt,\n"
+          ]
+        },
+        {
+          "line": 718,
+          "after": [
+            "    handleGenerate, setWritingVersions,\n"
+          ],
+          "before": [
+            "    handleGenerate,\n"
+          ]
+        },
+        {
+          "line": 750,
+          "after": [
+            "  const displayPrompt = useMemo(() => referenceEnabled\n",
+            "    ? applyWritingVersions(getReferencePersonPreview(previewPrompt), writingVersions)\n",
+            "    : versionedPreview, [previewPrompt, referenceEnabled, versionedPreview, writingVersions]);\n"
+          ],
+          "before": [
+            "  const displayPrompt = useMemo(() => referenceEnabled ? getReferencePersonPreview(previewPrompt) : previewPrompt,\n",
+            "    [previewPrompt, referenceEnabled]);\n"
+          ]
+        },
+        {
+          "line": 1829,
+          "after": [
+            "  const dllPromptSources = buildPage1DllPromptSources(versionedPreview);\n"
+          ],
+          "before": [
+            "  const dllPromptSources = buildPage1DllPromptSources(previewPrompt);\n"
+          ]
+        },
+        {
+          "line": 2066,
+          "after": [
+            "                  writingOptions={WRITING_VERSIONS[card.id]}\n",
+            "                  writingVersion={writingVersions[card.id]}\n",
+            "                  onWritingChange={value => setWritingVersions(current => ({ ...current, [card.id]: value }))}\n"
+          ],
+          "before": []
+        }
+      ]
+    },
+    {
+      "path": "webapp/src/features/page1/usePromptWorkspace.js",
+      "beforeHash": "1a24ca05c04df86194e7c35f88eac5f86502d3cbbbe1daeedad519585e982ddd",
+      "afterHash": "7e046bc8b8833085f0c9340cba4dab09660440bb179363f1d868aa2094b6976a",
+      "edits": [
+        {
+          "line": 80,
+          "after": [
+            "      writingVersions: true,\n"
+          ],
+          "before": []
+        }
+      ]
+    },
+    {
+      "path": "webapp/src/lib/engine.js",
+      "beforeHash": "74a8ae26bc13137bca508723c7376e4776572825c1fc1f34b5b67c51d35c879e",
+      "afterHash": "268a8ef8acf342a91f9fb58776b0511fe29df13beb7f317102bb1eb7cac7a55f",
+      "edits": [
+        {
+          "line": 6,
+          "after": [
+            "import { registerWritingVersions, renderSubjectFirstZ, renderWritingGrok, renderWritingMj } from './promptWritingVersions.js';\n"
+          ],
+          "before": []
+        },
+        {
+          "line": 9951,
+          "after": [
+            "function singleSubjectAccessoryFields(wardrobeSlots, wardrobeColors) {\n"
+          ],
+          "before": [
+            "/** Accessory v1 (Cooper 2026-10-23): one list for a single subject's head, face and neck accessories,\n",
+            " * item first (eyewear name before its colour, then its placement). `compact` is for Z-Image and Nano:\n",
+            " * it drops filler clauses and the default \"worn normally on the face\" placement. GPT keeps every\n",
+            " * selected description. */\n",
+            "function buildSingleSubjectAccessoryList(wardrobeSlots, wardrobeColors, { compact = false } = {}) {\n",
+            "  const clean = (text) => {\n",
+            "    if (!compact) return text;\n",
+            "    return String(text || '').replace(DEFAULT_EYEWEAR_PLACEMENT_TEXT, '').split(/\\s*,\\s*/).map((clause) => clause.trim())\n",
+            "      .filter((clause) => clause && !ACCESSORY_FILLER_CLAUSE.test(clause)).join(', ');\n",
+            "  };\n"
+          ]
+        },
+        {
+          "line": 9964,
+          "after": [
+            "  return [\n",
+            "    ['Head Accessory', cleanSubjectAccessoryPrompt(buildHeadAccessoryPrompt(wardrobeSlots.headAccessory, wardrobeColors?.headAccessoryColor))],\n",
+            "    ['Eyewear', eyewearItem],\n",
+            "    ['Earrings', cleanSubjectAccessoryPrompt(wardrobeSlots.earrings)],\n",
+            "    ['Headphones', cleanSubjectAccessoryPrompt(wardrobeSlots.headphones)],\n",
+            "    ['Face Covering', cleanSubjectAccessoryPrompt(wardrobeSlots.faceCovering)],\n",
+            "    ['Nose Piercing', cleanSubjectAccessoryPrompt(wardrobeSlots.nosePiercing)],\n",
+            "    ['Lip Piercing', cleanSubjectAccessoryPrompt(wardrobeSlots.lipPiercing)],\n",
+            "    ['Neck Accessory', cleanSubjectAccessoryPrompt(wardrobeSlots.neckAccessory)],\n",
+            "  ];\n",
+            "}\n",
+            "\n",
+            "/** Accessory v1 (Cooper 2026-10-23): one list for a single subject's head, face and neck accessories,\n",
+            " * item first (eyewear name before its colour, then its placement). `compact` is for Z-Image and Nano:\n",
+            " * it drops filler clauses and the default \"worn normally on the face\" placement. GPT keeps every\n",
+            " * selected description. */\n",
+            "function buildSingleSubjectAccessoryList(wardrobeSlots, wardrobeColors, { compact = false } = {}) {\n",
+            "  const clean = (text) => {\n",
+            "    if (!compact) return text;\n",
+            "    return String(text || '').replace(DEFAULT_EYEWEAR_PLACEMENT_TEXT, '').split(/\\s*,\\s*/).map((clause) => clause.trim())\n",
+            "      .filter((clause) => clause && !ACCESSORY_FILLER_CLAUSE.test(clause)).join(', ');\n",
+            "  };\n",
+            "  const parts = singleSubjectAccessoryFields(wardrobeSlots, wardrobeColors).map(([, text]) => clean(text)).filter(Boolean);\n"
+          ],
+          "before": [
+            "  const parts = [\n",
+            "    cleanSubjectAccessoryPrompt(buildHeadAccessoryPrompt(wardrobeSlots.headAccessory, wardrobeColors?.headAccessoryColor)),\n",
+            "    eyewearItem,\n",
+            "    cleanSubjectAccessoryPrompt(wardrobeSlots.earrings),\n",
+            "    cleanSubjectAccessoryPrompt(wardrobeSlots.headphones),\n",
+            "    cleanSubjectAccessoryPrompt(wardrobeSlots.faceCovering),\n",
+            "    cleanSubjectAccessoryPrompt(wardrobeSlots.nosePiercing),\n",
+            "    cleanSubjectAccessoryPrompt(wardrobeSlots.lipPiercing),\n",
+            "    cleanSubjectAccessoryPrompt(wardrobeSlots.neckAccessory),\n",
+            "  ].map(clean).filter(Boolean);\n"
+          ]
+        },
+        {
+          "line": 13823,
+          "after": [
+            "  const renderSections = (sections) => {\n",
+            "    const model = createZImageTurboPromptSectionModel({\n",
+            "      sceneIntegrated,\n",
+            "      sections: sections.map((section) => {\n",
+            "        const normalizedText = ensureTerminalPeriod(section.text);\n",
+            "        const isProjectedCanonicalPose = section.id === 'pose'\n",
+            "          && context.subject.count === 1\n",
+            "          && Boolean(context.projectedCanonicalPoseText)\n",
+            "          && stripMarkdown(section.text || '').replace(/\\s+/g, ' ').trim()\n",
+            "            === stripMarkdown(context.projectedCanonicalPoseText).replace(/\\s+/g, ' ').trim();\n",
+            "        return {\n",
+            "          ...section,\n",
+            "          text: section.preserveSourceLines\n",
+            "            ? section.text.split('\\n').filter(Boolean).map((line, index) => index === 1\n",
+            "              ? ensureTerminalPeriod(line) // unchanged projected pose source\n",
+            "              : cleanZImageTurboInternalLanguage(ensureTerminalPeriod(capitalizePromptLead(line)))).join('\\n')\n",
+            "            : isProjectedCanonicalPose\n",
+            "            ? normalizedText\n",
+            "            : cleanZImageTurboInternalLanguage(ensureTerminalPeriod(capitalizePromptLead(section.text))),\n",
+            "        };\n",
+            "      }),\n",
+            "    });\n",
+            "    if (context.writingVersions) context.writingVersions.grok = { '1.0': renderSubjectFirstZ(model.sections) };\n",
+            "    return model.text;\n",
+            "  };\n"
+          ],
+          "before": [
+            "  const renderSections = (sections) => createZImageTurboPromptSectionModel({\n",
+            "    sceneIntegrated,\n",
+            "    sections: sections.map((section) => {\n",
+            "      const normalizedText = ensureTerminalPeriod(section.text);\n",
+            "      const isProjectedCanonicalPose = section.id === 'pose'\n",
+            "        && context.subject.count === 1\n",
+            "        && Boolean(context.projectedCanonicalPoseText)\n",
+            "        && stripMarkdown(section.text || '').replace(/\\s+/g, ' ').trim()\n",
+            "          === stripMarkdown(context.projectedCanonicalPoseText).replace(/\\s+/g, ' ').trim();\n",
+            "      return {\n",
+            "        ...section,\n",
+            "        text: section.preserveSourceLines\n",
+            "          ? section.text.split('\\n').filter(Boolean).map((line, index) => index === 1\n",
+            "            ? ensureTerminalPeriod(line) // unchanged projected pose source\n",
+            "            : cleanZImageTurboInternalLanguage(ensureTerminalPeriod(capitalizePromptLead(line)))).join('\\n')\n",
+            "          : isProjectedCanonicalPose\n",
+            "          ? normalizedText\n",
+            "          : cleanZImageTurboInternalLanguage(ensureTerminalPeriod(capitalizePromptLead(section.text))),\n",
+            "      };\n",
+            "    }),\n",
+            "  }).text;\n"
+          ]
+        },
+        {
+          "line": 16204,
+          "after": [
+            "  const parts = {\n"
+          ],
+          "before": [
+            "  return renderNaturalMidjourney({\n"
+          ]
+        },
+        {
+          "line": 16215,
+          "after": [
+            "  };\n",
+            "  if (context.writingVersions) context.writingVersions.ai = renderWritingMj(parts, {\n",
+            "    optics, styleFilm: [style, film].filter(Boolean).map(naturalSentence).join(' '),\n",
+            "    location: [buildAiFreedomSceneSentence(valuesByLabel, context, { maxClauses: 4 }), naturalSentence(sceneMirrorReflectionText)].filter(Boolean).join(' '),\n",
+            "    lighting: naturalSentence(buildAiFreedomLightingText(valuesByLabel)),\n",
+            "    compactLocation: buildAiFreedomSceneSentence(valuesByLabel, context, { maxClauses: 2 }),\n",
+            "    compactLighting: buildAiFreedomLightingText(valuesByLabel, { compact: true }),\n",
+            "    reflection: naturalSentence(sceneMirrorReflectionText),\n",
+            "    hair: ['Hairstyle', 'Hair Styling State', 'Hair Color'].map(label => compactPromptClauses(firstStructuredValue(valuesByLabel, [label]), 1)).filter(Boolean).join(', '),\n"
+          ],
+          "before": []
+        },
+        {
+          "line": 16225,
+          "after": [
+            "  return renderNaturalMidjourney(parts);\n"
+          ],
+          "before": []
+        },
+        {
+          "line": 16376,
+          "after": [
+            "  if (context.writingVersions && text) {\n",
+            "    const byLabel = sections.valuesByLabel;\n",
+            "    const field = label => cleanGptSinglePromptText(joinNaturalPromptValues(getStructuredValues(byLabel, [label])));\n",
+            "    const labels = names => names.map(label => [label, field(label)]);\n",
+            "    const ordinary = !duo && !cardMode;\n",
+            "    const identityFields = ordinary\n",
+            "      ? labels(['Subject Count', 'Reference Guidance', 'Body Type'])\n",
+            "      : [['Subject', values[0]]];\n",
+            "    const clothingLabels = ['Outerwear', 'Special Outfit', 'Outfit Preset', 'Dress', 'Top', 'Pants', 'Skirt', 'Legwear', 'Shoes', 'Waist Accessory'];\n",
+            "    const clothingFields = ordinary ? clothingLabels.map(label => [label,\n",
+            "      getStructuredValues(byLabel, [label]).map(cleanGptDuoFullWardrobePart).join(', ')]) : [['Wardrobe', values[3]]];\n",
+            "    const appearance = ordinary ? labels(['Facial Features', 'Hairstyle', 'Hair Styling State', 'Hair Color', 'Skin Details',\n",
+            "      'Expression', 'Character Identity', ...(byLabel.has('Subject Accessories') ? [] : ['Head Accessory'])]) : [];\n",
+            "    const fields = [\n",
+            "      ...identityFields, ...(ordinary && byLabel.has('Subject Accessories') ? singleSubjectAccessoryFields(duoSlots, prototypeColors) : []),\n",
+            "      ...clothingFields, ['Pose', pose], ...appearance, ['Shared Expression', values[2]],\n",
+            "      ['Location', scene], ['Environment Mood', value(context.lighting)], ['Light Style', value(context.lightDirection)],\n",
+            "      ['Aspect Ratio', aspect], ['Film', value(context.film)], ['Angle', value(context.angle)], ['Orbit Angle', orbitText],\n",
+            "      ['Lens', value(context.lens)], ['Aperture', value(context.aperture)], ['Shutter', value(context.shutter)],\n",
+            "      ['Optical Effect', value(context.opticalEffect)], ['Framing', value(context.framing)], ['Composition', subjectFraming],\n",
+            "      ['Image Type', value(context.imageTypePreset)], ['Photography Style', value(context.style)], ['Photographic Direction', values[10]],\n",
+            "    ];\n",
+            "    context.writingVersions['grok-imagine'] = renderWritingGrok({\n",
+            "      fields, identity: values[0], pose, expression: values[2], clothes: values[3], scene,\n",
+            "      camera: { view: [value(context.framing), value(context.angle), orbitText].filter(Boolean).join(', '), aspect, placement: subjectFraming },\n",
+            "      lighting: values[7], imaging: { optics: [context.lens, context.aperture, context.shutter, context.opticalEffect].map(value).filter(Boolean).join(', '), film: value(context.film) },\n",
+            "      imageType: values[9], direction: [value(context.style), values[10]].filter(Boolean).join('. '), plural: duo,\n",
+            "    });\n",
+            "  }\n"
+          ],
+          "before": []
+        },
+        {
+          "line": 17371,
+          "after": [
+            "  if (runtimeOptions.writingVersions) context.writingVersions = {};\n"
+          ],
+          "before": []
+        },
+        {
+          "line": 17483,
+          "after": [
+            "    if (context.writingVersions) context.writingVersions.originalImagine = grokImagine;\n"
+          ],
+          "before": []
+        },
+        {
+          "line": 17488,
+          "after": [
+            "    const referenceVersions = context.writingVersions && { referenceInstruction: REFERENCE_PERSON_INSTRUCTION };\n"
+          ],
+          "before": []
+        },
+        {
+          "line": 17496,
+          "after": [
+            "          writingVersions: referenceVersions,\n"
+          ],
+          "before": []
+        },
+        {
+          "line": 17524,
+          "after": [
+            "      if (referenceVersions) referenceVersions.originalImagine = referencePrototype;\n",
+            "      registerWritingVersions(referencePreview, referenceVersions, true);\n"
+          ],
+          "before": []
+        },
+        {
+          "line": 17529,
+          "after": [
+            "  registerWritingVersions(prompt, context.writingVersions);\n"
+          ],
+          "before": []
+        }
+      ]
+    }
+  ]
+}

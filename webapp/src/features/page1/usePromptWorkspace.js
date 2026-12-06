@@ -78,6 +78,7 @@ export function usePromptWorkspace() {
   const previewPromptBase = useMemo(() => {
     const promptGenerationLocks = JSON.parse(promptGenerationLockSignature);
     const [prompt] = generatePrompts(1, promptGenerationLocks, activeLibrary, {
+      writingVersions: true,
       excludePreviousSelection: previewRerollExclusion,
       previewGenerationNonce,
     });

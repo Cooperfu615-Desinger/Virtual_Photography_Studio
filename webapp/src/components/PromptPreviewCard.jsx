@@ -1,4 +1,4 @@
-import { Copy } from 'lucide-react';
+import { ChevronDown, Copy } from 'lucide-react';
 import '../styles/generation.css';
 
 export default function PromptPreviewCard({
@@ -7,6 +7,7 @@ export default function PromptPreviewCard({
   value = '',
   placeholder = '',
   onCopy,
+  writingOptions, writingVersion, onWritingChange,
   fullWidth = false,
   variant = 'prompt',
 }) {
@@ -22,7 +23,16 @@ export default function PromptPreviewCard({
     <article className={cardClass}>
       <div className="prompt-preview-card-header">
         <div className="prompt-preview-card-title-stack">
-          <h3>{title}</h3>
+          <h3>{writingOptions ? (
+            <label className="prompt-writing-title">
+              {title} · {writingOptions.find(([id]) => id === writingVersion)?.[1]}
+              <ChevronDown size={15} aria-hidden="true" />
+              <select aria-label={`${title} 寫法`} value={writingVersion}
+                onChange={event => onWritingChange(event.target.value)}>
+                {writingOptions.map(([id, name]) => <option key={id} value={id}>V{id} · {name}</option>)}
+              </select>
+            </label>
+          ) : title}</h3>
         </div>
         {canCopy ? (
           <button

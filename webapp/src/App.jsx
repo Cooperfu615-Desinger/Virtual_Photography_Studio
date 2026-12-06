@@ -1,6 +1,7 @@
 import { onAuthStateChanged } from 'firebase/auth';
 import { firebaseAuth } from './lib/firebase.js';
 import { dllWorkspace } from './lib/dllWorkspaceRuntime.js';
+import { applyWritingVersions, normalizeWritingVersions } from './lib/promptWritingVersions.js';
 import { buildPage1DllPromptSources } from './lib/page1PromptOutputs.js';
 import { accessoryRestoreNotices } from './lib/engine/accessoryPolicy.js';
 import React, { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
@@ -54,6 +55,7 @@ const Page2Workspace = lazy(() => import('./components/Page2Workspace.jsx'));
 const Page3Workspace = lazy(() => import('./components/Page3Workspace.jsx'));
 const SavedCardsWorkspace = lazy(() => import('./components/SavedCardsWorkspace.jsx'));
 
+const WRITING_VERSIONS_KEY = 'vps.page1.writingVersions';
 const PAGE_MODE_KEY = 'vps.pageMode';
 const PAGE2_PROFILE_KEY = 'vps.page2Profile';
 const PAGE3_PROFILE_KEY = 'vps.page3Profile';
@@ -133,6 +135,12 @@ export default function App() {
     updateLocks,
     rerollPreview,
   } = usePromptWorkspace();
+  const [writingVersions, setWritingVersions] = useState(() =>
+    normalizeWritingVersions(loadJsonStorage(WRITING_VERSIONS_KEY, {})));
+  useEffect(() => {
+    saveJsonStorage(WRITING_VERSIONS_KEY, writingVersions);
+  }, [writingVersions]);
+  const versionedPreview = useMemo(() => applyWritingVersions(previewPrompt, writingVersions), [previewPrompt, writingVersions]);
   const {
     favoritePrompts,
     cloudAuth: favoriteCloudAuth,
@@ -180,16 +188,16 @@ export default function App() {
   const page3WorldPrompt = useMemo(() => buildPage3WorldSceneWorldPrompt(page3Profile), [page3Profile]);
 
   const handleGenerate = useCallback(() => {
-    if (!previewPrompt) return;
+    if (!versionedPreview) return;
     const nextPrompt = {
-      ...previewPrompt,
+      ...versionedPreview,
       id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
       date: new Date().toISOString(),
     };
     nextPrompt.lineage = createLineage(nextPrompt);
     addFavoritePrompt(nextPrompt);
     showToast('目前 Prompt 已加入我的最愛');
-  }, [addFavoritePrompt, previewPrompt, showToast]);
+  }, [addFavoritePrompt, versionedPreview, showToast]);
 
   const handleRerollPreview = useCallback(() => {
     rerollPreview();
@@ -553,7 +561,7 @@ export default function App() {
       </header>
 
       <Suspense fallback={<WorkspaceFallback />}>
-        {pageMode === 'video' ? null : pageMode === 'dll' ? <DllPicWorkspace sources={buildPage1DllPromptSources(previewPrompt)} incoming={dllIncoming} /> : pageMode === 'page1' ? (
+        {pageMode === 'video' ? null : pageMode === 'dll' ? <DllPicWorkspace sources={buildPage1DllPromptSources(versionedPreview)} incoming={dllIncoming} /> : pageMode === 'page1' ? (
           <Page1Workspace
             workspace={{
               coreLockControls,
@@ -565,13 +573,14 @@ export default function App() {
               closeupAllowedKeys,
               isOutfitPresetActive,
               lockControls,
-              previewPrompt,
+              previewPrompt, versionedPreview, writingVersions,
             }}
             actions={{
               updateLocks,
               handleCopyText,
               handleGenerate,
               handleRerollPreview,
+              setWritingVersions,
               handleApplyPreviewSelection,
               onApplyPage3WorldSceneArchitecture: handleApplyPage3WorldSceneArchitecture,
               showToast,
