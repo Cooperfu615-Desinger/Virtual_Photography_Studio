@@ -1,8 +1,7 @@
 import { onAuthStateChanged } from 'firebase/auth';
 import { firebaseAuth } from './lib/firebase.js';
 import { dllWorkspace } from './lib/dllWorkspaceRuntime.js';
-import { applyWritingVersions, normalizeWritingVersions } from './lib/promptWritingVersions.js';
-import { buildPage1DllPromptSources } from './lib/page1PromptOutputs.js';
+import { applyWritingVersions, buildDllWritingSources, normalizeWritingVersions } from './lib/promptWritingVersions.js';
 import { accessoryRestoreNotices } from './lib/engine/accessoryPolicy.js';
 import React, { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { normalizeLocks } from './lib/engine';
@@ -141,6 +140,8 @@ export default function App() {
     saveJsonStorage(WRITING_VERSIONS_KEY, writingVersions);
   }, [writingVersions]);
   const versionedPreview = useMemo(() => applyWritingVersions(previewPrompt, writingVersions), [previewPrompt, writingVersions]);
+  const dllPromptSources = useMemo(() => buildDllWritingSources(previewPrompt, writingVersions), [previewPrompt, writingVersions]);
+  const changeWritingVersion = (sourceId, version) => setWritingVersions(current => ({ ...current, [sourceId]: version }));
   const {
     favoritePrompts,
     cloudAuth: favoriteCloudAuth,
@@ -561,7 +562,8 @@ export default function App() {
       </header>
 
       <Suspense fallback={<WorkspaceFallback />}>
-        {pageMode === 'video' ? null : pageMode === 'dll' ? <DllPicWorkspace sources={buildPage1DllPromptSources(versionedPreview)} incoming={dllIncoming} /> : pageMode === 'page1' ? (
+        {pageMode === 'video' ? null : pageMode === 'dll' ? <DllPicWorkspace sources={dllPromptSources} incoming={dllIncoming}
+          writingVersions={writingVersions} onWritingChange={changeWritingVersion} /> : pageMode === 'page1' ? (
           <Page1Workspace
             workspace={{
               coreLockControls,
@@ -573,14 +575,14 @@ export default function App() {
               closeupAllowedKeys,
               isOutfitPresetActive,
               lockControls,
-              previewPrompt, versionedPreview, writingVersions,
+              previewPrompt, versionedPreview, writingVersions, dllPromptSources,
             }}
             actions={{
               updateLocks,
               handleCopyText,
               handleGenerate,
               handleRerollPreview,
-              setWritingVersions,
+              changeWritingVersion,
               handleApplyPreviewSelection,
               onApplyPage3WorldSceneArchitecture: handleApplyPage3WorldSceneArchitecture,
               showToast,

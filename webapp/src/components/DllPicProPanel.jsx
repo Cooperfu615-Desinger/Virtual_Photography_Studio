@@ -5,6 +5,7 @@ import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'reac
 import { createPortal } from 'react-dom';
 import { ImagePlus, ListPlus } from 'lucide-react';
 import { dllWorkspace, openDllWorkspace, DLL_LOCAL_ACCEPTANCE } from '../lib/dllWorkspaceRuntime.js';
+import { WRITING_VERSIONS } from '../lib/promptWritingVersions.js';
 import '../styles/generation.css';
 import OpenAI26Controls from './OpenAI26Controls.jsx';
 import { gifSizeLabel, imageCountOptions, isOpenAI26, openAI26Settings, OPENAI_26_DEFAULTS } from '../lib/openaiImage26.js';
@@ -136,6 +137,8 @@ export default function DllPicProPanel({
   description = '用目前 prompt 直接生成圖像並預覽結果。',
   promptSources = [],
   fullWorkspacePromptSources,
+  writingVersions,
+  onWritingChange,
   defaultSourceId = '',
   compact = false,
   workspaceId = 'Prompt 工作台',
@@ -238,7 +241,10 @@ export default function DllPicProPanel({
   const selectedSource = useMemo(() => (
     promptSources.find((source) => source.id === selectedSourceId) || availableSources[0] || promptSources[0] || null
   ), [availableSources, promptSources, selectedSourceId]);
-  const selectedPrompt = full && custom ? customPrompt : selectedSource?.value || '';
+  const writingOptions = !custom && writingVersions && workspaceId === 'Prompt 工作台' && WRITING_VERSIONS[selectedSource?.id];
+  const writingVersion = writingOptions && selectedSource.writingTexts ? writingVersions[selectedSource.id] : '';
+  const sourceText = selectedSource?.writingTexts?.[writingVersion] ?? selectedSource?.value ?? '';
+  const selectedPrompt = full && custom ? customPrompt : sourceText;
   const sourceAspectRatio = directInput ? undefined : selectedSource?.aspectRatio;
   const isAspectRatioLocked = Boolean(sourceAspectRatio && selectedSource?.lockAspectRatio);
   const editPrompt = value => {
@@ -455,6 +461,16 @@ export default function DllPicProPanel({
     </>,
     generationRegion,
   );
+  const writingField = writingOptions && (
+    <label className="field dll-pic-field dll-writing-field">
+      <span>寫法</span>
+      <select value={writingVersion} disabled={!selectedSource.writingTexts || (!full && isGenerating)}
+        onChange={event => onWritingChange(selectedSource.id, event.target.value)}>
+        {!selectedSource.writingTexts && <option value="">請帶入工作台來源</option>}
+        {writingOptions.map(([id, name]) => <option key={id} value={id}>V{id} · {name}</option>)}
+      </select>
+    </label>
+  );
   const promptPanel = full && (
     <section className="dll-prompt-panel" aria-labelledby="dll-full-prompt-label">
       <div className="dll-pic-header">
@@ -478,11 +494,16 @@ export default function DllPicProPanel({
           <details className="dll-workspace-sources">
             <summary>工作區來源{!directInput && selectedSource?.label ? ` · ${selectedSource.label}` : ''}</summary>
             <div className="dll-source-controls">
-              <select aria-label="Prompt 來源" value={custom ? '' : selectedSource?.id || ''}
-                onChange={event => chooseWorkspaceSource(event.target.value)}>
-                <option value="" disabled>選擇工作區來源</option>
-                {promptSources.map(source => <option key={source.id} value={source.id} disabled={!source.value?.trim()}>{source.label}</option>)}
-              </select>
+              <div className="dll-prompt-source-fields">
+                <label className="field dll-pic-field"><span>Prompt 來源</span>
+                  <select aria-label="Prompt 來源" value={custom ? '' : selectedSource?.id || ''}
+                    onChange={event => chooseWorkspaceSource(event.target.value)}>
+                    <option value="" disabled>選擇工作區來源</option>
+                    {promptSources.map(source => <option key={source.id} value={source.id} disabled={!source.value?.trim()}>{source.label}</option>)}
+                  </select>
+                </label>
+                {writingField}
+              </div>
               {onBringSources && <button type="button" className="dll-text-button" onClick={onBringSources}>帶入{sourceWorkspace || 'Prompt 工作台'}來源</button>}
               {promptMode === 'edited' && selectedSource?.value && <button type="button" className="dll-text-button" onClick={() => setPromptMode('source')}>還原來源文字</button>}
             </div>
@@ -505,7 +526,8 @@ export default function DllPicProPanel({
         </div>
       </div>
       <div className="dll-pic-settings-grid">
-        {!full && <label className="field dll-pic-field">
+        {!full && <div className="dll-prompt-source-fields"><label className="field dll-pic-field">
+          {writingVersions && <span>Prompt 來源</span>}
           <select
             aria-label="Prompt 來源"
             className={!selectedPrompt ? 'select-muted' : ''}
@@ -519,7 +541,7 @@ export default function DllPicProPanel({
               </option>
             ))}
           </select>
-        </label>}
+        </label>{writingField}</div>}
 
         <label className="field dll-pic-field">
           {full && <span>模型</span>}

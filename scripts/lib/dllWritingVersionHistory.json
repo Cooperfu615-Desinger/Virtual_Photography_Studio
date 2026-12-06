@@ -1,0 +1,273 @@
+{
+  "files": [
+    {
+      "path": "webapp/src/App.jsx",
+      "beforeHash": "b0e44736971d8382fbdb90e3ebe945645c819ebe2d02dfc7611f0fca5ae6ca70",
+      "afterHash": "75b097264dee1c892876dbe7fe7adf9ac5a5e7233ed27d29dece07023754f058",
+      "edits": [
+        {
+          "line": 3,
+          "after": [
+            "import { applyWritingVersions, buildDllWritingSources, normalizeWritingVersions } from './lib/promptWritingVersions.js';\n"
+          ],
+          "before": [
+            "import { applyWritingVersions, normalizeWritingVersions } from './lib/promptWritingVersions.js';\n",
+            "import { buildPage1DllPromptSources } from './lib/page1PromptOutputs.js';\n"
+          ]
+        },
+        {
+          "line": 142,
+          "after": [
+            "  const dllPromptSources = useMemo(() => buildDllWritingSources(previewPrompt, writingVersions), [previewPrompt, writingVersions]);\n",
+            "  const changeWritingVersion = (sourceId, version) => setWritingVersions(current => ({ ...current, [sourceId]: version }));\n"
+          ],
+          "before": []
+        },
+        {
+          "line": 564,
+          "after": [
+            "        {pageMode === 'video' ? null : pageMode === 'dll' ? <DllPicWorkspace sources={dllPromptSources} incoming={dllIncoming}\n",
+            "          writingVersions={writingVersions} onWritingChange={changeWritingVersion} /> : pageMode === 'page1' ? (\n"
+          ],
+          "before": [
+            "        {pageMode === 'video' ? null : pageMode === 'dll' ? <DllPicWorkspace sources={buildPage1DllPromptSources(versionedPreview)} incoming={dllIncoming} /> : pageMode === 'page1' ? (\n"
+          ]
+        },
+        {
+          "line": 577,
+          "after": [
+            "              previewPrompt, versionedPreview, writingVersions, dllPromptSources,\n"
+          ],
+          "before": [
+            "              previewPrompt, versionedPreview, writingVersions,\n"
+          ]
+        },
+        {
+          "line": 584,
+          "after": [
+            "              changeWritingVersion,\n"
+          ],
+          "before": [
+            "              setWritingVersions,\n"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "webapp/src/components/Page1Workspace.jsx",
+      "beforeHash": "e877cf748a694222be1c30414562e560b73957afffcec5f1454c388de60ca0cb",
+      "afterHash": "717d81005d4593bc6fe776f9ed148ffdf829ccd012f5b230fcb9b75d221881d4",
+      "edits": [
+        {
+          "line": 0,
+          "after": [
+            "import { applyWritingVersions, buildDllWritingSources, WRITING_VERSIONS } from '../lib/promptWritingVersions.js';\n"
+          ],
+          "before": [
+            "import { applyWritingVersions, WRITING_VERSIONS } from '../lib/promptWritingVersions.js';\n"
+          ]
+        },
+        {
+          "line": 66,
+          "after": [],
+          "before": [
+            "  buildPage1DllPromptSources,\n"
+          ]
+        },
+        {
+          "line": 712,
+          "after": [
+            "    previewPrompt, versionedPreview, writingVersions, dllPromptSources,\n"
+          ],
+          "before": [
+            "    previewPrompt, versionedPreview, writingVersions,\n"
+          ]
+        },
+        {
+          "line": 717,
+          "after": [
+            "    handleGenerate, changeWritingVersion,\n"
+          ],
+          "before": [
+            "    handleGenerate, setWritingVersions,\n"
+          ]
+        },
+        {
+          "line": 749,
+          "after": [
+            "  const referencePrompt = useMemo(() => referenceEnabled ? getReferencePersonPreview(previewPrompt) : null,\n",
+            "    [previewPrompt, referenceEnabled]);\n",
+            "  const displayPrompt = useMemo(() => referencePrompt\n",
+            "    ? applyWritingVersions(referencePrompt, writingVersions) : versionedPreview, [referencePrompt, versionedPreview, writingVersions]);\n",
+            "  const fullWorkspacePromptSources = useMemo(() => referenceEnabled || appendixId || customEnabled\n",
+            "    ? buildDllWritingSources(referencePrompt || previewPrompt, writingVersions, appendixId, { referencePerson: referenceEnabled, customEnabled, customText })\n",
+            "    : dllPromptSources, [referencePrompt, previewPrompt, writingVersions, appendixId, referenceEnabled, customEnabled, customText, dllPromptSources]);\n"
+          ],
+          "before": [
+            "  const displayPrompt = useMemo(() => referenceEnabled\n",
+            "    ? applyWritingVersions(getReferencePersonPreview(previewPrompt), writingVersions)\n",
+            "    : versionedPreview, [previewPrompt, referenceEnabled, versionedPreview, writingVersions]);\n"
+          ]
+        },
+        {
+          "line": 1827,
+          "after": [
+            "  const { cards: generationPromptCards } = buildPage1DisplayOutputs(\n"
+          ],
+          "before": [
+            "  const { cards: generationPromptCards, dllSources: fullWorkspacePromptSources } = buildPage1DisplayOutputs(\n"
+          ]
+        },
+        {
+          "line": 1832,
+          "after": [],
+          "before": [
+            "  const dllPromptSources = buildPage1DllPromptSources(versionedPreview);\n"
+          ]
+        },
+        {
+          "line": 2070,
+          "after": [
+            "                  onWritingChange={value => changeWritingVersion(card.id, value)}\n"
+          ],
+          "before": [
+            "                  onWritingChange={value => setWritingVersions(current => ({ ...current, [card.id]: value }))}\n"
+          ]
+        },
+        {
+          "line": 2084,
+          "after": [
+            "            writingVersions={writingVersions}\n",
+            "            onWritingChange={changeWritingVersion}\n"
+          ],
+          "before": []
+        }
+      ]
+    },
+    {
+      "path": "webapp/src/components/DllPicProPanel.jsx",
+      "beforeHash": "de6fe804d746442b3df041ec5c445de5a78562fc70da5a29529c763180fbaca0",
+      "afterHash": "5b83014aa099632e074ff3f9a6d30b52111445c40ec826721c591f580ee60ad2",
+      "edits": [
+        {
+          "line": 7,
+          "after": [
+            "import { WRITING_VERSIONS } from '../lib/promptWritingVersions.js';\n"
+          ],
+          "before": []
+        },
+        {
+          "line": 139,
+          "after": [
+            "  writingVersions,\n",
+            "  onWritingChange,\n"
+          ],
+          "before": []
+        },
+        {
+          "line": 243,
+          "after": [
+            "  const writingOptions = !custom && writingVersions && workspaceId === 'Prompt 工作台' && WRITING_VERSIONS[selectedSource?.id];\n",
+            "  const writingVersion = writingOptions && selectedSource.writingTexts ? writingVersions[selectedSource.id] : '';\n",
+            "  const sourceText = selectedSource?.writingTexts?.[writingVersion] ?? selectedSource?.value ?? '';\n",
+            "  const selectedPrompt = full && custom ? customPrompt : sourceText;\n"
+          ],
+          "before": [
+            "  const selectedPrompt = full && custom ? customPrompt : selectedSource?.value || '';\n"
+          ]
+        },
+        {
+          "line": 463,
+          "after": [
+            "  const writingField = writingOptions && (\n",
+            "    <label className=\"field dll-pic-field dll-writing-field\">\n",
+            "      <span>寫法</span>\n",
+            "      <select value={writingVersion} disabled={!selectedSource.writingTexts || (!full && isGenerating)}\n",
+            "        onChange={event => onWritingChange(selectedSource.id, event.target.value)}>\n",
+            "        {!selectedSource.writingTexts && <option value=\"\">請帶入工作台來源</option>}\n",
+            "        {writingOptions.map(([id, name]) => <option key={id} value={id}>V{id} · {name}</option>)}\n",
+            "      </select>\n",
+            "    </label>\n",
+            "  );\n"
+          ],
+          "before": []
+        },
+        {
+          "line": 496,
+          "after": [
+            "              <div className=\"dll-prompt-source-fields\">\n",
+            "                <label className=\"field dll-pic-field\"><span>Prompt 來源</span>\n",
+            "                  <select aria-label=\"Prompt 來源\" value={custom ? '' : selectedSource?.id || ''}\n",
+            "                    onChange={event => chooseWorkspaceSource(event.target.value)}>\n",
+            "                    <option value=\"\" disabled>選擇工作區來源</option>\n",
+            "                    {promptSources.map(source => <option key={source.id} value={source.id} disabled={!source.value?.trim()}>{source.label}</option>)}\n",
+            "                  </select>\n",
+            "                </label>\n",
+            "                {writingField}\n",
+            "              </div>\n"
+          ],
+          "before": [
+            "              <select aria-label=\"Prompt 來源\" value={custom ? '' : selectedSource?.id || ''}\n",
+            "                onChange={event => chooseWorkspaceSource(event.target.value)}>\n",
+            "                <option value=\"\" disabled>選擇工作區來源</option>\n",
+            "                {promptSources.map(source => <option key={source.id} value={source.id} disabled={!source.value?.trim()}>{source.label}</option>)}\n",
+            "              </select>\n"
+          ]
+        },
+        {
+          "line": 528,
+          "after": [
+            "        {!full && <div className=\"dll-prompt-source-fields\"><label className=\"field dll-pic-field\">\n",
+            "          {writingVersions && <span>Prompt 來源</span>}\n"
+          ],
+          "before": [
+            "        {!full && <label className=\"field dll-pic-field\">\n"
+          ]
+        },
+        {
+          "line": 543,
+          "after": [
+            "        </label>{writingField}</div>}\n"
+          ],
+          "before": [
+            "        </label>}\n"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "webapp/src/components/DllPicWorkspace.jsx",
+      "beforeHash": "ff0d5a71c6fa0b195aecbac3fb35d7506ea58fb036261705000eb10c81c0d84d",
+      "afterHash": "bbe64cb24ba5e1daa047737f3622a8a915fb49f4069dc07df4659d8daa1704a8",
+      "edits": [
+        {
+          "line": 4,
+          "after": [
+            "import { restoreDllWritingSource } from '../lib/promptWritingVersions.js';\n"
+          ],
+          "before": []
+        },
+        {
+          "line": 17,
+          "after": [
+            "export default function DllPicWorkspace({ sources, incoming, writingVersions, onWritingChange }) {\n"
+          ],
+          "before": [
+            "export default function DllPicWorkspace({ sources, incoming }) {\n"
+          ]
+        },
+        {
+          "line": 104,
+          "after": [
+            "          promptSources={draft.workspaceId === 'Prompt 工作台' && draft.sources\n",
+            "            ? draft.sources.map(source => restoreDllWritingSource(source, sources)) : draft.sources || sources}\n",
+            "          writingVersions={writingVersions} onWritingChange={onWritingChange} initialSettings={draft} />\n"
+          ],
+          "before": [
+            "          promptSources={draft.sources || sources} initialSettings={draft} />\n"
+          ]
+        }
+      ]
+    }
+  ]
+}

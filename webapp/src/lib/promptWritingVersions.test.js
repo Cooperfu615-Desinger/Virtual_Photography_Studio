@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createEmptyLocks, createSeededRandom, generatePrompts, getLockControls } from './engine.js';
-import { applyWritingVersions } from './promptWritingVersions.js';
+import { applyWritingVersions, buildDllWritingSources, restoreDllWritingSource } from './promptWritingVersions.js';
 import { buildPage1DisplayOutputs } from './page1PromptOutputs.js';
 import { getGrokImagineResult, withGrokImagineForSave } from './grokImagineResult.js';
 import { getReferencePersonPreview } from './referencePersonPreview.js';
@@ -64,6 +64,28 @@ test('bookshop writing versions reuse one selection across previews, DLL and sav
   for (const value of [reference.midjourneyPrompt, reference.zImagePrompt, getGrokImagineResult(reference)]) {
     assert.match(value, /attached reference image/);
     assert.doesNotMatch(value, /straight-leg jeans/);
+  }
+});
+
+test('DLL draft keeps every bookshop writing version with its transferred reference and appendix', () => {
+  const [prompt] = generatePrompts(1, bookshop(), [], { random: createSeededRandom('page1-seven-bookshop-v1'), writingVersions: true });
+  const source = getReferencePersonPreview(prompt);
+  const options = { referencePerson: true, customEnabled: true, customText: 'Keep the aged books visible.' };
+  const sources = structuredClone(buildDllWritingSources(source, {}, 'everyday-snapshots', options));
+  for (const entry of sources) {
+    if (!['ai', 'grok', 'grok-imagine'].includes(entry.id)) {
+      assert.equal(entry.writingTexts, undefined);
+      continue;
+    }
+    assert.equal(entry.value, entry.writingTexts['2.0']);
+    for (const [version, value] of Object.entries(entry.writingTexts)) {
+      const displayed = buildPage1DisplayOutputs(applyWritingVersions(source, { [entry.id]: version }), 'everyday-snapshots', options);
+      assert.equal(value, displayed.cards.find(card => card.id === entry.id).value);
+    }
+    const old = { id: entry.id, value: entry.writingTexts['1.0'] };
+    assert.equal(restoreDllWritingSource(old, sources).writingTexts, entry.writingTexts);
+    const edited = { ...old, value: 'A previously saved scene.' };
+    assert.equal(restoreDllWritingSource(edited, sources), edited);
   }
 });
 

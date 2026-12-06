@@ -1,4 +1,4 @@
-import { applyWritingVersions, WRITING_VERSIONS } from '../lib/promptWritingVersions.js';
+import { applyWritingVersions, buildDllWritingSources, WRITING_VERSIONS } from '../lib/promptWritingVersions.js';
 import { indoorSeatingModel, indoorSeatLockId } from '../lib/engine/indoorSeating.js';
 import { indoorLeaningModel } from '../lib/engine/indoorLeaning.js';
 import { isSkirtLiftGesture } from '../lib/engine/skirtUnderlayers.js';
@@ -64,7 +64,6 @@ import {
   resolvePage1ActiveSubpanel,
 } from '../lib/page1WorkspacePanels.js';
 import {
-  buildPage1DllPromptSources,
   buildPage1GenerationPromptCards,
   buildPage1DisplayOutputs,
 } from '../lib/page1PromptOutputs.js';
@@ -711,12 +710,12 @@ export default function Page1Workspace({ workspace, actions, importDialog }) {
     closeupAllowedKeys,
     isOutfitPresetActive,
     lockControls,
-    previewPrompt, versionedPreview, writingVersions,
+    previewPrompt, versionedPreview, writingVersions, dllPromptSources,
   } = workspace;
   const {
     updateLocks,
     handleCopyText,
-    handleGenerate, setWritingVersions,
+    handleGenerate, changeWritingVersion,
     handleRerollPreview,
     handleApplyPreviewSelection,
     onApplyPage3WorldSceneArchitecture,
@@ -748,9 +747,13 @@ export default function Page1Workspace({ workspace, actions, importDialog }) {
   const customText = customAppendix.source === previewPrompt ? customAppendix.text : '';
   const referenceAvailable = hasReferencePersonPreview(previewPrompt);
   const referenceEnabled = referenceAvailable && referenceState.source === previewPrompt && referenceState.enabled;
-  const displayPrompt = useMemo(() => referenceEnabled
-    ? applyWritingVersions(getReferencePersonPreview(previewPrompt), writingVersions)
-    : versionedPreview, [previewPrompt, referenceEnabled, versionedPreview, writingVersions]);
+  const referencePrompt = useMemo(() => referenceEnabled ? getReferencePersonPreview(previewPrompt) : null,
+    [previewPrompt, referenceEnabled]);
+  const displayPrompt = useMemo(() => referencePrompt
+    ? applyWritingVersions(referencePrompt, writingVersions) : versionedPreview, [referencePrompt, versionedPreview, writingVersions]);
+  const fullWorkspacePromptSources = useMemo(() => referenceEnabled || appendixId || customEnabled
+    ? buildDllWritingSources(referencePrompt || previewPrompt, writingVersions, appendixId, { referencePerson: referenceEnabled, customEnabled, customText })
+    : dllPromptSources, [referencePrompt, previewPrompt, writingVersions, appendixId, referenceEnabled, customEnabled, customText, dllPromptSources]);
   const wardrobePickerTriggerRef = useRef(null);
   const [activeWardrobePickerKey, setActiveWardrobePickerKey] = useState('');
   const [wardrobePickerQuery, setWardrobePickerQuery] = useState('');
@@ -1822,12 +1825,11 @@ export default function Page1Workspace({ workspace, actions, importDialog }) {
   };
 
   const originalPromptCards = buildPage1GenerationPromptCards(previewPrompt);
-  const { cards: generationPromptCards, dllSources: fullWorkspacePromptSources } = buildPage1DisplayOutputs(
+  const { cards: generationPromptCards } = buildPage1DisplayOutputs(
     displayPrompt, appendixId, { referencePerson: referenceEnabled, customEnabled, customText },
   );
   const hasPromptOutput = originalPromptCards.some((card) => card.value.trim());
   const activeAppendix = PROMPT_APPENDICES.find(({ id }) => id === appendixId);
-  const dllPromptSources = buildPage1DllPromptSources(versionedPreview);
 
   const handleClearSelected = () => {
     updateLocks((previousLocks) => ({
@@ -2066,7 +2068,7 @@ export default function Page1Workspace({ workspace, actions, importDialog }) {
                   {...card}
                   writingOptions={WRITING_VERSIONS[card.id]}
                   writingVersion={writingVersions[card.id]}
-                  onWritingChange={value => setWritingVersions(current => ({ ...current, [card.id]: value }))}
+                  onWritingChange={value => changeWritingVersion(card.id, value)}
                   onCopy={(text) => handleCopyText(card.copyLabel, text)}
                 />
               ))}
@@ -2080,6 +2082,8 @@ export default function Page1Workspace({ workspace, actions, importDialog }) {
             title="DLL_PIC Pro"
             description="使用目前 prompt 直接生成圖像預覽。"
             promptSources={dllPromptSources}
+            writingVersions={writingVersions}
+            onWritingChange={changeWritingVersion}
             fullWorkspacePromptSources={fullWorkspacePromptSources}
             defaultSourceId="gpt"
           />

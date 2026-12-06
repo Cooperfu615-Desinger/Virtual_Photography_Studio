@@ -17,7 +17,7 @@ import page3PersonPerformance from '../../../../scripts/lib/page3PersonPerforman
 import subjectFraming from '../../../../scripts/lib/subjectFramingHistory.json' with { type: 'json' };
 import subjectFramingCrop from '../../../../scripts/lib/subjectFramingCropHistory.json' with { type: 'json' };
 import { preDistressedDenimOverallsSource, preLaceBlindfoldFabricSource, preLaceBlindfoldEyewearSource, preMainSubjectFramingSource, preSubjectFramingCropSource, preThreeHandGesturesSource } from '../../../../scripts/lib/gestureExpressionGazeHistoricalReplay.mjs';
-import { preWritingVersionsSource } from '../../../../scripts/lib/gestureExpressionGazeHistoricalReplay.mjs';
+import { preDllWritingVersionsSource, preWritingVersionsSource } from '../../../../scripts/lib/gestureExpressionGazeHistoricalReplay.mjs';
 import writingVersions from '../../../../scripts/lib/promptWritingVersionHistory.json' with { type: 'json' };
 import mainSubjectFraming from '../../../../scripts/lib/mainSubjectFramingHistory.json' with { type: 'json' };
 import laceBlindfoldFabric from '../../../../scripts/lib/laceBlindfoldFabricHistory.json' with { type: 'json' };
@@ -28,7 +28,7 @@ const readSource = path => readFileSync(new URL(`../../../../${path}`, import.me
 const hash = value => createHash('sha256').update(value).digest('hex');
 test('writing versions reverse only reviewed bytes for historical replay', () => {
   for (const file of writingVersions.files) {
-    const source = readSource(file.path);
+    const source = preDllWritingVersionsSource(file.path, readSource(file.path));
     assert.equal(hash(source), file.afterHash, file.path);
     assert.equal(hash(preWritingVersionsSource(file.path, source)), file.beforeHash, file.path);
     const unknown = Buffer.concat([source, Buffer.from('drift')]);

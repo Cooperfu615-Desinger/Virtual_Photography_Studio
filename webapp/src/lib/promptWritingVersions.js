@@ -1,5 +1,7 @@
 import { parseMidjourneyParameterTail } from './engine/midjourneyParameterTail.js';
 import { polishPublicPromptText } from './engine/publicPromptPolish.js';
+import { buildPage1DllPromptSources } from './page1PromptOutputs.js';
+import { appendPromptInstruction } from './promptAppendices.js';
 
 export const WRITING_VERSIONS = {
   'grok-imagine': [['2.0', '現行敘述'], ['1.1', '經典逐欄'], ['1.0', '早期攝影指令']],
@@ -113,4 +115,28 @@ export function applyWritingVersions(prompt, choices = {}) {
   if (grokText) projected.extraPrompts = [...prompt.extraPrompts.filter(p => p.id !== 'grok-imagine'),
     { id: 'grok-imagine', label: 'Grok Imagine', text: grokText }];
   return projected;
+}
+
+// A DLL draft can outlive the working selection. Capture alternatives from the
+// same resolved prompt, including the exact reference and appendix at transfer.
+export function buildDllWritingSources(prompt, choices, appendixId = '', options = {}) {
+  return buildPage1DllPromptSources(prompt).map(source => {
+    const value = appendPromptInstruction(source.value, appendixId, options);
+    const versions = WRITING_VERSIONS[source.id];
+    if (!versions || !value) return { ...source, value };
+    const [[defaultVersion], ...alternatives] = versions;
+    const writingTexts = { [defaultVersion]: value };
+    for (const [version] of alternatives) {
+      const projected = applyWritingVersions(prompt, { [source.id]: version });
+      const variant = buildPage1DllPromptSources(projected).find(entry => entry.id === source.id);
+      writingTexts[version] = appendPromptInstruction(variant.value, appendixId, options);
+    }
+    return { ...source, writingTexts, value: writingTexts[choices[source.id]] ?? value };
+  });
+}
+
+export function restoreDllWritingSource(source, liveSources) {
+  if (source.writingTexts || !WRITING_VERSIONS[source.id]) return source;
+  const texts = liveSources.find(entry => entry.id === source.id)?.writingTexts;
+  return texts && Object.values(texts).includes(source.value) ? { ...source, writingTexts: texts } : source;
 }

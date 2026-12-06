@@ -1,5 +1,6 @@
 // Project this exact DLL model addition back to its reviewed pre-change source
 // when historical prompt seals run in an isolated copy. Unknown bytes stay unknown.
+import { preDllWritingVersionsSource } from './gestureExpressionGazeHistoricalReplay.mjs';
 import { Buffer } from 'node:buffer';
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
@@ -34,7 +35,9 @@ const hash = value => createHash('sha256').update(value).digest('hex');
 
 export function preFlux31Source(path, source) {
   const revision = revisions.get(path);
-  if (!revision || hash(source) !== revision.after) return source;
+  if (!revision) return source;
+  source = preDllWritingVersionsSource(path, source);
+  if (hash(source) !== revision.after) return source;
   const before = execFileSync('git', ['-C', root, 'show', `${base}:${path}`]);
   assert.equal(hash(before), revision.before, 'FLUX 3.1 inverse baseline mismatch');
   return Buffer.isBuffer(source) ? before : before.toString('utf8');

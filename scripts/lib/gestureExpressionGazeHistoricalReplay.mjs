@@ -7,6 +7,7 @@ import { createHash } from 'node:crypto';
 import observationCaptureExpansion from './observationCaptureExpansionHistory.json' with { type: 'json' };
 import subjectFraming from './subjectFramingHistory.json' with { type: 'json' };
 import subjectFramingCrop from './subjectFramingCropHistory.json' with { type: 'json' };
+import dllWritingVersions from './dllWritingVersionHistory.json' with { type: 'json' };
 import writingVersions from './promptWritingVersionHistory.json' with { type: 'json' };
 import mainSubjectFraming from './mainSubjectFramingHistory.json' with { type: 'json' };
 import threeHandGestures from './threeHandGesturesHistory.json' with { type: 'json' };
@@ -50,8 +51,12 @@ export function preLaceBlindfoldFabricSource(path, source) {
   return reverseReviewedSource(laceBlindfoldFabric, path, reverseReviewedSource(hipFabricPinch, path, previous));
 }
 
+export function preDllWritingVersionsSource(path, source) {
+  return reverseReviewedSource(dllWritingVersions, path, source);
+}
+
 export function preWritingVersionsSource(path, source) {
-  return reverseReviewedSource(writingVersions, path, source);
+  return reverseReviewedSource(writingVersions, path, preDllWritingVersionsSource(path, source));
 }
 
 export function preMainSubjectFramingSource(path, source) {
@@ -73,7 +78,7 @@ export function preOpenButtonShirtTopsSource(path, source) {
 const hash = source => createHash('sha256').update(source).digest('hex');
 const copyFiles = [...promptCopyHistoricalPaths.map(path => ({ path })), ...copyInfrastructure.files];
 export const gestureExpressionGazeHistoricalPaths = [...new Set(
-  [...writingVersions.files, ...mainSubjectFraming.files, ...portableSeat.files, ...ornateArmchair.files, ...hipFabricPinch.files, ...laceBlindfoldFabric.files, ...sideKickWaist.files, ...laceBlindfoldEyewear.files, ...outdoorWallMaterials.files, ...outdoorWalls.files, ...portraitCrops.files, ...distressedOveralls.files, ...openButtonShirtTops.files, ...copyFiles, ...threeHandGestures.files, ...subjectFramingCrop.files, ...subjectFraming.files, ...observationCaptureExpansion.files, ...page3PersonPerformance.files, ...page3LocationExpansion.files, ...page3LocationPilot.files, ...waistbandStrings.files, ...waistbandHeight.files, ...biteHemGesture.files, ...bodyTightFit.files, ...adjustTopGesture.files, ...waistbandLiftGesture.files, ...underbustTeeGesture.files, ...raisedTopHem.files, ...page3FieldActions.files, ...page3Person.files, ...page3Compression.files, ...closedEyeReview.files, ...review.files].map(file => file.path)
+  [...dllWritingVersions.files, ...writingVersions.files, ...mainSubjectFraming.files, ...portableSeat.files, ...ornateArmchair.files, ...hipFabricPinch.files, ...laceBlindfoldFabric.files, ...sideKickWaist.files, ...laceBlindfoldEyewear.files, ...outdoorWallMaterials.files, ...outdoorWalls.files, ...portraitCrops.files, ...distressedOveralls.files, ...openButtonShirtTops.files, ...copyFiles, ...threeHandGestures.files, ...subjectFramingCrop.files, ...subjectFraming.files, ...observationCaptureExpansion.files, ...page3PersonPerformance.files, ...page3LocationExpansion.files, ...page3LocationPilot.files, ...waistbandStrings.files, ...waistbandHeight.files, ...biteHemGesture.files, ...bodyTightFit.files, ...adjustTopGesture.files, ...waistbandLiftGesture.files, ...underbustTeeGesture.files, ...raisedTopHem.files, ...page3FieldActions.files, ...page3Person.files, ...page3Compression.files, ...closedEyeReview.files, ...review.files].map(file => file.path)
 )];
 export function preGestureExpressionGazeSource(path, source) {
   const prePage3PromptSource = reverseReviewedSource(page3Compression, path, prePage3PersonSource(path, source));

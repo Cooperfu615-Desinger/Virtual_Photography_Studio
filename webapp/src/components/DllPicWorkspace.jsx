@@ -2,6 +2,7 @@ import { gifSizeLabel } from '../lib/openaiImage26.js';
 import { useCallback, useEffect, useState, useSyncExternalStore } from 'react';
 import { Download, Film, History, Images, ArrowUpRight, UserRound, Trash2, RotateCcw, Play, Pause, X } from 'lucide-react';
 import DllPicProPanel from './DllPicProPanel.jsx';
+import { restoreDllWritingSource } from '../lib/promptWritingVersions.js';
 import DllHistoryPreview from './DllHistoryPreview.jsx';
 import DllDialog from './DllDialog.jsx';
 import DllImageViewer from './DllImageViewer.jsx';
@@ -14,7 +15,7 @@ import { downloadMagnificImageViaFirebase } from '../lib/magnificProxyClient.js'
 import { readComfyPending } from '../lib/comfyCloudProxyClient.js';
 import '../styles/dllWorkspace.css';
 
-export default function DllPicWorkspace({ sources, incoming }) {
+export default function DllPicWorkspace({ sources, incoming, writingVersions, onWritingChange }) {
   const state = useSyncExternalStore(dllWorkspace.subscribe, dllWorkspace.getSnapshot);
   const [revision, setRevision] = useState(0);
   const [historyId, setHistoryId] = useState(null);
@@ -101,7 +102,9 @@ export default function DllPicWorkspace({ sources, incoming }) {
         <DllPicProPanel key={`${state.owner}:${revision}`} full generationRegion={generationRegion}
           onPickFace={() => { setPickerPage(0); setPicking(true); }} title="生成設定"
           onBringSources={bringSources} sourceWorkspace={incoming?.workspaceId} workspaceId={draft.workspaceId || '完整版'}
-          promptSources={draft.sources || sources} initialSettings={draft} />
+          promptSources={draft.workspaceId === 'Prompt 工作台' && draft.sources
+            ? draft.sources.map(source => restoreDllWritingSource(source, sources)) : draft.sources || sources}
+          writingVersions={writingVersions} onWritingChange={onWritingChange} initialSettings={draft} />
       </aside>
       <div className="dll-workspace-main">
         <section className="dll-generation-bar" aria-label="生成操作" ref={setGenerationRegion} />

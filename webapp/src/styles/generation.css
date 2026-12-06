@@ -59,6 +59,20 @@
   min-width: 0;
 }
 
+.dll-prompt-source-fields {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-width: 0;
+}
+
+.dll-prompt-source-fields > label { flex: 1 1 6rem; }
+.dll-prompt-source-fields > .dll-writing-field { flex: 1.25 1 7.5rem; }
+.dll-prompt-source-fields select { width: 100%; }
+.dll-pic-settings-grid .dll-prompt-source-fields select { padding-inline: 4px 0; }
+.dll-prompt-source-fields:has(.dll-writing-field) { grid-column: 1 / -1; }
+.dll-source-controls > .dll-prompt-source-fields { width: 100%; }
+
 .dll-pic-lora-control {
   grid-column: 1 / -1;
   display: flex;
