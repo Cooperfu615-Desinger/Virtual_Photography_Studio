@@ -87,6 +87,24 @@ test('upscale snapshot retains parent without mutating original', () => {
   const snapshot = generationSnapshot({ kind: 'upscale', sourceImage: source, parentId: 'original:0', scale: 2 });
   source.src = 'changed'; assert.match(snapshot.sourceImage.src, /ORIGINAL$/); assert.equal(snapshot.parentId, 'original:0');
 });
+test('uploaded upscale source persists across reload without submitting and stays available for comparison', async () => {
+  const { controller: c, saved, calls } = setup();
+  await c.setUser('u');
+  const source = { src: 'data:image/png;base64,UPLOAD', width: 640, height: 960, name: 'portrait.png' };
+  const id = await c.enqueue({ kind: 'upscale', modelKey: 'seedvr2', sourceKind: 'upload', sourceImage: source, scale: 2 });
+  source.src = 'changed';
+  assert.equal(calls(), 0);
+  assert.equal(saved.get(id).snapshot.sourceKind, 'upload');
+  assert.match(saved.get(id).snapshot.sourceImage.src, /UPLOAD$/);
+  const { summarizeTask } = await import('./dllWorkspaceStorage.js');
+  const summary = summarizeTask(saved.get(id));
+  assert.equal(summary.snapshot.sourceKind, 'upload');
+  assert.equal(summary.snapshot.sourceImage, undefined);
+  await c.setUser('another'); await c.setUser('u');
+  assert.equal(calls(), 0);
+  assert.equal(c.getSnapshot().tasks[0].status, 'waiting');
+  assert.match((await c.readTask(c.getSnapshot().tasks[0])).snapshot.sourceImage.src, /UPLOAD$/);
+});
 test('terminal cancellation stops queue', async () => {
   const { controller: c } = setup({ execute: async () => { const error = new Error('canceled'); error.canceled = true; error.terminal = true; throw error; } });
   await c.setUser('u'); await c.enqueue(input); await c.enqueue(input); await c.start();

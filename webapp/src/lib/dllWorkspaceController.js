@@ -28,7 +28,8 @@ export function generationSnapshot(input) {
     ...(modelKey === 'comfyKrea3' ? { thinkingMode: input.thinkingMode ?? 'fast' } : {}),
     ...(modelKey === 'comfyFlux31Image' ? { flux31Mode: input.flux31Mode ?? 'quality' } : {}),
     ...(kind === 'generate' ? getDllPicLoraSettings(modelKey, input.loraStrength) : {}),
-    sourceId, sourceLabel, workspace, lockAspectRatio, kind, parentId, sourceImage, scale });
+    sourceId, sourceLabel, workspace, lockAspectRatio, kind, parentId, sourceImage, scale,
+    ...(kind === 'upscale' && input.sourceKind === 'upload' ? { sourceKind: 'upload' } : {}) });
 }
 export function createDllWorkspaceController({ storage, execute, resume, cancel, materialize,
   pending = () => null, locks = globalThis.navigator?.locks, uuid = () => crypto.randomUUID(), now = Date.now } = {}) {

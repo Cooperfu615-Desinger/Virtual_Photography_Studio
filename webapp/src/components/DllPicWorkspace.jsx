@@ -1,6 +1,6 @@
 import { gifSizeLabel } from '../lib/openaiImage26.js';
-import { useCallback, useEffect, useState, useSyncExternalStore } from 'react';
-import { Download, Film, History, Images, ArrowUpRight, UserRound, Trash2, RotateCcw, Play, Pause, X } from 'lucide-react';
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { Download, Film, History, Images, ArrowUpRight, UserRound, Trash2, RotateCcw, Play, Pause, Upload, X } from 'lucide-react';
 import DllPicProPanel from './DllPicProPanel.jsx';
 import { restoreDllWritingSource } from '../lib/promptWritingVersions.js';
 import DllHistoryPreview from './DllHistoryPreview.jsx';
@@ -13,6 +13,7 @@ import { openVideoWorkspace, prepareVideoPng } from '../lib/comfyVideoClient.js'
 import { downloadImageFile } from '../lib/imageDownload.js';
 import { downloadMagnificImageViaFirebase } from '../lib/magnificProxyClient.js';
 import { readComfyPending } from '../lib/comfyCloudProxyClient.js';
+import { prepareUpscaleUpload } from '../lib/dllUpscaleUpload.js';
 import '../styles/dllWorkspace.css';
 
 export default function DllPicWorkspace({ sources, incoming, writingVersions, onWritingChange }) {
@@ -33,9 +34,14 @@ export default function DllPicWorkspace({ sources, incoming, writingVersions, on
   const [viewer, setViewer] = useState(null);
   const [upscale, setUpscale] = useState(null);
   const [scale, setScale] = useState(2);
+  const [uploading, setUploading] = useState(false);
+  const [addingUpscale, setAddingUpscale] = useState(false);
+  const [uploadError, setUploadError] = useState('');
+  const uploadSequence = useRef(0);
   const [error, setError] = useState('');
-  const closeUpscale = useCallback(() => setUpscale(null), []);
+  const closeUpscale = useCallback(() => { uploadSequence.current++; setUpscale(null); setUploading(false); setAddingUpscale(false); setUploadError(''); }, []);
   const closeViewer = useCallback(() => setViewer(null), []);
+  const upscaleTooLarge = Boolean(upscale?.width && (upscale.width * scale > 8192 || upscale.height * scale > 8192 || upscale.width * upscale.height * scale * scale > 32 * 1024 * 1024));
   const pending = DLL_LOCAL_ACCEPTANCE ? null : readComfyPending();
   const tasks = [...state.tasks].reverse();
   const current = tasks.find(t => t.id === state.selected) || tasks[0];
@@ -67,6 +73,45 @@ export default function DllPicWorkspace({ sources, incoming, writingVersions, on
     applyDraft({ ...draft, ...(incoming?.settings || {}), sources: incoming?.sources || sources, workspaceId: incoming?.workspaceId || 'Prompt 工作台', custom: false, customPrompt: '', directInput: false });
   };
   const run = async work => { setError(''); try { await work(); } catch (e) { setError(e.message); } };
+  const openUploadUpscale = () => {
+    uploadSequence.current++; setUploadError(''); setUploading(false); setScale(2);
+    setUpscale({ owner: state.owner, sourceKind: 'upload' });
+  };
+  const openImageUpscale = image => run(async () => {
+    const owner = state.owner;
+    const source = await original(image);
+    if (dllWorkspace.getSnapshot().owner !== owner) return;
+    uploadSequence.current++; setUploadError(''); setUploading(false); setScale(2);
+    setUpscale({ ...source, owner });
+  });
+  const chooseUpscaleUpload = async event => {
+    const file = event.target.files?.[0]; event.target.value = '';
+    if (!file) return;
+    const owner = state.owner, sequence = ++uploadSequence.current;
+    setUpscale({ owner, sourceKind: 'upload' }); setUploading(true); setUploadError('');
+    try {
+      const image = await prepareUpscaleUpload(file);
+      if (sequence === uploadSequence.current && dllWorkspace.getSnapshot().owner === owner) setUpscale({ ...image, owner, sourceKind: 'upload' });
+    } catch (e) {
+      if (sequence === uploadSequence.current && dllWorkspace.getSnapshot().owner === owner) setUploadError(e.message);
+    } finally {
+      if (sequence === uploadSequence.current) setUploading(false);
+    }
+  };
+  const compareUpscale = image => run(async () => {
+    const owner = state.owner;
+    let source;
+    if (image.task.snapshot.sourceKind === 'upload') {
+      const task = await dllWorkspace.readTask(image.task);
+      source = task.snapshot.sourceImage && { ...task.snapshot.sourceImage, label: '上傳原圖' };
+    } else {
+      const parent = allImages.find(item => item.key === image.task.snapshot.parentId);
+      if (parent) source = await original(parent);
+    }
+    if (!source?.src) throw new Error('原圖已從此瀏覽器刪除');
+    const result = await original(image);
+    if (dllWorkspace.getSnapshot().owner === owner) setViewer([source, result]);
+  });
   const faceChoices = allImages.filter(image => !['image/gif', 'image/svg+xml'].includes(image.mimeType));
   const applyFace = image => run(async () => {
     const owner = state.owner;
@@ -112,7 +157,7 @@ export default function DllPicWorkspace({ sources, incoming, writingVersions, on
           <div className="dll-results-toolbar"><strong>{historical ? '歷史成果' : '本次成果'}</strong>
             {historical && <button className="dll-text-button" onClick={() => { setHistoryId(null); setImageIndex(0); }}>回到本次成果</button>}
             {displayed?.images.length > 1 && <div className="dll-row"><button className="secondary" disabled={!displayedIndex} onClick={() => setImageIndex(displayedIndex - 1)}>上一張</button><span>{displayedIndex + 1} / {displayed.images.length}</span><button className="secondary" disabled={displayedIndex + 1 >= displayed.images.length} onClick={() => setImageIndex(displayedIndex + 1)}>下一張</button></div>}
-            <div className="dll-row"><button className="secondary" disabled={selectedImages.length !== 2} onClick={() => view(selectedImages)}>比較已選（{selectedImages.length}/2）</button>{historyButton}</div></div>
+            <div className="dll-row"><button type="button" className="secondary" onClick={openUploadUpscale}><Upload size={14} />上傳圖片放大</button><button className="secondary" disabled={selectedImages.length !== 2} onClick={() => view(selectedImages)}>比較已選（{selectedImages.length}/2）</button>{historyButton}</div></div>
           {!visible.some(t => t.images?.length) && <div className="dll-empty"><Images size={40} /><h2>{displayed ? DLL_TASK_LABELS[displayed.status] || '等待結果' : '從一張圖片開始'}</h2><p>{displayed && taskNeedsAttention(displayed) ? '請在任務與歷史查看目前進度或核對任務。' : '生成後可在這裡查看圖片。'}</p></div>}
           {visible.map(task => <section key={task.id} className="dll-result-group">
             <div className="dll-result-heading"><div><strong>{task.snapshot.kind === 'upscale' ? '提升解析度' : task.snapshot.sourceLabel || '生成圖片'}</strong><small>{new Date(task.createdAt).toLocaleString('zh-TW')} · {DLL_TASK_LABELS[task.status]}</small></div>
@@ -122,9 +167,9 @@ export default function DllPicWorkspace({ sources, incoming, writingVersions, on
               <label className="dll-image-selection"><input type="checkbox" checked={checked.includes(image.key)} onChange={event => setChecked(list => event.target.checked ? [...list.slice(-1), image.key] : list.filter(id => id !== image.key))} />{image.label}</label>
               <button className="dll-image-open" onClick={() => view([image])}>{preview?.task === task && preview.index === image.index && preview.src ? <img src={preview.src} alt={image.label} /> : <DllHistoryPreview image={image} />}</button>
               <p className="dll-image-meta">{image.width && `${image.width} × ${image.height} · `}{task.snapshot.kind === 'upscale' ? 'SeedVR2' : getDllPicModelConfig(task.snapshot.modelKey).label} {task.snapshot.modelKey !== 'comfyFlux31Image' && image.meta?.seed != null && `· Seed ${image.meta.seed}`}</p>
-              <div className="dll-card-actions"><button className="secondary" onClick={() => run(async () => downloadImageFile({ src: (await original(image)).src, index: image.index, remoteDownload: downloadMagnificImageViaFirebase }))}><Download size={14} />下載</button><button className="secondary" disabled={draft.modelKey !== 'comfySeedream5Pro' || ['image/gif', 'image/svg+xml'].includes(image.mimeType)} title="適用於 Seedream 5.0 Pro" onClick={() => applyFace(image)}><UserRound size={14} />用作臉部參考</button><button className="secondary" disabled={['image/gif', 'image/svg+xml'].includes(image.mimeType)} onClick={() => run(async () => { setUpscale(await original(image)); setScale(2); })}><ArrowUpRight size={14} />提升解析度</button><button className="secondary" disabled={DLL_LOCAL_ACCEPTANCE || ['image/gif', 'image/svg+xml'].includes(image.mimeType)} title={DLL_LOCAL_ACCEPTANCE ? '影片入口請至一般模式驗收' : undefined} onClick={() => run(async () => openVideoWorkspace(await original(image), image.index))}><Film size={14} />製作影片</button></div>
+              <div className="dll-card-actions"><button className="secondary" onClick={() => run(async () => downloadImageFile({ src: (await original(image)).src, index: image.index, remoteDownload: downloadMagnificImageViaFirebase }))}><Download size={14} />下載</button><button className="secondary" disabled={draft.modelKey !== 'comfySeedream5Pro' || ['image/gif', 'image/svg+xml'].includes(image.mimeType)} title="適用於 Seedream 5.0 Pro" onClick={() => applyFace(image)}><UserRound size={14} />用作臉部參考</button><button className="secondary" disabled={['image/gif', 'image/svg+xml'].includes(image.mimeType)} onClick={() => openImageUpscale(image)}><ArrowUpRight size={14} />提升解析度</button><button className="secondary" disabled={DLL_LOCAL_ACCEPTANCE || ['image/gif', 'image/svg+xml'].includes(image.mimeType)} title={DLL_LOCAL_ACCEPTANCE ? '影片入口請至一般模式驗收' : undefined} onClick={() => run(async () => openVideoWorkspace(await original(image), image.index))}><Film size={14} />製作影片</button></div>
               {task.snapshot.modelKey !== 'comfyFlux31Image' && Number.isSafeInteger(image.meta?.seed) && task.snapshot.kind !== 'upscale' && <button className="dll-text-button" onClick={() => reuse(task, image.meta.seed)}>沿用此張 Seed</button>}
-              {task.snapshot.parentId && <button className="dll-text-button" onClick={() => { const parent = allImages.find(i => i.key === task.snapshot.parentId); if (parent) view([parent, image]); else setError('原圖已從此瀏覽器刪除'); }}>比較原圖與放大版本</button>}
+              {(task.snapshot.parentId || task.snapshot.sourceKind === 'upload') && <button className="dll-text-button" onClick={() => compareUpscale(image)}>比較原圖與放大版本</button>}
             </article>)}</div>
             <details className="dll-task-details"><summary>查看實際生成設定</summary><p>{task.snapshot.kind === 'upscale' ? `SeedVR2 · ${task.snapshot.scale} 倍 · 保留原圖` : `${task.snapshot.outputFormat === 'gif' ? `${gifSizeLabel(task.snapshot.gifSize)}（GIF）` : task.snapshot.modelKey === 'comfyMinimaxH3Image' ? `${task.snapshot.aspectRatio} · ${getDllPicModelConfig(task.snapshot.modelKey).resolutionLabels?.[task.snapshot.resolution] || task.snapshot.resolution}` : task.snapshot.resolution === 'auto' ? '自動尺寸' : task.snapshot.resolution === 'custom' ? `${task.snapshot.customWidth} × ${task.snapshot.customHeight}` : `${task.snapshot.aspectRatio} · ${task.snapshot.resolution}`} · ${task.snapshot.count} 張 · ${task.snapshot.workspace}`}</p>{task.snapshot.modelKey === 'comfySeedream55' && <p>背景 {task.snapshot.background} · 浮水印 {task.snapshot.watermark ? '開啟' : '關閉'} · 參考圖 {task.snapshot.referenceImages?.length ?? 0} 張 · Seed {task.snapshot.seed === '' ? '隨機' : task.snapshot.seed}</p>}{task.snapshot.thinkingMode && <p>思考模式 · {task.snapshot.thinkingMode}</p>}{task.snapshot.flux31Mode && <p>生成模式 · {task.snapshot.flux31Mode}</p>}{task.snapshot.complexity && <><p>{task.snapshot.imageMode === 'edit' ? '圖片編輯' : '文字生圖'} · 複雜度 {task.snapshot.complexity} · 格式 {task.snapshot.outputFormat?.toUpperCase()} · 背景 {task.snapshot.background} · 內容審核 {task.snapshot.moderation}</p>{['jpeg', 'webp'].includes(task.snapshot.outputFormat) && <p>壓縮品質 · {task.snapshot.outputCompression}</p>}{task.snapshot.outputFormat === 'gif' && <p>影格數 · {task.snapshot.frameCount} · 每格 {task.snapshot.frameDurationMs} ms</p>}</>}{task.snapshot.quality && <p>畫質 · {{ auto: '自動', low: '低', medium: '中', high: '高', xhigh: '超高', max: '最高' }[task.snapshot.quality]}</p>}{task.snapshot.loraStrength !== undefined && <p>{getDllPicLoraSelection(task.snapshot.modelKey).label || 'LoRA'} · 強度 {task.snapshot.loraStrength}</p>}<pre>{task.snapshot.prompt || '此筆為圖片放大或舊任務，沒有保存 Prompt'}</pre>{task.message && <p>{task.message}</p>}</details>
           </section>)}
@@ -165,7 +210,26 @@ export default function DllPicWorkspace({ sources, incoming, writingVersions, on
       {!faceChoices.length && <p>目前沒有可選圖片。</p>}
       <div className="dll-row"><button className="secondary" disabled={!pickerPage} onClick={() => setPickerPage(pickerPage - 1)}>上一頁</button><button className="secondary" disabled={(pickerPage + 1) * 10 >= faceChoices.length} onClick={() => setPickerPage(pickerPage + 1)}>下一頁</button><button className="secondary" onClick={closePicker}>關閉</button></div>
     </DllDialog>}
-    {upscale && <DllDialog onClose={closeUpscale}><h2>提升解析度</h2><img src={upscale.src} alt="放大來源原圖" /><p>保留原圖，另存放大版本。</p>{upscale.width && <p>原圖 {upscale.width} × {upscale.height} → 目標 {upscale.width * scale} × {upscale.height * scale}</p>}<label className="field">倍率<select value={scale} onChange={event => setScale(Number(event.target.value))}><option value={2}>2 倍</option><option value={4}>4 倍</option></select></label><p className="dll-help">SeedVR2 · 費用暫無法估算。輸出最多 8192 邊長／32 MP；實際 Cloud 畫質尚待驗收。</p><div className="dll-row"><button className="secondary" onClick={() => setUpscale(null)}>關閉</button><button className="primary-copy-btn" disabled={(state.owner === 'anonymous' && !DLL_LOCAL_ACCEPTANCE) || (upscale.width && (upscale.width * scale > 8192 || upscale.height * scale > 8192 || upscale.width * upscale.height * scale * scale > 32 * 1024 * 1024))} onClick={() => run(async () => { await dllWorkspace.enqueue({ kind: 'upscale', modelKey: 'seedvr2', sourceImage: { src: upscale.src }, parentId: upscale.key, workspace: '完整版', sourceLabel: '圖片提升解析度', scale }); setUpscale(null); })}>加入放大任務</button></div>{state.owner === 'anonymous' && !DLL_LOCAL_ACCEPTANCE && <p>請先登入 Firebase。</p>}</DllDialog>}
+    {upscale && upscale.owner === state.owner && <DllDialog onClose={closeUpscale}><h2>提升解析度</h2>
+      <label className="field dll-upscale-upload"><span>{upscale.src ? '更換為本機圖片' : '選擇本機圖片'}</span><input type="file" aria-label="選擇放大來源圖片" accept="image/png,image/jpeg,image/webp,image/avif" disabled={uploading || addingUpscale} onChange={chooseUpscaleUpload} /></label>
+      <p className="dll-help">PNG、JPEG、WebP 或 AVIF；原檔最多 25 MB，轉成 PNG 後最多 8 MB。來源至少 256 × 256，比例介於 2:5 和 5:2。</p>
+      {uploading && <p role="status">正在準備圖片…</p>}{uploadError && <p role="alert" className="dll-workspace-error">{uploadError}</p>}
+      {upscale.src && <><img src={upscale.src} alt="放大來源原圖" />{upscale.sourceKind === 'upload' && <p className="dll-upload-name">{upscale.name}</p>}<p>{upscale.sourceKind === 'upload' ? '原始檔不修改，瀏覽器保存 PNG 副本供比較。' : '保留原圖，另存放大版本。'}</p></>}
+      {upscale.width && <p>原圖 {upscale.width} × {upscale.height} → 目標 {upscale.width * scale} × {upscale.height * scale}</p>}
+      <label className="field">倍率<select value={scale} onChange={event => setScale(Number(event.target.value))}><option value={2}>2 倍</option><option value={4}>4 倍</option></select></label>
+      <p className="dll-help">SeedVR2 · 費用暫無法估算。輸出最多 8192 邊長／32 MP；實際 Cloud 畫質尚待驗收。</p>
+      {upscaleTooLarge && <p role="alert" className="dll-workspace-error">放大後超過尺寸上限，請選擇較低倍率或較小圖片。</p>}
+      <div className="dll-row"><button className="secondary" disabled={addingUpscale} onClick={closeUpscale}>關閉</button><button className="primary-copy-btn" disabled={!upscale.src || uploading || addingUpscale || upscaleTooLarge || (state.owner === 'anonymous' && !DLL_LOCAL_ACCEPTANCE)} onClick={async () => {
+        const sequence = uploadSequence.current;
+        setAddingUpscale(true); setUploadError('');
+        try {
+          if (dllWorkspace.getSnapshot().owner !== upscale.owner) throw new Error('登入帳號已變更，請重新選擇圖片');
+          const sourceImage = upscale.sourceKind === 'upload' ? { src: upscale.src, width: upscale.width, height: upscale.height, mimeType: upscale.mimeType, name: upscale.name } : { src: upscale.src };
+          await dllWorkspace.enqueue({ kind: 'upscale', modelKey: 'seedvr2', sourceImage, sourceKind: upscale.sourceKind, parentId: upscale.key, workspace: '完整版', sourceLabel: '圖片提升解析度', scale });
+          if (sequence === uploadSequence.current) closeUpscale();
+        } catch (e) { if (sequence === uploadSequence.current) setUploadError(e.message); }
+        finally { if (sequence === uploadSequence.current) setAddingUpscale(false); }
+      }}>加入放大任務</button></div>{state.owner === 'anonymous' && !DLL_LOCAL_ACCEPTANCE && <p>請先登入 Firebase。</p>}</DllDialog>}
     {viewer && <DllImageViewer images={viewer} onClose={closeViewer} />}
   </main>;
 }
