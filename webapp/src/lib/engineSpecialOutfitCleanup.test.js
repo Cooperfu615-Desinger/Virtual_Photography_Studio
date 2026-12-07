@@ -515,7 +515,7 @@ test('single Gpt special outfit moves hair and body details into Subject and use
   });
   const groups = specialOutfitGptGroups(prompt);
 
-  assert.match(groups.subject, /^The subject is /);
+  assert.match(groups.subject, /^A 20s seductive stunning adult Japanese or Korean woman/);
   assert.match(groups.subject, /Hair and body details:\nlong straight side-part black hair/i);
   assert.match(groups.wardrobe, /Full outfit:\nShe wears /);
   assert.match(groups.wardrobe, /Headwear, eyewear, and bag:\nbrown monogram shoulder bag/i);

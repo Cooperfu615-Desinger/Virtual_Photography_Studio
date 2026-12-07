@@ -1,5 +1,7 @@
 # 五官全無時預設日本族裔 v1
 
+**2026-12-07 一般單人更新。** 七張 Prompt 卡及其全部寫法共用 `A 20s seductive stunning adult Japanese or Korean woman` 作為人物基本描述。五官選「全無」只輸出基本描述；選取五官時，依各寫法原有的詳略補上該選項的描述。MIDJOURNEY 單句版接在 `depicting` 之後時使用小寫 `a`。以下單人範例保留作為歷史紀錄。雙人沿用原本的逐人判斷，指定角色與參考圖人物沿用各自的身分來源。
+
 - 狀態：已實作（2026-10-17，分支 `claude/ethnicity-default-japanese`）
 - 決策：[2026-10-17 預設日本族裔](../decisions/2026-10-17-default-japanese-ethnicity.md)
 - 取代：[官方規範修正 v1](prompt-official-fixes-v1.md) §5 中「五官選『全無』時不指定族裔」這一條。其餘 2026-10-14 規則（主體句不寫族裔、五官承接族裔）不變。

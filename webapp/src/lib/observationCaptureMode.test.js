@@ -1,3 +1,4 @@
+import { previousIdentityPrompt } from './engine/singleSubjectIdentityTestSupport.js';
 import { test } from 'node:test';
 import { Buffer } from 'node:buffer';
 import assert from 'node:assert/strict';
@@ -168,7 +169,8 @@ test('old resolved captures and ordinary six-output prompts retain pre-expansion
   for(const c of baseline.cases) {
     const [p]=generatePrompts(1,{...baseline.baseLocks,...c.locks},[],{random:createSeededRandom(baseline.seed)});
     for(const [key,expected] of Object.entries(c.hashes)) {
-      const text=p[key] ?? p.extraPrompts.find(x=>x.id===key).text;
+      const previous = previousIdentityPrompt(p);
+      const text=previous[key] ?? previous.extraPrompts.find(x=>x.id===key).text;
       assert.equal(createHash('sha256').update(text).digest('hex'),expected,`${c.id}/${key}`);
     }
   }

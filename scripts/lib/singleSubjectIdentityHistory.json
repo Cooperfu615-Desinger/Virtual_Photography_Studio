@@ -1,0 +1,576 @@
+{
+  "files": [
+    {
+      "path": "webapp/src/lib/engine.js",
+      "beforeHash": "3797e0e2caf02b616f90ccf57f552f0f0b37020c522e4df17f29146b17d504b7",
+      "afterHash": "9cf6403f880d081e4f25d9b757ac6b9ac31a9fa63f5719e64df9bbce678c5e0a",
+      "edits": [
+        {
+          "line": 181,
+          "after": [
+            "const ORDINARY_SINGLE_IDENTITY = 'A 20s seductive stunning adult Japanese or Korean woman';\n",
+            "\n"
+          ],
+          "before": []
+        },
+        {
+          "line": 186,
+          "after": [
+            "  { id: '1', zh: '1 位', en: 'one 20-year-old adult woman', count: 1, meta: { legacyPromptAliases: ['one 20-year-old Japanese or Korean female portrait subject', 'one 20-year-old adult Japanese woman', ORDINARY_SINGLE_IDENTITY] } },\n"
+          ],
+          "before": [
+            "  { id: '1', zh: '1 位', en: 'one 20-year-old adult woman', count: 1, meta: { legacyPromptAliases: ['one 20-year-old Japanese or Korean female portrait subject', 'one 20-year-old adult Japanese woman'] } },\n"
+          ]
+        },
+        {
+          "line": 194,
+          "after": [
+            "\n",
+            "function ordinarySingleIdentity(context) {\n",
+            "  return shouldUseFixedNormalSingleSubjectLead(context) && !context.characterProfilePrompt\n",
+            "    && !context.importedCapturePerson ? ORDINARY_SINGLE_IDENTITY : '';\n",
+            "}\n"
+          ],
+          "before": []
+        },
+        {
+          "line": 10347,
+          "after": [
+            "    const subjectText = ordinarySingleIdentity(context) || buildCharacterCardSubjectPrompt(context.subject, context.locks, context, wardrobe);\n"
+          ],
+          "before": [
+            "    const subjectText = buildCharacterCardSubjectPrompt(context.subject, context.locks, context, wardrobe);\n"
+          ]
+        },
+        {
+          "line": 11291,
+          "after": [
+            "  const subjectLead = ordinarySingleIdentity(context) ? '' : context.subject?.count === 2 ? 'The subjects are' : 'The subject is';\n"
+          ],
+          "before": [
+            "  const subjectLead = context.subject?.count === 2 ? 'The subjects are' : 'The subject is';\n"
+          ]
+        },
+        {
+          "line": 13409,
+          "after": [
+            "      ? ordinarySingleIdentity(context) || applyDefaultEthnicity(FIXED_SINGLE_NORMAL_SUBJECT_SENTENCE, context.defaultEthnicity)\n"
+          ],
+          "before": [
+            "      ? applyDefaultEthnicity(FIXED_SINGLE_NORMAL_SUBJECT_SENTENCE, context.defaultEthnicity)\n"
+          ]
+        },
+        {
+          "line": 16219,
+          "after": [
+            "  return [naturalSentence(context.characterProfilePrompt ? naturalIdentity(context.characterProfilePrompt) : ordinarySingleIdentity(context) || applyDefaultEthnicity('A 20-year-old adult woman', context.defaultEthnicity)),\n"
+          ],
+          "before": [
+            "  return [naturalSentence(context.characterProfilePrompt ? naturalIdentity(context.characterProfilePrompt) : applyDefaultEthnicity('A 20-year-old adult woman', context.defaultEthnicity)),\n"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "webapp/src/lib/engine/ethnicityRevisionTestSupport.test.js",
+      "beforeHash": "bd65cdd1d484c1da678ccfff77ffbe3dfdfe9e91d6b7754ee7cfc1129d7276bc",
+      "afterHash": "956aefd1fdd0d3bb9b1d1d3f311b4dc11e273c6358bb7df4150400b7c504dbe9",
+      "edits": [
+        {
+          "line": 74,
+          "after": [
+            "      ...(option.id === '1' ? ['A 20s seductive stunning adult Japanese or Korean woman'] : []),\n"
+          ],
+          "before": []
+        },
+        {
+          "line": 83,
+          "after": [
+            "  assert.deepEqual([...recorded].sort(), [...ETHNICITY_REVISION_ADDED_ALIASES, ...DEFAULT_ETHNICITY_ADDED_ALIASES, 'A 20s seductive stunning adult Japanese or Korean woman'].sort());\n"
+          ],
+          "before": [
+            "  assert.deepEqual([...recorded].sort(), [...ETHNICITY_REVISION_ADDED_ALIASES, ...DEFAULT_ETHNICITY_ADDED_ALIASES].sort());\n"
+          ]
+        },
+        {
+          "line": 127,
+          "after": [
+            "      assert.doesNotMatch(text.replace('A 20s seductive stunning adult Japanese or Korean woman', ''), /Japanese or Korean|in her twenties/, field);\n"
+          ],
+          "before": [
+            "      assert.doesNotMatch(text, /Japanese or Korean|in her twenties/, field);\n"
+          ]
+        },
+        {
+          "line": 130,
+          "after": [
+            "      assert.notEqual(restored[field], restorePreDefaultEthnicityText(text), field);\n"
+          ],
+          "before": [
+            "      assert.equal(restored[field].length - restorePreDefaultEthnicityText(text).length > 0, true, field);\n"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "webapp/src/lib/engine/indoorKneelFixtures.js",
+      "beforeHash": "a00240231f4a6d27d4cb2e0a2506191423b1a71441db8d8c100a4a9881d890b6",
+      "afterHash": "3f9fc8069f7a962bb0300a97fdc28e94ac2c47a77a404b8112ee8ece2ee1fe87",
+      "edits": [
+        {
+          "line": 0,
+          "after": [
+            "import { previousIdentityFixture } from './singleSubjectIdentityTestSupport.js';\n"
+          ],
+          "before": []
+        },
+        {
+          "line": 26,
+          "after": [
+            "      const {prompt, cards, draws} = previousIdentityFixture(seatFixture(place.zh, action.zh, framing, value ? {indoorLeanId:value} : {}));\n"
+          ],
+          "before": [
+            "      const {prompt, cards, draws} = seatFixture(place.zh, action.zh, framing, value ? {indoorLeanId:value} : {});\n"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "webapp/src/lib/engine/indoorSeatFixtures.js",
+      "beforeHash": "af217c21c08236b535aa91a6192cddbaf27f4b342432cf69c62098d4ac3faf49",
+      "afterHash": "0aaeebb5fa1baafbd8bed242adb087164ff077a9231daf069163d81abc323676",
+      "edits": [
+        {
+          "line": 0,
+          "after": [
+            "import { previousIdentityFixture } from './singleSubjectIdentityTestSupport.js';\n"
+          ],
+          "before": []
+        },
+        {
+          "line": 41,
+          "after": [
+            "    const { prompt, draws, cards } = previousIdentityFixture(seatFixture(location, action, framing));\n"
+          ],
+          "before": [
+            "    const { prompt, draws, cards } = seatFixture(location, action, framing);\n"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "webapp/src/lib/engine/midjourneyNaturalPrompt.test.js",
+      "beforeHash": "e65b8cbd50ed065ed542d13e21db36d9ce3ad36eb615d01a20d1e0075809e9d9",
+      "afterHash": "12110057eac59c90ae12c460dfec1863bf4e9cf7d032c2aee25d79d61bc362e3",
+      "edits": [
+        {
+          "line": 55,
+          "after": [
+            "  assert.match(paragraphs[0], /A 20s seductive stunning adult Japanese or Korean woman.*freckles.*waves.*bangs/is);\n"
+          ],
+          "before": [
+            "  assert.match(paragraphs[0], /20-year-old adult woman.*freckles.*waves.*bangs/is);\n"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "webapp/src/lib/engine/outdoorLeanFixtures.js",
+      "beforeHash": "df0c8ef71b963a32aab9678d856ea607a3afaffc1c5bfc746326cf43beb3ef39",
+      "afterHash": "71253b0c79949b337fc1dbf5d77acb4452b53d875b11f417a2bd26c90df2cf10",
+      "edits": [
+        {
+          "line": 0,
+          "after": [
+            "import { previousIdentityFixture } from './singleSubjectIdentityTestSupport.js';\n"
+          ],
+          "before": []
+        },
+        {
+          "line": 28,
+          "after": [
+            "      const {prompt,cards,draws}=previousIdentityFixture(seatFixture(place.zh,action.zh,framing,id?{[key]:id}:{}));\n"
+          ],
+          "before": [
+            "      const {prompt,cards,draws}=seatFixture(place.zh,action.zh,framing,id?{[key]:id}:{});\n"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "webapp/src/lib/engine/outdoorSeatFixtures.js",
+      "beforeHash": "0b8b9a65b18cb277865b1d9d56ecf63f846429bcb11cf8bac54f6c3af638a50c",
+      "afterHash": "a493c6ecef7c7fc19927a4d66294b7404ba4dc9c1737728f4c2a2b235888ece0",
+      "edits": [
+        {
+          "line": 0,
+          "after": [
+            "import { previousIdentityFixture } from './singleSubjectIdentityTestSupport.js';\n"
+          ],
+          "before": []
+        },
+        {
+          "line": 23,
+          "after": [
+            "      const {prompt,cards,draws}=previousIdentityFixture(seatFixture(location.zh,action.zh,framing,id?{indoorSeatId:id}:{}));\n"
+          ],
+          "before": [
+            "      const {prompt,cards,draws}=seatFixture(location.zh,action.zh,framing,id?{indoorSeatId:id}:{});\n"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "webapp/src/lib/engine/representativePromptFixtures.js",
+      "beforeHash": "440a73646019fce13df8b532c986a2523d6e1fdacf203a65fd2ee47485fcf5e6",
+      "afterHash": "bf39926025ce97e066e8c6f31c0b33403103945566b671c5c3bc5c9ebec1c3c8",
+      "edits": [
+        {
+          "line": 26,
+          "after": [
+            "        .map(field => [field, { includes: ['A 20s seductive stunning adult Japanese or Korean woman', 'standing'],\n"
+          ],
+          "before": [
+            "        .map(field => [field, { includes: ['20-year-old', 'standing'],\n"
+          ]
+        },
+        {
+          "line": 31,
+          "after": [
+            "        includes: ['A 20s seductive stunning adult Japanese or Korean woman', 'standing', 'I–K cup bust', 'height 163–168 cm', 'bust–waist–hip 103–60–98 cm'],\n"
+          ],
+          "before": [
+            "        includes: ['20-year-old', 'standing', 'I–K cup bust', 'height 163–168 cm', 'bust–waist–hip 103–60–98 cm'],\n"
+          ]
+        },
+        {
+          "line": 33,
+          "after": [
+            "        ordered: ['adult Japanese or Korean woman. I–K cup bust', 'bust–waist–hip 103–60–98 cm'],\n"
+          ],
+          "before": [
+            "        ordered: ['adult Japanese woman. I–K cup bust', 'bust–waist–hip 103–60–98 cm'],\n"
+          ]
+        },
+        {
+          "line": 364,
+          "after": [
+            "        ordered: ['adult Japanese or Korean woman. F–G cup bust', 'bust–waist–hip 94–58–92 cm', 'partially concealing it'],\n"
+          ],
+          "before": [
+            "        ordered: ['adult Japanese woman. F–G cup bust', 'bust–waist–hip 94–58–92 cm', 'partially concealing it'],\n"
+          ]
+        },
+        {
+          "line": 1824,
+          "after": [
+            "          'A 20s seductive stunning adult Japanese or Korean woman',\n"
+          ],
+          "before": [
+            "          'A 20-year-old seductive stunning adult Japanese woman',\n"
+          ]
+        },
+        {
+          "line": 1854,
+          "after": [
+            "          'A 20s seductive stunning adult Japanese or Korean woman',\n"
+          ],
+          "before": [
+            "          'A 20-year-old seductive stunning adult Japanese woman',\n"
+          ]
+        },
+        {
+          "line": 1883,
+          "after": [
+            "          'A 20s seductive stunning adult Japanese or Korean woman',\n"
+          ],
+          "before": [
+            "          'A 20-year-old seductive stunning adult Japanese woman',\n"
+          ]
+        },
+        {
+          "line": 1912,
+          "after": [
+            "          'A 20s seductive stunning adult Japanese or Korean woman',\n"
+          ],
+          "before": [
+            "          'A 20-year-old seductive stunning adult Japanese woman',\n"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "webapp/src/lib/engine/sceneIntegratedAssemblyBaseline.test.js",
+      "beforeHash": "26a2194e070d8a9206cd0b11993e1047b79e049a8e334189497a69acb6ece4dc",
+      "afterHash": "456ec4d01f2d40eb7e1eecfddf8ee7906cf35e2c951dbd9f33967ad6a8792412",
+      "edits": [
+        {
+          "line": 106,
+          "after": [
+            "  assert.ok(palm.indexOf('The camera lens is intentionally blocked') < palm.indexOf('A 20s seductive stunning adult Japanese or Korean woman'));\n"
+          ],
+          "before": [
+            "  assert.ok(palm.indexOf('The camera lens is intentionally blocked') < palm.indexOf('A 20-year-old adult woman'));\n"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "webapp/src/lib/engine/specifiedActionUpperBodyStateBatch3.test.js",
+      "beforeHash": "e97e404a01f28a4d594167858b6ad97adcc56ef0167400a1da684c2dea08c9b3",
+      "afterHash": "d0e988ceef070755f3583a9ad014813e87a9aa23bcafe7a506b7392d3113302a",
+      "edits": [
+        {
+          "line": 0,
+          "after": [
+            "import { previousIdentityFixture } from './singleSubjectIdentityTestSupport.js';\n"
+          ],
+          "before": []
+        },
+        {
+          "line": 81,
+          "after": [
+            "    const result=previousIdentityFixture(runUpperBodyStateCase(fixture)),row=upperBodyStateRow(result),original=before.rows[fixture.key];\n"
+          ],
+          "before": [
+            "    const result=runUpperBodyStateCase(fixture),row=upperBodyStateRow(result),original=before.rows[fixture.key];\n"
+          ]
+        },
+        {
+          "line": 117,
+          "after": [
+            "    const result=previousIdentityFixture(runUpperBodyStateCase(fixture)),row=upperBodyStateRow(result),original=before.supportRows[fixture.key];\n"
+          ],
+          "before": [
+            "    const result=runUpperBodyStateCase(fixture),row=upperBodyStateRow(result),original=before.supportRows[fixture.key];\n"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "webapp/src/lib/engineCharacterIdentityBase.test.js",
+      "beforeHash": "53955078c622a1f0be788574805150b03cab98851d2473d06bbff0d0733a425f",
+      "afterHash": "baf97505b5d456147d339175b3717ba24911e4541592316cf89555b4559e20da",
+      "edits": [
+        {
+          "line": 253,
+          "after": [
+            "  assert.match(promptText, /A 20s seductive stunning adult Japanese or Korean woman/);\n"
+          ],
+          "before": [
+            "  assert.match(promptText, /20-year-old adult woman/);\n"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "webapp/src/lib/enginePromptPipeline.test.js",
+      "beforeHash": "a75375bb1f1a2c0733266ce0d2e9125fed9e68ee2cd9e6e1b7db3e3f08c88b91",
+      "afterHash": "212ae95b68c7a713742881c88c911928515197004c245e77ea32b21baf231a18",
+      "edits": [
+        {
+          "line": 107,
+          "after": [
+            "  assert.match(prompt.grokPrompt, /\\nSubject:\\nA 20s seductive stunning adult Japanese or Korean woman/);\n"
+          ],
+          "before": [
+            "  assert.match(prompt.grokPrompt, /\\nSubject:\\nThe subject is /);\n"
+          ]
+        },
+        {
+          "line": 186,
+          "after": [
+            "  assert.match(fullBodyPrompt, /\\n\\nSubject:\\nA 20s seductive stunning adult Japanese or Korean woman/);\n"
+          ],
+          "before": [
+            "  assert.match(fullBodyPrompt, /\\n\\nSubject:\\nThe subject is /);\n"
+          ]
+        },
+        {
+          "line": 265,
+          "after": [
+            "  assert.match(prompt.zImagePrompt, /A 20s seductive stunning adult Japanese or Korean woman(?:[.,]| with)/i);\n"
+          ],
+          "before": [
+            "  assert.match(prompt.zImagePrompt, /A 20-year-old seductive stunning adult Japanese woman(?:[.,]| with)/i);\n"
+          ]
+        },
+        {
+          "line": 267,
+          "after": [
+            "  assert.match(prompt.midjourneyPrompt, /A 20s seductive stunning adult Japanese or Korean woman\\./i);\n"
+          ],
+          "before": [
+            "  assert.match(prompt.midjourneyPrompt, /A 20-year-old adult Japanese woman\\./i);\n"
+          ]
+        },
+        {
+          "line": 298,
+          "after": [
+            "  assert.match(subject, /A 20s seductive stunning adult Japanese or Korean woman/i);\n"
+          ],
+          "before": [
+            "  assert.match(subject, /20-year-old adult woman/i);\n"
+          ]
+        },
+        {
+          "line": 312,
+          "after": [
+            "  assert.match(prompt.zImagePrompt, /A 20s seductive stunning adult Japanese or Korean woman(?:[.,]| with)/i);\n"
+          ],
+          "before": [
+            "  assert.match(prompt.zImagePrompt, /A 20-year-old seductive stunning adult woman(?:[.,]| with)/i);\n"
+          ]
+        },
+        {
+          "line": 343,
+          "after": [
+            "  assert.match(paragraphs.find((paragraph) => /A 20s seductive stunning adult Japanese or Korean woman/i.test(paragraph)) || '', /bold thick-frame glasses/i);\n"
+          ],
+          "before": [
+            "  assert.match(paragraphs.find((paragraph) => /A 20-year-old seductive stunning adult woman/i.test(paragraph)) || '', /bold thick-frame glasses/i);\n"
+          ]
+        },
+        {
+          "line": 379,
+          "after": [
+            "  assert.match(aiPrompt, /^Photorealistic editorial portrait\\. Full-body portrait\\. A 20s seductive stunning adult Japanese or Korean woman\\./i);\n"
+          ],
+          "before": [
+            "  assert.match(aiPrompt, /^Photorealistic editorial portrait\\. Full-body portrait\\. A 20-year-old adult woman\\./i);\n"
+          ]
+        },
+        {
+          "line": 454,
+          "after": [
+            "  assert.match(aiPrompt, /^Photorealistic editorial portrait\\.[\\s\\S]*A 20s seductive stunning adult Japanese or Korean woman\\./i);\n"
+          ],
+          "before": [
+            "  assert.match(aiPrompt, /^Photorealistic editorial portrait\\.[\\s\\S]*A 20-year-old adult Japanese woman\\./i);\n"
+          ]
+        },
+        {
+          "line": 491,
+          "after": [
+            "        /A 20s seductive stunning adult Japanese or Korean woman(?:[.,]| with)/i,\n"
+          ],
+          "before": [
+            "        /A 20-year-old seductive stunning adult woman(?:[.,]| with)/i,\n"
+          ]
+        },
+        {
+          "line": 514,
+          "after": [
+            "        /A 20s seductive stunning adult Japanese or Korean woman(?:[.,]| with)/i,\n"
+          ],
+          "before": [
+            "        /A 20-year-old seductive stunning adult woman(?:[.,]| with)/i,\n"
+          ]
+        },
+        {
+          "line": 536,
+          "after": [
+            "        /A 20s seductive stunning adult Japanese or Korean woman(?:[.,]| with)/i,\n"
+          ],
+          "before": [
+            "        /A 20-year-old seductive stunning adult woman(?:[.,]| with)/i,\n"
+          ]
+        },
+        {
+          "line": 547,
+          "after": [
+            "    assert.match(result.subject, /A 20s seductive stunning adult Japanese or Korean woman/i);\n"
+          ],
+          "before": [
+            "    assert.match(result.subject, /20-year-old adult woman/i);\n"
+          ]
+        },
+        {
+          "line": 1169,
+          "after": [
+            "  const mjLead = 'A 20s seductive stunning adult Japanese or Korean woman.';\n"
+          ],
+          "before": [
+            "  const mjLead = expectedSubjectText(prompt, 'A 20-year-old adult woman.');\n"
+          ]
+        },
+        {
+          "line": 1171,
+          "after": [
+            "  assert.match(prompt.zImagePrompt, new RegExp(`\\\\n\\\\n${escapeRegExp('A 20s seductive stunning adult Japanese or Korean woman')}(?:[.,]| with)`));\n"
+          ],
+          "before": [
+            "  assert.match(prompt.zImagePrompt, new RegExp(`\\\\n\\\\n${escapeRegExp(expectedSubjectText(prompt, 'A 20-year-old seductive stunning adult woman'))}(?:[.,]| with)`));\n"
+          ]
+        },
+        {
+          "line": 1418,
+          "after": [
+            "    const subjectIndex = paragraphs.findIndex((paragraph) => /A 20s seductive stunning adult Japanese or Korean woman/i.test(paragraph));\n"
+          ],
+          "before": [
+            "    const subjectIndex = paragraphs.findIndex((paragraph) => /A 20-year-old seductive stunning adult Japanese woman/i.test(paragraph));\n"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "webapp/src/lib/engineSpecialOutfitCleanup.test.js",
+      "beforeHash": "9e506c5b320b912394654524acfbaab0491ec88187b896eece0358599c3fa87e",
+      "afterHash": "06c0205ffbf28aa2826892032f70e9b5030348df9df2304d7a67c59a9e5e3507",
+      "edits": [
+        {
+          "line": 517,
+          "after": [
+            "  assert.match(groups.subject, /^A 20s seductive stunning adult Japanese or Korean woman/);\n"
+          ],
+          "before": [
+            "  assert.match(groups.subject, /^The subject is /);\n"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "webapp/src/lib/observationCaptureMode.test.js",
+      "beforeHash": "19bee696c2be1e3e05373ec73994bab2e8049a8810aae46a772eca680d38761b",
+      "afterHash": "b37c0c696d98125350924f47057c2d49d7118fa867dca864b92461ce0db38857",
+      "edits": [
+        {
+          "line": 0,
+          "after": [
+            "import { previousIdentityPrompt } from './engine/singleSubjectIdentityTestSupport.js';\n"
+          ],
+          "before": []
+        },
+        {
+          "line": 171,
+          "after": [
+            "      const previous = previousIdentityPrompt(p);\n",
+            "      const text=previous[key] ?? previous.extraPrompts.find(x=>x.id===key).text;\n"
+          ],
+          "before": [
+            "      const text=p[key] ?? p.extraPrompts.find(x=>x.id===key).text;\n"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "webapp/src/lib/promptWritingVersions.js",
+      "beforeHash": "7bd228f669e4130cf44d0d9b6bbb311055b81c271652e9200012dfae39acf0b5",
+      "afterHash": "8003ee69a1088837ddaadaf71fecd89d61eafb578faa8de7b79120f3f39449d2",
+      "edits": [
+        {
+          "line": 36,
+          "after": [
+            "  const merge = portrait && /adult (?:Japanese(?: or Korean)? )?woman\\b/i.test(subject || '');\n",
+            "  const lead = merge ? subject.replace(/adult (?:Japanese(?: or Korean)? )?woman\\b/i, match =>\n"
+          ],
+          "before": [
+            "  const merge = portrait && /adult (?:Japanese )?woman\\b/i.test(subject || '');\n",
+            "  const lead = merge ? subject.replace(/adult (?:Japanese )?woman\\b/i, match =>\n"
+          ]
+        }
+      ]
+    }
+  ]
+}

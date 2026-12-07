@@ -105,7 +105,7 @@ test('Gpt prompt uses natural structured sections for GPT Image', () => {
   assert.match(prompt.grokPrompt, /^Image Type:\nCreate a photorealistic editorial portrait\./);
   assert.match(prompt.grokPrompt, /\nComposition:\n(?:(?:Square|Vertical portrait|Landscape|Wide landscape) composition at a \d+:\d+ aspect ratio, )?(?:Half-body|Full-body|Chest-up|Waist-up|Knee-up|Shoulder-level|Eye-level|Waist-level|Knee-level|High angle|Low angle|Top-down|Bird's-eye|Worm's-eye|Tilted frame)/i);
   assert.match(prompt.grokPrompt, /\nScene:\nThe portrait takes place in /);
-  assert.match(prompt.grokPrompt, /\nSubject:\nThe subject is /);
+  assert.match(prompt.grokPrompt, /\nSubject:\nA 20s seductive stunning adult Japanese or Korean woman/);
   assert.match(prompt.grokPrompt, /\nWardrobe:\nShe wears /);
   assert.match(prompt.grokPrompt, /\nPose and Composition:\n/);
   assert.match(prompt.grokPrompt, /\nLighting:\n/);
@@ -184,7 +184,7 @@ test('full-body character prompt keeps complete separate wardrobe regardless of 
   const fullBodyPrompt = extraPromptById(prompt, 'full-body-character');
 
   assert.match(fullBodyPrompt, /^Image Type:\nCreate a photorealistic character reference portrait in a single 9:16 vertical image\./);
-  assert.match(fullBodyPrompt, /\n\nSubject:\nThe subject is /);
+  assert.match(fullBodyPrompt, /\n\nSubject:\nA 20s seductive stunning adult Japanese or Korean woman/);
   assert.match(fullBodyPrompt, /half-up long hair, defined crown structure, clean lower lengths/i);
   assert.match(fullBodyPrompt, /deep coffee-brown hair/i);
   assert.match(fullBodyPrompt, /glasses, black frame/i);
@@ -263,9 +263,9 @@ test('selected image type preset drives Gpt Z-Image and AI openings without losi
 
   assert.match(gptSection(prompt, 'Image Type'), /^Create a pastel illustration portrait\b/i);
   assert.match(prompt.zImagePrompt, /^Pastel illustration portrait\./i);
-  assert.match(prompt.zImagePrompt, /A 20-year-old seductive stunning adult Japanese woman(?:[.,]| with)/i);
+  assert.match(prompt.zImagePrompt, /A 20s seductive stunning adult Japanese or Korean woman(?:[.,]| with)/i);
   assert.match(prompt.midjourneyPrompt, /^Pastel illustration portrait\./i);
-  assert.match(prompt.midjourneyPrompt, /A 20-year-old adult Japanese woman\./i);
+  assert.match(prompt.midjourneyPrompt, /A 20s seductive stunning adult Japanese or Korean woman\./i);
   assert.match(prompt.midjourneyPrompt, /She wears /i);
   assert.equal(prompt.selection.imageTypePresetId, 'pastel-illustration');
   assert.equal(prompt.structured.Style[0].zh, '粉彩插畫');
@@ -296,7 +296,7 @@ copyHistoricalTest('Gpt single-subject prompt preserves full-fidelity normal sub
 
   assert.match(subject, /She wears bold thick-frame glasses, black frame, worn normally on the face, lenses aligned over the eyes\./i);
   assert.doesNotMatch(subject, /F–G cup bust|height 168–173 cm|bust–waist–hip|dramatic lean hourglass silhouette/i);
-  assert.match(subject, /20-year-old adult woman/i);
+  assert.match(subject, /A 20s seductive stunning adult Japanese or Korean woman/i);
   assert.match(subject, /young seductive alluring Korean beauty face, magnetic feminine facial balance, defined eyes and lips, sensual captivating portrait presence/i);
   assert.match(subject, /deep side-parted long soft waves, defined face-framing layers, polished wave shape/i);
   assert.match(subject, /silver-gray white hair, cool pale fashion color, realistic dyed hair texture/i);
@@ -310,7 +310,7 @@ copyHistoricalTest('Gpt single-subject prompt preserves full-fidelity normal sub
 
   assert.doesNotMatch(prompt.zImagePrompt, /worn normally on the face|lenses aligned over the eyes/i);
   assert.doesNotMatch(prompt.zImagePrompt, /realistic outer-to-inner dressing order/i);
-  assert.match(prompt.zImagePrompt, /A 20-year-old seductive stunning adult woman(?:[.,]| with)/i);
+  assert.match(prompt.zImagePrompt, /A 20s seductive stunning adult Japanese or Korean woman(?:[.,]| with)/i);
   assert.match(prompt.zImagePrompt, /F–G cup bust, lean limbs, narrow defined waist, rounded hips/i);
   assert.match(prompt.zImagePrompt, /height 168–173 cm, bust–waist–hip 94–58–92 cm/i);
   assert.match(prompt.zImagePrompt, /F–G cup bust, lean limbs, narrow defined waist, rounded hips, long legs, dramatic lean hourglass silhouette/i);
@@ -341,7 +341,7 @@ test('Z-Image single-subject prompt keeps fixed subject lead and full body type 
 
   assertNaturalZImageParagraphs(prompt, 'single z-image compact prompt', 4);
   assert.match(paragraphs[0], /^Photorealistic editorial portrait\./i);
-  assert.match(paragraphs.find((paragraph) => /A 20-year-old seductive stunning adult woman/i.test(paragraph)) || '', /bold thick-frame glasses/i);
+  assert.match(paragraphs.find((paragraph) => /A 20s seductive stunning adult Japanese or Korean woman/i.test(paragraph)) || '', /bold thick-frame glasses/i);
   assert.match(prompt.zImagePrompt, /F–G cup bust, lean limbs, narrow defined waist, rounded hips/i);
   assert.match(prompt.zImagePrompt, /height 168–173 cm, bust–waist–hip 94–58–92 cm/i);
   assert.match(prompt.zImagePrompt, /F–G cup bust, lean limbs, narrow defined waist, rounded hips, long legs, dramatic lean hourglass silhouette/i);
@@ -377,7 +377,7 @@ test('AI single-subject prompt uses fixed subject lead while preserving eyewear 
   });
   const aiPrompt = prompt.midjourneyPrompt;
 
-  assert.match(aiPrompt, /^Photorealistic editorial portrait\. Full-body portrait\. A 20-year-old adult woman\./i);
+  assert.match(aiPrompt, /^Photorealistic editorial portrait\. Full-body portrait\. A 20s seductive stunning adult Japanese or Korean woman\./i);
   assert.doesNotMatch(aiPrompt, /F–G cup bust, lean limbs, narrow defined waist, rounded hips/i);
   assert.match(aiPrompt, /long soft waves with defined wave shape[\s\S]*sleek wet finish[\s\S]*bold thick-frame glasses/i);
   assert.match(aiPrompt, /She wears a bikini top.*side-tie bikini bottoms/i);
@@ -452,7 +452,7 @@ test('AI single-subject prompt lists eyewear and headphones by name with clothin
 
   const aiPrompt = prompt.midjourneyPrompt;
 
-  assert.match(aiPrompt, /^Photorealistic editorial portrait\.[\s\S]*A 20-year-old adult Japanese woman\./i);
+  assert.match(aiPrompt, /^Photorealistic editorial portrait\.[\s\S]*A 20s seductive stunning adult Japanese or Korean woman\./i);
   assert.match(aiPrompt, /She wears [\s\S]*bold thick-frame glasses[\s\S]*Marshall Major V on-ear headphones/i);
   assert.match(aiPrompt, /sheer floral lace cropped camisole[\s\S]*denim shorts/i);
   assert.ok(aiPrompt.indexOf('denim shorts') < aiPrompt.indexOf('bold thick-frame glasses'));
@@ -489,7 +489,7 @@ test('Gpt single-subject prompt preserves full-fidelity identity descriptions', 
         /silver-gray white hair, cool pale fashion color, realistic dyed hair texture/i,
       ],
       zKeeps: [
-        /A 20-year-old seductive stunning adult woman(?:[.,]| with)/i,
+        /A 20s seductive stunning adult Japanese or Korean woman(?:[.,]| with)/i,
         /F–G cup bust, lean limbs, narrow defined waist, rounded hips/i,
         /height 168–173 cm, bust–waist–hip 94–58–92 cm/i,
         /F–G cup bust, lean limbs, narrow defined waist, rounded hips, long legs, dramatic lean hourglass silhouette/i,
@@ -512,7 +512,7 @@ test('Gpt single-subject prompt preserves full-fidelity identity descriptions', 
         /glass skin, dewy luminous skin texture, hydrated reflective complexion/i,
       ],
       zKeeps: [
-        /A 20-year-old seductive stunning adult woman(?:[.,]| with)/i,
+        /A 20s seductive stunning adult Japanese or Korean woman(?:[.,]| with)/i,
         /A–B cup bust, narrow ribcage, slim arms and legs/i,
         /short torso, long legs, tall slender model silhouette; height 170–175 cm, bust–waist–hip 80–58–88 cm/i,
       ],
@@ -534,7 +534,7 @@ test('Gpt single-subject prompt preserves full-fidelity identity descriptions', 
         /natural freckles across nose and cheeks, sun-kissed freckles, authentic skin detail/i,
       ],
       zKeeps: [
-        /A 20-year-old seductive stunning adult woman(?:[.,]| with)/i,
+        /A 20s seductive stunning adult Japanese or Korean woman(?:[.,]| with)/i,
         /C–D cup bust, soft proportionate arms, gently defined waist/i,
         /slightly long torso, balanced legs, soft hourglass silhouette; height 165–170 cm, bust–waist–hip 90–62–94 cm/i,
       ],
@@ -545,7 +545,7 @@ test('Gpt single-subject prompt preserves full-fidelity identity descriptions', 
   for (const item of cases) {
     const result = buildSubject(item.locks);
     assert.doesNotMatch(result.subject, /cup bust|bust–waist–hip|height \d/i);
-    assert.match(result.subject, /20-year-old adult woman/i);
+    assert.match(result.subject, /A 20s seductive stunning adult Japanese or Korean woman/i);
     for (const pattern of item.gptKeeps) {
       assert.match(result.subject, pattern, `${item.name} should preserve full GPT wording`);
     }
@@ -1167,9 +1167,9 @@ test('Z-Image prompt remains natural language with blank-line paragraphs and AI 
   }, [], { random: createSeededRandom('prompt-structure-natural-language') });
 
   // Facial Features are drawn by the seed; none renders the 2026-10-17 Japanese default.
-  const mjLead = expectedSubjectText(prompt, 'A 20-year-old adult woman.');
+  const mjLead = 'A 20s seductive stunning adult Japanese or Korean woman.';
   assert.match(prompt.zImagePrompt, /^Photorealistic editorial portrait(?: of one young adult woman)?\./);
-  assert.match(prompt.zImagePrompt, new RegExp(`\\n\\n${escapeRegExp(expectedSubjectText(prompt, 'A 20-year-old seductive stunning adult woman'))}(?:[.,]| with)`));
+  assert.match(prompt.zImagePrompt, new RegExp(`\\n\\n${escapeRegExp('A 20s seductive stunning adult Japanese or Korean woman')}(?:[.,]| with)`));
   assertNaturalZImageParagraphs(prompt, 'outfit preset z-image prompt');
   assert.match(prompt.zImagePrompt, /\n\nThe setting is horizonless seamless matte deep black color field/i);
   assert.doesNotMatch(prompt.zImagePrompt, /^Subject Count:/m);
@@ -1416,7 +1416,7 @@ test('Z-Image binds intact pose to the scene before subject and all single wardr
     });
     const paragraphs = zImageParagraphs(prompt);
     const canonicalPose = gptSection(prompt, 'Pose and Composition');
-    const subjectIndex = paragraphs.findIndex((paragraph) => /A 20-year-old seductive stunning adult Japanese woman/i.test(paragraph));
+    const subjectIndex = paragraphs.findIndex((paragraph) => /A 20s seductive stunning adult Japanese or Korean woman/i.test(paragraph));
     const wardrobeIndex = paragraphs.findIndex((paragraph) => wardrobeCase.wardrobePattern.test(paragraph));
     const poseIndex = paragraphs.findIndex((paragraph) => paragraph.includes(canonicalPose));
     const sceneIndex = paragraphs.findIndex((paragraph) => /^The setting is /i.test(paragraph));

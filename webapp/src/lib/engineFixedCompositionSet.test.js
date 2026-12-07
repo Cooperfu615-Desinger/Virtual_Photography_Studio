@@ -3,12 +3,11 @@ import { test } from 'node:test';
 
 import { createEmptyLocks, generatePrompts, getLockControls } from './engine.js';
 import { stripMidjourneyParameterTail } from './engine/midjourneyParameterTail.js';
-import { expectedSubjectText } from './engine/defaultEthnicityTestSupport.js';
 
 // Facial Features are unlocked here, so the 2026-10-17 Japanese default may apply.
 // Require the subject to exist: a missing anchor (-1) must not pass an order check.
 const zSubjectIndex = prompt => {
-  const index = prompt.zImagePrompt.indexOf(expectedSubjectText(prompt, 'A 20-year-old seductive stunning adult woman'));
+  const index = prompt.zImagePrompt.indexOf('A 20s seductive stunning adult Japanese or Korean woman');
   assert.ok(index >= 0, 'Z-Image subject sentence exists');
   return index;
 };

@@ -23,7 +23,7 @@ const words = text => (text.toLowerCase().match(/[a-z0-9–-]+/g) || []).sort().
 test('GPT: one accessory sentence after the identity, item first, nothing written twice', () => {
   const prompt = generate();
   const subject = section(prompt, 'Subject');
-  assert.match(subject, /^The subject is one 20-year-old adult [^.]*woman\. She wears baseball cap, [^.]*bold thick-frame glasses, black frame, worn normally on the face, lenses aligned over the eyes; small metallic earring detail, subtle understated jewelry styling; and slim metal choker detail, subtle close-fitting neck accent\./);
+  assert.match(subject, /^A 20s seductive stunning adult Japanese or Korean woman\. She wears baseball cap, [^.]*bold thick-frame glasses, black frame, worn normally on the face, lenses aligned over the eyes; small metallic earring detail, subtle understated jewelry styling; and slim metal choker detail, subtle close-fitting neck accent\./);
   assert.doesNotMatch(subject, /woman with /);
   assert.equal(subject.match(/baseball cap/gi).length, 1, 'the head accessory is part of the sentence, not a second fragment');
   assert.doesNotMatch(subject, /\. Baseball cap/);

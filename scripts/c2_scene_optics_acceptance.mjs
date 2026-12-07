@@ -1,3 +1,4 @@
+import { previousIdentityPrompt } from '../webapp/src/lib/engine/singleSubjectIdentityTestSupport.js';
 import assert from 'node:assert/strict';
 import {readFileSync,writeFileSync} from 'node:fs';
 import {gzipSync,gunzipSync} from 'node:zlib';
@@ -17,7 +18,8 @@ const angles=['高位俯視鏡頭','平視高度鏡頭','地面高度鏡頭','�
 function run(locks,key,id,label){
  const i=rows.length,random=createSeededRandom('c2so:'+i);let calls=0;
  const[p]=generatePrompts(1,locks,[],{random:()=>{calls++;return random();}});assert.equal(p.selection[key],id,'case must exercise target: '+label);
- const outputs=Object.fromEntries(fields.map(k=>[k,p[k]]));
+ const comparable = before ? previousIdentityPrompt(p) : p;
+ const outputs=Object.fromEntries(fields.map(k=>[k,comparable[k]]));
  const saved=before?.rows[i]?.saved||serializeFavoritePrompt({...p,id:'c2so-'+i,date:'2026-10-30'}),loaded=deserializeFavoritePrompt(saved);
  const row={label,key,id,input:locks,selection:p.selection,normalized:normalizeLocks(locks,controls),calls,outputs,saved,roundtrip:serializeFavoritePrompt(loaded)};
  if(before){const old=before.rows[i];assert.deepEqual({...row,outputs:null}, {...old,outputs:null},'stable state '+i);assert.deepEqual(outputs,project(old.outputs),'reviewed text only '+i+' '+label);for(const k of fields)assert.deepEqual(loaded[k],old.outputs[k]);}

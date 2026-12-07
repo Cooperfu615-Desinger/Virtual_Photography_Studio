@@ -53,7 +53,7 @@ test('main MJ CRT retains selected boots with the approved body, style and film'
   const body = stripMidjourneyParameterTail(prompt.midjourneyPrompt);
   const paragraphs = body.split('\n\n');
   assert.equal(paragraphs.length, 4);
-  assert.match(paragraphs[0], /20-year-old adult woman.*freckles.*waves.*bangs/is);
+  assert.match(paragraphs[0], /A 20s seductive stunning adult Japanese or Korean woman.*freckles.*waves.*bangs/is);
   assert.ok(paragraphs[0].includes(bodyCases[5][1]));
   assert.equal(paragraphs[1], 'She wears a bikini top, narrow-front string bikini bottoms, lace-top thigh-high stockings and dr martens 1460 round toe lace-up boots.');
   assert.match(paragraphs[2], /CRT.*static.*scan lines.*High-key white.*soft frontal/is);

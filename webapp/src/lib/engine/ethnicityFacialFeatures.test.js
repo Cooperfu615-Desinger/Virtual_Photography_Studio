@@ -33,16 +33,16 @@ const EXPECTED = [
   ['冷感高級臉', 'Korean'], ['成熟性感臉', 'Korean'],
 ];
 
-test('Facial Features none gives the ordinary single subject the Japanese default and no face', () => {
+test('Facial Features none gives the ordinary single subject the shared identity and no face', () => {
   const prompt = generate({ facialFeaturesId: noneOf('facialFeaturesId') });
   // Random accessories may follow the subject sentence (v2 P2 shifted this seed's draws).
-  assert.match(prompt.grokPrompt, /The subject is one 20-year-old adult Japanese woman\b/);
-  assert.match(prompt.midjourneyPrompt, /A 20-year-old adult Japanese woman\b/);
+  assert.match(prompt.grokPrompt, /A 20s seductive stunning adult Japanese or Korean woman\b/);
+  assert.match(prompt.midjourneyPrompt, /A 20s seductive stunning adult Japanese or Korean woman\b/);
   for (const [name, text] of Object.entries(outputs(prompt))) {
-    assert.match(text, /\badult Japanese woman\b/, `${name}: Japanese default subject`);
+    assert.match(text, /\bA 20s seductive stunning adult Japanese or Korean woman\b/, `${name}: shared subject`);
     assert.doesNotMatch(text, faceEthnicity('Japanese'), `${name}: no invented Japanese face`);
     assert.doesNotMatch(text, faceEthnicity('Korean'), `${name}: no Korean face`);
-    assert.doesNotMatch(text, /Japanese or Korean|portrait subject\b/, name);
+    assert.doesNotMatch(text, /portrait subject\b/, name);
   }
 });
 
@@ -60,7 +60,8 @@ test('each non-mixed facial feature carries its approved ethnicity in every outp
 test('the mixed facial feature names neither Japanese nor Korean', () => {
   const prompt = generate({ facialFeaturesId: option('facialFeaturesId', '混血立體臉') });
   for (const [name, text] of Object.entries(outputs(prompt))) {
-    assert.doesNotMatch(text, ETHNICITY, `${name}: mixed face keeps the subject unspecified`);
+    assert.ok(text.includes('A 20s seductive stunning adult Japanese or Korean woman'), name);
+    assert.doesNotMatch(text.replace('A 20s seductive stunning adult Japanese or Korean woman', ''), ETHNICITY, `${name}: mixed face adds no nationality`);
     assert.doesNotMatch(text, faceEthnicity('Japanese'), name);
     assert.doesNotMatch(text, faceEthnicity('Korean'), name);
   }

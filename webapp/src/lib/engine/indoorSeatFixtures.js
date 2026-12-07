@@ -1,3 +1,4 @@
+import { previousIdentityFixture } from './singleSubjectIdentityTestSupport.js';
 import seatExpectations from './indoorSeatVerificationExpectations.json' with { type: 'json' };
 import { withSeatFixtureReuse } from './seatFixtureReuseTestSupport.js';
 import { createHash } from 'node:crypto';
@@ -38,7 +39,7 @@ export const seatFramings = seatExpectations.frames.map(frame => frame.id);
 const hash = value => createHash('sha256').update(JSON.stringify(value)).digest('hex');
 export function seatBaselineRows() {
   return Object.fromEntries(seatCases.flatMap(([name, location, action]) => seatFramings.map(framing => {
-    const { prompt, draws, cards } = seatFixture(location, action, framing);
+    const { prompt, draws, cards } = previousIdentityFixture(seatFixture(location, action, framing));
     if (cards.length !== 7) throw new Error('Expected seven actual outputs');
     return [name + '/' + framing, { draws, selection: hash(prompt.selection), structured: hash(prompt.structured),
       outputs: Object.fromEntries(cards.map(({id, value}) => [id, hash(value)])) }];

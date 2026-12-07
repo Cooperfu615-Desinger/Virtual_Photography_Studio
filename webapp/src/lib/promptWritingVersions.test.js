@@ -139,3 +139,25 @@ test('compact MJ retains projected pose, preset color bindings and independent d
   assert.match(duo, /first woman wears a white shirt/i);
   assert.match(duo, /second woman wears a red shirt/i);
 });
+
+test('all 13 published single-person writings use the same identity and retain the selected face', () => {
+  const identity = 'A 20s seductive stunning adult Japanese or Korean woman';
+  const faces = getLockControls().find(control => control.key === 'facialFeaturesId').options;
+  for (const [zh, face] of [['混血立體臉', /mixed editorial face|dimensional elongated oval face/i],
+    ['成熟性感臉', /Korean (?:beauty )?face/i], ['全無', null]]) {
+    const facialFeaturesId = faces.find(option => option.zh === zh).id;
+    const [prompt] = generatePrompts(1, { ...bookshop(), facialFeaturesId }, [], {
+      random: createSeededRandom('page1-seven-bookshop-v1'), writingVersions: true,
+    });
+    for (const card of buildPage1DisplayOutputs(prompt).cards) {
+      for (const [version] of WRITING_VERSIONS[card.id] || [['']]) {
+        const projected = applyWritingVersions(prompt, { [card.id]: version });
+        const value = buildPage1DisplayOutputs(projected).cards.find(c => c.id === card.id).value;
+        assert.equal(value.toLowerCase().split(identity.toLowerCase()).length, 2, zh + '/' + card.id + '/' + version);
+        assert.doesNotMatch(value, /The subject is one 20-year-old adult|The subject is a 20s/i);
+        if (face) assert.match(value.slice(value.toLowerCase().indexOf(identity.toLowerCase()) + identity.length), face);
+        else assert.doesNotMatch(value, /Japanese facial features|Korean beauty face|mixed editorial face/i);
+      }
+    }
+  }
+});

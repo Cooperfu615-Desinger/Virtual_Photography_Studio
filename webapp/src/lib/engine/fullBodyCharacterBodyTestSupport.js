@@ -3,6 +3,7 @@
 // Type; the full-body character reference keeps it as a reusable character
 // backup, placed after the Subject Count sentence (and Reference Guidance)
 // and before facial, hair, skin and expression fragments.
+import { SINGLE_SUBJECT_LEAD } from './singleSubjectIdentityTestSupport.js';
 import assert from 'node:assert/strict';
 import { polishPublicPromptText } from './publicPromptPolish.js';
 import { expectedSubjectText } from './defaultEthnicityTestSupport.js';
@@ -51,7 +52,8 @@ export function assertFullBodyCharacterBody(prompt, source, message = '') {
   assert.ok(bodyIndex > 0, `${label}Body Type source sits inside Subject`);
   const base = prompt.structured?.Character?.find(item => BASE_IDS.includes(item.id));
   assert.ok(base?.en, `${label}ordinary base identity exists`);
-  const lead = `${SUBJECT_LABEL}The subject is ${expectedSubjectText(prompt, base.en)}`;
+  const lead = subject.startsWith(SUBJECT_LABEL + SINGLE_SUBJECT_LEAD) ? SUBJECT_LABEL + SINGLE_SUBJECT_LEAD
+    : `${SUBJECT_LABEL}The subject is ${expectedSubjectText(prompt, base.en)}`;
   assert.ok(subject.startsWith(lead), `${label}Subject opens with the Subject Count sentence`);
   const countBoundary = subject.slice(lead.length).search(/\.(?=\s|$)/);
   assert.ok(countBoundary >= 0, `${label}Subject Count sentence ends`);

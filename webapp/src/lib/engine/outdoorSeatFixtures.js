@@ -1,3 +1,4 @@
+import { previousIdentityFixture } from './singleSubjectIdentityTestSupport.js';
 import { testMatrixProgress } from './testMatrixProgress.js';
 import { createHash } from 'node:crypto';
 import { getLockControls, getSceneDependentOptions } from '../engine.js';
@@ -20,7 +21,7 @@ export function indoorSeatingRegressionRows() {
     const values=['',...(model.options?.[0]?[model.options[0].id]:[])];
     const hash=createHash('sha256');
     for(const framing of seatFramings) for(const id of values) {
-      const {prompt,cards,draws}=seatFixture(location.zh,action.zh,framing,id?{indoorSeatId:id}:{});
+      const {prompt,cards,draws}=previousIdentityFixture(seatFixture(location.zh,action.zh,framing,id?{indoorSeatId:id}:{}));
       const {id:ignoredId,date:ignoredDate,...stable}=prompt;
       if(!ignoredId || !ignoredDate || cards.length!==7) throw new Error('Invalid regression fixture');
       progress.tick(++completed);

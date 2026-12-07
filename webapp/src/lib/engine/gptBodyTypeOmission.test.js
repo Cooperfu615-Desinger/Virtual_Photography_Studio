@@ -51,10 +51,10 @@ test('all six independent body selections keep main/chest GPT equal to none and 
       assert.ok(prompt.structured.Character.some(item => item.id === body.id && item.en === body.en));
       for (const text of otherOutputs(prompt)) assert.ok(includesSource(text, body.en), `${body.zh}/${framing}: other output retains the complete source`);
       for (const text of gptOutputs(prompt)) {
-        assert.match(text, /20-year-old adult Japanese woman/);
+        assert.match(text, /A 20s seductive stunning adult Japanese or Korean woman/);
         assert.doesNotMatch(text, /cup bust|bust–waist–hip|height \d|soft flesh bulges/i);
       }
-      assert.match(fullBody(prompt), /20-year-old adult Japanese woman/);
+      assert.match(fullBody(prompt), /A 20s seductive stunning adult Japanese or Korean woman/);
     }
   }
 });
@@ -162,7 +162,7 @@ test('historical GPT inverse uses only the selected ordinary body and keeps none
 test('historical single inverse restores body after the complete adult and accessory sentence before other Subject fragments', () => {
   const body = BODY_TYPE_CATALOG_V2[0];
   const prompt = generate({ ...allNoneLocks(), bodyTypeId: body.id, facialFeaturesId: option('facialFeaturesId', '韓系偶像臉') });
-  const adultLead = 'The subject is one 20-year-old adult woman';
+  const adultLead = 'A 20s seductive stunning adult Japanese or Korean woman';
   const accessorized = {
     ...prompt,
     grokPrompt: prompt.grokPrompt.replace(`${adultLead}.`, `${adultLead} with silver earrings measuring 1.5 cm.`),

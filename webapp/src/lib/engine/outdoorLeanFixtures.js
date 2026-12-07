@@ -1,3 +1,4 @@
+import { previousIdentityFixture } from './singleSubjectIdentityTestSupport.js';
 import { isOutdoorWall } from './outdoorWalls.js';
 import { testMatrixProgress } from './testMatrixProgress.js';
 import { createHash } from 'node:crypto';
@@ -25,7 +26,7 @@ export function outdoorLeanProtectedRows() {
     const values=prefix==='indoor-lean'?['',...m.options.map(o=>o.id)]:[m.options?.[0]?.id||''];
     const hash=createHash('sha256');
     for(const framing of seatFramings) for(const id of values) {
-      const {prompt,cards,draws}=seatFixture(place.zh,action.zh,framing,id?{[key]:id}:{});
+      const {prompt,cards,draws}=previousIdentityFixture(seatFixture(place.zh,action.zh,framing,id?{[key]:id}:{}));
       const {id:runtimeId,date:runtimeDate,...stable}=prompt;
       if(!runtimeId||!runtimeDate||cards.length!==7)throw new Error('Invalid preservation fixture');
       progress.tick(++completed);

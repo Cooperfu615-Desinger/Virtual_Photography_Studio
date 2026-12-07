@@ -92,7 +92,7 @@ export function restoreGptIndependentBodySource(prompt, catalog) {
   // public prompts use (publicPromptPolish.js) and recognize either case.
   const restoredBody = capitalizeSource(source.en.replace(/[.!?]+$/, ''));
   const restore = text => {
-    const lead = pickLead(text, plainLead);
+    const lead = text.includes('Subject:\nA 20s seductive stunning adult Japanese or Korean woman') ? 'Subject:\nA 20s seductive stunning adult Japanese or Korean woman' : pickLead(text, plainLead);
     if (text.includes(source.en) || text.includes(restoredBody) || !text.includes(lead)) return text;
     const start = text.indexOf(lead) + lead.length;
     if (!['.', ' '].includes(text[start])) return text;

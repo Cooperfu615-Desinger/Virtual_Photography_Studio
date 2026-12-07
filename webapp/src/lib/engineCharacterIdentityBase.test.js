@@ -251,7 +251,7 @@ test('identity base prompt wording is controlled by selected DNA options', () =>
     prompt.summary,
   ].join('\n');
 
-  assert.match(promptText, /20-year-old adult woman/);
+  assert.match(promptText, /A 20s seductive stunning adult Japanese or Korean woman/);
   assert.doesNotMatch(promptText, /adult Japanese or Korean female portrait subject/);
   assert.doesNotMatch(promptText, /seductive stunning & beautiful/);
   assert.doesNotMatch(bodyType.en, /\bmature\b|\bolder\b|\bage\b/i);

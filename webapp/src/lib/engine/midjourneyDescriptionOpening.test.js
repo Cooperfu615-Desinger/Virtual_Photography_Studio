@@ -48,7 +48,7 @@ test('phase 3 keeps direct image-type openings before the normal subject lead', 
     assert.doesNotMatch(description, /^Create an? /, fixture.id);
     assert.match(
       description,
-      /Waist-up portrait, high angle, looking down, front view\. A 20-year-old adult Japanese woman\./,
+      /Waist-up portrait, high angle, looking down, front view\. A 20s seductive stunning adult Japanese or Korean woman\./,
       `${fixture.id}: composition-to-subject boundary`
     );
   }

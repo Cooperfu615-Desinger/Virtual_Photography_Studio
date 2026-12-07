@@ -133,7 +133,7 @@ test('Z-Image Turbo single prompt uses direct visual paragraphs in priority orde
     'Indoor low-light warm night ambience',
     'Full-body portrait, eye-level view',
     'She is positioned completely sideways, facing the left edge of the image',
-    'A 20-year-old seductive stunning adult Japanese woman',
+    'A 20s seductive stunning adult Japanese or Korean woman',
     'She wears',
     'Mika Ninagawa',
     'anamorphic lens',

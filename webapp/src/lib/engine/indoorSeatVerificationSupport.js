@@ -1,3 +1,4 @@
+import { previousIdentityFixture } from './singleSubjectIdentityTestSupport.js';
 // Test-only independent rules and pinned witnesses. Never update expectations at runtime.
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
@@ -84,6 +85,7 @@ export function generateWitness(record) {
   return seatFixture(sceneFor(record.sceneId).zh, actionFor(record.actionId).zh, record.frameId, record.seat ? {indoorSeatId:record.seat} : {});
 }
 export function snapshot(result) {
+  result = previousIdentityFixture(result);
   const { id, date, ...stable } = result.prompt;
   assert.ok(id && date);
   return {
@@ -129,7 +131,7 @@ export function legacyRow(scene, action) {
   const values=['',...(model.options?.[0]?[model.options[0].id]:[])];
   const hash=createHash('sha256');
   for (const frame of expectations.frames) for (const seat of values) {
-    const {prompt,cards,draws}=seatFixture(scene.zh,action.zh,frame.id,seat?{indoorSeatId:seat}:{});
+    const {prompt,cards,draws}=previousIdentityFixture(seatFixture(scene.zh,action.zh,frame.id,seat?{indoorSeatId:seat}:{}));
     const {id,date,...stable}=prompt; assert.ok(id&&date&&cards.length===7);
     hash.update(JSON.stringify({stable,cards,draws}));
   }

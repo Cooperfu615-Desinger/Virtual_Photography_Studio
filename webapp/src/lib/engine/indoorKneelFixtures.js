@@ -1,3 +1,4 @@
+import { previousIdentityFixture } from './singleSubjectIdentityTestSupport.js';
 import { isOutdoorWall } from './outdoorWalls.js';
 import { testMatrixProgress } from './testMatrixProgress.js';
 import { createHash } from 'node:crypto';
@@ -23,7 +24,7 @@ export function indoorKneelProtectedRows() {
       ? ['', ...indoorLeaningModel({subjectCount:'1', locationId:place.id, specifiedActionId:action.id}, place, controls).options.map(o => o.id)] : [''];
     const hash = createHash('sha256');
     for (const framing of seatFramings) for (const value of values) {
-      const {prompt, cards, draws} = seatFixture(place.zh, action.zh, framing, value ? {indoorLeanId:value} : {});
+      const {prompt, cards, draws} = previousIdentityFixture(seatFixture(place.zh, action.zh, framing, value ? {indoorLeanId:value} : {}));
       const {id, date, ...stable} = prompt;
       if (!id || !date || cards.length !== 7) throw new Error('Invalid protected fixture');
       progress.tick(++completed);

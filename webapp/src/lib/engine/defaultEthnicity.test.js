@@ -51,16 +51,16 @@ test('resolver: only an ordinary subject with an unset face gets a default', () 
   assert.equal(applyDefaultEthnicity('one adult person from the attached reference image', { single: true }), 'one adult person from the attached reference image');
 });
 
-test('single none: all six outputs name the Japanese subject exactly once and no invented face', () => {
+test('single none: all six outputs name the ordinary subject exactly once and no invented face', () => {
   const prompt = generate({ subjectCount: '1', facialFeaturesId: none('facialFeaturesId') });
-  assert.match(prompt.grokPrompt, /The subject is one 20-year-old adult Japanese woman\./);
-  assert.match(prompt.zImagePrompt, /A 20-year-old seductive stunning adult Japanese woman/);
-  assert.match(prompt.midjourneyPrompt, /A 20-year-old adult Japanese woman\./);
+  assert.match(prompt.grokPrompt, /A 20s seductive stunning adult Japanese or Korean woman\./);
+  assert.match(prompt.zImagePrompt, /A 20s seductive stunning adult Japanese or Korean woman/);
+  assert.match(prompt.midjourneyPrompt, /A 20s seductive stunning adult Japanese or Korean woman\./);
   for (const [name, text] of Object.entries(sixOutputs(prompt))) {
     assert.ok(text, `${name} exists`);
-    assert.equal(count(text, 'adult Japanese woman'), 1, `${name}: one Japanese subject`);
+    assert.equal(count(text, 'A 20s seductive stunning adult Japanese or Korean woman'), 1, `${name}: one ordinary subject`);
     assert.doesNotMatch(text, ROLE_FACE, name);
-    assert.doesNotMatch(text, /\bKorean\b/, name);
+    assert.doesNotMatch(text.replace('A 20s seductive stunning adult Japanese or Korean woman', ''), /\bKorean\b/, name);
   }
 });
 
@@ -156,9 +156,10 @@ test('reference-person preview never receives the Japanese default', () => {
 test('test inverse removes exactly the default and nothing else', () => {
   const single = generate({ subjectCount: '1', facialFeaturesId: none('facialFeaturesId') });
   for (const text of Object.values(sixOutputs(single))) {
-    const restored = restorePreDefaultEthnicityText(text);
+    const previous = text.replace('A 20s seductive stunning adult Japanese or Korean woman', 'One 20-year-old adult Japanese woman');
+    const restored = restorePreDefaultEthnicityText(previous);
     assert.doesNotMatch(restored, /\bJapanese\b/);
-    assert.equal(text.length - restored.length, 'Japanese '.length);
+    assert.equal(previous.length - restored.length, 'Japanese '.length);
   }
   const mixed = generate({ subjectCount: '2', facialFeaturesAId: option('facialFeaturesAId', '韓系偶像臉'), facialFeaturesBId: none('facialFeaturesBId') });
   for (const text of Object.values(duoOutputs(mixed))) {

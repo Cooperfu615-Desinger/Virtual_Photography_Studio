@@ -72,6 +72,7 @@ test('reverse mapping reproduces the legacy aliases recorded in the current cata
     assert.deepEqual(option.meta?.legacyPromptAliases, [
       restorePreEthnicityText(option.en, 'grokPrompt'),
       applyDefaultEthnicity(option.en, { single: true }),
+      ...(option.id === '1' ? ['A 20s seductive stunning adult Japanese or Korean woman'] : []),
     ], option.id);
   }
   const faces = options('facialFeaturesId').filter(option => option.meta?.legacyPromptAliases?.length);
@@ -80,7 +81,7 @@ test('reverse mapping reproduces the legacy aliases recorded in the current cata
     assert.ok(face.meta.legacyPromptAliases.includes(restorePreEthnicityText(face.en, 'grokPrompt')), face.zh);
   }
   const recorded = [...options('subjectCount'), ...faces].flatMap(option => option.meta.legacyPromptAliases);
-  assert.deepEqual([...recorded].sort(), [...ETHNICITY_REVISION_ADDED_ALIASES, ...DEFAULT_ETHNICITY_ADDED_ALIASES].sort());
+  assert.deepEqual([...recorded].sort(), [...ETHNICITY_REVISION_ADDED_ALIASES, ...DEFAULT_ETHNICITY_ADDED_ALIASES, 'A 20s seductive stunning adult Japanese or Korean woman'].sort());
 });
 
 test('deep restore uses key-based fields, removes only added aliases and the added archetype', () => {
@@ -124,10 +125,10 @@ test('generated outputs no longer name the old subject after the revision, and r
     const outputs = { grokPrompt: prompt.grokPrompt, zImagePrompt: prompt.zImagePrompt, midjourneyPrompt: prompt.midjourneyPrompt };
     const restored = restorePreEthnicityOutputs(outputs);
     for (const [field, text] of Object.entries(outputs)) {
-      assert.doesNotMatch(text, /Japanese or Korean|in her twenties/, field);
+      assert.doesNotMatch(text.replace('A 20s seductive stunning adult Japanese or Korean woman', ''), /Japanese or Korean|in her twenties/, field);
       assert.match(restored[field], /Japanese or Korean|in her twenties/, `${field}: restored subject`);
       // Compare with the pre-2026-10-17 text: the Japanese default is reversed first.
-      assert.equal(restored[field].length - restorePreDefaultEthnicityText(text).length > 0, true, field);
+      assert.notEqual(restored[field], restorePreDefaultEthnicityText(text), field);
     }
   }
 });

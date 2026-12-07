@@ -104,7 +104,7 @@ test('MJ source order retains capture once, omits hidden hands, and keeps compos
     assert.doesNotMatch(get(id).outputs.midjourneyPrompt, /self-shot|right arm extended|phone just beyond/i);
   }
   const palm = get('R10-palm-occlusion').outputs.midjourneyPrompt;
-  assert.ok(palm.indexOf('The camera lens is intentionally blocked') < palm.indexOf('A 20-year-old adult woman'));
+  assert.ok(palm.indexOf('The camera lens is intentionally blocked') < palm.indexOf('A 20s seductive stunning adult Japanese or Korean woman'));
   for (const id of ['R01-squat-low-selfie', 'R02-kneel-high-selfie']) {
     const text = get(id).outputs.midjourneyPrompt;
     assert.equal(text.match(/Shinjuku Kabukicho Ichibangai entrance/g)?.length, 1);

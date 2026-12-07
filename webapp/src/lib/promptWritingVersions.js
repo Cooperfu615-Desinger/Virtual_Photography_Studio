@@ -34,8 +34,8 @@ export function renderSubjectFirstZ(sections) {
   const subject = sections.find(s => s.id === 'subject')?.text;
   const image = sections.find(s => s.id === 'imageType')?.text;
   const portrait = /^(.+) of one young adult woman\.$/i.exec(image || '');
-  const merge = portrait && /adult (?:Japanese )?woman\b/i.test(subject || '');
-  const lead = merge ? subject.replace(/adult (?:Japanese )?woman\b/i, match =>
+  const merge = portrait && /adult (?:Japanese(?: or Korean)? )?woman\b/i.test(subject || '');
+  const lead = merge ? subject.replace(/adult (?:Japanese(?: or Korean)? )?woman\b/i, match =>
     match + ' in a ' + portrait[1][0].toLowerCase() + portrait[1].slice(1)) : subject;
   const ordered = ['wardrobe', 'composition', 'pose', 'scene', 'lighting', 'style', 'optics', 'rendering'];
   return polishPublicPromptText([lead, !merge && image, ...ordered.map(id => sections.find(s => s.id === id)?.text)]

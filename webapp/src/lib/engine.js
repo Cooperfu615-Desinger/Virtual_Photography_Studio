@@ -179,10 +179,12 @@ import { buildBathroomVanityMirrorReflectionText } from './engine/bathroomVanity
 
 export { createSeededRandom } from './engineRandom.js';
 
+const ORDINARY_SINGLE_IDENTITY = 'A 20s seductive stunning adult Japanese or Korean woman';
+
 const SUBJECT_COUNT_OPTIONS = [
   // 2026-10-14: ethnicity moved to Facial Features; old text stays importable.
   // 2026-10-17: an unset face renders the Japanese default (engine/defaultEthnicity.js).
-  { id: '1', zh: '1 位', en: 'one 20-year-old adult woman', count: 1, meta: { legacyPromptAliases: ['one 20-year-old Japanese or Korean female portrait subject', 'one 20-year-old adult Japanese woman'] } },
+  { id: '1', zh: '1 位', en: 'one 20-year-old adult woman', count: 1, meta: { legacyPromptAliases: ['one 20-year-old Japanese or Korean female portrait subject', 'one 20-year-old adult Japanese woman', ORDINARY_SINGLE_IDENTITY] } },
   { id: '2', zh: '2 位', en: 'two 20-year-old adult women', count: 2, meta: { legacyPromptAliases: ['two 20-year-old Japanese or Korean female portrait subjects', 'two 20-year-old adult Japanese women'] } },
 ];
 
@@ -190,6 +192,11 @@ const CHARACTER_EXPRESSION_CATEGORY = '表情 (Facial Expression)';
 const LEGACY_CHARACTER_EXPRESSION_CATEGORY = legacyMappings.constants.LEGACY_CHARACTER_EXPRESSION_CATEGORY.value;
 const HAIR_STYLING_STATE_CATEGORY = '髮絲整理狀態 (Hair Styling State)';
 const HAIR_STYLING_STATE_DEFAULT_ID = 'character:髮絲整理狀態-hair-styling-state:柔順自然:0';
+
+function ordinarySingleIdentity(context) {
+  return shouldUseFixedNormalSingleSubjectLead(context) && !context.characterProfilePrompt
+    && !context.importedCapturePerson ? ORDINARY_SINGLE_IDENTITY : '';
+}
 
 const FIXED_SINGLE_NORMAL_SUBJECT_SENTENCE = 'A 20-year-old seductive stunning adult woman.';
 const MIDJOURNEY_FIXED_SINGLE_NORMAL_SUBJECT_LEAD = 'A 20-year-old seductive stunning adult woman.';
@@ -10338,7 +10345,7 @@ function buildStructuredPromptSections(context, character, wardrobe, wardrobeCol
     );
   const singleAccessoryLines = !legacyWardrobeModifierOrder && context.subject.count === 1 && !specialSubjectMode && !characterProfileMode;
   const buildGrokSubjectText = () => {
-    const subjectText = buildCharacterCardSubjectPrompt(context.subject, context.locks, context, wardrobe);
+    const subjectText = ordinarySingleIdentity(context) || buildCharacterCardSubjectPrompt(context.subject, context.locks, context, wardrobe);
     const baseSubjectText = useCharacterIdentityAnchor ? `${subjectText} ${context.characterProfilePrompt}` : subjectText;
     if (specialSubjectMode) return [baseSubjectText, buildSpecialSubjectIntegrationPrompt(context.subject)].filter(Boolean).join(', ');
 
@@ -11282,7 +11289,7 @@ function buildGptPromptSectionSources(valuesByLabel, context, { includeBodyType 
     'Camera / Film',
   ]);
   const imageType = buildImageTypeText(context);
-  const subjectLead = context.subject?.count === 2 ? 'The subjects are' : 'The subject is';
+  const subjectLead = ordinarySingleIdentity(context) ? '' : context.subject?.count === 2 ? 'The subjects are' : 'The subject is';
   const wardrobeLead = context.subject?.count === 2 ? 'They wear' : 'She wears';
   const sceneUsesDirectSentence = fixedCompositionSetActive;
 
@@ -13400,7 +13407,7 @@ function renderZImagePrompt(promptModel, { sceneMirrorReflectionText = '', subje
       ? buildSingleSubjectAccessoryList(wardrobeSlots, wardrobeColors, { compact: true }) : '';
     const usesFixedSingleSubjectLead = context.subject.count === 1 && shouldUseFixedNormalSingleSubjectLead(context);
     const subjectBaseText = usesFixedSingleSubjectLead
-      ? applyDefaultEthnicity(FIXED_SINGLE_NORMAL_SUBJECT_SENTENCE, context.defaultEthnicity)
+      ? ordinarySingleIdentity(context) || applyDefaultEthnicity(FIXED_SINGLE_NORMAL_SUBJECT_SENTENCE, context.defaultEthnicity)
       : useCharacterIdentityAnchor
         ? `${context.subject.en} ${context.characterProfilePrompt}`
         : context.subject.en;
@@ -16210,7 +16217,7 @@ function buildNaturalMjSubject(promptModel) {
   const specialSource = value('Special Outfit') || buildSpecialOutfitPrompt(extractWardrobeSlots(wardrobe).specialOutfit);
   const specialPerson = extractAiSpecialPersonFragments(specialSource, context)
     .map(naturalIdentity).filter(Boolean).join(', ');
-  return [naturalSentence(context.characterProfilePrompt ? naturalIdentity(context.characterProfilePrompt) : applyDefaultEthnicity('A 20-year-old adult woman', context.defaultEthnicity)),
+  return [naturalSentence(context.characterProfilePrompt ? naturalIdentity(context.characterProfilePrompt) : ordinarySingleIdentity(context) || applyDefaultEthnicity('A 20-year-old adult woman', context.defaultEthnicity)),
     naturalSentence([face, compactPromptClauses(value('Skin Details'), 1), hair, specialPerson].filter(Boolean).join(', ')),
     !context.characterProfilePrompt && value('Body Type') ? midjourneyBodyDescription(slots.bodyType) : ''].filter(Boolean).join(' ');
 }

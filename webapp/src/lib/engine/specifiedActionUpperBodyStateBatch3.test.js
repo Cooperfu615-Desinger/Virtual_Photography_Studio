@@ -1,3 +1,4 @@
+import { previousIdentityFixture } from './singleSubjectIdentityTestSupport.js';
 import { testMatrixProgress } from './testMatrixProgress.js';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
@@ -78,7 +79,7 @@ test('same-seed seven-output scenarios preserve all words outside approved postu
   const captureOpening='Photorealistic editorial portrait of one young adult woman.';
   let compared=0,zOpeningChanges=0;
   for(const fixture of cases){
-    const result=runUpperBodyStateCase(fixture),row=upperBodyStateRow(result),original=before.rows[fixture.key];
+    const result=previousIdentityFixture(runUpperBodyStateCase(fixture)),row=upperBodyStateRow(result),original=before.rows[fixture.key];
     assert.equal(row.resolved,original.resolved,fixture.key+'/resolved');
     for(const card of result.cards){
       compared++;
@@ -114,7 +115,7 @@ test('all 156 current scenes, six kneels, every surface and framing preserve eff
   let compared=0;
   const scenes=new Set(),surfaces=new Set();
   for(const fixture of upperBodyStateBatch3SupportCases()){
-    const result=runUpperBodyStateCase(fixture),row=upperBodyStateRow(result),original=before.supportRows[fixture.key];
+    const result=previousIdentityFixture(runUpperBodyStateCase(fixture)),row=upperBodyStateRow(result),original=before.supportRows[fixture.key];
     assert.ok(original,fixture.key);
     assert.equal(row.resolved,original.resolved,fixture.key+'/resolved');
     assert.equal(result.prompt.selection.indoorKneelId,fixture.locks.indoorKneelId,fixture.key+'/support selection');
