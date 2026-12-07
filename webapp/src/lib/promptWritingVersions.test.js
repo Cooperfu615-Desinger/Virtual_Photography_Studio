@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createEmptyLocks, createSeededRandom, generatePrompts, getLockControls } from './engine.js';
-import { applyWritingVersions, buildDllWritingSources, restoreDllWritingSource } from './promptWritingVersions.js';
+import { applyWritingVersions, buildDllWritingSources, normalizeWritingVersions, restoreDllWritingSource, WRITING_VERSIONS } from './promptWritingVersions.js';
 import { buildPage1DisplayOutputs } from './page1PromptOutputs.js';
 import { getGrokImagineResult, withGrokImagineForSave } from './grokImagineResult.js';
 import { getReferencePersonPreview } from './referencePersonPreview.js';
@@ -38,7 +38,7 @@ test('bookshop writing versions reuse one selection across previews, DLL and sav
   assert.equal(applyWritingVersions(prompt, {}), prompt);
   assert.deepEqual(buildPage1DisplayOutputs(prompt), buildPage1DisplayOutputs(defaults));
   assert.deepEqual(prompt.selection, defaults.selection);
-  for (const [id, versions] of Object.entries({ 'grok-imagine': ['1.0','1.1'], grok: ['1.0'], ai: ['1.0','1.1'] })) {
+  for (const [id, versions] of Object.entries({ 'grok-imagine': ['1.0','1.1'], grok: ['1.0'], ai: ['0.5','1.0','1.1'] })) {
     for (const version of versions) {
       const selected = applyWritingVersions(prompt, { [id]: version });
       const { cards, dllSources } = buildPage1DisplayOutputs(selected);
@@ -57,9 +57,18 @@ test('bookshop writing versions reuse one selection across previews, DLL and sav
   }
   const selected = applyWritingVersions(attachMidjourneySettingsToPrompt(prompt, {mjStylize: 321}), {ai:'1.1'});
   assert.match(selected.midjourneyPrompt, /--s 321/);
-  const wide = applyWritingVersions(attachMidjourneySettingsToPrompt(prompt, {mjAspectRatio: '16:9'}), {ai:'1.0'});
+  const wide = applyWritingVersions(attachMidjourneySettingsToPrompt(prompt, {mjAspectRatio: '16:9'}), {ai:'0.5'});
   assert.match(wide.midjourneyPrompt, /Aspect Ratio\n16:9\b/);
   assert.match(wide.midjourneyPrompt, /--ar 16:9\b/);
+  const tagged = applyWritingVersions(attachMidjourneySettingsToPrompt(prompt, {mjAspectRatio:'16:9', mjStylize:321}), {ai:'1.0'}).midjourneyPrompt;
+  assert.match(tagged, /She wears a white shirt.*crisp cotton poplin.*dark blue straight-leg jeans.*black classic loafers/i);
+  assert.match(tagged, /setting: .*antique used-book shop.*camera: 16:9.*20mm.*f\/5\.6.*lighting: .*atmosphere: .*Classic Chrome/i);
+  assert.match(tagged, /--ar 16:9\b/);
+  assert.match(tagged, /--s 321\b/);
+  assert.doesNotMatch(tagged, /\n|black black|She wearing|\bnone\b/i);
+  const refTags = applyWritingVersions(getReferencePersonPreview(prompt), {ai:'1.0'}).midjourneyPrompt;
+  assert.match(refTags, /attached reference image/);
+  assert.doesNotMatch(refTags, /straight-leg jeans/);
   const reference = applyWritingVersions(getReferencePersonPreview(prompt), {ai:'1.1', grok:'1.0', 'grok-imagine':'1.0'});
   for (const value of [reference.midjourneyPrompt, reference.zImagePrompt, getGrokImagineResult(reference)]) {
     assert.match(value, /attached reference image/);
@@ -99,4 +108,34 @@ test('classic Grok prints selected eyewear and neck accessory as individual fiel
   const text = getGrokImagineResult(applyWritingVersions(prompt, { 'grok-imagine':'1.1' }));
   assert.equal(text.match(/^Eyewear: .+/gm)?.length, 1);
   assert.equal(text.match(/^Neck Accessory: .+/gm)?.length, 1);
+});
+
+test('MJ numbering restores the original sectioned preference and frozen DLL text', () => {
+  assert.deepEqual(WRITING_VERSIONS.ai.map(([id]) => id), ['2.0', '1.1', '1.0', '0.5']);
+  assert.equal(normalizeWritingVersions({}).ai, '2.0');
+  const old = normalizeWritingVersions({ai:'1.0', grok:'1.0'});
+  assert.equal(old.ai, '0.5');
+  assert.equal(old.grok, '1.0');
+  assert.equal(normalizeWritingVersions({ schemaVersion: 2, ai:'1.0' }).ai, '1.0');
+  const draft = { id:'ai', value:'archived sections', writingTexts:{ '2.0':'natural', '1.1':'sentence', '1.0':'archived sections' } };
+  const restored = restoreDllWritingSource(draft, []);
+  assert.deepEqual(restored.writingTexts, { '2.0':'natural', '1.1':'sentence', '0.5':'archived sections' });
+  assert.equal(restored.value, draft.value);
+  assert.equal(restoreDllWritingSource(restored, []), restored);
+});
+
+test('compact MJ retains projected pose, preset color bindings and independent duo colors', () => {
+  const generate = locks => applyWritingVersions(generatePrompts(1, locks, [], {
+    random: createSeededRandom('page1-seven-bookshop-v1'), writingVersions: true,
+  })[0], { ai: '1.0' }).midjourneyPrompt;
+  const option = (key, zh) => getLockControls().find(c => c.key === key).options.find(o => o.zh === zh).id;
+  const locks = { ...bookshop(), framingId: option('framingId', '全身鏡頭 (Full Body Shot)') };
+  const outfit = generate({ ...locks, outfitPresetId: option('outfitPresetId', '套裝：蘿莉塔'),
+    outfitPresetPrimaryColorId:'black', outfitPresetContrastColorId:'red' });
+  assert.match(outfit, /legs naturally crossed/);
+  assert.match(outfit, /Lolita-inspired outfit.*bell-shaped skirt.*fabric color set to black.*hem trim in red/);
+  const duo = generate({ ...locks, subjectCount:'2', topAId:locks.topId, topBId:locks.topId,
+    topAColorId:'white', topBColorId:'red' });
+  assert.match(duo, /first woman wears a white shirt/i);
+  assert.match(duo, /second woman wears a red shirt/i);
 });

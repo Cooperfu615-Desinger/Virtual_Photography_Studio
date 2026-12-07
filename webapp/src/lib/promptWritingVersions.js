@@ -6,7 +6,7 @@ import { appendPromptInstruction } from './promptAppendices.js';
 export const WRITING_VERSIONS = {
   'grok-imagine': [['2.0', '現行敘述'], ['1.1', '經典逐欄'], ['1.0', '早期攝影指令']],
   grok: [['2.0', '場景先行'], ['1.0', '人物先行']],
-  ai: [['2.0', '自然分段'], ['1.1', '單句'], ['1.0', '分區']],
+  ai: [['2.0', '自然分段'], ['1.1', '單句'], ['1.0', '精簡標籤'], ['0.5', '分區']],
 };
 
 // Live MJ controls spread the prompt but preserve its structured source.
@@ -18,6 +18,7 @@ export function registerWritingVersions(prompt, versions, reference = false) {
 }
 
 export function normalizeWritingVersions(input) {
+  if (!input?.schemaVersion && input?.ai === '1.0') input = { ...input, ai: '0.5' };
   return Object.fromEntries(Object.entries(WRITING_VERSIONS).map(([id, options]) => [
     id, options.some(([v]) => v === input?.[id]) ? input[id] : options[0][0],
   ]));
@@ -75,7 +76,18 @@ export function renderWritingMj(parts, details) {
   ].filter(Boolean);
   const image = inline(phrase(imageType));
   const opening = image ? 'Create ' + (/^(?:a|an|the)\b/i.test(image) ? '' : 'a ') + image + (lead ? ' depicting ' : ', ') : '';
-  return { '1.0': sectioned, '1.1': sentence(opening + single.join(', ')) };
+  const tag = (label, values) => {
+    const content = values.flatMap(value => clauses(value)).map(inline).join(', ');
+    return content && label + ': ' + content + '.';
+  };
+  const tagged = ratio => [
+    subject, pose, details.taggedWardrobe,
+    tag('setting', [details.compactLocation, details.reflection]),
+    tag('camera', [ratio, ...framing, details.optics]),
+    tag('lighting', [details.compactLighting]),
+    tag('atmosphere', [details.compactFilm, details.compactStyle, imageType]),
+  ].filter(Boolean).join(' ');
+  return { '0.5': sectioned, '1.0': tagged, '1.1': sentence(opening + single.join(', ')) };
 }
 
 export function renderWritingGrok({ identity, clothes, pose, expression, scene, camera, lighting, imaging, imageType, direction, fields, plural }) {
@@ -136,7 +148,19 @@ export function buildDllWritingSources(prompt, choices, appendixId = '', options
 }
 
 export function restoreDllWritingSource(source, liveSources) {
+  if (source.id === 'ai' && source.writingTexts?.['1.0'] && !Object.hasOwn(source.writingTexts, '0.5')) {
+    const { '1.0': sectioned, ...others } = source.writingTexts;
+    return { ...source, writingTexts: { ...others, '0.5': sectioned } };
+  }
   if (source.writingTexts || !WRITING_VERSIONS[source.id]) return source;
   const texts = liveSources.find(entry => entry.id === source.id)?.writingTexts;
-  return texts && Object.values(texts).includes(source.value) ? { ...source, writingTexts: texts } : source;
+  if (!texts || !Object.values(texts).includes(source.value)) return source;
+  // Legacy MJ snapshots omitted garment colors. A match with an older format
+  // cannot establish which colors a newly rendered tagged version should use.
+  if (source.id === 'ai' && source.value !== texts['1.0']) {
+    const writingTexts = { ...texts };
+    delete writingTexts['1.0'];
+    return { ...source, writingTexts };
+  }
+  return { ...source, writingTexts: texts };
 }

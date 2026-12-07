@@ -82,7 +82,7 @@ export function naturalWardrobeSentence(value, subject = 'She') {
   const barefoot = items.includes('bare feet');
   const names = items.filter(name => name !== 'bare feet').map(name => {
     if (name.endsWith(OVERALLS_STRAPS)) return name.slice(0, -(OVERALLS_STRAPS.length + 2));
-    return /\b(?:pants|trousers|jeans|shorts|bottoms|briefs|leggings|tights|pantyhose|stockings|socks|shoes|boots|heels|pumps|sandals|sneakers|loafers|flats|glasses|eyeglasses|sunglasses|headphones|earphones|earbuds|earrings|bracelets|bangles|rings|necklaces|gauntlets|hoops|warmers|overalls|pasties|cuffs|chainmail|armor|tape)\b$/i.test(name)
+    return /\b(?:pants|trousers|jeans|shorts|bottoms|briefs|leggings|tights|pantyhose|stockings|socks|shoes|boots|heels|pumps|sandals|sneakers|loafers|flats|glasses|eyeglasses|sunglasses|headphones|earphones|earbuds|earrings|bracelets|bangles|rings|necklaces|gauntlets|hoops|warmers|overalls|pasties|cuffs|chainmail|armor|tape)\b$/i.test(name.split(' (')[0])
       || LOW_SLUNG_OVERALLS_END.test(name) ? name : `${/^[aeiou]/i.test(name) ? 'an' : 'a'} ${name}`;
   });
   const list = names.length < 2 ? names[0] : `${names.slice(0, -1).join(', ')} and ${names.at(-1)}`;

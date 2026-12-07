@@ -16021,14 +16021,41 @@ function renderAiPrompt(promptModel, {
 
 // Main MJ owns this projection. The legacy AI renderer remains the unchanged
 // same-state chest renderer; never pass this policy into shared source builders.
-function buildNaturalMjWardrobe(promptModel, role = '') {
+function buildNaturalMjWardrobe(promptModel, role = '', tagged = false) {
   const { context, wardrobe, wardrobeColors, valuesByLabel } = promptModel;
   const slots = extractWardrobeSlots(wardrobe);
   const projection = getCompositionVisibilityProjection(context);
   const names = [];
   const addSource = source => names.push(...extractMidjourneyItemNames(source));
+  // Only the compact tagged version adds color and a distinguishing garment detail.
+  // Keep the MJ projection and role ownership that admitted the item.
+  const taggedName = (item, color, wardrobeRole, suffix = '') => {
+    const base = midjourneyItemName(item);
+    if (!base || base === 'bare feet') return base;
+    if (wardrobeRole === 'headAccessory' && color) return compactPromptClauses(buildHeadAccessoryPrompt(item, color), 2);
+    if (wardrobeRole === 'eyewear' && item === slots[`eyewear${suffix}`]) {
+      return compactPromptClauses(buildEyewearPrompt(item, slots[`eyewear${suffix}Color`], slots[`eyewear${suffix}Placement`]), 2);
+    }
+    const colored = item.meta?.outerwear?.colorTargetsBody && color && !isNoneLikeItem(color)
+      ? base + ', ' + describeWearableColorTarget('body panels', color)
+      : composeItemWearableColorPrompt(item, base, color);
+    const detail = splitPromptClauses(item.en)[1];
+    const name = colored.replace(/\b(black|white|red|blue|green|grey|gray|pink|brown) \1\b/gi, '$1');
+    return detail && !/[.!?;:]|\b(?:no|without|preserve|avoid|controlled|optional)\b/i.test(detail)
+      && !name.toLowerCase().includes(detail.toLowerCase()) ? name + ' (' + detail + ')' : name;
+  };
   const addPreset = (item, source, suffix = '') => {
-    if (!item?.meta?.shirtBlackBottom) { addSource(source); return; }
+    if (!item?.meta?.shirtBlackBottom) {
+      if (tagged && item && source) {
+        // A preset can bind different colors to the fabric and trim. Keep those
+        // bindings together with the surviving garments in the projected source.
+        const catalog = new Set(splitPromptClauses(item.en));
+        const parts = splitPromptClauses(cleanGptDuoFullWardrobePart(source))
+          .filter((part, i) => i < 2 || !catalog.has(part) || extractMidjourneyItemNames(part).length);
+        names.push(parts.join(', ').replace(/^(?:a|an) /i, '').replace(/outfit palette: /gi, 'palette of '));
+      } else addSource(source);
+      return;
+    }
     // Read only surviving projected garment identities. In particular, do not
     // recreate the shirt behind a closed coat or a bottom outside the crop.
     const shirt = String(source || '').match(/\b(short|long)-sleeve button-up shirt\b/i)?.[0];
@@ -16052,9 +16079,14 @@ function buildNaturalMjWardrobe(promptModel, role = '') {
       } else if (isLowSlungDenimOveralls(item)) {
         names.push(`${composeWearableColorPrompt(item.en.replace(` ${LOW_SLUNG_OVERALLS_WEARING}`, ''), wardrobeColors[`bottom${colorSuffix}Color`]).replace(/,\s*/g, ' ')} ${LOW_SLUNG_OVERALLS_WEARING}`);
       } else {
-        names.push(item === FIXED_UNDERBUST_TEE ? item.en : midjourneyItemName(item));
+        const color = wardrobeColors[`${wardrobeRole}${colorSuffix}Color`];
+        const name = tagged ? taggedName(item, color, wardrobeRole, colorSuffix) : midjourneyItemName(item);
+        names.push(item === FIXED_UNDERBUST_TEE ? item.en : name);
       }
-      if (item.meta?.underlayer) names.push(midjourneyItemName(item.meta.underlayer.item));
+      if (item.meta?.underlayer) {
+        const { item: layer, color } = item.meta.underlayer;
+        names.push(tagged ? taggedName(layer, color) : midjourneyItemName(layer));
+      }
       if (wardrobeRole === 'legwear' && /lace garter belt/i.test(item.en)) names.push('lace garter belt');
     }
   };
@@ -16128,6 +16160,7 @@ function buildNaturalMjWardrobe(promptModel, role = '') {
     const item = slots[`${key}${suffix}`] || slots[key];
     addItem(item, ['headphones', 'faceCovering', 'nosePiercing', 'lipPiercing'].includes(key) ? 'eyewear' : key);
   }
+  if (tagged) return uniqueNames(names);
   return uniqueNames(names).flatMap(name => name.endsWith(OVERALLS_STRAPS) ? [name] : splitNaturalWardrobeItems(name));
 }
 
@@ -16182,20 +16215,23 @@ function buildNaturalMjSubject(promptModel) {
     !context.characterProfilePrompt && value('Body Type') ? midjourneyBodyDescription(slots.bodyType) : ''].filter(Boolean).join(' ');
 }
 
+function buildMainMjWardrobeSentence(promptModel, duo, tagged = false) {
+  if (duo) {
+    const roles = ['a', 'b'].map(role => buildNaturalMjWardrobe(promptModel, role, tagged));
+    const shared = roles[0].filter(name => roles[1].includes(name));
+    return [...roles.map((names, index) => naturalWardrobeSentence(
+      names.filter(name => !shared.includes(name)), `The ${index === 0 ? 'first' : 'second'} woman`)),
+    naturalWardrobeSentence(shared, 'Both')].filter(Boolean).join(' ');
+  }
+  return naturalWardrobeSentence(buildNaturalMjWardrobe(promptModel, '', tagged));
+}
+
 function renderMainNaturalMidjourney(promptModel, sceneMirrorReflectionText, subjectFraming) {
   const { context, character, valuesByLabel } = promptModel;
   const adaptation = buildMidjourneyFramingPoseAdaptation(context, {
     manualSubjectPlacement: Boolean(subjectFraming?.subjectPlacementId),
   });
   const duo = context.subject.count === 2 && !isSpecialSubject(context.subject);
-  let clothing;
-  if (duo) {
-    const roles = ['a', 'b'].map(role => buildNaturalMjWardrobe(promptModel, role));
-    const shared = roles[0].filter(name => roles[1].includes(name));
-    clothing = [...roles.map((names, index) => naturalWardrobeSentence(
-      names.filter(name => !shared.includes(name)), `The ${index === 0 ? 'first' : 'second'} woman`)),
-    naturalWardrobeSentence(shared, 'Both')].filter(Boolean).join(' ');
-  } else clothing = naturalWardrobeSentence(buildNaturalMjWardrobe(promptModel));
   const stationFixed = isStationFixedSet(context.fixedCompositionSet) || isStationFixedSet(context.stationFixedSceneSource)
     || isCarriageFixedSet(context.fixedCompositionSet) || isCarriageFixedSet(context.carriageFixedSceneSource);
   const style = context.style && !isNoneLikeItem(context.style) ? compactPromptClauses(context.style.en, 5) : '';
@@ -16210,11 +16246,13 @@ function renderMainNaturalMidjourney(promptModel, sceneMirrorReflectionText, sub
     ].filter(Boolean).join(' '),
     subject: buildNaturalMjSubject(promptModel),
     pose: duo ? buildAiDuoDirectSentence(buildAiDuoPoseText(valuesByLabel)) : buildAiFreedomPoseSentence(context, character),
-    wardrobe: clothing,
+    wardrobe: buildMainMjWardrobeSentence(promptModel, duo),
     scene: [buildAiFreedomSceneWithLightingSentence(valuesByLabel, context), naturalSentence(sceneMirrorReflectionText)].filter(Boolean).join(' '),
     imaging: [naturalSentence(style), optics, naturalSentence(film)].filter(Boolean).join(' '),
   };
   if (context.writingVersions) context.writingVersions.ai = renderWritingMj(parts, {
+    taggedWardrobe: buildMainMjWardrobeSentence(promptModel, duo, true),
+    compactStyle: compactPromptClauses(style, 1), compactFilm: compactPromptClauses(film, 1),
     optics, styleFilm: [style, film].filter(Boolean).map(naturalSentence).join(' '),
     location: [buildAiFreedomSceneSentence(valuesByLabel, context, { maxClauses: 4 }), naturalSentence(sceneMirrorReflectionText)].filter(Boolean).join(' '),
     lighting: naturalSentence(buildAiFreedomLightingText(valuesByLabel)),

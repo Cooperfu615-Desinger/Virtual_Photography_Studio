@@ -242,7 +242,11 @@ export default function DllPicProPanel({
     promptSources.find((source) => source.id === selectedSourceId) || availableSources[0] || promptSources[0] || null
   ), [availableSources, promptSources, selectedSourceId]);
   const writingOptions = !custom && writingVersions && workspaceId === 'Prompt 工作台' && WRITING_VERSIONS[selectedSource?.id];
-  const writingVersion = writingOptions && selectedSource.writingTexts ? writingVersions[selectedSource.id] : '';
+  const preferredVersion = writingOptions && writingVersions[selectedSource.id];
+  const writingTexts = selectedSource?.writingTexts;
+  const storedVersion = writingTexts && writingOptions
+    ? writingOptions.find(([id]) => writingTexts[id] === selectedSource.value)?.[0] : '';
+  const writingVersion = writingTexts?.[preferredVersion] ? preferredVersion : storedVersion || '';
   const sourceText = selectedSource?.writingTexts?.[writingVersion] ?? selectedSource?.value ?? '';
   const selectedPrompt = full && custom ? customPrompt : sourceText;
   const sourceAspectRatio = directInput ? undefined : selectedSource?.aspectRatio;
@@ -466,8 +470,12 @@ export default function DllPicProPanel({
       <span>寫法</span>
       <select value={writingVersion} disabled={!selectedSource.writingTexts || (!full && isGenerating)}
         onChange={event => onWritingChange(selectedSource.id, event.target.value)}>
-        {!selectedSource.writingTexts && <option value="">請帶入工作台來源</option>}
-        {writingOptions.map(([id, name]) => <option key={id} value={id}>V{id} · {name}</option>)}
+        {!writingVersion && <option value="">{writingTexts ? '已儲存的來源文字' : '請帶入工作台來源'}</option>}
+        {writingOptions.map(([id, name]) => (
+          <option key={id} value={id} disabled={!writingTexts?.[id]}>
+            V{id} · {name}{writingTexts && !writingTexts[id] ? '（請重新帶入來源）' : ''}
+          </option>
+        ))}
       </select>
     </label>
   );

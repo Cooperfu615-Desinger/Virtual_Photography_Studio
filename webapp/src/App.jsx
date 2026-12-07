@@ -137,7 +137,7 @@ export default function App() {
   const [writingVersions, setWritingVersions] = useState(() =>
     normalizeWritingVersions(loadJsonStorage(WRITING_VERSIONS_KEY, {})));
   useEffect(() => {
-    saveJsonStorage(WRITING_VERSIONS_KEY, writingVersions);
+    saveJsonStorage(WRITING_VERSIONS_KEY, { ...writingVersions, schemaVersion: 2 });
   }, [writingVersions]);
   const versionedPreview = useMemo(() => applyWritingVersions(previewPrompt, writingVersions), [previewPrompt, writingVersions]);
   const dllPromptSources = useMemo(() => buildDllWritingSources(previewPrompt, writingVersions), [previewPrompt, writingVersions]);

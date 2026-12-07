@@ -1,0 +1,277 @@
+{
+  "files": [
+    {
+      "path": "webapp/src/App.jsx",
+      "beforeHash": "75b097264dee1c892876dbe7fe7adf9ac5a5e7233ed27d29dece07023754f058",
+      "afterHash": "d063abbfa87d837cdb3a442e2a32d02ed502b9868fc4ec4066591173c2225bb0",
+      "edits": [
+        {
+          "line": 139,
+          "after": [
+            "    saveJsonStorage(WRITING_VERSIONS_KEY, { ...writingVersions, schemaVersion: 2 });\n"
+          ],
+          "before": [
+            "    saveJsonStorage(WRITING_VERSIONS_KEY, writingVersions);\n"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "webapp/src/lib/engine.js",
+      "beforeHash": "268a8ef8acf342a91f9fb58776b0511fe29df13beb7f317102bb1eb7cac7a55f",
+      "afterHash": "3797e0e2caf02b616f90ccf57f552f0f0b37020c522e4df17f29146b17d504b7",
+      "edits": [
+        {
+          "line": 16023,
+          "after": [
+            "function buildNaturalMjWardrobe(promptModel, role = '', tagged = false) {\n"
+          ],
+          "before": [
+            "function buildNaturalMjWardrobe(promptModel, role = '') {\n"
+          ]
+        },
+        {
+          "line": 16029,
+          "after": [
+            "  // Only the compact tagged version adds color and a distinguishing garment detail.\n",
+            "  // Keep the MJ projection and role ownership that admitted the item.\n",
+            "  const taggedName = (item, color, wardrobeRole, suffix = '') => {\n",
+            "    const base = midjourneyItemName(item);\n",
+            "    if (!base || base === 'bare feet') return base;\n",
+            "    if (wardrobeRole === 'headAccessory' && color) return compactPromptClauses(buildHeadAccessoryPrompt(item, color), 2);\n",
+            "    if (wardrobeRole === 'eyewear' && item === slots[`eyewear${suffix}`]) {\n",
+            "      return compactPromptClauses(buildEyewearPrompt(item, slots[`eyewear${suffix}Color`], slots[`eyewear${suffix}Placement`]), 2);\n",
+            "    }\n",
+            "    const colored = item.meta?.outerwear?.colorTargetsBody && color && !isNoneLikeItem(color)\n",
+            "      ? base + ', ' + describeWearableColorTarget('body panels', color)\n",
+            "      : composeItemWearableColorPrompt(item, base, color);\n",
+            "    const detail = splitPromptClauses(item.en)[1];\n",
+            "    const name = colored.replace(/\\b(black|white|red|blue|green|grey|gray|pink|brown) \\1\\b/gi, '$1');\n",
+            "    return detail && !/[.!?;:]|\\b(?:no|without|preserve|avoid|controlled|optional)\\b/i.test(detail)\n",
+            "      && !name.toLowerCase().includes(detail.toLowerCase()) ? name + ' (' + detail + ')' : name;\n",
+            "  };\n"
+          ],
+          "before": []
+        },
+        {
+          "line": 16047,
+          "after": [
+            "    if (!item?.meta?.shirtBlackBottom) {\n",
+            "      if (tagged && item && source) {\n",
+            "        // A preset can bind different colors to the fabric and trim. Keep those\n",
+            "        // bindings together with the surviving garments in the projected source.\n",
+            "        const catalog = new Set(splitPromptClauses(item.en));\n",
+            "        const parts = splitPromptClauses(cleanGptDuoFullWardrobePart(source))\n",
+            "          .filter((part, i) => i < 2 || !catalog.has(part) || extractMidjourneyItemNames(part).length);\n",
+            "        names.push(parts.join(', ').replace(/^(?:a|an) /i, '').replace(/outfit palette: /gi, 'palette of '));\n",
+            "      } else addSource(source);\n",
+            "      return;\n",
+            "    }\n"
+          ],
+          "before": [
+            "    if (!item?.meta?.shirtBlackBottom) { addSource(source); return; }\n"
+          ]
+        },
+        {
+          "line": 16081,
+          "after": [
+            "        const color = wardrobeColors[`${wardrobeRole}${colorSuffix}Color`];\n",
+            "        const name = tagged ? taggedName(item, color, wardrobeRole, colorSuffix) : midjourneyItemName(item);\n",
+            "        names.push(item === FIXED_UNDERBUST_TEE ? item.en : name);\n"
+          ],
+          "before": [
+            "        names.push(item === FIXED_UNDERBUST_TEE ? item.en : midjourneyItemName(item));\n"
+          ]
+        },
+        {
+          "line": 16085,
+          "after": [
+            "      if (item.meta?.underlayer) {\n",
+            "        const { item: layer, color } = item.meta.underlayer;\n",
+            "        names.push(tagged ? taggedName(layer, color) : midjourneyItemName(layer));\n",
+            "      }\n"
+          ],
+          "before": [
+            "      if (item.meta?.underlayer) names.push(midjourneyItemName(item.meta.underlayer.item));\n"
+          ]
+        },
+        {
+          "line": 16162,
+          "after": [
+            "  if (tagged) return uniqueNames(names);\n"
+          ],
+          "before": []
+        },
+        {
+          "line": 16217,
+          "after": [
+            "function buildMainMjWardrobeSentence(promptModel, duo, tagged = false) {\n",
+            "  if (duo) {\n",
+            "    const roles = ['a', 'b'].map(role => buildNaturalMjWardrobe(promptModel, role, tagged));\n",
+            "    const shared = roles[0].filter(name => roles[1].includes(name));\n",
+            "    return [...roles.map((names, index) => naturalWardrobeSentence(\n",
+            "      names.filter(name => !shared.includes(name)), `The ${index === 0 ? 'first' : 'second'} woman`)),\n",
+            "    naturalWardrobeSentence(shared, 'Both')].filter(Boolean).join(' ');\n",
+            "  }\n",
+            "  return naturalWardrobeSentence(buildNaturalMjWardrobe(promptModel, '', tagged));\n",
+            "}\n",
+            "\n"
+          ],
+          "before": []
+        },
+        {
+          "line": 16234,
+          "after": [],
+          "before": [
+            "  let clothing;\n",
+            "  if (duo) {\n",
+            "    const roles = ['a', 'b'].map(role => buildNaturalMjWardrobe(promptModel, role));\n",
+            "    const shared = roles[0].filter(name => roles[1].includes(name));\n",
+            "    clothing = [...roles.map((names, index) => naturalWardrobeSentence(\n",
+            "      names.filter(name => !shared.includes(name)), `The ${index === 0 ? 'first' : 'second'} woman`)),\n",
+            "    naturalWardrobeSentence(shared, 'Both')].filter(Boolean).join(' ');\n",
+            "  } else clothing = naturalWardrobeSentence(buildNaturalMjWardrobe(promptModel));\n"
+          ]
+        },
+        {
+          "line": 16248,
+          "after": [
+            "    wardrobe: buildMainMjWardrobeSentence(promptModel, duo),\n"
+          ],
+          "before": [
+            "    wardrobe: clothing,\n"
+          ]
+        },
+        {
+          "line": 16253,
+          "after": [
+            "    taggedWardrobe: buildMainMjWardrobeSentence(promptModel, duo, true),\n",
+            "    compactStyle: compactPromptClauses(style, 1), compactFilm: compactPromptClauses(film, 1),\n"
+          ],
+          "before": []
+        }
+      ]
+    },
+    {
+      "path": "webapp/src/lib/engine/midjourneyNaturalPrompt.js",
+      "beforeHash": "a6d351e28c26f2d1b5ac59793750c8625bf8fbbc1d636b06a4a6125efcf9876b",
+      "afterHash": "be9ee858eb14a95016751336765c6637c4792c87548176b6da3a6d4e7f609864",
+      "edits": [
+        {
+          "line": 84,
+          "after": [
+            "    return /\\b(?:pants|trousers|jeans|shorts|bottoms|briefs|leggings|tights|pantyhose|stockings|socks|shoes|boots|heels|pumps|sandals|sneakers|loafers|flats|glasses|eyeglasses|sunglasses|headphones|earphones|earbuds|earrings|bracelets|bangles|rings|necklaces|gauntlets|hoops|warmers|overalls|pasties|cuffs|chainmail|armor|tape)\\b$/i.test(name.split(' (')[0])\n"
+          ],
+          "before": [
+            "    return /\\b(?:pants|trousers|jeans|shorts|bottoms|briefs|leggings|tights|pantyhose|stockings|socks|shoes|boots|heels|pumps|sandals|sneakers|loafers|flats|glasses|eyeglasses|sunglasses|headphones|earphones|earbuds|earrings|bracelets|bangles|rings|necklaces|gauntlets|hoops|warmers|overalls|pasties|cuffs|chainmail|armor|tape)\\b$/i.test(name)\n"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "webapp/src/components/DllPicProPanel.jsx",
+      "beforeHash": "5b83014aa099632e074ff3f9a6d30b52111445c40ec826721c591f580ee60ad2",
+      "afterHash": "58470b36217d0adaabe3f959fd6a088e0785faa5648acde725403ef05ae198c5",
+      "edits": [
+        {
+          "line": 244,
+          "after": [
+            "  const preferredVersion = writingOptions && writingVersions[selectedSource.id];\n",
+            "  const writingTexts = selectedSource?.writingTexts;\n",
+            "  const storedVersion = writingTexts && writingOptions\n",
+            "    ? writingOptions.find(([id]) => writingTexts[id] === selectedSource.value)?.[0] : '';\n",
+            "  const writingVersion = writingTexts?.[preferredVersion] ? preferredVersion : storedVersion || '';\n"
+          ],
+          "before": [
+            "  const writingVersion = writingOptions && selectedSource.writingTexts ? writingVersions[selectedSource.id] : '';\n"
+          ]
+        },
+        {
+          "line": 472,
+          "after": [
+            "        {!writingVersion && <option value=\"\">{writingTexts ? '已儲存的來源文字' : '請帶入工作台來源'}</option>}\n",
+            "        {writingOptions.map(([id, name]) => (\n",
+            "          <option key={id} value={id} disabled={!writingTexts?.[id]}>\n",
+            "            V{id} · {name}{writingTexts && !writingTexts[id] ? '（請重新帶入來源）' : ''}\n",
+            "          </option>\n",
+            "        ))}\n"
+          ],
+          "before": [
+            "        {!selectedSource.writingTexts && <option value=\"\">請帶入工作台來源</option>}\n",
+            "        {writingOptions.map(([id, name]) => <option key={id} value={id}>V{id} · {name}</option>)}\n"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "webapp/src/lib/promptWritingVersions.js",
+      "beforeHash": "9ac326e542d0462ef29e6d5d11e8ad129efb4af80e96d5662add56e5cc56307f",
+      "afterHash": "7bd228f669e4130cf44d0d9b6bbb311055b81c271652e9200012dfae39acf0b5",
+      "edits": [
+        {
+          "line": 8,
+          "after": [
+            "  ai: [['2.0', '自然分段'], ['1.1', '單句'], ['1.0', '精簡標籤'], ['0.5', '分區']],\n"
+          ],
+          "before": [
+            "  ai: [['2.0', '自然分段'], ['1.1', '單句'], ['1.0', '分區']],\n"
+          ]
+        },
+        {
+          "line": 20,
+          "after": [
+            "  if (!input?.schemaVersion && input?.ai === '1.0') input = { ...input, ai: '0.5' };\n"
+          ],
+          "before": []
+        },
+        {
+          "line": 78,
+          "after": [
+            "  const tag = (label, values) => {\n",
+            "    const content = values.flatMap(value => clauses(value)).map(inline).join(', ');\n",
+            "    return content && label + ': ' + content + '.';\n",
+            "  };\n",
+            "  const tagged = ratio => [\n",
+            "    subject, pose, details.taggedWardrobe,\n",
+            "    tag('setting', [details.compactLocation, details.reflection]),\n",
+            "    tag('camera', [ratio, ...framing, details.optics]),\n",
+            "    tag('lighting', [details.compactLighting]),\n",
+            "    tag('atmosphere', [details.compactFilm, details.compactStyle, imageType]),\n",
+            "  ].filter(Boolean).join(' ');\n",
+            "  return { '0.5': sectioned, '1.0': tagged, '1.1': sentence(opening + single.join(', ')) };\n"
+          ],
+          "before": [
+            "  return { '1.0': sectioned, '1.1': sentence(opening + single.join(', ')) };\n"
+          ]
+        },
+        {
+          "line": 150,
+          "after": [
+            "  if (source.id === 'ai' && source.writingTexts?.['1.0'] && !Object.hasOwn(source.writingTexts, '0.5')) {\n",
+            "    const { '1.0': sectioned, ...others } = source.writingTexts;\n",
+            "    return { ...source, writingTexts: { ...others, '0.5': sectioned } };\n",
+            "  }\n"
+          ],
+          "before": []
+        },
+        {
+          "line": 156,
+          "after": [
+            "  if (!texts || !Object.values(texts).includes(source.value)) return source;\n",
+            "  // Legacy MJ snapshots omitted garment colors. A match with an older format\n",
+            "  // cannot establish which colors a newly rendered tagged version should use.\n",
+            "  if (source.id === 'ai' && source.value !== texts['1.0']) {\n",
+            "    const writingTexts = { ...texts };\n",
+            "    delete writingTexts['1.0'];\n",
+            "    return { ...source, writingTexts };\n",
+            "  }\n",
+            "  return { ...source, writingTexts: texts };\n"
+          ],
+          "before": [
+            "  return texts && Object.values(texts).includes(source.value) ? { ...source, writingTexts: texts } : source;\n"
+          ]
+        }
+      ]
+    }
+  ]
+}
