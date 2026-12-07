@@ -13,7 +13,7 @@ import { projectCharacterPhotographicDirection } from './engine/characterPhotogr
 import legacyMappings from '../data/legacyMappings.json' with { type: 'json' };
 import { activeImportedPerson, isImportedPersonKey, registerFullBodyImportSource } from './observationCaptureImport.js';
 import { getScenePersonActionSupport, registerScenePersonAppearance } from './page3Person.js';
-import { captureEligibility, resolveCapture, normalizeCaptureProfile, captureEffectiveLocks, captureContext, capturePoseText, capturePoseItem, captureChestScene, CAPTURE_OWNED_KEYS } from './observationCaptureMode.js';
+import { captureEligibility, resolveCapture, normalizeCaptureProfile, captureEffectiveLocks, captureContext, capturePoseText, capturePoseItem, captureChestScene, captureGrokImagineComposition, CAPTURE_OWNED_KEYS } from './observationCaptureMode.js';
 import { registerReferencePersonPreview, REFERENCE_PERSON_INSTRUCTION } from './referencePersonPreview.js';
 import { MIDJOURNEY_CARD_ITEM_NAMES } from './engine/midjourneyCardItemNames.js';
 import { bottomRiseConflict, resolveBottomRiseCompatibility } from './engine/bottomRiseCompatibility.js';
@@ -16287,6 +16287,13 @@ function resolveMainSubjectFraming(context) {
 function buildGrokImaginePrototype(context, character, wardrobe, wardrobeColors) {
   if (![1, 2].includes(context.subject?.count)) return null;
   const cardMode = isCharacterProfileSubject(context.subject);
+  const captureComposition = context.observationCapture
+    ? captureGrokImagineComposition(context.rawLocks?.observationCapture, getCompositionVisibilityProjection(context).bucket)
+    : null;
+  const chestCapture = captureComposition?.bucket === COMPOSITION_VISIBILITY_BUCKETS.CHEST_UP;
+  const waistOrKneeCapture = captureComposition?.bucket === COMPOSITION_VISIBILITY_BUCKETS.MEDIUM_WAIST
+    || captureComposition?.bucket === COMPOSITION_VISIBILITY_BUCKETS.COWBOY_KNEE;
+  const croppedCapture = chestCapture || waistOrKneeCapture;
   let prototypeWardrobe = projectClosedOuterwearWardrobe(wardrobe).map(item => {
     if (!item?.meta?.suppressSpecialOutfitHairstyle) return item;
     const source = item.en || '';
@@ -16365,31 +16372,41 @@ function buildGrokImaginePrototype(context, character, wardrobe, wardrobeColors)
     }
     if (restored.length) prototypeWardrobe = projectClosedOuterwearWardrobe(resolveBottomRiseCompatibility([...prototypeWardrobe, ...restored]));
   }
-  const fullProjection = { ...COMPOSITION_VISIBILITY_CONTRACT.unconstrained, bucket: COMPOSITION_VISIBILITY_BUCKETS.UNCONSTRAINED };
-  const fullContext = { ...context, compositionVisibility: fullProjection };
-  fullContext.projectedScene = buildProjectedScene(fullContext);
-  prototypeWardrobe = projectGestureWardrobe(prototypeWardrobe, fullContext);
+  const bucket = croppedCapture ? captureComposition.bucket : COMPOSITION_VISIBILITY_BUCKETS.UNCONSTRAINED;
+  const prototypeContext = {
+    ...context,
+    compositionVisibility: { ...COMPOSITION_VISIBILITY_CONTRACT[bucket], bucket },
+  };
+  prototypeContext.projectedScene = buildProjectedScene(prototypeContext);
+  prototypeWardrobe = projectGestureWardrobe(prototypeWardrobe, prototypeContext);
   prototypeWardrobe = projectTightFitTension(prototypeWardrobe, context);
-  const sections = buildStructuredPromptSections(fullContext, character, prototypeWardrobe, prototypeColors, context.lightDirection, context.film);
-  const source = buildGptPromptSectionSources(sections.valuesByLabel, fullContext, { includeBodyType: true });
+  const sections = buildStructuredPromptSections(prototypeContext, character, prototypeWardrobe, prototypeColors, context.lightDirection, context.film);
+  const source = buildGptPromptSectionSources(sections.valuesByLabel, prototypeContext, { includeBodyType: true });
   const slots = extractCharacterSlots(character);
   const value = item => item && !isNoneLikeItem(item) ? item.en : '';
   const wardrobeText = getStructuredValues(sections.valuesByLabel,
     ['Outerwear', 'Special Outfit', 'Outfit Preset', 'Dress', 'Top', 'Pants', 'Skirt', 'Legwear', 'Shoes', 'Waist Accessory']).map(cleanGptDuoFullWardrobePart).join(', ');
-  const pose = slots.poseComposer && !isNoneLikeItem(slots.poseComposer) ? buildProjectedCanonicalPoseText(fullContext, slots.poseComposer)
-    : [slots.actionPose, slots.specialAction, slots.pose, slots.duoPose, slots.duoPoseBase].filter(item => item && !isNoneLikeItem(item)).map(item => item.en).join(' ');
+  const pose = croppedCapture
+    ? capturePoseText(context.observationCapture, chestCapture, waistOrKneeCapture)
+    : slots.poseComposer && !isNoneLikeItem(slots.poseComposer) ? buildProjectedCanonicalPoseText(prototypeContext, slots.poseComposer)
+      : [slots.actionPose, slots.specialAction, slots.pose, slots.duoPose, slots.duoPoseBase].filter(item => item && !isNoneLikeItem(item)).map(item => item.en).join(' ');
   const fixed = isFixedCompositionSetActive(context.fixedCompositionSet);
   const fixedSceneSource = value(context.fixedCompositionSet)?.replace(/Sky color, cloud shape, sun strength, water brightness, and weather mood are controlled by the selected ambient light and subject-light options, not by this fixed set\.\s*/i, '');
   const scene = fixed ? [fixedSceneSource,
     (context.fixedSetPosition?.carriagePose || context.fixedSetPosition?.stationPose) ? '' : value(context.fixedSetPosition),
     value(context.fixedSetBackgroundState), value(context.fixedSetCaptureMode), value(context.fixedSetPerformanceState),
-  ].filter(Boolean).map(ensureTerminalPeriod).join(' ') : [getImportedWorldSceneArchitectureText(fullContext), fullContext.lawsonPosition ? fullContext.projectedScene.locationText : value(fullContext.location), fullContext.projectedScene.sceneAccentText].filter(Boolean).join(', ');
+  ].filter(Boolean).map(ensureTerminalPeriod).join(' ') : [
+    getImportedWorldSceneArchitectureText(prototypeContext),
+    chestCapture ? captureChestScene(context.observationCapture)
+      : prototypeContext.lawsonPosition ? prototypeContext.projectedScene.locationText : value(prototypeContext.location),
+    prototypeContext.projectedScene.sceneAccentText,
+  ].filter(Boolean).join(', ');
   const orbitText = isStationFixedSet(context.fixedCompositionSet) ? stationSubjectFacingText(context.orbit)
     : isCarriageFixedSet(context.fixedCompositionSet) ? carriageCameraText(context.orbit) : value(context.orbit);
   const aspect = context.aspectRatio?.id !== 'none' ? context.aspectRatio?.en : '';
   const duo = context.subject?.count === 2;
   const duoSlots = extractWardrobeSlots(prototypeWardrobe);
-  const duoWardrobe = duo ? buildGptDuoFullWardrobeRoleTexts(duoSlots, prototypeColors, fullContext) : null;
+  const duoWardrobe = duo ? buildGptDuoFullWardrobeRoleTexts(duoSlots, prototypeColors, prototypeContext) : null;
   const duoRoles = duo ? ['a', 'b'].map((role, index) => {
     const number = index + 1;
     const body = slots[`bodyType${role.toUpperCase()}`];
@@ -16399,18 +16416,23 @@ function buildGrokImaginePrototype(context, character, wardrobe, wardrobeColors)
       .replace(/\s+Wears /g, ` Woman ${number} wears `);
     return [body && !isNoneLikeItem(body) ? `Woman ${number} has ${body.en}.` : '', roleText].filter(Boolean).join(' ');
   }).join(' ') : '';
-  const groups = cardMode ? buildCharacterCardProfileGroups(context.subject, context.locks, prototypeWardrobe) : null;
+  const profileSubject = croppedCapture ? projectCharacterProfileSubject(context.subject, prototypeContext.compositionVisibility) : context.subject;
+  const groups = cardMode ? buildCharacterCardProfileGroups(profileSubject, context.locks, prototypeWardrobe) : null;
   const cardLead = groups?.identityAndBody?.match(/^a\s+20-year-old\s+adult\s+[^,]*?\bwoman\b/i)?.[0] || '';
   const cardIdentity = cardMode ? [cardLead, groups.facialGeometry, groups.eyeSignature, groups.noseSignature, groups.mouthSignature, groups.skinSignature, groups.makeup, groups.body, groups.distinctiveFeatures, groups.hair, buildCharacterCardHairVariantText(context.subject, context.locks)].filter(Boolean).join(', ') : '';
   if (cardMode && !cardLead) return null;
-  const subjectFraming = subjectFramingPrompt(resolveMainSubjectFraming(context));
+  const cardOutfit = croppedCapture ? filterCompleteLookPromptForFraming(groups?.outfit, prototypeContext) : groups?.outfit;
+  const cardAccessories = croppedCapture ? filterCompleteLookPromptForFraming(groups?.accessories, prototypeContext) : groups?.accessories;
+  const framingText = captureComposition?.framingText || value(context.framing);
+  const subjectFraming = captureComposition?.sizeText || subjectFramingPrompt(resolveMainSubjectFraming(context));
+  const cameraView = [framingText, value(context.angle), orbitText].filter(Boolean).join(', ');
   const values = [
     duo ? `${context.subject.en}. ${duoRoles}` : cardMode ? cardIdentity : source.subjectText ? `${source.subjectLead} ${source.subjectText}` : '',
     pose,
     duo ? value(slots.duoExpression) : '',
-    cardMode ? [groups.outfit, groups.accessories, shouldImportCharacterCardWardrobeLayers(context.locks) ? wardrobeText : ''].filter(Boolean).join(', ') : !duo && wardrobeText ? `She wears ${wardrobeText}` : '',
+    cardMode ? [cardOutfit, cardAccessories, shouldImportCharacterCardWardrobeLayers(context.locks) ? wardrobeText : ''].filter(Boolean).join(', ') : !duo && wardrobeText ? `She wears ${wardrobeText}` : '',
     scene,
-    [aspect, value(context.framing), value(context.angle), orbitText].filter(Boolean).join(', '),
+    [aspect, cameraView].filter(Boolean).join(', '),
     subjectFraming,
     [value(context.lighting), value(context.lightDirection)].filter(Boolean).join(', '),
     [value(context.style), value(context.lens), value(context.aperture), value(context.shutter), value(context.opticalEffect), value(context.film)].filter(Boolean).join(', '),
@@ -16438,12 +16460,12 @@ function buildGrokImaginePrototype(context, character, wardrobe, wardrobeColors)
       ['Location', scene], ['Environment Mood', value(context.lighting)], ['Light Style', value(context.lightDirection)],
       ['Aspect Ratio', aspect], ['Film', value(context.film)], ['Angle', value(context.angle)], ['Orbit Angle', orbitText],
       ['Lens', value(context.lens)], ['Aperture', value(context.aperture)], ['Shutter', value(context.shutter)],
-      ['Optical Effect', value(context.opticalEffect)], ['Framing', value(context.framing)], ['Composition', subjectFraming],
+      ['Optical Effect', value(context.opticalEffect)], ['Framing', framingText], ['Composition', subjectFraming],
       ['Image Type', value(context.imageTypePreset)], ['Photography Style', value(context.style)], ['Photographic Direction', values[10]],
     ];
     context.writingVersions['grok-imagine'] = renderWritingGrok({
       fields, identity: values[0], pose, expression: values[2], clothes: values[3], scene,
-      camera: { view: [value(context.framing), value(context.angle), orbitText].filter(Boolean).join(', '), aspect, placement: subjectFraming },
+      camera: { view: cameraView, aspect, placement: subjectFraming },
       lighting: values[7], imaging: { optics: [context.lens, context.aperture, context.shutter, context.opticalEffect].map(value).filter(Boolean).join(', '), film: value(context.film) },
       imageType: values[9], direction: [value(context.style), values[10]].filter(Boolean).join('. '), plural: duo,
     });

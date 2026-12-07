@@ -1,5 +1,14 @@
 import { LockKeyhole, Shuffle, UserRound, Shirt, RefreshCw, ArrowLeft } from 'lucide-react';
-import { CAPTURE_GROUPS, normalizeCaptureProfile, resolveCapture, rerollCapture, captureOptionReason, captureEligibility } from '../lib/observationCaptureMode.js';
+import {
+  CAPTURE_GROUPS,
+  CAPTURE_GROK_IMAGINE_FRAMING_OPTIONS,
+  CAPTURE_GROK_IMAGINE_SUBJECT_SIZE_OPTIONS,
+  normalizeCaptureProfile,
+  resolveCapture,
+  rerollCapture,
+  captureOptionReason,
+  captureEligibility,
+} from '../lib/observationCaptureMode.js';
 import { getCharacterCardOptions } from '../lib/characterCardLab.js';
 import { importCapturePerson, importedPersonLocks } from '../lib/observationCaptureImport.js';
 import { buildWorkspaceSummary } from '../lib/page1WorkspaceSummary.js';
@@ -21,6 +30,9 @@ export default function ObservationCapturePanel({ locks, controls, updateLocks, 
     if (!next.error) updateLocks({ observationCapture: next.profile });
   };
   const toggle = key => updateLocks({ observationCapture: { ...profile, fixed: { ...profile.fixed, [key]: !profile.fixed[key] } } });
+  const changeImagineComposition = (key, id) => updateLocks({
+    observationCapture: normalizeCaptureProfile({ ...profile, [key]: id }),
+  });
   return <div className="capture-panel">
     <div className="capture-heading"><div><h2>觀察式抓拍</h2><p>保留人物與穿搭，組合自然的生活瞬間。</p></div><span className="page1-section-chip">原設定已保留</span></div>
     <section className="capture-group capture-person">
@@ -60,6 +72,26 @@ export default function ObservationCapturePanel({ locks, controls, updateLocks, 
           </select>
         </div>;
       })}</div>
+      {title === '前景與鏡頭' && <div className="capture-imagine-composition" role="group" aria-labelledby="capture-imagine-composition-title">
+        <h4 id="capture-imagine-composition-title">Grok Imagine 取景</h4>
+        <div className="capture-grid">
+          <div className="capture-field">
+            <div className="capture-field-heading"><label htmlFor="capture-imagine-framing">景別</label></div>
+            <select id="capture-imagine-framing" aria-describedby="capture-imagine-composition-help" value={profile.grokImagineFraming || ''}
+              onChange={event => changeImagineComposition('grokImagineFraming', event.target.value)}>
+              {CAPTURE_GROK_IMAGINE_FRAMING_OPTIONS.map(option => <option key={option.id} value={option.id}>{option.zh}</option>)}
+            </select>
+          </div>
+          <div className="capture-field">
+            <div className="capture-field-heading"><label htmlFor="capture-imagine-subject-size">人物大小</label></div>
+            <select id="capture-imagine-subject-size" aria-describedby="capture-imagine-composition-help" value={profile.grokImagineSubjectSize || ''}
+              onChange={event => changeImagineComposition('grokImagineSubjectSize', event.target.value)}>
+              {CAPTURE_GROK_IMAGINE_SUBJECT_SIZE_OPTIONS.map(option => <option key={option.id} value={option.id}>{option.zh}</option>)}
+            </select>
+          </div>
+        </div>
+        <p className="capture-muted" id="capture-imagine-composition-help">套用於 Grok Imagine，重抽時保留這兩個設定。</p>
+      </div>}
     </section>)}
     {error ? <div className="capture-error" role="alert">{error} 目前暫停產生 Prompt。</div> : <div className="capture-summary" aria-live="polite"><strong>本次組合</strong><span>{CAPTURE_GROUPS.map(g => result.selections[g.key].zh).join('・')}</span></div>}
     <p className="capture-muted">B 姿態、D 場景與 E 部分設定由抓拍接管；原選值保留。</p>

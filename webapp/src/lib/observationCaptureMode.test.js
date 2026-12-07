@@ -4,6 +4,9 @@ import { Buffer } from 'node:buffer';
 import assert from 'node:assert/strict';
 import { CAPTURE_GROUPS, resolveCapture, rerollCapture, captureConflict, captureOptionReason } from './observationCaptureMode.js';
 import { createEmptyLocks, generatePrompts, getLockControls, normalizeLocks } from './engine.js';
+import { createSeededRandom } from './engineRandom.js';
+import { getGrokImagineResult, withGrokImagineForSave } from './grokImagineResult.js';
+import { applyWritingVersions } from './promptWritingVersions.js';
 import { buildRestoreLocks } from '../features/saved-cards/cardCodec.js';
 const fixed = selected => ({ selected, fixed: Object.fromEntries(Object.keys(selected).map(k => [k, true])) });
 test('capture solver respects fixed fields regardless of dependency order and randomizes only unlocked items', () => {
@@ -110,6 +113,160 @@ test('saved and exported capture survives the existing codec without rewriting h
   const markdown=buildMarkdownExport(prompt);
   const imported=parseExportedMarkdownPrompt(markdown,controls,'capture-import');
   assert.deepEqual(imported.selection.observationCapture,prompt.selection.observationCapture);
+});
+
+function observationFramingFixture() {
+  return {
+    ...locksForCapture(),
+    aspectRatio: '9:16',
+    observationCapture: resolveCapture(fixed({
+      scene: 'park-path', action: 'waiting-in-place', discovery: 'unaware',
+      position: 'distant-telephoto', foreground: 'none', lens: 'long-telephoto-135mm',
+    })).profile,
+  };
+}
+
+function generateObservationFraming(locks, settings = {}) {
+  return generatePrompts(1, { ...locks, observationCapture: { ...locks.observationCapture, ...settings } }, [], {
+    random: createSeededRandom('observation-grok-imagine-framing'),
+    writingVersions: true,
+  })[0];
+}
+
+function sharedCaptureOutputs(prompt) {
+  const { grokPrompt, zImagePrompt, midjourneyPrompt, nanoBananaPrompt, extraPrompts } = prompt;
+  return { grokPrompt, zImagePrompt, midjourneyPrompt, nanoBananaPrompt,
+    extraPrompts: extraPrompts.filter(entry => entry.id !== 'grok-imagine') };
+}
+
+test('Grok Imagine capture framing changes only its own shot, projected pose and backdrop', () => {
+  const locks = observationFramingFixture();
+  const legacy = generateObservationFraming(locks);
+  const framings = [
+    ['full', /full body shot/i],
+    ['cowboy', /cowboy shot.*just above her knees/i],
+    ['waist', /medium shot.*at her waist/i],
+    ['chest', /chest-up shot.*at her upper chest/i],
+  ];
+  for (const [grokImagineFraming, crop] of framings) {
+    const prompt = generateObservationFraming(locks, { grokImagineFraming });
+    const text = getGrokImagineResult(prompt);
+    assert.match(text, crop, grokImagineFraming);
+    assert.match(text, /9:16/);
+    assert.match(text, /respectful distance/i);
+    assert.match(text, /135mm long telephoto lens/i);
+    assert.match(text, /remains unaware of the camera/i);
+    assert.match(text, /waiting in place/i);
+    if (grokImagineFraming === 'full') {
+      assert.match(text, /shifting her weight naturally between her feet/i);
+    } else {
+      assert.doesNotMatch(text, /shifting her weight naturally between her feet|head[- ]to[- ]toe/i);
+    }
+    if (grokImagineFraming === 'chest') {
+      assert.match(text, /public park path with trees and ordinary visitors/i);
+      assert.doesNotMatch(text, /benches, a paved walkway|low-top sneakers|light-wash blue jeans/i);
+    }
+    assert.equal(prompt.selection.framingId, legacy.selection.framingId);
+    assert.equal(prompt.selection.observationCapture.grokImagineFraming, grokImagineFraming);
+    assert.deepEqual(prompt.selection.observationCapture.selected, legacy.selection.observationCapture.selected);
+    assert.deepEqual(sharedCaptureOutputs(prompt), sharedCaptureOutputs(legacy));
+  }
+});
+
+test('Grok Imagine capture size changes composition while retaining the E crop and the observation position', () => {
+  const framingId = controls.find(control => control.key === 'framingId').options.find(option => option.zh.startsWith('中景鏡頭')).id;
+  const locks = { ...observationFramingFixture(), framingId };
+  const legacy = generateObservationFraming(locks);
+  const legacyText = getGrokImagineResult(legacy);
+  const defaultChoice = generateObservationFraming(locks, { grokImagineFraming: '', grokImagineSubjectSize: '' });
+  assert.equal(getGrokImagineResult(defaultChoice), legacyText);
+  assert.deepEqual(defaultChoice.selection.observationCapture, legacy.selection.observationCapture);
+  const invalidChoice = generateObservationFraming(locks, { grokImagineFraming: 'unknown', grokImagineSubjectSize: 123 });
+  assert.equal(getGrokImagineResult(invalidChoice), legacyText);
+  assert.deepEqual(invalidChoice.selection.observationCapture, legacy.selection.observationCapture);
+
+  const framings = [
+    ['', /waist[- ]up|(?:at|above|from) (?:the |her )?waist/i],
+    ['full', /full body shot/i],
+    ['cowboy', /cowboy shot/i],
+    ['waist', /medium shot/i],
+    ['chest', /chest-up shot/i],
+  ];
+  for (const [grokImagineFraming, crop] of framings) {
+    for (const [grokImagineSubjectSize, height] of [['environment', 'one-third'], ['large', 'three-quarters']]) {
+      const prompt = generateObservationFraming(locks, { grokImagineFraming, grokImagineSubjectSize });
+      const text = getGrokImagineResult(prompt);
+      assert.match(text, crop);
+      assert.match(text, new RegExp(`about ${height} of (?:the )?image height`, 'i'));
+      assert.match(text, grokImagineFraming === 'full' ? /complete figure, from head to footwear/i : /visible figure/i);
+      assert.match(text, /respectful distance/i);
+      assert.match(text, /135mm long telephoto lens/i);
+      if (grokImagineFraming !== 'full') assert.doesNotMatch(text, /shifting her weight naturally between her feet/i);
+      assert.equal(prompt.selection.observationCapture.grokImagineSubjectSize, grokImagineSubjectSize);
+      assert.equal(prompt.selection.framingId, framingId);
+      assert.deepEqual(sharedCaptureOutputs(prompt), sharedCaptureOutputs(legacy));
+    }
+  }
+});
+
+test('Grok Imagine capture writing versions reuse explicit chest framing and subject size', () => {
+  const prompt = generateObservationFraming(observationFramingFixture(), {
+    grokImagineFraming: 'chest', grokImagineSubjectSize: 'large',
+  });
+  for (const version of ['1.0', '1.1', '2.0']) {
+    const selected = applyWritingVersions(prompt, { 'grok-imagine': version });
+    const text = getGrokImagineResult(selected);
+    assert.match(text, /chest-up shot/i, version);
+    assert.match(text, /at her upper chest/i, version);
+    assert.match(text, /three-quarters of (?:the )?image height/i, version);
+    assert.match(text, /relaxed shoulders/i, version);
+    assert.doesNotMatch(text, /shifting her weight naturally between her feet|a paved walkway/i, version);
+    assert.deepEqual(sharedCaptureOutputs(selected), sharedCaptureOutputs(prompt));
+  }
+});
+
+test('Grok Imagine capture chest framing also works with an imported person and leaves the standing reference intact', async () => {
+  const { getFullBodyImportSource, prepareCaptureEntry, importCapturePerson } = await import('./observationCaptureImport.js');
+  const locks = observationFramingFixture();
+  const source = generateObservationFraming({ ...locks, characterProfileId: 'none', captureMode: 'standard' });
+  const capture = importCapturePerson(prepareCaptureEntry(locks.observationCapture, source));
+  const importedLocks = { ...locks, characterProfileId: 'none', observationCapture: capture };
+  const original = generateObservationFraming(importedLocks);
+  const prompt = generateObservationFraming(importedLocks, { grokImagineFraming: 'chest' });
+  const text = getGrokImagineResult(prompt);
+  assert.match(text, /chest-up shot.*at her upper chest/i);
+  assert.match(text, /relaxed shoulders/i);
+  assert.doesNotMatch(text, /shifting her weight naturally between her feet|a paved walkway/i);
+  assert.deepEqual(prompt.selection.observationCapture.importedPerson, capture.importedPerson);
+  assert.deepEqual(sharedCaptureOutputs(prompt), sharedCaptureOutputs(original));
+  assert.equal(prompt.extraPrompts.find(entry => entry.id === 'full-body-character').text, getFullBodyImportSource(source).fullBodyPrompt);
+  assert.equal(getGrokImagineResult(generateObservationFraming({ ...locks, captureMode: 'standard' }, { grokImagineFraming: 'chest' })),
+    getGrokImagineResult(generateObservationFraming({ ...locks, captureMode: 'standard' })));
+});
+
+test('Grok Imagine capture framing and size survive reroll and Saved Cards, Markdown and ZIP restore', async () => {
+  const { serializeFavoritePrompt, deserializeFavoritePrompt, buildMarkdownExport, parseExportedMarkdownPrompt } = await import('../features/saved-cards/cardCodec.js');
+  const { createSavedCardsArchive, parseSavedCardsArchive } = await import('../features/saved-cards/savedCardArchive.js');
+  const settings = { grokImagineFraming: 'chest', grokImagineSubjectSize: 'large' };
+  const locks = observationFramingFixture();
+  const capture = rerollCapture({ ...locks.observationCapture, ...settings });
+  assert.equal(capture.error, '');
+  assert.equal(capture.profile.seed, locks.observationCapture.seed + 1);
+  for (const [key, value] of Object.entries(settings)) assert.equal(capture.profile[key], value);
+
+  const prompt = withGrokImagineForSave(generateObservationFraming({ ...locks, observationCapture: capture.profile }));
+  const favorite = deserializeFavoritePrompt(serializeFavoritePrompt(prompt));
+  const markdown = parseExportedMarkdownPrompt(buildMarkdownExport(prompt), controls, 'observation-framing');
+  const zip = await parseSavedCardsArchive(await createSavedCardsArchive([prompt], 0, 'uint8array'), controls);
+  assert.equal(zip.length, 1);
+  for (const restored of [favorite, markdown, zip[0]]) {
+    assert.deepEqual(restored.selection.observationCapture, prompt.selection.observationCapture);
+    assert.equal(getGrokImagineResult(restored), getGrokImagineResult(prompt));
+    const restoredLocks = normalizeLocks(buildRestoreLocks(restored.selection, controls));
+    assert.equal(restoredLocks.framingId, locks.framingId);
+    const regenerated = generateObservationFraming(restoredLocks);
+    assert.equal(getGrokImagineResult(regenerated), getGrokImagineResult(prompt));
+  }
 });
 
 test('capture fixture matrix passes all six public output contracts', async () => {

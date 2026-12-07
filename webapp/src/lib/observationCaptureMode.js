@@ -1,6 +1,25 @@
 import { OBSERVATION_CAPTURE_OPTION_GROUPS } from '../data/observationCapturePromptOptions.js';
 import { CAPTURE_EXPANSION_SCENES, CAPTURE_EXPANSION_ACTIONS, CAPTURE_EXPANSION_LIGHTING, CAPTURE_EXPANSION_FOREGROUNDS } from '../data/observationCaptureExpansion.js';
 import { activeImportedPerson, importedPersonLocks, normalizeImportedPerson } from './observationCaptureImport.js';
+import { COMPOSITION_VISIBILITY_BUCKETS } from './engine/compositionVisibilityContract.js';
+
+export const CAPTURE_GROK_IMAGINE_FRAMING_OPTIONS = [
+  { id: '', zh: '沿用 E 區' },
+  { id: 'full', zh: '全身', bucket: COMPOSITION_VISIBILITY_BUCKETS.FULL_BODY,
+    en: 'Full body shot, with her entire figure visible from head to footwear' },
+  { id: 'cowboy', zh: '膝上', bucket: COMPOSITION_VISIBILITY_BUCKETS.COWBOY_KNEE,
+    en: 'Cowboy shot, framing her from the top of her head to just above her knees' },
+  { id: 'waist', zh: '腰上', bucket: COMPOSITION_VISIBILITY_BUCKETS.MEDIUM_WAIST,
+    en: 'Medium shot, waist-up framing with the lower edge at her waist' },
+  { id: 'chest', zh: '胸上', bucket: COMPOSITION_VISIBILITY_BUCKETS.CHEST_UP,
+    en: 'Chest-up shot, framing her head and shoulders with the lower edge at her upper chest' },
+];
+
+export const CAPTURE_GROK_IMAGINE_SUBJECT_SIZE_OPTIONS = [
+  { id: '', zh: '預設' },
+  { id: 'environment', zh: '環境留白多', en: 'occupies about one-third of the image height, leaving room for the surroundings' },
+  { id: 'large', zh: '人物較大', en: 'occupies about three-quarters of the image height' },
+];
 
 const optional = { id: 'none', zh: '不額外添加', en: '' };
 export const CAPTURE_GROUPS = [
@@ -25,6 +44,10 @@ export function normalizeCaptureProfile(raw = {}) {
   return { version: 1, seed: Number.isSafeInteger(value.seed) && value.seed > 0 ? value.seed : 1,
     selected: Object.fromEntries(CAPTURE_GROUPS.map(({ key }) => [key, typeof value.selected?.[key] === 'string' ? value.selected[key] : ''])),
     fixed: Object.fromEntries(CAPTURE_GROUPS.map(({ key }) => [key, value.fixed?.[key] === true])),
+    ...(CAPTURE_GROK_IMAGINE_FRAMING_OPTIONS.some(option => option.id && option.id === value.grokImagineFraming)
+      ? { grokImagineFraming: value.grokImagineFraming } : {}),
+    ...(CAPTURE_GROK_IMAGINE_SUBJECT_SIZE_OPTIONS.some(option => option.id && option.id === value.grokImagineSubjectSize)
+      ? { grokImagineSubjectSize: value.grokImagineSubjectSize } : {}),
     ...(value.personSource === 'full-body' ? { personSource: 'full-body', importedPerson: normalizeImportedPerson(value.importedPerson) }
       : value.importedPerson ? { importedPerson: normalizeImportedPerson(value.importedPerson) } : {}),
     ...('availablePerson' in value ? { availablePerson: normalizeImportedPerson(value.availablePerson) } : {}),
@@ -185,4 +208,16 @@ export function captureChestScene(s) {
     .replace('with storefronts, curb edges, passing bicycles, and layered urban background detail', 'with storefronts and layered urban background detail')
     .replace('with trees, benches, a paved walkway, and ordinary visitors in the middle distance', 'with trees and ordinary visitors in the middle distance')
     .replace('with practical shop lights, signs, wet pavement, and people moving through the scene', 'with practical shop lights, signs, and people moving through the scene');
+}
+
+export function captureGrokImagineComposition(profile, inheritedBucket) {
+  const framing = CAPTURE_GROK_IMAGINE_FRAMING_OPTIONS.find(option => option.id === profile?.grokImagineFraming);
+  const size = CAPTURE_GROK_IMAGINE_SUBJECT_SIZE_OPTIONS.find(option => option.id === profile?.grokImagineSubjectSize);
+  if (!framing?.en && !size?.en) return null;
+
+  const bucket = framing?.bucket || inheritedBucket;
+  const figure = bucket === COMPOSITION_VISIBILITY_BUCKETS.FULL_BODY
+    ? 'Her complete figure, from head to footwear,'
+    : bucket === COMPOSITION_VISIBILITY_BUCKETS.UNCONSTRAINED ? 'Her visible figure' : 'Her visible figure, from head to the crop,';
+  return { bucket, framingText: framing?.en || '', sizeText: size?.en ? `${figure} ${size.en}.` : '' };
 }

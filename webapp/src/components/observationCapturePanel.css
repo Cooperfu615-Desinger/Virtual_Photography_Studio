@@ -12,6 +12,9 @@
 .capture-field { min-width:0; }
 .capture-field-heading { display:flex; justify-content:space-between; gap:8px; align-items:center; margin-bottom:6px; font-size:13px; }
 .capture-field select, .capture-person-fields select { width:100%; min-width:0; }
+.capture-imagine-composition { border-top:1px solid var(--border, #dedee5); margin-top:14px; padding-top:12px; }
+.capture-imagine-composition h4 { margin:0 0 10px; font-size:13px; }
+.capture-imagine-composition .capture-muted { margin-bottom:0; }
 .capture-lock { display:inline-flex; align-items:center; gap:4px; font-size:11px; padding:4px 7px; border:0; border-radius:7px; color:var(--accent, #3165ed); background:rgba(49,101,237,.08); }
 .capture-lock[aria-pressed="true"] { background:rgba(49,101,237,.16); }
 .capture-person-row { display:flex; gap:16px; align-items:center; }
