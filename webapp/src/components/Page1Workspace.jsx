@@ -32,6 +32,7 @@ import LightingReferenceModal from './LightingReferenceModal';
 import MidjourneyParameterControls from './MidjourneyParameterControls';
 import PromptPreviewCard from './PromptPreviewCard';
 import { PROMPT_APPENDICES } from '../lib/promptAppendices.js';
+import { CLEARED_APPENDIX_FIELDS } from '../features/page1/promptAppendixPreferences.js';
 import ZImageVisibleTextControls from './ZImageVisibleTextControls';
 import { isOutdoorWall, isVintageTileWall, resolveWallColor } from '../lib/engine/outdoorWalls.js';
 import SceneEnvironmentControls from './SceneEnvironmentControls';
@@ -712,12 +713,13 @@ export default function Page1Workspace({ workspace, actions, importDialog }) {
     closeupAllowedKeys,
     isOutfitPresetActive,
     lockControls,
-    previewPrompt, versionedPreview, writingVersions, dllPromptSources,
+    previewPrompt, versionedPreview, writingVersions, dllPromptSources, appendixPreferences,
   } = workspace;
   const {
     updateLocks,
     handleCopyText,
     handleGenerate, changeWritingVersion,
+    changeAppendixPreferences,
     handleRerollPreview,
     handleApplyPreviewSelection,
     onApplyPage3WorldSceneArchitecture,
@@ -731,24 +733,11 @@ export default function Page1Workspace({ workspace, actions, importDialog }) {
     handleApply: handleApplyImportedPrompt,
   } = importDialog;
   const [isLightingReferenceOpen, setIsLightingReferenceOpen] = useState(false);
-  const [appendixState, setAppendixState] = useState({ source: previewPrompt, id: '' });
-  // A new generated preview invalidates the temporary display action, including rerolls.
-  if (appendixState.source !== previewPrompt) {
-    setAppendixState({ source: previewPrompt, id: '' });
-  }
-  const appendixId = appendixState.source === previewPrompt ? appendixState.id : '';
-  const [referenceState, setReferenceState] = useState({ source: previewPrompt, enabled: false });
-  if (referenceState.source !== previewPrompt) {
-    setReferenceState({ source: previewPrompt, enabled: false });
-  }
-  const [customAppendix, setCustomAppendix] = useState({ source: previewPrompt, enabled: false, text: '' });
-  if (customAppendix.source !== previewPrompt) {
-    setCustomAppendix({ source: previewPrompt, enabled: false, text: '' });
-  }
-  const customEnabled = customAppendix.source === previewPrompt && customAppendix.enabled;
-  const customText = customAppendix.source === previewPrompt ? customAppendix.text : '';
+  const customNoteRef = useRef(null);
+  const { templateId: appendixId, customEnabled, customText, referenceRequested } = appendixPreferences;
   const referenceAvailable = hasReferencePersonPreview(previewPrompt);
-  const referenceEnabled = referenceAvailable && referenceState.source === previewPrompt && referenceState.enabled;
+  const referenceEnabled = referenceAvailable && referenceRequested;
+  const referenceStatus = referenceRequested ? (referenceAvailable ? '參考圖已啟用' : '參考圖暫停（目前模式不支援）') : '';
   const referencePrompt = useMemo(() => referenceEnabled ? getReferencePersonPreview(previewPrompt) : null,
     [previewPrompt, referenceEnabled]);
   const displayPrompt = useMemo(() => referencePrompt
@@ -2022,7 +2011,7 @@ export default function Page1Workspace({ workspace, actions, importDialog }) {
               <div className="page1-appendix-toolbar" role="group" aria-label="附加指令">
                 <div className="page1-appendix-heading">
                   <strong>附加指令</strong>
-                  <span role="status">{[referenceEnabled ? '參考圖已啟用' : '', activeAppendix ? `已附加：${activeAppendix.label}` : '', customEnabled ? customText.trim() ? '自訂附加已啟用' : '請輸入攝影備註' : ''].filter(Boolean).join(' · ') || '尚未附加'}</span>
+                  <span role="status">{[referenceStatus, activeAppendix ? `已附加：${activeAppendix.label}` : '', customEnabled ? customText.trim() ? '自訂附加已啟用' : '請輸入攝影備註' : ''].filter(Boolean).join(' · ') || '尚未附加'}</span>
                 </div>
                 <div className="page1-appendix-actions">
                   <button
@@ -2030,7 +2019,7 @@ export default function Page1Workspace({ workspace, actions, importDialog }) {
                     className="secondary"
                     aria-pressed={referenceEnabled}
                     disabled={!hasPromptOutput || !referenceAvailable}
-                    onClick={() => setReferenceState({ source: previewPrompt, enabled: !referenceEnabled })}
+                    onClick={() => changeAppendixPreferences({ referenceRequested: !referenceRequested })}
                   >參考圖人物與穿搭</button>
                   {PROMPT_APPENDICES.map((template) => (
                     <button
@@ -2040,7 +2029,7 @@ export default function Page1Workspace({ workspace, actions, importDialog }) {
                       aria-pressed={appendixId === template.id}
                       title={template.description}
                       disabled={!hasPromptOutput}
-                      onClick={() => setAppendixState({ source: previewPrompt, id: template.id })}
+                      onClick={() => changeAppendixPreferences({ templateId: template.id })}
                     >
                       {template.label}
                     </button>
@@ -2052,16 +2041,16 @@ export default function Page1Workspace({ workspace, actions, importDialog }) {
                     aria-expanded={customEnabled}
                     aria-controls="page1-custom-appendix"
                     disabled={!hasPromptOutput}
-                    onClick={() => setCustomAppendix({ source: previewPrompt, enabled: !customEnabled, text: customText })}
+                    onClick={() => {
+                      changeAppendixPreferences({ customEnabled: !customEnabled });
+                      if (!customEnabled) requestAnimationFrame(() => customNoteRef.current?.focus());
+                    }}
                   >自訂附加</button>
                   <button
                     type="button"
                     className="secondary page1-appendix-clear"
                     disabled={!appendixId && !customEnabled && !customText}
-                    onClick={() => {
-                      setAppendixState({ source: previewPrompt, id: '' });
-                      setCustomAppendix({ source: previewPrompt, enabled: false, text: '' });
-                    }}
+                    onClick={() => changeAppendixPreferences(CLEARED_APPENDIX_FIELDS)}
                   >清除附加</button>
                 </div>
                 {customEnabled && (
@@ -2071,9 +2060,9 @@ export default function Page1Workspace({ workspace, actions, importDialog }) {
                       className="text-input"
                       rows={4}
                       value={customText}
-                      autoFocus
+                      ref={customNoteRef}
                       placeholder="補充構圖、光線、色調或背景，例如：柔和側光，背景保持簡潔。"
-                      onChange={event => setCustomAppendix({ source: previewPrompt, enabled: true, text: event.target.value })}
+                      onChange={event => changeAppendixPreferences({ customText: event.target.value })}
                     />
                   </label>
                 )}

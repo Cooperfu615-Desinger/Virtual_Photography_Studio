@@ -42,6 +42,9 @@ import {
 } from './features/saved-cards/cardCodec.js';
 import { useFavoritesWorkspace } from './features/saved-cards/useFavoritesWorkspace.js';
 import { usePromptWorkspace } from './features/page1/usePromptWorkspace.js';
+import {
+  readPromptAppendixPreferences, subscribePromptAppendixPreferences, writePromptAppendixPreferences,
+} from './features/page1/promptAppendixPreferences.js';
 import { readScenePersonSnapshot } from './lib/page3Person.js';
 import { buildPage3SavedCard } from './features/page3/page3SavedCard.js';
 import { loadJsonStorage, loadStringStorage, saveJsonStorage } from './features/storage/browserStorage.js';
@@ -135,6 +138,13 @@ export default function App() {
     updateLocks,
     rerollPreview,
   } = usePromptWorkspace();
+  const [appendixPreferences, setAppendixPreferences] = useState(readPromptAppendixPreferences);
+  useEffect(() => subscribePromptAppendixPreferences(setAppendixPreferences), []);
+  function changeAppendixPreferences(patch) {
+    const next = { ...appendixPreferences, ...patch };
+    setAppendixPreferences(next);
+    writePromptAppendixPreferences(next);
+  }
   const [writingVersions, setWritingVersions] = useState(() =>
     normalizeWritingVersions(loadJsonStorage(WRITING_VERSIONS_KEY, {})));
   useEffect(() => {
@@ -577,7 +587,7 @@ export default function App() {
               closeupAllowedKeys,
               isOutfitPresetActive,
               lockControls,
-              previewPrompt, versionedPreview, writingVersions, dllPromptSources,
+              previewPrompt, versionedPreview, writingVersions, dllPromptSources, appendixPreferences,
             }}
             actions={{
               updateLocks,
@@ -585,6 +595,7 @@ export default function App() {
               handleGenerate,
               handleRerollPreview,
               changeWritingVersion,
+              changeAppendixPreferences,
               handleApplyPreviewSelection,
               onApplyPage3WorldSceneArchitecture: handleApplyPage3WorldSceneArchitecture,
               showToast,

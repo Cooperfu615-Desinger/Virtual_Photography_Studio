@@ -1,0 +1,106 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+
+const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || 'playwright');
+const url = new URL('http://127.0.0.1:5175/Virtual_Photography_Studio/?dllAcceptance=1');
+const locks = process.argv[2] ? JSON.parse(readFileSync(process.argv[2], 'utf8')).locks : { subjectCount: '1' };
+const note = 'Keep the aged books visible.\nPreserve the window light.';
+const browser = await chromium.launch();
+
+try {
+  for (const viewport of [{ width: 1440, height: 1000 }, { width: 390, height: 900 }]) {
+    const context = await browser.newContext({ viewport, serviceWorkers: 'block' });
+    await context.route('**/*', route => {
+      const req = route.request();
+      return new URL(req.url()).origin === url.origin && ['GET', 'HEAD'].includes(req.method())
+        ? route.continue() : route.abort();
+    });
+    await context.addInitScript(initial => {
+      if (!localStorage.getItem('vps.locks')) localStorage.setItem('vps.locks', JSON.stringify(initial));
+    }, locks);
+    const page = await context.newPage();
+    const errors = [];
+    page.on('pageerror', error => errors.push(error.message));
+    page.on('console', message => { if (message.type() === 'error') errors.push(message.text()); });
+    const button = name => page.getByRole('button', { name, exact: true });
+    const template = button('日常生活照');
+    const custom = button('自訂附加');
+    const reference = button('參考圖人物與穿搭');
+    const clear = button('清除附加');
+    const input = page.getByRole('textbox', { name: '自訂攝影備註' });
+    const subjects = page.getByRole('combobox', { name: '人物數量', exact: true });
+    const outputs = page.locator('.prompt-preview-textarea');
+    async function checkEnabled(referenceEnabled = true) {
+      assert.equal(await template.getAttribute('aria-pressed'), 'true');
+      assert.equal(await custom.getAttribute('aria-pressed'), 'true');
+      assert.equal(await input.inputValue(), note);
+      assert.equal(await reference.getAttribute('aria-pressed'), String(referenceEnabled));
+      const values = await outputs.evaluateAll(entries => entries.map(entry => entry.value));
+      assert.ok(values.length > 0);
+      for (const value of values) {
+        assert.equal(value.split(note).length, 2);
+        assert.equal(value.split('Create a series of casual everyday snapshots').length, 2);
+        assert.equal(value.includes('attached reference image'), referenceEnabled);
+      }
+    }
+
+    await page.goto(url.href);
+    assert.equal(await clear.isDisabled(), true);
+    await reference.click();
+    await template.click();
+    await custom.click();
+    await input.fill(note);
+    await button('隨機生成').click();
+    await checkEnabled();
+    await button('套用目前預覽').click();
+    await checkEnabled();
+    await subjects.selectOption('2');
+    assert.ok(await reference.isDisabled());
+    await checkEnabled(false);
+    await subjects.selectOption('1');
+    await checkEnabled();
+    await button('加入最愛').click();
+    await button('Saved Cards').click();
+    await button('套用目前預覽').click();
+    await checkEnabled();
+    await page.reload();
+    await checkEnabled();
+    assert.equal(await input.evaluate(el => el === document.activeElement), false);
+
+    await custom.click();
+    await button('角色建模').click();
+    await button('Prompt 工作台').click();
+    await page.reload();
+    assert.equal(await custom.getAttribute('aria-pressed'), 'false');
+    assert.equal(await template.getAttribute('aria-pressed'), 'true');
+    assert.equal(await input.count(), 0);
+    assert.ok((await outputs.first().inputValue()).includes('casual everyday snapshots'));
+    assert.ok(!(await outputs.first().inputValue()).includes(note));
+    await custom.click();
+    await checkEnabled();
+    await button('四張多機位').click();
+    assert.equal(await template.getAttribute('aria-pressed'), 'false');
+    assert.ok((await outputs.first().inputValue()).endsWith(note));
+    const otherTab = await context.newPage();
+    await otherTab.goto(url.href);
+    assert.equal(await otherTab.getByRole('textbox', { name: '自訂攝影備註' }).inputValue(), note);
+    await otherTab.getByRole('button', { name: '清除附加', exact: true }).click();
+    await input.waitFor({ state: 'detached' });
+    assert.equal(await clear.isDisabled(), true);
+    await otherTab.close();
+    await page.reload();
+    assert.equal(await clear.isDisabled(), true);
+    assert.equal(await reference.getAttribute('aria-pressed'), 'true');
+    assert.equal(await input.count(), 0);
+    for (const value of await outputs.evaluateAll(entries => entries.map(entry => entry.value))) {
+      assert.doesNotMatch(value, /aged books visible|four separate photographs of the same moment|casual everyday snapshots/);
+    }
+    await custom.click();
+    assert.equal(await input.inputValue(), '');
+    assert.deepEqual(errors, []);
+    await context.close();
+    console.log(`${viewport.width}×${viewport.height} appendix persistence passed`);
+  }
+} finally {
+  await browser.close();
+}

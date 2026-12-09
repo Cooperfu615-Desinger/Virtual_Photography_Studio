@@ -1,0 +1,184 @@
+{
+  "base": "b5e2bfcf15c022e1e4d53405829f7eabda915298",
+  "files": [
+    {
+      "path": "webapp/src/App.jsx",
+      "beforeHash": "bf2bc82be740fba6450cc0219da3c3a570b96cbd06f8791afb487cd7f1aa264e",
+      "afterHash": "8c7fa4fb4880e6b24e682a7c6f526aa3f8c81054221d590cf1672d8d03c49872",
+      "edits": [
+        {
+          "line": 44,
+          "before": [],
+          "after": [
+            "import {\n",
+            "  readPromptAppendixPreferences, subscribePromptAppendixPreferences, writePromptAppendixPreferences,\n",
+            "} from './features/page1/promptAppendixPreferences.js';\n"
+          ]
+        },
+        {
+          "line": 140,
+          "before": [],
+          "after": [
+            "  const [appendixPreferences, setAppendixPreferences] = useState(readPromptAppendixPreferences);\n",
+            "  useEffect(() => subscribePromptAppendixPreferences(setAppendixPreferences), []);\n",
+            "  function changeAppendixPreferences(patch) {\n",
+            "    const next = { ...appendixPreferences, ...patch };\n",
+            "    setAppendixPreferences(next);\n",
+            "    writePromptAppendixPreferences(next);\n",
+            "  }\n"
+          ]
+        },
+        {
+          "line": 589,
+          "before": [
+            "              previewPrompt, versionedPreview, writingVersions, dllPromptSources,\n"
+          ],
+          "after": [
+            "              previewPrompt, versionedPreview, writingVersions, dllPromptSources, appendixPreferences,\n"
+          ]
+        },
+        {
+          "line": 597,
+          "before": [],
+          "after": [
+            "              changeAppendixPreferences,\n"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "webapp/src/components/Page1Workspace.jsx",
+      "beforeHash": "8db4928bc965df19a28e4fff058a7b3d780e30cbeb85e7947bc93815b62108f3",
+      "afterHash": "2edce04d3a2fcd2cf85219684e252161f4cab96ecc4262b9e547c03cdbee345e",
+      "edits": [
+        {
+          "line": 34,
+          "before": [],
+          "after": [
+            "import { CLEARED_APPENDIX_FIELDS } from '../features/page1/promptAppendixPreferences.js';\n"
+          ]
+        },
+        {
+          "line": 715,
+          "before": [
+            "    previewPrompt, versionedPreview, writingVersions, dllPromptSources,\n"
+          ],
+          "after": [
+            "    previewPrompt, versionedPreview, writingVersions, dllPromptSources, appendixPreferences,\n"
+          ]
+        },
+        {
+          "line": 721,
+          "before": [],
+          "after": [
+            "    changeAppendixPreferences,\n"
+          ]
+        },
+        {
+          "line": 735,
+          "before": [
+            "  const [appendixState, setAppendixState] = useState({ source: previewPrompt, id: '' });\n",
+            "  // A new generated preview invalidates the temporary display action, including rerolls.\n",
+            "  if (appendixState.source !== previewPrompt) {\n",
+            "    setAppendixState({ source: previewPrompt, id: '' });\n",
+            "  }\n",
+            "  const appendixId = appendixState.source === previewPrompt ? appendixState.id : '';\n",
+            "  const [referenceState, setReferenceState] = useState({ source: previewPrompt, enabled: false });\n",
+            "  if (referenceState.source !== previewPrompt) {\n",
+            "    setReferenceState({ source: previewPrompt, enabled: false });\n",
+            "  }\n",
+            "  const [customAppendix, setCustomAppendix] = useState({ source: previewPrompt, enabled: false, text: '' });\n",
+            "  if (customAppendix.source !== previewPrompt) {\n",
+            "    setCustomAppendix({ source: previewPrompt, enabled: false, text: '' });\n",
+            "  }\n",
+            "  const customEnabled = customAppendix.source === previewPrompt && customAppendix.enabled;\n",
+            "  const customText = customAppendix.source === previewPrompt ? customAppendix.text : '';\n"
+          ],
+          "after": [
+            "  const customNoteRef = useRef(null);\n",
+            "  const { templateId: appendixId, customEnabled, customText, referenceRequested } = appendixPreferences;\n"
+          ]
+        },
+        {
+          "line": 738,
+          "before": [
+            "  const referenceEnabled = referenceAvailable && referenceState.source === previewPrompt && referenceState.enabled;\n"
+          ],
+          "after": [
+            "  const referenceEnabled = referenceAvailable && referenceRequested;\n",
+            "  const referenceStatus = referenceRequested ? (referenceAvailable ? '參考圖已啟用' : '參考圖暫停（目前模式不支援）') : '';\n"
+          ]
+        },
+        {
+          "line": 2013,
+          "before": [
+            "                  <span role=\"status\">{[referenceEnabled ? '參考圖已啟用' : '', activeAppendix ? `已附加：${activeAppendix.label}` : '', customEnabled ? customText.trim() ? '自訂附加已啟用' : '請輸入攝影備註' : ''].filter(Boolean).join(' · ') || '尚未附加'}</span>\n"
+          ],
+          "after": [
+            "                  <span role=\"status\">{[referenceStatus, activeAppendix ? `已附加：${activeAppendix.label}` : '', customEnabled ? customText.trim() ? '自訂附加已啟用' : '請輸入攝影備註' : ''].filter(Boolean).join(' · ') || '尚未附加'}</span>\n"
+          ]
+        },
+        {
+          "line": 2021,
+          "before": [
+            "                    onClick={() => setReferenceState({ source: previewPrompt, enabled: !referenceEnabled })}\n"
+          ],
+          "after": [
+            "                    onClick={() => changeAppendixPreferences({ referenceRequested: !referenceRequested })}\n"
+          ]
+        },
+        {
+          "line": 2031,
+          "before": [
+            "                      onClick={() => setAppendixState({ source: previewPrompt, id: template.id })}\n"
+          ],
+          "after": [
+            "                      onClick={() => changeAppendixPreferences({ templateId: template.id })}\n"
+          ]
+        },
+        {
+          "line": 2043,
+          "before": [
+            "                    onClick={() => setCustomAppendix({ source: previewPrompt, enabled: !customEnabled, text: customText })}\n"
+          ],
+          "after": [
+            "                    onClick={() => {\n",
+            "                      changeAppendixPreferences({ customEnabled: !customEnabled });\n",
+            "                      if (!customEnabled) requestAnimationFrame(() => customNoteRef.current?.focus());\n",
+            "                    }}\n"
+          ]
+        },
+        {
+          "line": 2052,
+          "before": [
+            "                    onClick={() => {\n",
+            "                      setAppendixState({ source: previewPrompt, id: '' });\n",
+            "                      setCustomAppendix({ source: previewPrompt, enabled: false, text: '' });\n",
+            "                    }}\n"
+          ],
+          "after": [
+            "                    onClick={() => changeAppendixPreferences(CLEARED_APPENDIX_FIELDS)}\n"
+          ]
+        },
+        {
+          "line": 2062,
+          "before": [
+            "                      autoFocus\n"
+          ],
+          "after": [
+            "                      ref={customNoteRef}\n"
+          ]
+        },
+        {
+          "line": 2064,
+          "before": [
+            "                      onChange={event => setCustomAppendix({ source: previewPrompt, enabled: true, text: event.target.value })}\n"
+          ],
+          "after": [
+            "                      onChange={event => changeAppendixPreferences({ customText: event.target.value })}\n"
+          ]
+        }
+      ]
+    }
+  ]
+}
