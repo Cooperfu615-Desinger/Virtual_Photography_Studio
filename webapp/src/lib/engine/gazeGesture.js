@@ -112,6 +112,7 @@ export function resolveGaze(gazeId, context = {}, random = Math.random) {
 }
 
 const gesture = (id, zh, en, scope, extra = {}) => freeze({ id, zh, en, scope, meta: freeze({ tags: freeze(['gesture']), ...extra }) });
+const legacyGeneralGesture = ([key, zh, en, extra]) => gesture(`gesture-legacy-${key}`, zh, en, 'general', extra);
 
 export const isRaisedTopHemGesture = id => id === 'gesture-lift-hem-both' || id === 'gesture-hold-hem-teeth';
 export const UNDERBUST_TEE_GESTURE_ID = 'gesture-legacy-lift-top-underbust';
@@ -119,6 +120,8 @@ export const UNDERBUST_TEE_LABEL = '短袖 T 恤';
 export const UNDERBUST_TEE_NAME = 'short-sleeved T-shirt';
 export const WAISTBAND_LIFT_GESTURE_ID = 'gesture-legacy-lift-waistband';
 export const ADJUST_TOP_GESTURE_ID = 'gesture-legacy-adjust-top';
+export const COVER_CHEST_GROIN_GESTURE_ID = 'gesture-left-arm-right-palm-cover';
+const LEFT_FOREARM_COVER = 'her left forearm held across her bare chest, covering both breasts';
 
 export function withAdjustedTop(gesture, action, top) {
   return {
@@ -194,6 +197,11 @@ export const GESTURE_OPTIONS = freeze([
       { randomEligible: false }],
     ['arm-cover-chest', '單臂橫擋遮胸', 'one arm held across her bare chest, covering both breasts, the other arm relaxed at her side',
       { randomEligible: false }],
+  ].map(legacyGeneralGesture),
+  gesture(COVER_CHEST_GROIN_GESTURE_ID, '左臂橫擋遮胸、右掌遮住私處',
+    `${LEFT_FOREARM_COVER}, her right palm covering her groin with her fingers pointing down`,
+    'general', { randomEligible: false, upperBodyEn: LEFT_FOREARM_COVER }),
+  ...[
     ['outerwear-pockets', '雙手插外套口袋', 'both hands tucked into the side pockets of her outerwear, elbows relaxed and angled slightly outward',
       { requiresWardrobeRole: 'outerwear', omitInChestUp: true }],
     ['rock-horns', '雙手比 ROCK 手勢', 'both hands raised beside the shoulders, each making a rock-horns sign with the index and little fingers extended and the other fingers folded under the thumbs',
@@ -212,7 +220,7 @@ export const GESTURE_OPTIONS = freeze([
       {}],
     ['gather-hair', '雙手抓著整束頭髮與髮尾整理', 'both hands gathering her hair together behind and above the head, one hand holding it near the base while the other smooths it toward the ends',
       {}],
-  ].map(([key, zh, en, extra]) => gesture(`gesture-legacy-${key}`, zh, en, 'general', extra)),
+  ].map(legacyGeneralGesture),
   // The two glasses hands also work with squats and every lying orientation (Cooper 2026-10-22);
   // 單手拿著眼鏡 moved to the 道具 control.
   ...[

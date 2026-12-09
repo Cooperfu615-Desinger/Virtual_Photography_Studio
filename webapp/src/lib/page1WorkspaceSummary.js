@@ -1,6 +1,7 @@
 import { activeImportedPerson, importedPersonLocks } from './observationCaptureImport.js';
 import { CAPTURE_GROUPS, resolveCapture } from './observationCaptureMode.js';
 import { DUO_ROLES, getDuoRoleSummary } from '../features/page1/duoEditor.js';
+import { coverGestureWardrobeActive, withoutCoverGestureGarments } from './engine/coverGestureWardrobe.js';
 import { getSpecifiedAction } from './engine/specifiedActions.js';
 import { UNDERBUST_TEE_LABEL, applicableGestureOptions, closedEyeGazeLabel, gazeUsesHeadOnly, isRaisedTopHemGesture } from './engine/gazeGesture.js';
 import { isPhoneProp, phoneCaptureStatus } from './engine/phoneCapture.js';
@@ -175,7 +176,8 @@ export function normalizeCharacterCardLayerIds(layerIds) {
   return CHARACTER_CARD_LAYER_KEYS.filter((key) => selectedLayers.has(key));
 }
 
-export function buildWorkspaceSummary(locks, controls, { groupDuo = true } = {}) {
+export function buildWorkspaceSummary(sourceLocks, controls, { groupDuo = true } = {}) {
+  const locks = coverGestureWardrobeActive(sourceLocks, controls) ? withoutCoverGestureGarments(sourceLocks, controls) : sourceLocks;
   const person = activeImportedPerson(locks);
   const importedSummary = person ? buildWorkspaceSummary(importedPersonLocks(person), controls) : null;
   const specialSubjectControl = controls.find((control) => control.key === 'specialSubjectId');

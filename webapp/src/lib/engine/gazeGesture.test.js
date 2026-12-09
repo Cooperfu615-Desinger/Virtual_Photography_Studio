@@ -72,7 +72,7 @@ test('gestures: only free-hand library actions, scoped by orientation; inserted 
   assert.equal(actionAcceptsGesture(action(HUG_KNEES)), false);
   assert.equal(actionAcceptsGesture(SPECIFIED_ACTION_ANY), false, '任意 leaves the hands to the model');
   assert.deepEqual(applicableGestureOptions(action(PRONE)).map(o => o.zh), ['單手把眼鏡拉下', '咬著眼鏡腳', '下巴靠在交疊的雙手上', '雙手托腮', '一手撥頭髮', '雙手輕放在前方']);
-  assert.equal(GESTURE_OPTIONS.filter(o => o.scope).length, 51);
+  assert.equal(GESTURE_OPTIONS.filter(o => o.scope).length, 52);
   const chin = GESTURE_OPTIONS.find(o => o.id === 'gesture-prone-chin-hands');
   const text = actionTextWithGesture(action(PRONE), chin);
   assert.match(text.en, /propped on her forearms resting flat in front of her, her chin resting on her stacked hands\. Her hips rest/);
@@ -89,6 +89,26 @@ test('a gesture reaches every main output and the chest crop, and is recorded', 
   for (const text of [...main(prompt), chest(prompt)]) assert.match(text, /her cheeks cupped in both hands/);
   assert.equal(prompt.selection.gestureId, 'gesture-prone-cheeks-cupped');
   assert.doesNotMatch(generate({ specifiedActionId: HUG_KNEES, gestureId: 'gesture-prone-cheeks-cupped' }).grokPrompt, /cheeks cupped/);
+});
+
+test('left forearm and right palm cover is a manual variant with a chest-only visible fragment', () => {
+  const natural = action('specified-standing-natural');
+  const originalId = 'gesture-legacy-arm-cover-chest';
+  const variantId = 'gesture-left-arm-right-palm-cover';
+  const options = applicableGestureOptions(natural);
+  assert.equal(options[options.findIndex(option => option.id === originalId) + 1]?.id, variantId);
+  const variant = resolveGesture(variantId, natural);
+  assert.equal(variant.zh, '左臂橫擋遮胸、右掌遮住私處');
+  assert.equal(variant.meta.randomEligible, false);
+  assert.equal(resolveGesture(variantId, action(HUG_KNEES)), null);
+  assert.equal(resolveGesture(variantId, action(PRONE)), null);
+  const { en, upperBodyEn } = actionTextWithGesture(natural, variant);
+  assert.match(en, /left forearm.*across her bare chest, covering both breasts/);
+  assert.match(en, /right palm covering her groin.*fingers pointing down/);
+  assert.match(upperBodyEn, /left forearm.*across her bare chest, covering both breasts/);
+  assert.doesNotMatch(upperBodyEn, /right palm|groin|fingers pointing down/);
+  assert.equal(actionTextWithGesture(natural, variant, { chestUp: true }).upperBodyEn, upperBodyEn);
+  assert.match(resolveGesture(originalId, natural).en, /the other arm relaxed at her side/);
 });
 
 test('legacy capture choices restore to phone props or companion orbit', () => {
@@ -166,9 +186,9 @@ test('standing batch 1 is accepted with free hands; batch 2 is pending and out o
 
 test('a free-hand standing action offers the general gestures; manual gestures never come from 隨機', () => {
   const natural = action('specified-standing-natural');
-  assert.equal(applicableGestureOptions(natural).length, 34);
+  assert.equal(applicableGestureOptions(natural).length, 35);
   const newIds = ['gesture-hand-on-head', 'gesture-hands-behind-head', 'gesture-hands-behind-back', 'gesture-arms-overhead',
-    'gesture-lift-hem-both', 'gesture-hold-hem-teeth', 'gesture-lift-skirt-both'];
+    'gesture-lift-hem-both', 'gesture-hold-hem-teeth', 'gesture-lift-skirt-both', 'gesture-left-arm-right-palm-cover'];
   for (let index = 0; index < 40; index += 1) {
     const drawn = resolveGesture('random', natural, { wardrobeSignals: { pants: 'present' } }, () => index / 40);
     assert.ok(drawn && !newIds.includes(drawn.id), `${index}: ${drawn?.id}`);
@@ -246,7 +266,7 @@ test('16 sitting and kneeling actions: accepted, hands free with the general ges
     assert.ok(a, 'exists');
     assert.equal(a.validation.status, 'accepted', a.id);
     assert.equal(a.hands.mode, 'free', a.id);
-    assert.equal(applicableGestureOptions(a).length, 34, a.id);
+    assert.equal(applicableGestureOptions(a).length, 35, a.id);
     assert.doesNotMatch(a.en, /arrangement/, a.id);
   }
   assert.equal(action('specified-kneeling-all-fours'), undefined, 'all-fours stays with the two support-hand actions');

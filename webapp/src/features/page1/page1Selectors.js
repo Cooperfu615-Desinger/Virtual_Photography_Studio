@@ -1,4 +1,5 @@
 import { createEmptyLocks } from '../../lib/engine.js';
+import { coverGestureWardrobeActive, withoutCoverGestureGarments } from '../../lib/engine/coverGestureWardrobe.js';
 import { SCENE_CAMERA_CONTROL_ORDER } from '../../lib/page1ControlOrders.js';
 import { buildPage1MainFramingControl } from '../../lib/engine/fixedFramingMainPrompt.js';
 import { buildPage1OpticalEffectControl } from '../../lib/engine/opticalEffectMainPrompt.js';
@@ -213,14 +214,15 @@ function buildWardrobeControls(lockControls, locks) {
 export function buildPage1ControlGroups({ lockControls, locks, sceneDependentOptions }) {
   const coreLockControls = buildCoreControls(lockControls, sceneDependentOptions, locks);
   const characterLockControls = buildCharacterControls(lockControls, locks);
-  const wardrobeLockControls = buildWardrobeControls(lockControls, locks);
+  const wardrobeLocks = coverGestureWardrobeActive(locks, lockControls) ? withoutCoverGestureGarments(locks, lockControls) : locks;
+  const wardrobeLockControls = buildWardrobeControls(lockControls, wardrobeLocks);
   const isOutfitPresetActive = locks.subjectCount === '2'
     ? ['outfitPresetAId', 'outfitPresetBId'].some((key) => (
-      Boolean(locks[key]) && !isNoneSelected(key, locks[key], wardrobeLockControls)
+      Boolean(wardrobeLocks[key]) && !isNoneSelected(key, wardrobeLocks[key], wardrobeLockControls)
     ))
     : ['outfitPresetId', 'dressId'].some((key) => (
-      Boolean(locks[key]) && !isNoneSelected(key, locks[key], wardrobeLockControls)
+      Boolean(wardrobeLocks[key]) && !isNoneSelected(key, wardrobeLocks[key], wardrobeLockControls)
     ));
 
-  return { coreLockControls, characterLockControls, wardrobeLockControls, isOutfitPresetActive };
+  return { coreLockControls, characterLockControls, wardrobeLockControls, wardrobeLocks, isOutfitPresetActive };
 }

@@ -1,0 +1,698 @@
+{
+  "base": "12b75baeae150fd12fae988027d03c9f606ec606",
+  "files": [
+    {
+      "path": "webapp/src/App.jsx",
+      "beforeHash": "d063abbfa87d837cdb3a442e2a32d02ed502b9868fc4ec4066591173c2225bb0",
+      "afterHash": "bf2bc82be740fba6450cc0219da3c3a570b96cbd06f8791afb487cd7f1aa264e",
+      "edits": [
+        {
+          "line": 128,
+          "before": [],
+          "after": [
+            "    wardrobeLocks,\n"
+          ]
+        },
+        {
+          "line": 572,
+          "before": [],
+          "after": [
+            "              wardrobeLocks,\n"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "webapp/src/components/Page1Workspace.jsx",
+      "beforeHash": "717d81005d4593bc6fe776f9ed148ffdf829ccd012f5b230fcb9b75d221881d4",
+      "afterHash": "8db4928bc965df19a28e4fff058a7b3d780e30cbeb85e7947bc93815b62108f3",
+      "edits": [
+        {
+          "line": 3,
+          "before": [],
+          "after": [
+            "import { COVER_GESTURE_GARMENT_KEYS, coverGestureWardrobeActive } from '../lib/engine/coverGestureWardrobe.js';\n"
+          ]
+        },
+        {
+          "line": 15,
+          "before": [
+            "import { ADJUST_TOP_GESTURE_ID, UNDERBUST_TEE_GESTURE_ID, WAISTBAND_LIFT_GESTURE_ID, applicableGestureOptions, availableGazeOptions, authoredGazeHead, closedEyeGazeLabel, gazeForHeadPosture, gazeUsesHeadOnly, gestureWardrobeIssue, withAdjustedTop, withFixedUnderbustTee, withWaistbandLift } from '../lib/engine/gazeGesture.js';\n"
+          ],
+          "after": [
+            "import { ADJUST_TOP_GESTURE_ID, COVER_CHEST_GROIN_GESTURE_ID, UNDERBUST_TEE_GESTURE_ID, WAISTBAND_LIFT_GESTURE_ID, applicableGestureOptions, availableGazeOptions, authoredGazeHead, closedEyeGazeLabel, gazeForHeadPosture, gazeUsesHeadOnly, gestureWardrobeIssue, withAdjustedTop, withFixedUnderbustTee, withWaistbandLift } from '../lib/engine/gazeGesture.js';\n"
+          ]
+        },
+        {
+          "line": 707,
+          "before": [],
+          "after": [
+            "    wardrobeLocks,\n"
+          ]
+        },
+        {
+          "line": 867,
+          "before": [
+            "  const isSingleOutfitPresetActive = Boolean(locks.outfitPresetId) && !isNoneSelected('outfitPresetId', locks.outfitPresetId, wardrobeLockControls);\n"
+          ],
+          "after": [
+            "  const isSingleOutfitPresetActive = Boolean(wardrobeLocks.outfitPresetId) && !isNoneSelected('outfitPresetId', wardrobeLocks.outfitPresetId, wardrobeLockControls);\n"
+          ]
+        },
+        {
+          "line": 869,
+          "before": [
+            "    && Boolean(locks.dressId)\n",
+            "    && !isNoneSelected('dressId', locks.dressId, wardrobeLockControls);\n"
+          ],
+          "after": [
+            "    && Boolean(wardrobeLocks.dressId)\n",
+            "    && !isNoneSelected('dressId', wardrobeLocks.dressId, wardrobeLockControls);\n"
+          ]
+        },
+        {
+          "line": 885,
+          "before": [
+            "    : Boolean(locks.specialOutfitId) && !isNoneSelected('specialOutfitId', locks.specialOutfitId, wardrobeLockControls);\n"
+          ],
+          "after": [
+            "    : Boolean(wardrobeLocks.specialOutfitId) && !isNoneSelected('specialOutfitId', wardrobeLocks.specialOutfitId, wardrobeLockControls);\n"
+          ]
+        },
+        {
+          "line": 907,
+          "before": [
+            "    () => buildWardrobeLayerInsights(locks, wardrobeLockControls, isSpecialOutfitActive, isAnyOutfitPresetActive),\n",
+            "    [locks, wardrobeLockControls, isSpecialOutfitActive, isAnyOutfitPresetActive],\n"
+          ],
+          "after": [
+            "    () => buildWardrobeLayerInsights(wardrobeLocks, wardrobeLockControls, isSpecialOutfitActive, isAnyOutfitPresetActive),\n",
+            "    [wardrobeLocks, wardrobeLockControls, isSpecialOutfitActive, isAnyOutfitPresetActive],\n"
+          ]
+        },
+        {
+          "line": 924,
+          "before": [
+            "  const pausedWardrobeKeys = (fixedUnderbustTee || adjustedTop) ? UNDERBUST_TEE_PAUSED_KEYS\n"
+          ],
+          "after": [
+            "  const coverGestureActive = wardrobeLocks !== locks;\n",
+            "  const pausedWardrobeKeys = coverGestureActive ? COVER_GESTURE_GARMENT_KEYS : (fixedUnderbustTee || adjustedTop) ? UNDERBUST_TEE_PAUSED_KEYS\n"
+          ]
+        },
+        {
+          "line": 963,
+          "before": [
+            "      status: isSpecialSubjectMode ? '已停用' : (isAnyOutfitPresetActive || isSpecialOutfitActive || importedCharacterCardLayers.length > 0 ? '接管中' : formatSectionStatus('wardrobe', countEffectiveSelections('wardrobe', locks, isDuoMode ? wardrobeLockControls.map(prepareDuoControl).filter(control => !control.disabled) : lockControls), isClearedLockState)),\n"
+          ],
+          "after": [
+            "      status: isSpecialSubjectMode ? '已停用' : (coverGestureActive || isAnyOutfitPresetActive || isSpecialOutfitActive || importedCharacterCardLayers.length > 0 ? '接管中' : formatSectionStatus('wardrobe', countEffectiveSelections('wardrobe', locks, isDuoMode ? wardrobeLockControls.map(prepareDuoControl).filter(control => !control.disabled) : lockControls), isClearedLockState)),\n"
+          ]
+        },
+        {
+          "line": 965,
+          "before": [],
+          "after": [
+            "        coverGestureActive ? '手勢鎖定服裝' : '',\n"
+          ]
+        },
+        {
+          "line": 1067,
+          "before": [],
+          "after": [
+            "            if (o.id === COVER_CHEST_GROIN_GESTURE_ID && !coverGestureWardrobeActive({ ...locks, gestureId: o.id }, lockControls, activeSpecifiedAction)) {\n",
+            "              return { ...o, disabled: true, zh: `${o.zh}（限一般單人）` };\n",
+            "            }\n"
+          ]
+        },
+        {
+          "line": 1222,
+          "before": [
+            "      for (const key of pausedWardrobeKeys) next[key] = prev[key];\n"
+          ],
+          "after": [
+            "      for (const key of pausedWardrobeKeys) {\n",
+            "        if (Object.hasOwn(prev, key)) next[key] = prev[key];\n",
+            "        else delete next[key];\n",
+            "      }\n"
+          ]
+        },
+        {
+          "line": 1272,
+          "before": [
+            "  const renderSectionActionButtons = () => (\n"
+          ],
+          "after": [
+            "  const renderSectionActionButtons = ({ disabled = false } = {}) => (\n"
+          ]
+        },
+        {
+          "line": 1274,
+          "before": [
+            "      {renderSectionRandomButton()}\n",
+            "      {renderSectionNoneButton()}\n"
+          ],
+          "after": [
+            "      {renderSectionRandomButton({ disabled })}\n",
+            "      {renderSectionNoneButton({ disabled })}\n"
+          ]
+        },
+        {
+          "line": 1295,
+          "before": [],
+          "after": [
+            "    if (coverGestureActive && pausesWardrobeControl(rawControl.key)) {\n",
+            "      const none = { id: 'none', zh: '全無', en: '' };\n",
+            "      return { control: { ...rawControl, options: [none], suppressDefaultRandomOption: true },\n",
+            "        value: none.id, disabled: true, dividerLabel: '' };\n",
+            "    }\n"
+          ]
+        },
+        {
+          "line": 1563,
+          "before": [
+            "    const owner = getCompleteLookOwner(locks, lockControls, role);\n"
+          ],
+          "after": [
+            "    const owner = getCompleteLookOwner(wardrobeLocks, lockControls, role);\n"
+          ]
+        },
+        {
+          "line": 1567,
+          "before": [
+            "    const selected = ['jewelry', 'face'].includes(group.id) ? '' : getControlOptionLabel(lockControls, group.keys[0], locks[group.keys[0]]);\n"
+          ],
+          "after": [
+            "    const selected = ['jewelry', 'face'].includes(group.id) ? '' : getControlOptionLabel(lockControls, group.keys[0], wardrobeLocks[group.keys[0]]);\n"
+          ]
+        },
+        {
+          "line": 1571,
+          "before": [
+            "      const chosen = pairs.find(option => option.id === locks[control?.key]);\n"
+          ],
+          "after": [
+            "      const chosen = pairs.find(option => option.id === wardrobeLocks[control?.key]);\n"
+          ]
+        },
+        {
+          "line": 1574,
+          "before": [
+            "        <header className=\"wardrobe-palette-heading\"><h4>{group.label}</h4><span>{allDisabled ? '暫不適用' : chosen?.zh || '未套用'}</span></header>\n"
+          ],
+          "after": [
+            "        <header className=\"wardrobe-palette-heading\"><h4>{group.label}</h4><span>{coverGestureActive ? '全無' : allDisabled ? '暫不適用' : chosen?.zh || '未套用'}</span></header>\n"
+          ]
+        },
+        {
+          "line": 1594,
+          "before": [
+            "      ?.options.find(option => option.id === locks[`outfitPreset${role}Id`])?.meta?.colorMode === 'fixed';\n",
+            "    const legacyDressPalette = !role && group.id === 'dress' ? getLegacyDressPalette(locks, lockControls) : null;\n"
+          ],
+          "after": [
+            "      ?.options.find(option => option.id === wardrobeLocks[`outfitPreset${role}Id`])?.meta?.colorMode === 'fixed';\n",
+            "    const legacyDressPalette = !role && group.id === 'dress' ? getLegacyDressPalette(wardrobeLocks, lockControls) : null;\n"
+          ]
+        },
+        {
+          "line": 1599,
+          "before": [
+            "    const paired = !gestureOwnsTop && !gestureOwnsBottom && ['top', 'bottom'].includes(group.id) && getControlOptionLabel(lockControls, paletteKey, locks[paletteKey]);\n"
+          ],
+          "after": [
+            "    const paired = !gestureOwnsTop && !gestureOwnsBottom && ['top', 'bottom'].includes(group.id) && getControlOptionLabel(lockControls, paletteKey, wardrobeLocks[paletteKey]);\n"
+          ]
+        },
+        {
+          "line": 1612,
+          "before": [
+            "      {fields.length > 0 && allDisabled ? <p className=\"wardrobe-card-note\">{gestureOwnsTop\n"
+          ],
+          "after": [
+            "      {fields.length > 0 && allDisabled && !coverGestureActive ? <p className=\"wardrobe-card-note\">{gestureOwnsTop\n"
+          ]
+        },
+        {
+          "line": 1616,
+          "before": [
+            "      {group.id === 'special' && !fields.some(control => control.key === `completeLookPalette${role}Id`) ? <p className=\"wardrobe-card-note\">選擇特殊穿搭後，可在此調整對應色系。</p> : null}\n",
+            "      {group.id === 'preset' && !fields.some(control => control.key === `outfitPreset${role}PrimaryColorId`) ? <p className=\"wardrobe-card-note\" role=\"status\">{fixedPresetPalette ? '此套裝保留原有配色；改選可配色套裝後可調整主色與色系。' : '配色欄位依所選套裝顯示。'}</p> : null}\n"
+          ],
+          "after": [
+            "      {!coverGestureActive && group.id === 'special' && !fields.some(control => control.key === `completeLookPalette${role}Id`) ? <p className=\"wardrobe-card-note\">選擇特殊穿搭後，可在此調整對應色系。</p> : null}\n",
+            "      {!coverGestureActive && group.id === 'preset' && !fields.some(control => control.key === `outfitPreset${role}PrimaryColorId`) ? <p className=\"wardrobe-card-note\" role=\"status\">{fixedPresetPalette ? '此套裝保留原有配色；改選可配色套裝後可調整主色與色系。' : '配色欄位依所選套裝顯示。'}</p> : null}\n"
+          ]
+        },
+        {
+          "line": 1624,
+          "before": [
+            "    const groups = getWardrobeEditorGroups(panel, '', getCompleteLookOwner(locks, lockControls));\n"
+          ],
+          "after": [
+            "    const groups = getWardrobeEditorGroups(panel, '', getCompleteLookOwner(wardrobeLocks, lockControls));\n"
+          ]
+        },
+        {
+          "line": 1773,
+          "before": [
+            "        {!isDuoMode && renderSectionActionButtons()}\n"
+          ],
+          "after": [
+            "        {!isDuoMode && renderSectionActionButtons({ disabled: coverGestureActive && ['overall', 'garments'].includes(resolvedActiveSubpanel?.id) })}\n"
+          ]
+        },
+        {
+          "line": 1775,
+          "before": [],
+          "after": [
+            "      {coverGestureActive && <div className=\"context-note\">此手勢鎖定服裝，鞋襪與配件仍可選。切換手勢後恢復原穿搭。</div>}\n"
+          ]
+        },
+        {
+          "line": 1812,
+          "before": [
+            "      const group = ['overall', 'garments', 'layers', 'accessories'].flatMap(panel => getWardrobeEditorGroups(panel, '', getCompleteLookOwner(locks, lockControls))).find(item => item.keys.includes(activeWardrobePickerControl.key));\n",
+            "      const item = group && getControlOptionLabel(lockControls, group.keys[0], locks[group.keys[0]]);\n"
+          ],
+          "after": [
+            "      const group = ['overall', 'garments', 'layers', 'accessories'].flatMap(panel => getWardrobeEditorGroups(panel, '', getCompleteLookOwner(wardrobeLocks, lockControls))).find(item => item.keys.includes(activeWardrobePickerControl.key));\n",
+            "      const item = group && getControlOptionLabel(lockControls, group.keys[0], wardrobeLocks[group.keys[0]]);\n"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "webapp/src/features/page1/lockTransitions.js",
+      "beforeHash": "3d7f564bbbee9f9c1d6f615e42db866ae920e2bd93912cebfacbcb948122387d",
+      "afterHash": "47aca8babcd4eccff3fa8f1472c00187a672b23072d7d1e83fc3e18e2724854c",
+      "edits": [
+        {
+          "line": 10,
+          "before": [],
+          "after": [
+            "import { COVER_GESTURE_GARMENT_KEYS, coverGestureWardrobeActive } from '../../lib/engine/coverGestureWardrobe.js';\n"
+          ]
+        },
+        {
+          "line": 57,
+          "before": [],
+          "after": [
+            "  const coverActive = coverGestureWardrobeActive(candidateLocks, lockControls);\n"
+          ]
+        },
+        {
+          "line": 59,
+          "before": [],
+          "after": [
+            "  if (!restoringSelection && coverActive && coverGestureWardrobeActive(previousLocks, lockControls)) {\n",
+            "    for (const key of COVER_GESTURE_GARMENT_KEYS) {\n",
+            "      if (Object.hasOwn(previousLocks, key)) reconciledCandidate[key] = previousLocks[key];\n",
+            "      else delete reconciledCandidate[key];\n",
+            "    }\n",
+            "  }\n"
+          ]
+        },
+        {
+          "line": 95,
+          "before": [],
+          "after": [
+            "    if (coverActive && paletteKey === 'topBottomPaletteId') return;\n"
+          ]
+        },
+        {
+          "line": 130,
+          "before": [
+            "  } else if (specialOutfitIsActive) {\n"
+          ],
+          "after": [
+            "  } else if (specialOutfitIsActive && !coverActive) {\n"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "webapp/src/features/page1/page1Selectors.js",
+      "beforeHash": "8a8f00d732b8bde8145ef5fc0e8b9ae39029d3c256e418fb2459afa896643072",
+      "afterHash": "6b80bad3cf2b697cde0ef43c3b31b91d86317fcdd109b0f9b8260ecbc70d1f0e",
+      "edits": [
+        {
+          "line": 1,
+          "before": [],
+          "after": [
+            "import { coverGestureWardrobeActive, withoutCoverGestureGarments } from '../../lib/engine/coverGestureWardrobe.js';\n"
+          ]
+        },
+        {
+          "line": 216,
+          "before": [
+            "  const wardrobeLockControls = buildWardrobeControls(lockControls, locks);\n"
+          ],
+          "after": [
+            "  const wardrobeLocks = coverGestureWardrobeActive(locks, lockControls) ? withoutCoverGestureGarments(locks, lockControls) : locks;\n",
+            "  const wardrobeLockControls = buildWardrobeControls(lockControls, wardrobeLocks);\n"
+          ]
+        },
+        {
+          "line": 220,
+          "before": [
+            "      Boolean(locks[key]) && !isNoneSelected(key, locks[key], wardrobeLockControls)\n"
+          ],
+          "after": [
+            "      Boolean(wardrobeLocks[key]) && !isNoneSelected(key, wardrobeLocks[key], wardrobeLockControls)\n"
+          ]
+        },
+        {
+          "line": 223,
+          "before": [
+            "      Boolean(locks[key]) && !isNoneSelected(key, locks[key], wardrobeLockControls)\n"
+          ],
+          "after": [
+            "      Boolean(wardrobeLocks[key]) && !isNoneSelected(key, wardrobeLocks[key], wardrobeLockControls)\n"
+          ]
+        },
+        {
+          "line": 226,
+          "before": [
+            "  return { coreLockControls, characterLockControls, wardrobeLockControls, isOutfitPresetActive };\n"
+          ],
+          "after": [
+            "  return { coreLockControls, characterLockControls, wardrobeLockControls, wardrobeLocks, isOutfitPresetActive };\n"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "webapp/src/features/page1/usePromptWorkspace.js",
+      "beforeHash": "7e046bc8b8833085f0c9340cba4dab09660440bb179363f1d868aa2094b6976a",
+      "afterHash": "80520377a6ffc74e62177ae855824f6bf6edd22dd3e1836a8a335227775cc059",
+      "edits": [
+        {
+          "line": 168,
+          "before": [],
+          "after": [
+            "    wardrobeLocks: controlGroups.wardrobeLocks,\n"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "webapp/src/lib/engine.js",
+      "beforeHash": "60a6711671bbd669c2b982460dc43e375ec308b79ea8c6e50c418eb04f4f6c26",
+      "afterHash": "d593f7dbd51cf80ab9192050d7f946734734a02688fb0684175b59cfacbe4210",
+      "edits": [
+        {
+          "line": 4,
+          "before": [],
+          "after": [
+            "import { COVER_GESTURE_GARMENT_KEYS, coverGestureWardrobeActive, withoutCoverGestureGarments } from './engine/coverGestureWardrobe.js';\n"
+          ]
+        },
+        {
+          "line": 27,
+          "before": [
+            "import { ADJUST_TOP_GESTURE_ID, CAPTURE_STYLE_OPTIONS, GAZE_OPTIONS, GESTURE_OPTIONS, PROP_OPTIONS, UNDERBUST_TEE_GESTURE_ID, UNDERBUST_TEE_LABEL, UNDERBUST_TEE_NAME, WAISTBAND_LIFT_GESTURE_ID, actionTextWithGesture, applyCaptureStyleLocks, authoredGazeHead, expressionHasReviewedEyesAndMouth, gazeAvoidsBackView, gazeUsesHeadOnly, gestureWardrobeIssue, isBackViewOrbit, isRaisedTopHemGesture, raisedTopHemGarmentName, resolveGaze, resolveGesture, resolveProp, withAdjustedTop, withFixedUnderbustTee, withWaistbandLift } from './engine/gazeGesture.js';\n"
+          ],
+          "after": [
+            "import { ADJUST_TOP_GESTURE_ID, CAPTURE_STYLE_OPTIONS, COVER_CHEST_GROIN_GESTURE_ID, GAZE_OPTIONS, GESTURE_OPTIONS, PROP_OPTIONS, UNDERBUST_TEE_GESTURE_ID, UNDERBUST_TEE_LABEL, UNDERBUST_TEE_NAME, WAISTBAND_LIFT_GESTURE_ID, actionTextWithGesture, applyCaptureStyleLocks, authoredGazeHead, expressionHasReviewedEyesAndMouth, gazeAvoidsBackView, gazeUsesHeadOnly, gestureWardrobeIssue, isBackViewOrbit, isRaisedTopHemGesture, raisedTopHemGarmentName, resolveGaze, resolveGesture, resolveProp, withAdjustedTop, withFixedUnderbustTee, withWaistbandLift } from './engine/gazeGesture.js';\n"
+          ]
+        },
+        {
+          "line": 5323,
+          "before": [
+            "    const paused = phoneStatus.active || (requestedGesture === UNDERBUST_TEE_GESTURE_ID && !fixedTee)\n"
+          ],
+          "after": [
+            "    const paused = phoneStatus.active || (requestedGesture === COVER_CHEST_GROIN_GESTURE_ID && !context.coverGestureActive)\n",
+            "      || (requestedGesture === UNDERBUST_TEE_GESTURE_ID && !fixedTee)\n"
+          ]
+        },
+        {
+          "line": 7734,
+          "before": [],
+          "after": [
+            "}\n",
+            "\n",
+            "function coverGestureAccessories(pieces, controls) {\n",
+            "  const slots = extractWardrobeSlots(pieces);\n",
+            "  const visible = new Set([\n",
+            "    slots.legwear, slots.shoes, slots.headAccessory, slots.eyewear, slots.eyewearColor, slots.eyewearPlacement,\n",
+            "    slots.headphones, slots.faceCovering, slots.earrings, slots.neckAccessory, slots.waistAccessory,\n",
+            "    slots.nosePiercing, slots.lipPiercing,\n",
+            "  ]);\n",
+            "  return pieces.filter(item => visible.has(item)).map(item => item.meta?.conditionalGarterBeltLayer\n",
+            "    ? getControlOptionById(controls, 'legwearId', item.id) || item : item);\n"
+          ]
+        },
+        {
+          "line": 16613,
+          "before": [],
+          "after": [
+            "  // The neutral character reference owns the original C wardrobe independently of the pose.\n",
+            "  const coverReference = context.referencePersonPreview ? null : context.coverReference;\n",
+            "  const referenceContext = coverReference ? { ...context, locks: coverReference.locks, wardrobe: coverReference.wardrobe } : context;\n"
+          ]
+        },
+        {
+          "line": 16618,
+          "before": [
+            "    sourceContext: context.observationCapture ? { ...context, observationCapture: null, locks: { ...context.locks, captureMode: 'standard' } } : context,\n"
+          ],
+          "after": [
+            "    sourceContext: context.observationCapture ? { ...context, observationCapture: null, locks: { ...context.locks, captureMode: 'standard' } } : referenceContext,\n"
+          ]
+        },
+        {
+          "line": 16621,
+          "before": [
+            "    wardrobe,\n"
+          ],
+          "after": [
+            "    wardrobe: coverReference?.wardrobe || wardrobe,\n"
+          ]
+        },
+        {
+          "line": 16695,
+          "before": [
+            "        if (gestureWardrobe !== wardrobe) {\n"
+          ],
+          "after": [
+            "        if (coverReference || gestureWardrobe !== wardrobe) {\n"
+          ]
+        },
+        {
+          "line": 17001,
+          "before": [],
+          "after": [
+            "  if (context.coverReference) {\n",
+            "    for (const key of COVER_GESTURE_GARMENT_KEYS) {\n",
+            "      if (key in context.coverReference.locks) snapshot[key] = context.coverReference.locks[key];\n",
+            "    }\n",
+            "  }\n"
+          ]
+        },
+        {
+          "line": 17102,
+          "before": [
+            "  const effectiveLocks = sanitizeLocksForCloseupMode(getSpecifiedActionEffectiveLocks(fixedScenePoseLocks(generationLocks), { cameraControls: lockControls }), lockControls);\n"
+          ],
+          "after": [
+            "  const outfitLocks = sanitizeLocksForCloseupMode(getSpecifiedActionEffectiveLocks(fixedScenePoseLocks(generationLocks), { cameraControls: lockControls }), lockControls);\n",
+            "  const coverGestureActive = !capture && !runtimeOptions.characterProfilePrompt && coverGestureWardrobeActive(outfitLocks, lockControls);\n",
+            "  const effectiveLocks = coverGestureActive ? withoutCoverGestureGarments(outfitLocks, lockControls) : outfitLocks;\n"
+          ]
+        },
+        {
+          "line": 17430,
+          "before": [],
+          "after": [
+            "    coverGestureActive,\n"
+          ]
+        },
+        {
+          "line": 17504,
+          "before": [
+            "    : buildWardrobe({ ...context }, effectiveLocks, runtime);\n"
+          ],
+          "after": [
+            "    : buildWardrobe({ ...context, locks: outfitLocks }, outfitLocks, runtime);\n"
+          ]
+        },
+        {
+          "line": 17508,
+          "before": [
+            "  const wardrobe = importedCapturePerson ? structuredClone(importedCapturePerson.wardrobe) : applyUnderlayers(resolveBottomRiseCompatibility([...cardLayers, ...page1Wardrobe]));\n"
+          ],
+          "after": [
+            "  const sourceWardrobe = importedCapturePerson ? structuredClone(importedCapturePerson.wardrobe)\n",
+            "    : attachUnderlayers(resolveBottomRiseCompatibility([...cardLayers, ...page1Wardrobe]), outfitLocks, lockControls, context.poseResolution.gesture?.id);\n",
+            "  let wardrobe = sourceWardrobe;\n",
+            "  if (coverGestureActive) {\n",
+            "    // A special outfit normally skips all independent accessories. Resolve them only if the garment was paused.\n",
+            "    const extraAccessories = extractWardrobeSlots(sourceWardrobe).specialOutfit\n",
+            "      ? buildWardrobe(context, effectiveLocks, runtime) : [];\n",
+            "    wardrobe = coverGestureAccessories([...sourceWardrobe, ...extraAccessories], lockControls);\n",
+            "    if (preCropWardrobe) preCropWardrobe = coverGestureAccessories(preCropWardrobe, lockControls);\n",
+            "    context.coverReference = { wardrobe: sourceWardrobe, locks: outfitLocks };\n",
+            "  }\n"
+          ]
+        },
+        {
+          "line": 17523,
+          "before": [
+            "  const wardrobeColors = importedCapturePerson ? structuredClone(importedCapturePerson.wardrobeColors) : buildWardrobeColors(extractWardrobeSlots(wardrobe), effectiveLocks, random);\n"
+          ],
+          "after": [
+            "  const colorSources = coverGestureActive ? [...sourceWardrobe, ...wardrobe] : wardrobe;\n",
+            "  const wardrobeColors = importedCapturePerson ? structuredClone(importedCapturePerson.wardrobeColors)\n",
+            "    : buildWardrobeColors(extractWardrobeSlots(colorSources), outfitLocks, random);\n"
+          ]
+        },
+        {
+          "line": 17638,
+          "before": [
+            "      wardrobe, wardrobeColors, locks,\n"
+          ],
+          "after": [
+            "      wardrobe: context.coverReference?.wardrobe || wardrobe, wardrobeColors, locks,\n"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "webapp/src/lib/engine/gazeGesture.js",
+      "beforeHash": "51117350d7b27f5361a7112c536bbb075ed04255084de6457d881cb3432057fc",
+      "afterHash": "b0a1b5e1cb37fe91f52fc12d0b186c9c894a5e261f586511d0b4ddd73d007b05",
+      "edits": [
+        {
+          "line": 114,
+          "before": [],
+          "after": [
+            "const legacyGeneralGesture = ([key, zh, en, extra]) => gesture(`gesture-legacy-${key}`, zh, en, 'general', extra);\n"
+          ]
+        },
+        {
+          "line": 122,
+          "before": [],
+          "after": [
+            "export const COVER_CHEST_GROIN_GESTURE_ID = 'gesture-left-arm-right-palm-cover';\n",
+            "const LEFT_FOREARM_COVER = 'her left forearm held across her bare chest, covering both breasts';\n"
+          ]
+        },
+        {
+          "line": 199,
+          "before": [],
+          "after": [
+            "  ].map(legacyGeneralGesture),\n",
+            "  gesture(COVER_CHEST_GROIN_GESTURE_ID, '左臂橫擋遮胸、右掌遮住私處',\n",
+            "    `${LEFT_FOREARM_COVER}, her right palm covering her groin with her fingers pointing down`,\n",
+            "    'general', { randomEligible: false, upperBodyEn: LEFT_FOREARM_COVER }),\n",
+            "  ...[\n"
+          ]
+        },
+        {
+          "line": 222,
+          "before": [
+            "  ].map(([key, zh, en, extra]) => gesture(`gesture-legacy-${key}`, zh, en, 'general', extra)),\n"
+          ],
+          "after": [
+            "  ].map(legacyGeneralGesture),\n"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "webapp/src/lib/engine/gazeGesture.test.js",
+      "beforeHash": "9a021ce5059df26d06d18b1d75f5be162d192d24d445419bb751e4da0deb3659",
+      "afterHash": "5e090f1edf10fb65374b91e9687b47780ff37d37f0e0f34f64186ddff59f7e49",
+      "edits": [
+        {
+          "line": 74,
+          "before": [
+            "  assert.equal(GESTURE_OPTIONS.filter(o => o.scope).length, 51);\n"
+          ],
+          "after": [
+            "  assert.equal(GESTURE_OPTIONS.filter(o => o.scope).length, 52);\n"
+          ]
+        },
+        {
+          "line": 91,
+          "before": [],
+          "after": [
+            "});\n",
+            "\n",
+            "test('left forearm and right palm cover is a manual variant with a chest-only visible fragment', () => {\n",
+            "  const natural = action('specified-standing-natural');\n",
+            "  const originalId = 'gesture-legacy-arm-cover-chest';\n",
+            "  const variantId = 'gesture-left-arm-right-palm-cover';\n",
+            "  const options = applicableGestureOptions(natural);\n",
+            "  assert.equal(options[options.findIndex(option => option.id === originalId) + 1]?.id, variantId);\n",
+            "  const variant = resolveGesture(variantId, natural);\n",
+            "  assert.equal(variant.zh, '左臂橫擋遮胸、右掌遮住私處');\n",
+            "  assert.equal(variant.meta.randomEligible, false);\n",
+            "  assert.equal(resolveGesture(variantId, action(HUG_KNEES)), null);\n",
+            "  assert.equal(resolveGesture(variantId, action(PRONE)), null);\n",
+            "  const { en, upperBodyEn } = actionTextWithGesture(natural, variant);\n",
+            "  assert.match(en, /left forearm.*across her bare chest, covering both breasts/);\n",
+            "  assert.match(en, /right palm covering her groin.*fingers pointing down/);\n",
+            "  assert.match(upperBodyEn, /left forearm.*across her bare chest, covering both breasts/);\n",
+            "  assert.doesNotMatch(upperBodyEn, /right palm|groin|fingers pointing down/);\n",
+            "  assert.equal(actionTextWithGesture(natural, variant, { chestUp: true }).upperBodyEn, upperBodyEn);\n",
+            "  assert.match(resolveGesture(originalId, natural).en, /the other arm relaxed at her side/);\n"
+          ]
+        },
+        {
+          "line": 188,
+          "before": [
+            "  assert.equal(applicableGestureOptions(natural).length, 34);\n"
+          ],
+          "after": [
+            "  assert.equal(applicableGestureOptions(natural).length, 35);\n"
+          ]
+        },
+        {
+          "line": 190,
+          "before": [
+            "    'gesture-lift-hem-both', 'gesture-hold-hem-teeth', 'gesture-lift-skirt-both'];\n"
+          ],
+          "after": [
+            "    'gesture-lift-hem-both', 'gesture-hold-hem-teeth', 'gesture-lift-skirt-both', 'gesture-left-arm-right-palm-cover'];\n"
+          ]
+        },
+        {
+          "line": 268,
+          "before": [
+            "    assert.equal(applicableGestureOptions(a).length, 34, a.id);\n"
+          ],
+          "after": [
+            "    assert.equal(applicableGestureOptions(a).length, 35, a.id);\n"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "webapp/src/lib/page1WorkspaceSummary.js",
+      "beforeHash": "89a98f38554b154632449da8fcd3fe172ec23aa6ee4e5980c06ab9dca2010d02",
+      "afterHash": "26451507b6848ab9d654dd61a12359b5d92dd0cbf5997db97ae745fe1171dad2",
+      "edits": [
+        {
+          "line": 3,
+          "before": [],
+          "after": [
+            "import { coverGestureWardrobeActive, withoutCoverGestureGarments } from './engine/coverGestureWardrobe.js';\n"
+          ]
+        },
+        {
+          "line": 178,
+          "before": [
+            "export function buildWorkspaceSummary(locks, controls, { groupDuo = true } = {}) {\n"
+          ],
+          "after": [
+            "export function buildWorkspaceSummary(sourceLocks, controls, { groupDuo = true } = {}) {\n",
+            "  const locks = coverGestureWardrobeActive(sourceLocks, controls) ? withoutCoverGestureGarments(sourceLocks, controls) : sourceLocks;\n"
+          ]
+        }
+      ]
+    }
+  ]
+}

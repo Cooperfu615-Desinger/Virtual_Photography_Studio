@@ -8,6 +8,7 @@ import {
 } from '../../lib/engine.js';
 import { DUO_ROLE_WARDROBE_KEYS } from './page1Schema.js';
 import { applicableGestureOptions, gazeForHeadPosture } from '../../lib/engine/gazeGesture.js';
+import { COVER_GESTURE_GARMENT_KEYS, coverGestureWardrobeActive } from '../../lib/engine/coverGestureWardrobe.js';
 import { underlayerField } from '../../lib/engine/manualUnderlayers.js';
 import { postureConflictsWithGaze } from '../../lib/engine/headPosture.js';
 import { SPECIFIED_ACTION_RANDOM_ID, getSpecifiedAction } from '../../lib/engine/specifiedActions.js';
@@ -54,7 +55,14 @@ export function transitionPage1Locks({
   // expression-pose-v2 P5a (2026-10-20): the free-composer and legacy pose/special
   // action keys are retired in workspace state (retiredPoseLocks.js), so the rules
   // that coordinated them with specified actions are gone.
+  const coverActive = coverGestureWardrobeActive(candidateLocks, lockControls);
   let reconciledCandidate = synchronizeChangedOutfitPresetColorAliases(previousLocks, candidateLocks);
+  if (!restoringSelection && coverActive && coverGestureWardrobeActive(previousLocks, lockControls)) {
+    for (const key of COVER_GESTURE_GARMENT_KEYS) {
+      if (Object.hasOwn(previousLocks, key)) reconciledCandidate[key] = previousLocks[key];
+      else delete reconciledCandidate[key];
+    }
+  }
   if (!restoringSelection && reconciledCandidate.specifiedActionId !== previousLocks.specifiedActionId) reconciledCandidate.actionPoseCardId = '';
   if (reconciledCandidate.subjectCount !== '1') {
     reconciledCandidate.specifiedActionId = 'none';
@@ -85,6 +93,7 @@ export function transitionPage1Locks({
     ['topBottomPaletteAId', 'topAColorId', 'bottomAColorId'],
     ['topBottomPaletteBId', 'topBColorId', 'bottomBColorId'],
   ].forEach(([paletteKey, topColorKey, bottomColorKey]) => {
+    if (coverActive && paletteKey === 'topBottomPaletteId') return;
     if (next[paletteKey] && !isNoneSelected(paletteKey, next[paletteKey], lockControls)) {
       if (topColorKey !== 'topColorId' || underlayerField(next, lockControls, 'gestureId')?.itemKey !== 'topUnderlayerId') {
         next[topColorKey] = 'none';
@@ -119,7 +128,7 @@ export function transitionPage1Locks({
         next[key] = noneOption ? noneOption.id : '';
       });
     });
-  } else if (specialOutfitIsActive) {
+  } else if (specialOutfitIsActive && !coverActive) {
     lockControls.forEach((control) => {
       if (control.section !== 'wardrobe') return;
       // The single complete-look palette belongs to the active special outfit.

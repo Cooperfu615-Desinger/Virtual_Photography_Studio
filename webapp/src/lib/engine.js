@@ -2,6 +2,7 @@ import { isPhoneProp, phoneCaptureStatus, migratePhoneCaptureLocks, COMPANION_OR
 import { applyIndoorSeat, indoorSeatingModel, indoorSeatLockId, isIndoorSeatId, projectIndoorSeatUpperBody } from './engine/indoorSeating.js';
 import { applyIndoorLean, indoorLeaningModel, isIndoorLeanId } from './engine/indoorLeaning.js';
 import { isSkirtLiftGesture } from './engine/skirtUnderlayers.js';
+import { COVER_GESTURE_GARMENT_KEYS, coverGestureWardrobeActive, withoutCoverGestureGarments } from './engine/coverGestureWardrobe.js';
 import { THIGH_RISE, UNDERBUST_TEE_PAUSED_KEYS, WAISTBAND_LIFT_PAUSED_KEYS, adjustTopField, attachUnderlayers, describeRevealGesture, normalizeUnderlayers, prepareUnderlayerHosts, underbustTeeActive, underlayerField, upperUnderlayerFront, waistbandLiftField } from './engine/manualUnderlayers.js';
 import { applyIndoorKneel, indoorKneelingModel, isIndoorKneelId } from './engine/indoorKneeling.js';
 import { registerWritingVersions, renderSubjectFirstZ, renderWritingGrok, renderWritingMj } from './promptWritingVersions.js';
@@ -24,7 +25,7 @@ import { midjourneyBodyDescription } from './engine/midjourneyBodyDescriptions.j
 import { SPECIFIED_ACTION_OPTIONS, getSpecifiedAction, getSpecifiedActionEffectiveLocks, resolveRandomSpecifiedAction, specifiedActionSupportsCamera } from './engine/specifiedActions.js';
 import { LYING_CAMERA_OPTIONS, isLyingAction, lyingSurfaceFor, resolveLyingCamera, withLyingSurface } from './engine/lyingSurface.js';
 import { HEAD_POSTURE_OPTIONS, headPostureById, mergeHeadPosture, resolveHeadPosture } from './engine/headPosture.js';
-import { ADJUST_TOP_GESTURE_ID, CAPTURE_STYLE_OPTIONS, GAZE_OPTIONS, GESTURE_OPTIONS, PROP_OPTIONS, UNDERBUST_TEE_GESTURE_ID, UNDERBUST_TEE_LABEL, UNDERBUST_TEE_NAME, WAISTBAND_LIFT_GESTURE_ID, actionTextWithGesture, applyCaptureStyleLocks, authoredGazeHead, expressionHasReviewedEyesAndMouth, gazeAvoidsBackView, gazeUsesHeadOnly, gestureWardrobeIssue, isBackViewOrbit, isRaisedTopHemGesture, raisedTopHemGarmentName, resolveGaze, resolveGesture, resolveProp, withAdjustedTop, withFixedUnderbustTee, withWaistbandLift } from './engine/gazeGesture.js';
+import { ADJUST_TOP_GESTURE_ID, CAPTURE_STYLE_OPTIONS, COVER_CHEST_GROIN_GESTURE_ID, GAZE_OPTIONS, GESTURE_OPTIONS, PROP_OPTIONS, UNDERBUST_TEE_GESTURE_ID, UNDERBUST_TEE_LABEL, UNDERBUST_TEE_NAME, WAISTBAND_LIFT_GESTURE_ID, actionTextWithGesture, applyCaptureStyleLocks, authoredGazeHead, expressionHasReviewedEyesAndMouth, gazeAvoidsBackView, gazeUsesHeadOnly, gestureWardrobeIssue, isBackViewOrbit, isRaisedTopHemGesture, raisedTopHemGarmentName, resolveGaze, resolveGesture, resolveProp, withAdjustedTop, withFixedUnderbustTee, withWaistbandLift } from './engine/gazeGesture.js';
 import { applyDefaultEthnicity, applyDefaultEthnicityToCharacter, resolveDefaultEthnicity } from './engine/defaultEthnicity.js';
 import { renderNanoBananaNarrative } from './engine/nanoBananaPrompt.js';
 import { polishPublicPromptText } from './engine/publicPromptPolish.js';
@@ -5320,7 +5321,8 @@ function buildPoseComposerItem(context) {
     const fixedTee = requestedGesture === UNDERBUST_TEE_GESTURE_ID && context.underbustTee;
     const waistbandLift = requestedGesture === WAISTBAND_LIFT_GESTURE_ID && context.waistbandLift;
     const adjustedTop = requestedGesture === ADJUST_TOP_GESTURE_ID && context.adjustTop;
-    const paused = phoneStatus.active || (requestedGesture === UNDERBUST_TEE_GESTURE_ID && !fixedTee)
+    const paused = phoneStatus.active || (requestedGesture === COVER_CHEST_GROIN_GESTURE_ID && !context.coverGestureActive)
+      || (requestedGesture === UNDERBUST_TEE_GESTURE_ID && !fixedTee)
       || (requestedGesture === WAISTBAND_LIFT_GESTURE_ID && !waistbandLift)
       || (requestedGesture === ADJUST_TOP_GESTURE_ID && !adjustedTop);
     const ownedRole = fixedTee ? 'topHem' : waistbandLift ? 'bottom' : adjustedTop ? 'upperGarment' : '';
@@ -7730,6 +7732,17 @@ function buildWardrobe(context, locks, catalog) {
   }
 
   return addConditionalGarterBeltLayer(resolveTopHemOverlap(resolveUnderbustTopFit(projectSailorSeparateFit(resolveNewOuterwearStyling(pieces, context), locks))));
+}
+
+function coverGestureAccessories(pieces, controls) {
+  const slots = extractWardrobeSlots(pieces);
+  const visible = new Set([
+    slots.legwear, slots.shoes, slots.headAccessory, slots.eyewear, slots.eyewearColor, slots.eyewearPlacement,
+    slots.headphones, slots.faceCovering, slots.earrings, slots.neckAccessory, slots.waistAccessory,
+    slots.nosePiercing, slots.lipPiercing,
+  ]);
+  return pieces.filter(item => visible.has(item)).map(item => item.meta?.conditionalGarterBeltLayer
+    ? getControlOptionById(controls, 'legwearId', item.id) || item : item);
 }
 
 function buildSummaryFields(context, wardrobe, character, wardrobeColors) {
@@ -16598,12 +16611,15 @@ function buildPrompts(context, character, wardrobe, wardrobeColors, lightDirecti
     film,
     opticalEffect,
   };
+  // The neutral character reference owns the original C wardrobe independently of the pose.
+  const coverReference = context.referencePersonPreview ? null : context.coverReference;
+  const referenceContext = coverReference ? { ...context, locks: coverReference.locks, wardrobe: coverReference.wardrobe } : context;
   const fullBodyCharacterPromptModel = buildFixedFramingDerivedPromptModel({
     sourcePromptModel: promptModel,
-    sourceContext: context.observationCapture ? { ...context, observationCapture: null, locks: { ...context.locks, captureMode: 'standard' } } : context,
+    sourceContext: context.observationCapture ? { ...context, observationCapture: null, locks: { ...context.locks, captureMode: 'standard' } } : referenceContext,
     preset: FIXED_FRAMING_DERIVED_PROMPT_PRESETS.fullBodyCharacter,
     character,
-    wardrobe,
+    wardrobe: coverReference?.wardrobe || wardrobe,
     wardrobeColors,
     lightDirection,
     film,
@@ -16677,7 +16693,7 @@ function buildPrompts(context, character, wardrobe, wardrobeColors, lightDirecti
       const performance = buildScenePersonPerformance(context, character);
       if (performance.pose?.text && context.poseResolution.gesture) {
         const gestureWardrobe = projectGestureWardrobe(wardrobe, fullBodyCharacterPromptModel.context);
-        if (gestureWardrobe !== wardrobe) {
+        if (coverReference || gestureWardrobe !== wardrobe) {
           performance.pose.appearance = appearance(buildFixedFramingDerivedPromptModel({
             sourcePromptModel: promptModel, sourceContext: context,
             preset: FIXED_FRAMING_DERIVED_PROMPT_PRESETS.fullBodyCharacter, character,
@@ -16983,6 +16999,11 @@ function buildSelectionSnapshot(context, wardrobe, wardrobeColors, character, li
     if (context.raisedHem.color) snapshot.topUnderlayerColorId = context.raisedHem.color.id;
     snapshot.topColorId = context.raisedHem.hemColor?.id || 'none';
   }
+  if (context.coverReference) {
+    for (const key of COVER_GESTURE_GARMENT_KEYS) {
+      if (key in context.coverReference.locks) snapshot[key] = context.coverReference.locks[key];
+    }
+  }
   if (hasFixedUnderbustTee(context)) {
     for (const key of UNDERBUST_TEE_PAUSED_KEYS) {
       if (context.locks[key] && !isRandomLockValue(context.locks[key])) snapshot[key] = context.locks[key];
@@ -17079,7 +17100,9 @@ function generateSinglePrompt(index, inputLocks, runtime, runtimeOptions = {}) {
       random,
     )
   );
-  const effectiveLocks = sanitizeLocksForCloseupMode(getSpecifiedActionEffectiveLocks(fixedScenePoseLocks(generationLocks), { cameraControls: lockControls }), lockControls);
+  const outfitLocks = sanitizeLocksForCloseupMode(getSpecifiedActionEffectiveLocks(fixedScenePoseLocks(generationLocks), { cameraControls: lockControls }), lockControls);
+  const coverGestureActive = !capture && !runtimeOptions.characterProfilePrompt && coverGestureWardrobeActive(outfitLocks, lockControls);
+  const effectiveLocks = coverGestureActive ? withoutCoverGestureGarments(outfitLocks, lockControls) : outfitLocks;
   prepareUnderlayerHosts(effectiveLocks, lockControls, random);
   if (isFullyClosedOpening(effectiveLocks.outerwearOpeningId) && effectiveLocks.poseHandId === PULL_OPEN_HAND_ID) {
     effectiveLocks.poseHandId = 'none';
@@ -17405,6 +17428,7 @@ function generateSinglePrompt(index, inputLocks, runtime, runtimeOptions = {}) {
     revealedUnderlayer: innerLayer?.item,
     liftedSkirt: isSkirtLiftGesture(effectiveLocks.gestureId) ? innerLayer?.host : undefined,
     raisedHem,
+    coverGestureActive,
     underbustTee: !subject.reference && !runtimeOptions.characterProfilePrompt && underbustTeeActive(effectiveLocks, lockControls),
     waistbandLift: !subject.reference && !runtimeOptions.characterProfilePrompt && waistbandLiftField(effectiveLocks, lockControls),
     adjustTop: !subject.reference && !runtimeOptions.characterProfilePrompt && adjustTopField(effectiveLocks, lockControls),
@@ -17478,16 +17502,28 @@ function generateSinglePrompt(index, inputLocks, runtime, runtimeOptions = {}) {
   if (runtimeOptions.experimentalGrok7 !== false) context.onGrokImaginePreCropWardrobe = items => { preCropWardrobe = items; };
   const rawPage1Wardrobe = importedCapturePerson ? [] : isDedicatedSpecialSubject(subject) || (isCharacterProfileSubject(subject) && cardWardrobeMode === 'full-default')
     ? []
-    : buildWardrobe({ ...context }, effectiveLocks, runtime);
+    : buildWardrobe({ ...context, locks: outfitLocks }, outfitLocks, runtime);
   const filteredPage1Wardrobe = filterPage1WardrobeForCharacterCardLayers(rawPage1Wardrobe, cardLayers);
   const page1Wardrobe = appendLockedPage1FillersForCharacterCardLayers(filteredPage1Wardrobe, cardLayers, effectiveLocks, lockControls);
   const applyUnderlayers = pieces => attachUnderlayers(pieces, effectiveLocks, lockControls, context.poseResolution.gesture?.id);
-  const wardrobe = importedCapturePerson ? structuredClone(importedCapturePerson.wardrobe) : applyUnderlayers(resolveBottomRiseCompatibility([...cardLayers, ...page1Wardrobe]));
+  const sourceWardrobe = importedCapturePerson ? structuredClone(importedCapturePerson.wardrobe)
+    : attachUnderlayers(resolveBottomRiseCompatibility([...cardLayers, ...page1Wardrobe]), outfitLocks, lockControls, context.poseResolution.gesture?.id);
+  let wardrobe = sourceWardrobe;
+  if (coverGestureActive) {
+    // A special outfit normally skips all independent accessories. Resolve them only if the garment was paused.
+    const extraAccessories = extractWardrobeSlots(sourceWardrobe).specialOutfit
+      ? buildWardrobe(context, effectiveLocks, runtime) : [];
+    wardrobe = coverGestureAccessories([...sourceWardrobe, ...extraAccessories], lockControls);
+    if (preCropWardrobe) preCropWardrobe = coverGestureAccessories(preCropWardrobe, lockControls);
+    context.coverReference = { wardrobe: sourceWardrobe, locks: outfitLocks };
+  }
   context.wardrobe = wardrobe;
   if (context.poseResolution.applyWardrobeGesture) {
     context.poseResolution.applyWardrobeGesture(extractWardrobeSlots(wardrobe));
   }
-  const wardrobeColors = importedCapturePerson ? structuredClone(importedCapturePerson.wardrobeColors) : buildWardrobeColors(extractWardrobeSlots(wardrobe), effectiveLocks, random);
+  const colorSources = coverGestureActive ? [...sourceWardrobe, ...wardrobe] : wardrobe;
+  const wardrobeColors = importedCapturePerson ? structuredClone(importedCapturePerson.wardrobeColors)
+    : buildWardrobeColors(extractWardrobeSlots(colorSources), outfitLocks, random);
 
   let renderScenePersonAppearance;
   let renderScenePersonPerformance;
@@ -17600,7 +17636,7 @@ function generateSinglePrompt(index, inputLocks, runtime, runtimeOptions = {}) {
     const slots = extractCharacterSlots(character);
     registerFullBodyImportSource(prompt, {
       character: ['bodyType', 'facialFeatures', 'skinDetails', 'hairstyle', 'hairStylingState', 'hairColor'].map(key => slots[key]).filter(Boolean),
-      wardrobe, wardrobeColors, locks,
+      wardrobe: context.coverReference?.wardrobe || wardrobe, wardrobeColors, locks,
     });
   }
   return prompt;

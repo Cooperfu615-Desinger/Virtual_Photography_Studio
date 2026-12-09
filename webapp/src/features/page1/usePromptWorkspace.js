@@ -166,6 +166,7 @@ export function usePromptWorkspace() {
     coreLockControls: controlGroups.coreLockControls,
     characterLockControls: controlGroups.characterLockControls,
     wardrobeLockControls: controlGroups.wardrobeLockControls,
+    wardrobeLocks: controlGroups.wardrobeLocks,
     isOutfitPresetActive: controlGroups.isOutfitPresetActive,
     isCloseupMode,
     isWormEyeAngle,

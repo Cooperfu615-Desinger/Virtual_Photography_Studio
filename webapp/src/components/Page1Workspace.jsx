@@ -1,6 +1,7 @@
 import { applyWritingVersions, buildDllWritingSources, WRITING_VERSIONS } from '../lib/promptWritingVersions.js';
 import { indoorSeatingModel, indoorSeatLockId } from '../lib/engine/indoorSeating.js';
 import { indoorLeaningModel } from '../lib/engine/indoorLeaning.js';
+import { COVER_GESTURE_GARMENT_KEYS, coverGestureWardrobeActive } from '../lib/engine/coverGestureWardrobe.js';
 import { isSkirtLiftGesture } from '../lib/engine/skirtUnderlayers.js';
 import { THIGH_RISE, UNDERBUST_TEE_PAUSED_KEYS, WAISTBAND_LIFT_PAUSED_KEYS, adjustTopField, canUseUnderbustTee, isRevealGesture, underbustTeeActive, underlayerField, waistbandLiftField } from '../lib/engine/manualUnderlayers.js';
 import { indoorKneelingModel } from '../lib/engine/indoorKneeling.js';
@@ -12,7 +13,7 @@ import { prepareBottomRiseControl } from '../lib/engine/bottomRiseCompatibility.
 import { prepareHeadDominantAngleControl } from '../lib/engine/headDominantFraming.js';
 import { isLyingAction, lyingSurfaceFor } from '../lib/engine/lyingSurface.js';
 import { postureConflictsWithGaze } from '../lib/engine/headPosture.js';
-import { ADJUST_TOP_GESTURE_ID, UNDERBUST_TEE_GESTURE_ID, WAISTBAND_LIFT_GESTURE_ID, applicableGestureOptions, availableGazeOptions, authoredGazeHead, closedEyeGazeLabel, gazeForHeadPosture, gazeUsesHeadOnly, gestureWardrobeIssue, withAdjustedTop, withFixedUnderbustTee, withWaistbandLift } from '../lib/engine/gazeGesture.js';
+import { ADJUST_TOP_GESTURE_ID, COVER_CHEST_GROIN_GESTURE_ID, UNDERBUST_TEE_GESTURE_ID, WAISTBAND_LIFT_GESTURE_ID, applicableGestureOptions, availableGazeOptions, authoredGazeHead, closedEyeGazeLabel, gazeForHeadPosture, gazeUsesHeadOnly, gestureWardrobeIssue, withAdjustedTop, withFixedUnderbustTee, withWaistbandLift } from '../lib/engine/gazeGesture.js';
 import { phoneCaptureStatus } from '../lib/engine/phoneCapture.js';
 import { getSpecifiedAction, getSpecifiedActionEffectiveLocks, specifiedActionOwnsControl, getSpecifiedActionCameraConflict } from '../lib/engine/specifiedActions.js';
 import { prepareAccessoryControl } from '../lib/engine/accessoryPolicy.js';
@@ -704,6 +705,7 @@ export default function Page1Workspace({ workspace, actions, importDialog }) {
     coreLockControls,
     characterLockControls,
     wardrobeLockControls,
+    wardrobeLocks,
     locks,
     isCloseupMode,
     isWormEyeAngle,
@@ -863,10 +865,10 @@ export default function Page1Workspace({ workspace, actions, importDialog }) {
     ? sectionSubpanels.find((panel) => panel.id === 'light') || resolvedActiveSubpanelBase
     : resolvedActiveSubpanelBase;
   const activeSubpanelKeys = resolvedActiveSubpanel?.keys || getSectionKeys(activeSection);
-  const isSingleOutfitPresetActive = Boolean(locks.outfitPresetId) && !isNoneSelected('outfitPresetId', locks.outfitPresetId, wardrobeLockControls);
+  const isSingleOutfitPresetActive = Boolean(wardrobeLocks.outfitPresetId) && !isNoneSelected('outfitPresetId', wardrobeLocks.outfitPresetId, wardrobeLockControls);
   const isSingleDressActive = locks.subjectCount === '1'
-    && Boolean(locks.dressId)
-    && !isNoneSelected('dressId', locks.dressId, wardrobeLockControls);
+    && Boolean(wardrobeLocks.dressId)
+    && !isNoneSelected('dressId', wardrobeLocks.dressId, wardrobeLockControls);
   const isOutfitPresetAActive = Boolean(locks.outfitPresetAId) && !isNoneSelected('outfitPresetAId', locks.outfitPresetAId, wardrobeLockControls);
   const isOutfitPresetBActive = Boolean(locks.outfitPresetBId) && !isNoneSelected('outfitPresetBId', locks.outfitPresetBId, wardrobeLockControls);
   const isDuoMode = locks.subjectCount === '2';
@@ -881,7 +883,7 @@ export default function Page1Workspace({ workspace, actions, importDialog }) {
         (Boolean(locks.specialOutfitAId) && !isNoneSelected('specialOutfitAId', locks.specialOutfitAId, wardrobeLockControls)) ||
         (Boolean(locks.specialOutfitBId) && !isNoneSelected('specialOutfitBId', locks.specialOutfitBId, wardrobeLockControls))
       )
-    : Boolean(locks.specialOutfitId) && !isNoneSelected('specialOutfitId', locks.specialOutfitId, wardrobeLockControls);
+    : Boolean(wardrobeLocks.specialOutfitId) && !isNoneSelected('specialOutfitId', wardrobeLocks.specialOutfitId, wardrobeLockControls);
   const specialOutfitScopeLabel = !isDuoMode
     ? ''
     : activeDuoSpecialOutfitRoles.length === 2
@@ -903,8 +905,8 @@ export default function Page1Workspace({ workspace, actions, importDialog }) {
   const fixedSetBackgroundStateMatchesSet = fixedSceneOptionMatchesSet;
   const fixedSetAllowsCameraVariation = Boolean(selectedFixedCompositionSetOption) && selectedFixedCompositionSetOption.allowsCameraVariation !== false;
   const wardrobeLayerInsights = useMemo(
-    () => buildWardrobeLayerInsights(locks, wardrobeLockControls, isSpecialOutfitActive, isAnyOutfitPresetActive),
-    [locks, wardrobeLockControls, isSpecialOutfitActive, isAnyOutfitPresetActive],
+    () => buildWardrobeLayerInsights(wardrobeLocks, wardrobeLockControls, isSpecialOutfitActive, isAnyOutfitPresetActive),
+    [wardrobeLocks, wardrobeLockControls, isSpecialOutfitActive, isAnyOutfitPresetActive],
   );
   const underlayerTrigger = UNDERLAYER_PALETTE_TRIGGERS[activeWardrobePickerKey];
   const waistbandLift = waistbandLiftField(locks, lockControls, activeSpecifiedAction);
@@ -920,7 +922,8 @@ export default function Page1Workspace({ workspace, actions, importDialog }) {
   const phoneCapture = phoneCaptureStatus(locks, activeSpecifiedAction);
   const selectedPoseActionLocksOrbit = !fixedScenePosition && !captureActive && phoneCapture.active;
   const fixedUnderbustTee = underbustTeeActive(locks, lockControls, activeSpecifiedAction);
-  const pausedWardrobeKeys = (fixedUnderbustTee || adjustedTop) ? UNDERBUST_TEE_PAUSED_KEYS
+  const coverGestureActive = wardrobeLocks !== locks;
+  const pausedWardrobeKeys = coverGestureActive ? COVER_GESTURE_GARMENT_KEYS : (fixedUnderbustTee || adjustedTop) ? UNDERBUST_TEE_PAUSED_KEYS
     : waistbandLift ? WAISTBAND_LIFT_PAUSED_KEYS : [];
   const pausesWardrobeControl = key => pausedWardrobeKeys.includes(key);
   const specifiedActionCameraConflict = getSpecifiedActionCameraConflict(selectedSpecifiedAction, locks, lockControls);
@@ -958,8 +961,9 @@ export default function Page1Workspace({ workspace, actions, importDialog }) {
       ].filter(Boolean),
     },
     wardrobe: {
-      status: isSpecialSubjectMode ? '已停用' : (isAnyOutfitPresetActive || isSpecialOutfitActive || importedCharacterCardLayers.length > 0 ? '接管中' : formatSectionStatus('wardrobe', countEffectiveSelections('wardrobe', locks, isDuoMode ? wardrobeLockControls.map(prepareDuoControl).filter(control => !control.disabled) : lockControls), isClearedLockState)),
+      status: isSpecialSubjectMode ? '已停用' : (coverGestureActive || isAnyOutfitPresetActive || isSpecialOutfitActive || importedCharacterCardLayers.length > 0 ? '接管中' : formatSectionStatus('wardrobe', countEffectiveSelections('wardrobe', locks, isDuoMode ? wardrobeLockControls.map(prepareDuoControl).filter(control => !control.disabled) : lockControls), isClearedLockState)),
       chips: [
+        coverGestureActive ? '手勢鎖定服裝' : '',
         isSpecialSubjectMode ? '特殊角色停用穿搭' : '',
         isCharacterProfileMode && importedCharacterCardLayers.length > 0 ? '角色卡服裝層' : '',
         isSpecialOutfitActive ? '特殊穿搭接管' : '',
@@ -1061,6 +1065,9 @@ export default function Page1Workspace({ workspace, actions, importDialog }) {
           options: control.options.filter(o => ['none', 'random'].includes(o.id) || applicable.has(o.id))
           .map(o => isRevealGesture(o.id) && !underlayerField({...locks,gestureId:o.id},lockControls,'gestureId') ? {...o,disabled:true} : o)
           .map(o => {
+            if (o.id === COVER_CHEST_GROIN_GESTURE_ID && !coverGestureWardrobeActive({ ...locks, gestureId: o.id }, lockControls, activeSpecifiedAction)) {
+              return { ...o, disabled: true, zh: `${o.zh}（限一般單人）` };
+            }
             if (o.id === UNDERBUST_TEE_GESTURE_ID) return canUseUnderbustTee(locks, lockControls, activeSpecifiedAction)
               ? withFixedUnderbustTee(o) : { ...o, disabled: true };
             if (o.id === WAISTBAND_LIFT_GESTURE_ID) {
@@ -1213,7 +1220,10 @@ export default function Page1Workspace({ workspace, actions, importDialog }) {
       const keys = locks.subjectCount === '1' && ['overall', 'garments', 'layers', 'accessories'].includes(panel)
         ? getWardrobePanelKeys(panel, '') : activeSubpanelKeys;
       const next = randomizePage1WardrobePanelLocks(prev, panel, keys.filter(key => !pausesWardrobeControl(key)), createEmptyLocks(), lockControls);
-      for (const key of pausedWardrobeKeys) next[key] = prev[key];
+      for (const key of pausedWardrobeKeys) {
+        if (Object.hasOwn(prev, key)) next[key] = prev[key];
+        else delete next[key];
+      }
       return next;
     });
   };
@@ -1260,10 +1270,10 @@ export default function Page1Workspace({ workspace, actions, importDialog }) {
     </button>
   );
 
-  const renderSectionActionButtons = () => (
+  const renderSectionActionButtons = ({ disabled = false } = {}) => (
     <div className="page1-section-header-actions">
-      {renderSectionRandomButton()}
-      {renderSectionNoneButton()}
+      {renderSectionRandomButton({ disabled })}
+      {renderSectionNoneButton({ disabled })}
     </div>
   );
 
@@ -1283,6 +1293,11 @@ export default function Page1Workspace({ workspace, actions, importDialog }) {
   }
 
   const prepareControlField = (rawControl, inDuoGroup = false) => {
+    if (coverGestureActive && pausesWardrobeControl(rawControl.key)) {
+      const none = { id: 'none', zh: '全無', en: '' };
+      return { control: { ...rawControl, options: [none], suppressDefaultRandomOption: true },
+        value: none.id, disabled: true, dividerLabel: '' };
+    }
     if (captureActive && (CAPTURE_OWNED_KEYS.includes(rawControl.key) || ['gazeId', 'gestureId', 'propId'].includes(rawControl.key))) return { control: { ...rawControl, options: [{ id: 'capture-owned', zh: '由觀察式抓拍決定', en: '' }], suppressDefaultRandomOption: true }, value: 'capture-owned', disabled: true, dividerLabel: '' };
     if (rawControl.key === 'bottomRiseId' && !underlayerField({ ...locks, bottomRiseId: THIGH_RISE.id }, lockControls, 'bottomRiseId')) {
       rawControl = { ...rawControl, options: rawControl.options.filter(option => option.id !== THIGH_RISE.id),
@@ -1546,18 +1561,18 @@ export default function Page1Workspace({ workspace, actions, importDialog }) {
 
   const renderWardrobeGroup = (group, prepared, role = '') => {
     const prefix = role ? `人物${role === 'A' ? 1 : 2}・` : '';
-    const owner = getCompleteLookOwner(locks, lockControls, role);
+    const owner = getCompleteLookOwner(wardrobeLocks, lockControls, role);
     const fields = group.keys.map(key => prepared.find(control => control.key === key)).filter(Boolean);
     const allDisabled = fields.length === 0 || fields.every(control => control.disabled || isControlDisabled(control));
     const active = resolvedActiveSubpanel.id === 'overall' && group.id === owner;
-    const selected = ['jewelry', 'face'].includes(group.id) ? '' : getControlOptionLabel(lockControls, group.keys[0], locks[group.keys[0]]);
+    const selected = ['jewelry', 'face'].includes(group.id) ? '' : getControlOptionLabel(lockControls, group.keys[0], wardrobeLocks[group.keys[0]]);
     if (group.id === 'palette') {
       const control = fields[0];
       const pairs = control?.options.filter(option => option.topColor && option.bottomColor) || [];
-      const chosen = pairs.find(option => option.id === locks[control?.key]);
+      const chosen = pairs.find(option => option.id === wardrobeLocks[control?.key]);
       const previews = chosen && !pairs.slice(0, 8).includes(chosen) ? [...pairs.slice(0, 7), chosen] : pairs.slice(0, 8);
       return <section key={group.id} className="wardrobe-editor-card wardrobe-editor-card--palette" aria-label={`${prefix}${group.label}`}>
-        <header className="wardrobe-palette-heading"><h4>{group.label}</h4><span>{allDisabled ? '暫不適用' : chosen?.zh || '未套用'}</span></header>
+        <header className="wardrobe-palette-heading"><h4>{group.label}</h4><span>{coverGestureActive ? '全無' : allDisabled ? '暫不適用' : chosen?.zh || '未套用'}</span></header>
         {control ? <>
           <div className="wardrobe-palette-preview-row">
             {previews.map(option => {
@@ -1577,12 +1592,12 @@ export default function Page1Workspace({ workspace, actions, importDialog }) {
       </section>;
     }
     const fixedPresetPalette = group.id === 'preset' && lockControls.find(control => control.key === `outfitPreset${role}Id`)
-      ?.options.find(option => option.id === locks[`outfitPreset${role}Id`])?.meta?.colorMode === 'fixed';
-    const legacyDressPalette = !role && group.id === 'dress' ? getLegacyDressPalette(locks, lockControls) : null;
+      ?.options.find(option => option.id === wardrobeLocks[`outfitPreset${role}Id`])?.meta?.colorMode === 'fixed';
+    const legacyDressPalette = !role && group.id === 'dress' ? getLegacyDressPalette(wardrobeLocks, lockControls) : null;
     const paletteKey = `topBottomPalette${role}Id`;
     const gestureOwnsTop = !role && group.id === 'top' && (fixedUnderbustTee || adjustedTop);
     const gestureOwnsBottom = !role && group.id === 'bottom' && waistbandLift;
-    const paired = !gestureOwnsTop && !gestureOwnsBottom && ['top', 'bottom'].includes(group.id) && getControlOptionLabel(lockControls, paletteKey, locks[paletteKey]);
+    const paired = !gestureOwnsTop && !gestureOwnsBottom && ['top', 'bottom'].includes(group.id) && getControlOptionLabel(lockControls, paletteKey, wardrobeLocks[paletteKey]);
     return <section key={group.id} className={`wardrobe-editor-card wardrobe-editor-card--${group.id}${active ? ' wardrobe-editor-card-active' : ''}`} aria-label={`${prefix}${group.label}`}>
       <h4>{group.label}{selected ? <span> · {selected}</span> : null}</h4>
       {fields.length ? renderControlGrid(fields, true) : <p className="wardrobe-card-note">目前由完整造型管理，請先解除完整造型再調整。</p>}
@@ -1595,19 +1610,19 @@ export default function Page1Workspace({ workspace, actions, importDialog }) {
         </div>
       </div> : null}
       {paired ? <p className="wardrobe-card-note">配色由「特殊上下身配色」控制。</p> : null}
-      {fields.length > 0 && allDisabled ? <p className="wardrobe-card-note">{gestureOwnsTop
+      {fields.length > 0 && allDisabled && !coverGestureActive ? <p className="wardrobe-card-note">{gestureOwnsTop
         ? fixedUnderbustTee ? '此手勢使用固定短袖 T，取消手勢後恢復上身設定。' : '此手勢使用 B 區的上身與配色，取消手勢後恢復上身設定。'
         : gestureOwnsBottom ? '此手勢使用 B 區的褲子與配色，取消手勢後恢復下身設定。'
           : '目前設定下暫不適用，原設定保留。'}</p> : null}
-      {group.id === 'special' && !fields.some(control => control.key === `completeLookPalette${role}Id`) ? <p className="wardrobe-card-note">選擇特殊穿搭後，可在此調整對應色系。</p> : null}
-      {group.id === 'preset' && !fields.some(control => control.key === `outfitPreset${role}PrimaryColorId`) ? <p className="wardrobe-card-note" role="status">{fixedPresetPalette ? '此套裝保留原有配色；改選可配色套裝後可調整主色與色系。' : '配色欄位依所選套裝顯示。'}</p> : null}
+      {!coverGestureActive && group.id === 'special' && !fields.some(control => control.key === `completeLookPalette${role}Id`) ? <p className="wardrobe-card-note">選擇特殊穿搭後，可在此調整對應色系。</p> : null}
+      {!coverGestureActive && group.id === 'preset' && !fields.some(control => control.key === `outfitPreset${role}PrimaryColorId`) ? <p className="wardrobe-card-note" role="status">{fixedPresetPalette ? '此套裝保留原有配色；改選可配色套裝後可調整主色與色系。' : '配色欄位依所選套裝顯示。'}</p> : null}
     </section>;
   };
 
   const renderSingleWardrobeEditor = () => {
     const panel = resolvedActiveSubpanel.id;
     const prepared = wardrobeLockControls.map(prepareDuoControl);
-    const groups = getWardrobeEditorGroups(panel, '', getCompleteLookOwner(locks, lockControls));
+    const groups = getWardrobeEditorGroups(panel, '', getCompleteLookOwner(wardrobeLocks, lockControls));
     return <div className={`wardrobe-single-grid wardrobe-single-grid--${panel}`}>
       {groups.map(group => renderWardrobeGroup(group, prepared))}
     </div>;
@@ -1756,8 +1771,9 @@ export default function Page1Workspace({ workspace, actions, importDialog }) {
           <div className="control-section-title">Style & Wardrobe</div>
           <p className="workspace-panel-copy">{resolvedActiveSubpanel?.description || '在這裡分段處理整體造型、單件、鞋襪與配件。'}</p>
         </div>
-        {!isDuoMode && renderSectionActionButtons()}
+        {!isDuoMode && renderSectionActionButtons({ disabled: coverGestureActive && ['overall', 'garments'].includes(resolvedActiveSubpanel?.id) })}
       </div>
+      {coverGestureActive && <div className="context-note">此手勢鎖定服裝，鞋襪與配件仍可選。切換手勢後恢復原穿搭。</div>}
       {isOutfitPresetActive && !isDuoMode ? (
         <div className="context-note">
           套裝或連身已接管主要服裝輪廓，和它重疊的上身、下身單件欄位會自動停用，避免 prompt 互相打架。
@@ -1794,8 +1810,8 @@ export default function Page1Workspace({ workspace, actions, importDialog }) {
   const pickerContext = isDuoMode && pickerRole && pickerGroup
     ? `${DUO_ROLES.find(role => role.id === pickerRole).label} › ${activeWardrobePickerControl.label.replace(/^人物\s*[12]\s*/, '')}${pickerItem && activeWardrobePickerControl.key !== pickerGroup.keys[0] ? ` · ${pickerItem}` : ''}`
     : !isDuoMode && activeWardrobePickerControl ? (() => {
-      const group = ['overall', 'garments', 'layers', 'accessories'].flatMap(panel => getWardrobeEditorGroups(panel, '', getCompleteLookOwner(locks, lockControls))).find(item => item.keys.includes(activeWardrobePickerControl.key));
-      const item = group && getControlOptionLabel(lockControls, group.keys[0], locks[group.keys[0]]);
+      const group = ['overall', 'garments', 'layers', 'accessories'].flatMap(panel => getWardrobeEditorGroups(panel, '', getCompleteLookOwner(wardrobeLocks, lockControls))).find(item => item.keys.includes(activeWardrobePickerControl.key));
+      const item = group && getControlOptionLabel(lockControls, group.keys[0], wardrobeLocks[group.keys[0]]);
       return item && activeWardrobePickerControl.key !== group.keys[0] ? `${activeWardrobePickerControl.label} · ${item}` : '';
     })() : '';
 
