@@ -1,4 +1,4 @@
-import { applyWritingVersions, buildDllWritingSources, WRITING_VERSIONS } from '../lib/promptWritingVersions.js';
+import { applyWritingVersions, WRITING_VERSIONS } from '../lib/promptWritingVersions.js';
 import { indoorSeatingModel, indoorSeatLockId } from '../lib/engine/indoorSeating.js';
 import { indoorLeaningModel } from '../lib/engine/indoorLeaning.js';
 import { COVER_GESTURE_GARMENT_KEYS, coverGestureWardrobeActive } from '../lib/engine/coverGestureWardrobe.js';
@@ -8,7 +8,6 @@ import { indoorKneelingModel } from '../lib/engine/indoorKneeling.js';
 import ObservationCapturePanel from './ObservationCapturePanel';
 import { getLegacyDressPalette } from '../features/page1/page1WardrobeExclusivity.js';
 import { CAPTURE_OWNED_KEYS, captureEligibility, resolveCapture } from '../lib/observationCaptureMode.js';
-import { getReferencePersonPreview, hasReferencePersonPreview } from '../lib/referencePersonPreview.js';
 import { prepareBottomRiseControl } from '../lib/engine/bottomRiseCompatibility.js';
 import { prepareHeadDominantAngleControl } from '../lib/engine/headDominantFraming.js';
 import { isLyingAction, lyingSurfaceFor } from '../lib/engine/lyingSurface.js';
@@ -714,6 +713,7 @@ export default function Page1Workspace({ workspace, actions, importDialog }) {
     isOutfitPresetActive,
     lockControls,
     previewPrompt, versionedPreview, writingVersions, dllPromptSources, appendixPreferences,
+    referenceAvailable, referencePrompt, fullWorkspacePromptSources,
   } = workspace;
   const {
     updateLocks,
@@ -735,16 +735,10 @@ export default function Page1Workspace({ workspace, actions, importDialog }) {
   const [isLightingReferenceOpen, setIsLightingReferenceOpen] = useState(false);
   const customNoteRef = useRef(null);
   const { templateId: appendixId, customEnabled, customText, referenceRequested } = appendixPreferences;
-  const referenceAvailable = hasReferencePersonPreview(previewPrompt);
-  const referenceEnabled = referenceAvailable && referenceRequested;
+  const referenceEnabled = Boolean(referencePrompt);
   const referenceStatus = referenceRequested ? (referenceAvailable ? '參考圖已啟用' : '參考圖暫停（目前模式不支援）') : '';
-  const referencePrompt = useMemo(() => referenceEnabled ? getReferencePersonPreview(previewPrompt) : null,
-    [previewPrompt, referenceEnabled]);
   const displayPrompt = useMemo(() => referencePrompt
     ? applyWritingVersions(referencePrompt, writingVersions) : versionedPreview, [referencePrompt, versionedPreview, writingVersions]);
-  const fullWorkspacePromptSources = useMemo(() => referenceEnabled || appendixId || customEnabled
-    ? buildDllWritingSources(referencePrompt || previewPrompt, writingVersions, appendixId, { referencePerson: referenceEnabled, customEnabled, customText })
-    : dllPromptSources, [referencePrompt, previewPrompt, writingVersions, appendixId, referenceEnabled, customEnabled, customText, dllPromptSources]);
   const wardrobePickerTriggerRef = useRef(null);
   const [activeWardrobePickerKey, setActiveWardrobePickerKey] = useState('');
   const [wardrobePickerQuery, setWardrobePickerQuery] = useState('');

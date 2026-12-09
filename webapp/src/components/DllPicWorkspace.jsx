@@ -16,7 +16,7 @@ import { readComfyPending } from '../lib/comfyCloudProxyClient.js';
 import { prepareUpscaleUpload } from '../lib/dllUpscaleUpload.js';
 import '../styles/dllWorkspace.css';
 
-export default function DllPicWorkspace({ sources, incoming, writingVersions, onWritingChange }) {
+export default function DllPicWorkspace({ workbenchSources, rawWorkbenchSources, incoming, writingVersions, onWritingChange }) {
   const state = useSyncExternalStore(dllWorkspace.subscribe, dllWorkspace.getSnapshot);
   const [revision, setRevision] = useState(0);
   const [historyId, setHistoryId] = useState(null);
@@ -66,11 +66,13 @@ export default function DllPicWorkspace({ sources, incoming, writingVersions, on
     applyDraft({ ...snapshot, sources: seed === undefined ? [source] : draft.sources, selectedSourceId: snapshot.sourceId, custom: true, customPrompt: snapshot.prompt, directInput: snapshot.workspace === '完整版' && snapshot.sourceId === 'custom' && !snapshot.lockAspectRatio, workspaceId: snapshot.workspace, ...(seed === undefined ? {} : { seed, count: 1 }) });
   });
   const selectedImages = allImages.filter(image => checked.includes(image.key));
-  const draft = state.draft || { sources, workspaceId: 'Prompt 工作台', custom: true, directInput: true };
+  const draft = state.draft || { sources: workbenchSources, workspaceId: 'Prompt 工作台', custom: true, directInput: true };
   const applyDraft = next => { dllWorkspace.draft(next); setRevision(value => value + 1); setMobile('settings'); };
   const bringSources = () => {
     if (draft.custom && draft.customPrompt && !window.confirm('帶入新來源將取代目前自訂 Prompt，確定帶入？')) return;
-    applyDraft({ ...draft, ...(incoming?.settings || {}), sources: incoming?.sources || sources, workspaceId: incoming?.workspaceId || 'Prompt 工作台', custom: false, customPrompt: '', directInput: false });
+    const workspaceId = incoming?.workspaceId || 'Prompt 工作台';
+    const sources = workspaceId === 'Prompt 工作台' ? workbenchSources : incoming.sources || rawWorkbenchSources;
+    applyDraft({ ...draft, ...incoming?.settings, sources, workspaceId, custom: false, customPrompt: '', directInput: false });
   };
   const run = async work => { setError(''); try { await work(); } catch (e) { setError(e.message); } };
   const openUploadUpscale = () => {
@@ -148,7 +150,7 @@ export default function DllPicWorkspace({ sources, incoming, writingVersions, on
           onPickFace={() => { setPickerPage(0); setPicking(true); }} title="生成設定"
           onBringSources={bringSources} sourceWorkspace={incoming?.workspaceId} workspaceId={draft.workspaceId || '完整版'}
           promptSources={draft.workspaceId === 'Prompt 工作台' && draft.sources
-            ? draft.sources.map(source => restoreDllWritingSource(source, sources)) : draft.sources || sources}
+            ? draft.sources.map(source => restoreDllWritingSource(source, rawWorkbenchSources)) : draft.sources || rawWorkbenchSources}
           writingVersions={writingVersions} onWritingChange={onWritingChange} initialSettings={draft} />
       </aside>
       <div className="dll-workspace-main">

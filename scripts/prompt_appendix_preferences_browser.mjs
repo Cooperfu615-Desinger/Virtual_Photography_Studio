@@ -7,6 +7,75 @@ const locks = process.argv[2] ? JSON.parse(readFileSync(process.argv[2], 'utf8')
 const note = 'Keep the aged books visible.\nPreserve the window light.';
 const browser = await chromium.launch();
 
+async function checkDllAppendixImport(page) {
+  const button = name => page.getByRole('button', { name, exact: true });
+  const source = page.getByRole('combobox', { name: 'Prompt 來源', exact: true });
+  const noteInput = page.getByRole('textbox', { name: '自訂攝影備註' });
+  const editor = page.getByRole('textbox', { name: '自訂本次 Prompt' });
+  const zCard = page.locator('.prompt-preview-card').filter({ has: button('Copy Z-Image') }).locator('textarea');
+  const bring = button('帶入Prompt 工作台來源');
+  const sources = page.locator('.dll-workspace-sources');
+  async function expandSources() {
+    if (await sources.getAttribute('open') === null) await sources.locator('summary').click();
+  }
+
+  // An existing source-bound draft must refresh only on explicit import.
+  await page.getByLabel('Z-Image 寫法', { exact: true }).selectOption('2.0');
+  const raw = await zCard.inputValue();
+  await button('DLL_PIC Pro').click();
+  await expandSources();
+  await source.selectOption('grok');
+  assert.equal(await editor.inputValue(), raw);
+  await button('Prompt 工作台').click();
+  await button('自訂附加').click();
+  const marker = 'ABCDEFG123456';
+  await noteInput.fill(marker);
+  const expected = await zCard.inputValue();
+  assert.equal(expected, raw + '\n\n' + marker);
+  await button('DLL_PIC Pro').click();
+  assert.equal(await editor.inputValue(), raw);
+  await expandSources();
+  await bring.click();
+  assert.ok((await editor.inputValue()).endsWith(marker), 'direct DLL import must include the current PAGE1 note');
+  assert.equal(await editor.inputValue(), expected);
+
+  // A previous quick-panel transfer must not mask later workbench edits.
+  await button('Prompt 工作台').click();
+  await source.selectOption('grok');
+  await button('開啟完整版').click();
+  await expandSources();
+  await bring.click();
+  const edited = expected.replace(marker, 'Use soft window light.');
+  await editor.fill(edited);
+  await button('Prompt 工作台').click();
+  await noteInput.fill('Keep the book titles visible.');
+  const latest = await zCard.inputValue();
+  await button('DLL_PIC Pro').click();
+  assert.equal(await editor.inputValue(), edited);
+  await expandSources();
+  page.once('dialog', dialog => dialog.dismiss());
+  await bring.click();
+  assert.equal(await editor.inputValue(), edited);
+  page.once('dialog', dialog => dialog.accept());
+  await bring.click();
+  assert.equal(await editor.inputValue(), latest);
+
+  // Refresh a quick-panel handoff while the full workspace stays open.
+  await button('Prompt 工作台').click();
+  const workbenchTab = await page.context().newPage();
+  await workbenchTab.goto(url.href);
+  await workbenchTab.getByRole('textbox', { name: '自訂攝影備註' }).waitFor();
+  await source.selectOption('grok');
+  await button('開啟完整版').click();
+  await expandSources();
+  await workbenchTab.getByRole('button', { name: '清除附加', exact: true }).click();
+  assert.equal(await editor.inputValue(), latest);
+  await bring.click();
+  assert.equal(await editor.inputValue(), raw);
+  await workbenchTab.close();
+  await button('Prompt 工作台').click();
+}
+
 try {
   for (const viewport of [{ width: 1440, height: 1000 }, { width: 390, height: 900 }]) {
     const context = await browser.newContext({ viewport, serviceWorkers: 'block' });
@@ -46,6 +115,7 @@ try {
 
     await page.goto(url.href);
     assert.equal(await clear.isDisabled(), true);
+    await checkDllAppendixImport(page);
     await reference.click();
     await template.click();
     await custom.click();

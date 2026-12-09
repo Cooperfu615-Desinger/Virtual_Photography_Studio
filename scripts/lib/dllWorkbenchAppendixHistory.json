@@ -1,0 +1,183 @@
+{
+  "base": "2035da21c7e187a3f158c32c9d7cf259e270ea07",
+  "files": [
+    {
+      "path": "webapp/src/App.jsx",
+      "beforeHash": "8c7fa4fb4880e6b24e682a7c6f526aa3f8c81054221d590cf1672d8d03c49872",
+      "afterHash": "f9761f58d976cf25837757d778559f7e1239038040a3919740dbdf62b78f567a",
+      "edits": [
+        {
+          "line": 4,
+          "before": [],
+          "after": [
+            "import { getReferencePersonPreview, hasReferencePersonPreview } from './lib/referencePersonPreview.js';\n"
+          ]
+        },
+        {
+          "line": 155,
+          "before": [],
+          "after": [
+            "  const { templateId, customEnabled, customText, referenceRequested } = appendixPreferences;\n",
+            "  const referenceAvailable = hasReferencePersonPreview(previewPrompt);\n",
+            "  const referenceEnabled = referenceAvailable && referenceRequested;\n",
+            "  const referencePrompt = useMemo(() => referenceEnabled ? getReferencePersonPreview(previewPrompt) : null,\n",
+            "    [previewPrompt, referenceEnabled]);\n",
+            "  const fullWorkspacePromptSources = useMemo(() => {\n",
+            "    if (!referenceEnabled && !templateId && !customEnabled) return dllPromptSources;\n",
+            "    return buildDllWritingSources(referencePrompt || previewPrompt, writingVersions, templateId, {\n",
+            "      referencePerson: referenceEnabled, customEnabled, customText,\n",
+            "    });\n",
+            "  }, [referencePrompt, previewPrompt, writingVersions, templateId, referenceEnabled, customEnabled, customText, dllPromptSources]);\n"
+          ]
+        },
+        {
+          "line": 469,
+          "before": [],
+          "after": [
+            "  function openDllTab() {\n",
+            "    if (pageMode === 'dll') return;\n",
+            "    setDllIncoming(null);\n",
+            "    setPageMode('dll');\n",
+            "  }\n"
+          ]
+        },
+        {
+          "line": 527,
+          "before": [
+            "              <button type=\"button\" className={pageMode === 'dll' ? 'tab-primary-active page-mode-button' : 'secondary page-mode-button'} onClick={() => setPageMode('dll')}>DLL_PIC Pro</button>\n"
+          ],
+          "after": [
+            "              <button type=\"button\" className={pageMode === 'dll' ? 'tab-primary-active page-mode-button' : 'secondary page-mode-button'} onClick={openDllTab}>DLL_PIC Pro</button>\n"
+          ]
+        },
+        {
+          "line": 592,
+          "before": [
+            "        {pageMode === 'video' ? null : pageMode === 'dll' ? <DllPicWorkspace sources={dllPromptSources} incoming={dllIncoming}\n"
+          ],
+          "after": [
+            "        {pageMode === 'video' ? null : pageMode === 'dll' ? <DllPicWorkspace workbenchSources={fullWorkspacePromptSources} rawWorkbenchSources={dllPromptSources} incoming={dllIncoming}\n"
+          ]
+        },
+        {
+          "line": 607,
+          "before": [],
+          "after": [
+            "              referenceAvailable, referencePrompt, fullWorkspacePromptSources,\n"
+          ]
+        },
+        {
+          "line": 670,
+          "before": [
+            "      <VideoWorkspace active={pageMode === 'video'} onChooseImage={() => setPageMode('dll')} onNavigate={() => setPageMode('video')} />\n"
+          ],
+          "after": [
+            "      <VideoWorkspace active={pageMode === 'video'} onChooseImage={openDllTab} onNavigate={() => setPageMode('video')} />\n"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "webapp/src/components/Page1Workspace.jsx",
+      "beforeHash": "2edce04d3a2fcd2cf85219684e252161f4cab96ecc4262b9e547c03cdbee345e",
+      "afterHash": "1487090a34b8a4f918cc284b03eff248837de66390095e8053c902bf6d9cd755",
+      "edits": [
+        {
+          "line": 0,
+          "before": [
+            "import { applyWritingVersions, buildDllWritingSources, WRITING_VERSIONS } from '../lib/promptWritingVersions.js';\n"
+          ],
+          "after": [
+            "import { applyWritingVersions, WRITING_VERSIONS } from '../lib/promptWritingVersions.js';\n"
+          ]
+        },
+        {
+          "line": 10,
+          "before": [
+            "import { getReferencePersonPreview, hasReferencePersonPreview } from '../lib/referencePersonPreview.js';\n"
+          ],
+          "after": []
+        },
+        {
+          "line": 715,
+          "before": [],
+          "after": [
+            "    referenceAvailable, referencePrompt, fullWorkspacePromptSources,\n"
+          ]
+        },
+        {
+          "line": 737,
+          "before": [
+            "  const referenceAvailable = hasReferencePersonPreview(previewPrompt);\n",
+            "  const referenceEnabled = referenceAvailable && referenceRequested;\n"
+          ],
+          "after": [
+            "  const referenceEnabled = Boolean(referencePrompt);\n"
+          ]
+        },
+        {
+          "line": 739,
+          "before": [
+            "  const referencePrompt = useMemo(() => referenceEnabled ? getReferencePersonPreview(previewPrompt) : null,\n",
+            "    [previewPrompt, referenceEnabled]);\n"
+          ],
+          "after": []
+        },
+        {
+          "line": 741,
+          "before": [
+            "  const fullWorkspacePromptSources = useMemo(() => referenceEnabled || appendixId || customEnabled\n",
+            "    ? buildDllWritingSources(referencePrompt || previewPrompt, writingVersions, appendixId, { referencePerson: referenceEnabled, customEnabled, customText })\n",
+            "    : dllPromptSources, [referencePrompt, previewPrompt, writingVersions, appendixId, referenceEnabled, customEnabled, customText, dllPromptSources]);\n"
+          ],
+          "after": []
+        }
+      ]
+    },
+    {
+      "path": "webapp/src/components/DllPicWorkspace.jsx",
+      "beforeHash": "b275a3d3d95dab7846435bd1ae31c0446c6528be99c0ec8c8f1e93e8ad2958d4",
+      "afterHash": "89eab93d050bae255710437131b6b166714a35892246ffaa5c6ee31108c6a371",
+      "edits": [
+        {
+          "line": 18,
+          "before": [
+            "export default function DllPicWorkspace({ sources, incoming, writingVersions, onWritingChange }) {\n"
+          ],
+          "after": [
+            "export default function DllPicWorkspace({ workbenchSources, rawWorkbenchSources, incoming, writingVersions, onWritingChange }) {\n"
+          ]
+        },
+        {
+          "line": 68,
+          "before": [
+            "  const draft = state.draft || { sources, workspaceId: 'Prompt 工作台', custom: true, directInput: true };\n"
+          ],
+          "after": [
+            "  const draft = state.draft || { sources: workbenchSources, workspaceId: 'Prompt 工作台', custom: true, directInput: true };\n"
+          ]
+        },
+        {
+          "line": 72,
+          "before": [
+            "    applyDraft({ ...draft, ...(incoming?.settings || {}), sources: incoming?.sources || sources, workspaceId: incoming?.workspaceId || 'Prompt 工作台', custom: false, customPrompt: '', directInput: false });\n"
+          ],
+          "after": [
+            "    const workspaceId = incoming?.workspaceId || 'Prompt 工作台';\n",
+            "    const sources = workspaceId === 'Prompt 工作台' ? workbenchSources : incoming.sources || rawWorkbenchSources;\n",
+            "    applyDraft({ ...draft, ...incoming?.settings, sources, workspaceId, custom: false, customPrompt: '', directInput: false });\n"
+          ]
+        },
+        {
+          "line": 152,
+          "before": [
+            "            ? draft.sources.map(source => restoreDllWritingSource(source, sources)) : draft.sources || sources}\n"
+          ],
+          "after": [
+            "            ? draft.sources.map(source => restoreDllWritingSource(source, rawWorkbenchSources)) : draft.sources || rawWorkbenchSources}\n"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -2,6 +2,7 @@ import { onAuthStateChanged } from 'firebase/auth';
 import { firebaseAuth } from './lib/firebase.js';
 import { dllWorkspace } from './lib/dllWorkspaceRuntime.js';
 import { applyWritingVersions, buildDllWritingSources, normalizeWritingVersions } from './lib/promptWritingVersions.js';
+import { getReferencePersonPreview, hasReferencePersonPreview } from './lib/referencePersonPreview.js';
 import { accessoryRestoreNotices } from './lib/engine/accessoryPolicy.js';
 import React, { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { normalizeLocks } from './lib/engine';
@@ -152,6 +153,17 @@ export default function App() {
   }, [writingVersions]);
   const versionedPreview = useMemo(() => applyWritingVersions(previewPrompt, writingVersions), [previewPrompt, writingVersions]);
   const dllPromptSources = useMemo(() => buildDllWritingSources(previewPrompt, writingVersions), [previewPrompt, writingVersions]);
+  const { templateId, customEnabled, customText, referenceRequested } = appendixPreferences;
+  const referenceAvailable = hasReferencePersonPreview(previewPrompt);
+  const referenceEnabled = referenceAvailable && referenceRequested;
+  const referencePrompt = useMemo(() => referenceEnabled ? getReferencePersonPreview(previewPrompt) : null,
+    [previewPrompt, referenceEnabled]);
+  const fullWorkspacePromptSources = useMemo(() => {
+    if (!referenceEnabled && !templateId && !customEnabled) return dllPromptSources;
+    return buildDllWritingSources(referencePrompt || previewPrompt, writingVersions, templateId, {
+      referencePerson: referenceEnabled, customEnabled, customText,
+    });
+  }, [referencePrompt, previewPrompt, writingVersions, templateId, referenceEnabled, customEnabled, customText, dllPromptSources]);
   const changeWritingVersion = (sourceId, version) => setWritingVersions(current => ({ ...current, [sourceId]: version }));
   const {
     favoritePrompts,
@@ -455,6 +467,11 @@ export default function App() {
   }, [addFavoritePrompt, page3Anchor, page3CinematicPrompt, page3Profile, page3Prompt, page3Summary, page3WorldPrompt, showToast]);
 
   const [dllIncoming, setDllIncoming] = useState(null);
+  function openDllTab() {
+    if (pageMode === 'dll') return;
+    setDllIncoming(null);
+    setPageMode('dll');
+  }
   useEffect(() => {
     if (!firebaseAuth) { void dllWorkspace.setUser(null); return undefined; }
     return onAuthStateChanged(firebaseAuth, user => { void dllWorkspace.setUser(user?.uid); });
@@ -508,7 +525,7 @@ export default function App() {
               >
                 場景建模
               </button>
-              <button type="button" className={pageMode === 'dll' ? 'tab-primary-active page-mode-button' : 'secondary page-mode-button'} onClick={() => setPageMode('dll')}>DLL_PIC Pro</button>
+              <button type="button" className={pageMode === 'dll' ? 'tab-primary-active page-mode-button' : 'secondary page-mode-button'} onClick={openDllTab}>DLL_PIC Pro</button>
               <button type="button" className={pageMode === 'video' ? 'tab-primary-active page-mode-button' : 'secondary page-mode-button'} onClick={() => setPageMode('video')}>DLL_VIDEO Pro</button>
               <button
                 type="button"
@@ -573,7 +590,7 @@ export default function App() {
       </header>
 
       <Suspense fallback={<WorkspaceFallback />}>
-        {pageMode === 'video' ? null : pageMode === 'dll' ? <DllPicWorkspace sources={dllPromptSources} incoming={dllIncoming}
+        {pageMode === 'video' ? null : pageMode === 'dll' ? <DllPicWorkspace workbenchSources={fullWorkspacePromptSources} rawWorkbenchSources={dllPromptSources} incoming={dllIncoming}
           writingVersions={writingVersions} onWritingChange={changeWritingVersion} /> : pageMode === 'page1' ? (
           <Page1Workspace
             workspace={{
@@ -588,6 +605,7 @@ export default function App() {
               isOutfitPresetActive,
               lockControls,
               previewPrompt, versionedPreview, writingVersions, dllPromptSources, appendixPreferences,
+              referenceAvailable, referencePrompt, fullWorkspacePromptSources,
             }}
             actions={{
               updateLocks,
@@ -650,7 +668,7 @@ export default function App() {
         />
         )}
       </Suspense>
-      <VideoWorkspace active={pageMode === 'video'} onChooseImage={() => setPageMode('dll')} onNavigate={() => setPageMode('video')} />
+      <VideoWorkspace active={pageMode === 'video'} onChooseImage={openDllTab} onNavigate={() => setPageMode('video')} />
 
       {copiedLabel ? (
         <div className="toast" role="status" aria-live="polite" aria-atomic="true">
