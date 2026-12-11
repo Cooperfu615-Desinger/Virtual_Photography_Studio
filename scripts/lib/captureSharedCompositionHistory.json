@@ -1,0 +1,496 @@
+{
+  "base": "8b82cf0f2a53094843aa384e49e280898fdae044",
+  "files": [
+    {
+      "path": "webapp/src/components/Page1Workspace.jsx",
+      "beforeHash": "1487090a34b8a4f918cc284b03eff248837de66390095e8053c902bf6d9cd755",
+      "afterHash": "5cb16b419f9ea6216f23ae9a72dc025d768041ab51a38fea111180f5d443d010",
+      "edits": [
+        {
+          "line": 1288,
+          "before": [
+            "    if (captureActive && rawControl.key === 'framingId') rawControl = { ...rawControl, options: rawControl.options.map(option => ({ ...option, disabled: option.zh !== '全無' && !/全身鏡頭|中景鏡頭|牛仔/.test(option.zh) })), helpText: '抓拍主輸出支援全身、膝上、腰上；胸上特寫由衍生輸出提供。' };\n"
+          ],
+          "after": [
+            "    if (captureActive && rawControl.key === 'framingId') rawControl = {\n",
+            "      ...rawControl,\n",
+            "      options: rawControl.options.map(option => ({ ...option, disabled: option.zh !== '全無' && !/全身鏡頭|中景鏡頭|牛仔/.test(option.zh) })),\n",
+            "      helpText: '「抓拍取景」選擇「沿用 E 區」時使用此景別。胸上請在「抓拍取景」中選擇。',\n",
+            "    };\n"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "webapp/src/lib/engine.js",
+      "beforeHash": "d593f7dbd51cf80ab9192050d7f946734734a02688fb0684175b59cfacbe4210",
+      "afterHash": "49b702beed22de81903765210217be695fe52e18519b565a9e9ab3b6ed28b9cd",
+      "edits": [
+        {
+          "line": 16,
+          "before": [
+            "import { captureEligibility, resolveCapture, normalizeCaptureProfile, captureEffectiveLocks, captureContext, capturePoseText, capturePoseItem, captureChestScene, captureGrokImagineComposition, CAPTURE_OWNED_KEYS } from './observationCaptureMode.js';\n"
+          ],
+          "after": [
+            "import {\n",
+            "  CAPTURE_OWNED_KEYS, captureEligibility, resolveCapture, normalizeCaptureProfile, captureEffectiveLocks,\n",
+            "  captureContext, capturePoseText, capturePoseItem, captureChestScene, resolveCaptureComposition, captureCompositionLabel,\n",
+            "} from './observationCaptureMode.js';\n"
+          ]
+        },
+        {
+          "line": 5859,
+          "before": [
+            "  if (poseComposer.meta?.observationCapture) return capturePoseText(poseComposer.meta.observationCapture, projection.bucket === COMPOSITION_VISIBILITY_BUCKETS.CHEST_UP, projection.bucket === COMPOSITION_VISIBILITY_BUCKETS.MEDIUM_WAIST);\n"
+          ],
+          "after": [
+            "  if (poseComposer.meta?.observationCapture) {\n",
+            "    const upperAction = projection.bucket === COMPOSITION_VISIBILITY_BUCKETS.MEDIUM_WAIST\n",
+            "      || (context.sharedCaptureFraming && projection.bucket === COMPOSITION_VISIBILITY_BUCKETS.COWBOY_KNEE);\n",
+            "    return capturePoseText(poseComposer.meta.observationCapture, projection.bucket === COMPOSITION_VISIBILITY_BUCKETS.CHEST_UP, upperAction);\n",
+            "  }\n"
+          ]
+        },
+        {
+          "line": 6014,
+          "before": [
+            "  const mode = projection.scene?.mode || 'fullSource';\n"
+          ],
+          "after": [
+            "  // The authored chest scene already contains just the visible background.\n",
+            "  const mode = context.sharedCaptureFraming?.bucket === COMPOSITION_VISIBILITY_BUCKETS.CHEST_UP\n",
+            "    ? 'fullSource' : projection.scene?.mode || 'fullSource';\n"
+          ]
+        },
+        {
+          "line": 7802,
+          "before": [
+            "  const framingLabel = context.framing && !isNoneLikeItem(context.framing) ? context.framing.zh : '-';\n"
+          ],
+          "after": [
+            "  const inheritedFraming = context.framing && !isNoneLikeItem(context.framing) ? context.framing.zh : '';\n",
+            "  const framingLabel = context.observationCapture\n",
+            "    ? captureCompositionLabel(context.rawLocks.observationCapture, inheritedFraming) || inheritedFraming\n",
+            "    : inheritedFraming;\n"
+          ]
+        },
+        {
+          "line": 11161,
+          "before": [
+            "  if (context?.observationCapture) return [context.fixedFramingCompositionOpening || context.framing?.en, context.angle?.en].filter(Boolean).map(ensureTerminalPeriod).join(' ');\n"
+          ],
+          "after": [
+            "  if (context?.observationCapture) {\n",
+            "    const capture = context.sharedCaptureFraming;\n",
+            "    return [\n",
+            "      context.fixedFramingCompositionOpening || (capture ? capture.framingText : context.framing?.en),\n",
+            "      capture?.sizeText,\n",
+            "      context.angle?.en,\n",
+            "    ].filter(Boolean).map(ensureTerminalPeriod).join(' ');\n",
+            "  }\n"
+          ]
+        },
+        {
+          "line": 16321,
+          "before": [
+            "  const captureComposition = context.observationCapture\n",
+            "    ? captureGrokImagineComposition(context.rawLocks?.observationCapture, getCompositionVisibilityProjection(context).bucket)\n",
+            "    : null;\n"
+          ],
+          "after": [
+            "  const captureComposition = context.captureComposition;\n"
+          ]
+        },
+        {
+          "line": 16569,
+          "before": [
+            "  const compositionVisibility = getCompositionVisibilityProjection(context);\n"
+          ],
+          "after": [
+            "  // Project only the main renderers. E still owns the selection, MJ ratio fallback and derivative sources.\n",
+            "  const sharedCaptureFraming = context.captureComposition?.grokOnly ? null : context.captureComposition;\n",
+            "  const bucket = sharedCaptureFraming?.bucket;\n",
+            "  const compositionVisibility = bucket\n",
+            "    ? retainResolvedWardrobe({ ...COMPOSITION_VISIBILITY_CONTRACT[bucket], bucket })\n",
+            "    : getCompositionVisibilityProjection(context);\n"
+          ]
+        },
+        {
+          "line": 16579,
+          "before": [],
+          "after": [
+            "    sharedCaptureFraming,\n",
+            "    ...(bucket === COMPOSITION_VISIBILITY_BUCKETS.CHEST_UP && {\n",
+            "      location: { ...context.location, en: captureChestScene(context.observationCapture) },\n",
+            "    }),\n"
+          ]
+        },
+        {
+          "line": 17489,
+          "before": [
+            "  if (capture) Object.assign(context, captureContext(capture.selections), { importedCapturePerson });\n"
+          ],
+          "after": [
+            "  if (capture) Object.assign(context, captureContext(capture.selections), {\n",
+            "    importedCapturePerson,\n",
+            "    captureComposition: resolveCaptureComposition(capture.profile, compositionVisibility.bucket),\n",
+            "  });\n"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "webapp/src/lib/observationCaptureMode.js",
+      "beforeHash": "dffe16a0376c0af3377dfd23b41b7c15fd225a639a300fbf09e754936fd8b2e8",
+      "afterHash": "c200f480ed6858a890de0afc9a35f23fcbf12569712125e0ccb968af17cb19f1",
+      "edits": [
+        {
+          "line": 5,
+          "before": [
+            "export const CAPTURE_GROK_IMAGINE_FRAMING_OPTIONS = [\n"
+          ],
+          "after": [
+            "export const CAPTURE_FRAMING_OPTIONS = [\n"
+          ]
+        },
+        {
+          "line": 17,
+          "before": [
+            "export const CAPTURE_GROK_IMAGINE_SUBJECT_SIZE_OPTIONS = [\n"
+          ],
+          "after": [
+            "export const CAPTURE_SUBJECT_SIZE_OPTIONS = [\n"
+          ]
+        },
+        {
+          "line": 41,
+          "before": [],
+          "after": [
+            "\n",
+            "function normalizeCaptureComposition(value) {\n",
+            "  const framing = CAPTURE_FRAMING_OPTIONS.find(option => option.id === value.framing)?.id;\n",
+            "  const subjectSize = CAPTURE_SUBJECT_SIZE_OPTIONS.find(option => option.id === value.subjectSize)?.id;\n",
+            "  // Old cards keep their Grok-only scope until the user edits the pair.\n",
+            "  if (framing || subjectSize) {\n",
+            "    return { ...(framing && { framing }), ...(subjectSize && { subjectSize }) };\n",
+            "  }\n",
+            "  const grokImagineFraming = CAPTURE_FRAMING_OPTIONS.find(option => option.id === value.grokImagineFraming)?.id;\n",
+            "  const grokImagineSubjectSize = CAPTURE_SUBJECT_SIZE_OPTIONS.find(option => option.id === value.grokImagineSubjectSize)?.id;\n",
+            "  return {\n",
+            "    ...(grokImagineFraming && { grokImagineFraming }),\n",
+            "    ...(grokImagineSubjectSize && { grokImagineSubjectSize }),\n",
+            "  };\n",
+            "}\n",
+            "\n"
+          ]
+        },
+        {
+          "line": 62,
+          "before": [
+            "    ...(CAPTURE_GROK_IMAGINE_FRAMING_OPTIONS.some(option => option.id && option.id === value.grokImagineFraming)\n",
+            "      ? { grokImagineFraming: value.grokImagineFraming } : {}),\n",
+            "    ...(CAPTURE_GROK_IMAGINE_SUBJECT_SIZE_OPTIONS.some(option => option.id && option.id === value.grokImagineSubjectSize)\n",
+            "      ? { grokImagineSubjectSize: value.grokImagineSubjectSize } : {}),\n"
+          ],
+          "after": [
+            "    ...normalizeCaptureComposition(value),\n"
+          ]
+        },
+        {
+          "line": 79,
+          "before": [],
+          "after": [
+            "    // Saved selections resolve the silent \"none\" lock to the catalog's concrete ID.\n",
+            "    if (framing?.zh === '全無') {\n",
+            "      const shared = normalizeCaptureComposition(locks.observationCapture || {});\n",
+            "      if (shared.framing || shared.subjectSize) return '';\n",
+            "    }\n"
+          ]
+        },
+        {
+          "line": 230,
+          "before": [
+            "export function captureGrokImagineComposition(profile, inheritedBucket) {\n",
+            "  const framing = CAPTURE_GROK_IMAGINE_FRAMING_OPTIONS.find(option => option.id === profile?.grokImagineFraming);\n",
+            "  const size = CAPTURE_GROK_IMAGINE_SUBJECT_SIZE_OPTIONS.find(option => option.id === profile?.grokImagineSubjectSize);\n"
+          ],
+          "after": [
+            "export function captureCompositionSettings(profile) {\n",
+            "  return {\n",
+            "    framing: profile.framing || profile.grokImagineFraming || '',\n",
+            "    subjectSize: profile.subjectSize || profile.grokImagineSubjectSize || '',\n",
+            "    grokOnly: Boolean(profile.grokImagineFraming || profile.grokImagineSubjectSize),\n",
+            "  };\n",
+            "}\n",
+            "\n",
+            "export function captureCompositionLabel(profile, inheritedLabel) {\n",
+            "  if (!profile?.framing && !profile?.subjectSize) return '';\n",
+            "  const framing = CAPTURE_FRAMING_OPTIONS.find(option => option.id === profile.framing);\n",
+            "  const size = CAPTURE_SUBJECT_SIZE_OPTIONS.find(option => option.id === profile.subjectSize);\n",
+            "  return [framing?.zh || inheritedLabel, size?.zh].filter(Boolean).join(' / ');\n",
+            "}\n",
+            "\n",
+            "export function resolveCaptureComposition(profile, inheritedBucket) {\n",
+            "  const settings = captureCompositionSettings(profile);\n",
+            "  const framing = CAPTURE_FRAMING_OPTIONS.find(option => option.id === settings.framing);\n",
+            "  const size = CAPTURE_SUBJECT_SIZE_OPTIONS.find(option => option.id === settings.subjectSize);\n"
+          ]
+        },
+        {
+          "line": 252,
+          "before": [],
+          "after": [
+            "  // Size alone inherits E's crop, without its default background scale.\n",
+            "  const crop = !settings.grokOnly && !framing?.en\n",
+            "    ? CAPTURE_FRAMING_OPTIONS.find(option => option.bucket === bucket)\n",
+            "    : framing;\n"
+          ]
+        },
+        {
+          "line": 259,
+          "before": [
+            "  return { bucket, framingText: framing?.en || '', sizeText: size?.en ? `${figure} ${size.en}.` : '' };\n"
+          ],
+          "after": [
+            "  return { bucket, grokOnly: settings.grokOnly, framingText: crop?.en || '', sizeText: size?.en ? `${figure} ${size.en}.` : '' };\n"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "webapp/src/lib/observationCaptureMode.test.js",
+      "beforeHash": "dcd809ad9308d84a78d5cfd24593ebd2daf7f22ad84163e0b8e22d8e3d81b417",
+      "afterHash": "0bb861867893c28f380f4df16e1bd66bb4b1dc31c2f2d28eb5b3d868b1354e73",
+      "edits": [
+        {
+          "line": 8,
+          "before": [
+            "import { applyWritingVersions } from './promptWritingVersions.js';\n"
+          ],
+          "after": [
+            "import { applyWritingVersions, buildDllWritingSources } from './promptWritingVersions.js';\n",
+            "import { attachMidjourneySettingsToPrompt } from '../features/page1/midjourneyParameterState.js';\n",
+            "import { buildPage1GenerationSummary } from './page1WorkspaceSummary.js';\n"
+          ]
+        },
+        {
+          "line": 143,
+          "before": [],
+          "after": [
+            "function captureMainTexts(prompt) {\n",
+            "  return [prompt.grokPrompt, prompt.zImagePrompt, prompt.midjourneyPrompt, prompt.nanoBananaPrompt, getGrokImagineResult(prompt)];\n",
+            "}\n",
+            "\n",
+            "test('shared capture projects park waiting and visible height across all five main outputs', () => {\n",
+            "  const locks = observationFramingFixture();\n",
+            "  const baseline = generateObservationFraming(locks);\n",
+            "  const crops = [\n",
+            "    ['full', /full body shot.*head to footwear/i],\n",
+            "    ['cowboy', /cowboy shot.*just above her knees/i],\n",
+            "    ['waist', /medium shot.*at her waist/i],\n",
+            "    ['chest', /chest-up shot.*upper chest/i],\n",
+            "  ];\n",
+            "  for (const [framing, crop] of crops) {\n",
+            "    for (const [subjectSize, height] of [['', ''], ['environment', 'one-third'], ['large', 'three-quarters']]) {\n",
+            "      const prompt = generateObservationFraming(locks, { framing, subjectSize });\n",
+            "      for (const text of captureMainTexts(prompt)) {\n",
+            "        assert.match(text, crop);\n",
+            "        assert.deepEqual(text.match(/one-third|three-quarters/gi) || [], height ? [height] : []);\n",
+            "        assert.match(text, /respectful distance/i);\n",
+            "        assert.match(text, /135mm/i);\n",
+            "        assert.match(text, /remains unaware of the camera/i);\n",
+            "        if (framing === 'full') assert.match(text, /shifting her weight naturally between her feet/i);\n",
+            "        else assert.doesNotMatch(text, /shifting her weight naturally between her feet|head[- ]to[- ]toe/i);\n",
+            "        if (framing === 'chest') {\n",
+            "          assert.match(text, /relaxed shoulders/i);\n",
+            "          assert.match(text, /park path with trees/i);\n",
+            "          assert.doesNotMatch(text, /benches|a paved walkway/i);\n",
+            "        }\n",
+            "      }\n",
+            "      for (const text of [prompt.grokPrompt, prompt.zImagePrompt, prompt.midjourneyPrompt, prompt.nanoBananaPrompt]) {\n",
+            "        assert.match(text, /jeans.*sneakers/i);\n",
+            "      }\n",
+            "      assert.equal(prompt.selection.framingId, baseline.selection.framingId);\n",
+            "      assert.deepEqual(prompt.selection.observationCapture.selected, baseline.selection.observationCapture.selected);\n",
+            "      assert.deepEqual(sharedCaptureOutputs(prompt).extraPrompts, sharedCaptureOutputs(baseline).extraPrompts);\n",
+            "    }\n",
+            "  }\n",
+            "});\n",
+            "\n",
+            "test('shared size alone respects E framing and clearing both controls restores the original prompt', () => {\n",
+            "  const framingId = controls.find(c => c.key === 'framingId').options.find(o => o.zh.startsWith('中景鏡頭')).id;\n",
+            "  const locks = { ...observationFramingFixture(), framingId };\n",
+            "  const baseline = generateObservationFraming(locks);\n",
+            "  for (const settings of [{ framing: '', subjectSize: '' }, { framing: 'invalid', subjectSize: 1 }]) {\n",
+            "    const prompt = generateObservationFraming(locks, settings);\n",
+            "    assert.deepEqual(captureMainTexts(prompt), captureMainTexts(baseline));\n",
+            "    assert.deepEqual(prompt.selection.observationCapture, baseline.selection.observationCapture);\n",
+            "  }\n",
+            "  const sized = generateObservationFraming(locks, { subjectSize: 'large' });\n",
+            "  for (const text of captureMainTexts(sized)) {\n",
+            "    assert.match(text, /waist[- ]up/i);\n",
+            "    assert.match(text, /three-quarters of (?:the )?image height/i);\n",
+            "    assert.doesNotMatch(text, /moderate background presence|shifting her weight naturally between her feet/i);\n",
+            "  }\n",
+            "});\n",
+            "\n",
+            "test('shared size with no E crop keeps framing silent and restores the resolved empty option', () => {\n",
+            "  const locks = { ...observationFramingFixture(), framingId: 'none' };\n",
+            "  const prompt = generateObservationFraming(locks, { subjectSize: 'environment' });\n",
+            "  for (const text of captureMainTexts(prompt)) {\n",
+            "    assert.match(text, /one-third of the image height/i);\n",
+            "    assert.doesNotMatch(text, /\\bNone\\.|head to the crop|head to footwear/i);\n",
+            "  }\n",
+            "  const restored = normalizeLocks(buildRestoreLocks(prompt.selection, controls));\n",
+            "  assert.deepEqual(captureMainTexts(generateObservationFraming(restored)), captureMainTexts(prompt));\n",
+            "  const chest = controls.find(c => c.key === 'framingId').options.find(o => o.zh === '胸上特寫');\n",
+            "  assert.equal(generateObservationFraming({ ...restored, framingId: chest.id }), undefined);\n",
+            "});\n",
+            "\n",
+            "test('shared framing matches both summaries and keeps the full authored chest scene', () => {\n",
+            "  const locks = locksForCapture();\n",
+            "  const baseline = generateObservationFraming(locks);\n",
+            "  const legacy = generateObservationFraming(locks, { grokImagineFraming: 'chest' });\n",
+            "  assert.equal(legacy.summary, baseline.summary);\n",
+            "  assert.equal(buildPage1GenerationSummary(locks, legacy, controls), buildPage1GenerationSummary(locks, baseline, controls));\n",
+            "  const prompt = generateObservationFraming(locks, { framing: 'chest', subjectSize: 'large' });\n",
+            "  for (const summary of [prompt.summary, buildPage1GenerationSummary(locks, prompt, controls)]) {\n",
+            "    assert.match(summary, /胸上 \\/ 人物較大/);\n",
+            "    assert.doesNotMatch(summary, /全身鏡頭/);\n",
+            "  }\n",
+            "  assert.match(prompt.grokPrompt, /ordinary customers moving naturally in the background/i);\n",
+            "  assert.match(prompt.grokPrompt, /takeaway drink is below the chest-up frame/i);\n",
+            "  assert.equal(prompt.selection.framingId, locks.framingId);\n",
+            "});\n",
+            "\n",
+            "test('shared chest framing survives writing versions, DLL transfer and live F settings without changing the E ratio', () => {\n",
+            "  const locks = observationFramingFixture();\n",
+            "  const settings = { framing: 'chest', subjectSize: 'environment' };\n",
+            "  const prompt = generateObservationFraming(locks, settings);\n",
+            "  assert.match(prompt.midjourneyPrompt, /--ar 9:16\\b/);\n",
+            "  assert.match(prompt.grokPrompt, /9:16/);\n",
+            "  const automatic = generateObservationFraming({ ...locks, aspectRatio: 'none' }, settings);\n",
+            "  assert.match(automatic.midjourneyPrompt, /--ar 2:3\\b/);\n",
+            "  const wide = attachMidjourneySettingsToPrompt(prompt, { mjAspectRatio: '16:9', mjStylize: 321 });\n",
+            "  const sources = buildDllWritingSources(wide, {});\n",
+            "  for (const [id, count] of [['grok', 2], ['ai', 4], ['grok-imagine', 3]]) {\n",
+            "    const texts = Object.values(sources.find(entry => entry.id === id).writingTexts);\n",
+            "    assert.equal(texts.length, count);\n",
+            "    for (const text of texts) {\n",
+            "      assert.match(text, /chest-up shot/i);\n",
+            "      assert.match(text, /one-third of (?:the )?image height/i);\n",
+            "      assert.match(text, /relaxed shoulders/i);\n",
+            "      assert.doesNotMatch(text, /a paved walkway|benches|head-to-toe/i);\n",
+            "      if (id === 'ai') {\n",
+            "        assert.deepEqual(text.match(/--ar \\d+:\\d+/g), ['--ar 16:9']);\n",
+            "        assert.match(text, /--s 321\\b/);\n",
+            "      }\n",
+            "    }\n",
+            "  }\n",
+            "});\n",
+            "\n"
+          ]
+        },
+        {
+          "line": 341,
+          "before": [
+            "test('Grok Imagine capture chest framing also works with an imported person and leaves the standing reference intact', async () => {\n"
+          ],
+          "after": [
+            "test('shared and Grok-only chest crops preserve the imported person and standing reference', async () => {\n"
+          ]
+        },
+        {
+          "line": 356,
+          "before": [],
+          "after": [
+            "  const shared = generateObservationFraming(importedLocks, { framing: 'chest', subjectSize: 'large' });\n",
+            "  for (const output of captureMainTexts(shared)) {\n",
+            "    assert.match(output, /chest-up shot.*upper chest/i);\n",
+            "    assert.match(output, /three-quarters of (?:the )?image height/i);\n",
+            "    assert.match(output, /relaxed shoulders/i);\n",
+            "    assert.doesNotMatch(output, /shifting her weight naturally between her feet|a paved walkway/i);\n",
+            "  }\n",
+            "  assert.deepEqual(shared.selection.observationCapture.importedPerson, capture.importedPerson);\n",
+            "  assert.deepEqual(shared.structured.Wardrobe, original.structured.Wardrobe);\n",
+            "  assert.deepEqual(sharedCaptureOutputs(shared).extraPrompts, sharedCaptureOutputs(original).extraPrompts);\n"
+          ]
+        },
+        {
+          "line": 370,
+          "before": [
+            "test('Grok Imagine capture framing and size survive reroll and Saved Cards, Markdown and ZIP restore', async () => {\n"
+          ],
+          "after": [
+            "async function checkCaptureFramingRestore(settings) {\n"
+          ]
+        },
+        {
+          "line": 373,
+          "before": [
+            "  const settings = { grokImagineFraming: 'chest', grokImagineSubjectSize: 'large' };\n"
+          ],
+          "after": []
+        },
+        {
+          "line": 386,
+          "before": [
+            "    assert.equal(getGrokImagineResult(restored), getGrokImagineResult(prompt));\n"
+          ],
+          "after": [
+            "    assert.deepEqual(captureMainTexts(restored), captureMainTexts(prompt));\n"
+          ]
+        },
+        {
+          "line": 390,
+          "before": [
+            "    assert.equal(getGrokImagineResult(regenerated), getGrokImagineResult(prompt));\n"
+          ],
+          "after": [
+            "    assert.deepEqual(captureMainTexts(regenerated), captureMainTexts(prompt));\n"
+          ]
+        },
+        {
+          "line": 392,
+          "before": [],
+          "after": [
+            "}\n",
+            "\n",
+            "test('shared and Grok-only framing survive reroll and Saved Cards, Markdown and ZIP restore', async () => {\n",
+            "  await checkCaptureFramingRestore({ grokImagineFraming: 'chest', grokImagineSubjectSize: 'large' });\n",
+            "  await checkCaptureFramingRestore({ framing: 'chest', subjectSize: 'large' });\n"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "webapp/src/lib/page1WorkspaceSummary.js",
+      "beforeHash": "26451507b6848ab9d654dd61a12359b5d92dd0cbf5997db97ae745fe1171dad2",
+      "afterHash": "60bc70ff73d4a88690d9ec5d4e0b20f517e4633c95e4f0b0f99ca346cd723c00",
+      "edits": [
+        {
+          "line": 1,
+          "before": [
+            "import { CAPTURE_GROUPS, resolveCapture } from './observationCaptureMode.js';\n"
+          ],
+          "after": [
+            "import { CAPTURE_GROUPS, captureCompositionLabel, resolveCapture } from './observationCaptureMode.js';\n"
+          ]
+        },
+        {
+          "line": 426,
+          "before": [
+            "    return [summary.character.summary, '觀察式抓拍', capture.error || CAPTURE_GROUPS.map(g => capture.selections[g.key].zh).join(' / ')].join(' / ');\n"
+          ],
+          "after": [
+            "    const framing = captureCompositionLabel(capture.profile, getControlOptionLabel(controls, 'framingId', resolvedLocks.framingId));\n",
+            "    return [\n",
+            "      summary.character.summary, '觀察式抓拍', framing,\n",
+            "      capture.error || CAPTURE_GROUPS.map(g => capture.selections[g.key].zh).join(' / '),\n",
+            "    ].filter(Boolean).join(' / ');\n"
+          ]
+        }
+      ]
+    }
+  ]
+}

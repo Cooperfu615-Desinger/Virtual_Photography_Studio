@@ -14,7 +14,10 @@ import { projectCharacterPhotographicDirection } from './engine/characterPhotogr
 import legacyMappings from '../data/legacyMappings.json' with { type: 'json' };
 import { activeImportedPerson, isImportedPersonKey, registerFullBodyImportSource } from './observationCaptureImport.js';
 import { getScenePersonActionSupport, registerScenePersonAppearance } from './page3Person.js';
-import { captureEligibility, resolveCapture, normalizeCaptureProfile, captureEffectiveLocks, captureContext, capturePoseText, capturePoseItem, captureChestScene, captureGrokImagineComposition, CAPTURE_OWNED_KEYS } from './observationCaptureMode.js';
+import {
+  CAPTURE_OWNED_KEYS, captureEligibility, resolveCapture, normalizeCaptureProfile, captureEffectiveLocks,
+  captureContext, capturePoseText, capturePoseItem, captureChestScene, resolveCaptureComposition, captureCompositionLabel,
+} from './observationCaptureMode.js';
 import { registerReferencePersonPreview, REFERENCE_PERSON_INSTRUCTION } from './referencePersonPreview.js';
 import { MIDJOURNEY_CARD_ITEM_NAMES } from './engine/midjourneyCardItemNames.js';
 import { bottomRiseConflict, resolveBottomRiseCompatibility } from './engine/bottomRiseCompatibility.js';
@@ -5854,7 +5857,11 @@ function headOptionFromMeta(meta) {
 function buildProjectedCanonicalPoseText(context, poseComposer, { omitAnchor = false, omitHand = false, omitProp = false } = {}) {
   if (!poseComposer || isNoneLikeItem(poseComposer)) return '';
   const projection = getCompositionVisibilityProjection(context);
-  if (poseComposer.meta?.observationCapture) return capturePoseText(poseComposer.meta.observationCapture, projection.bucket === COMPOSITION_VISIBILITY_BUCKETS.CHEST_UP, projection.bucket === COMPOSITION_VISIBILITY_BUCKETS.MEDIUM_WAIST);
+  if (poseComposer.meta?.observationCapture) {
+    const upperAction = projection.bucket === COMPOSITION_VISIBILITY_BUCKETS.MEDIUM_WAIST
+      || (context.sharedCaptureFraming && projection.bucket === COMPOSITION_VISIBILITY_BUCKETS.COWBOY_KNEE);
+    return capturePoseText(poseComposer.meta.observationCapture, projection.bucket === COMPOSITION_VISIBILITY_BUCKETS.CHEST_UP, upperAction);
+  }
   const specifiedAction = SPECIFIED_ACTION_OPTIONS.find(option => option.id === poseComposer.meta?.specifiedActionId);
   if (specifiedAction) {
     if (projection.pose?.mode === 'omit') return specifiedAction.faceEn || (specifiedAction.meta?.supineGroundOnly ? 'She is lying on her back on the ground.' : '');
@@ -6005,7 +6012,9 @@ function projectSceneSourceText(value, mode) {
 
 function buildProjectedScene(context) {
   const projection = getCompositionVisibilityProjection(context);
-  const mode = projection.scene?.mode || 'fullSource';
+  // The authored chest scene already contains just the visible background.
+  const mode = context.sharedCaptureFraming?.bucket === COMPOSITION_VISIBILITY_BUCKETS.CHEST_UP
+    ? 'fullSource' : projection.scene?.mode || 'fullSource';
   let locationSource = context?.location && !isNoneLikeItem(context.location) ? context.location.en : '';
   const positionClause = lawsonPositionClause(context?.lawsonPosition);
   if (positionClause && locationSource) {
@@ -7791,7 +7800,10 @@ function buildSummaryFields(context, wardrobe, character, wardrobeColors) {
     : importedWorldSceneLabel
     ? `PAGE3：${importedWorldSceneLabel}`
     : context.location && !isNoneLikeItem(context.location) ? context.location.zh : '-';
-  const framingLabel = context.framing && !isNoneLikeItem(context.framing) ? context.framing.zh : '-';
+  const inheritedFraming = context.framing && !isNoneLikeItem(context.framing) ? context.framing.zh : '';
+  const framingLabel = context.observationCapture
+    ? captureCompositionLabel(context.rawLocks.observationCapture, inheritedFraming) || inheritedFraming
+    : inheritedFraming;
   const angleLabel = context.angle && !isNoneLikeItem(context.angle) ? context.angle.zh : '-';
   const orbitLabel = context.orbit && !isNoneLikeItem(context.orbit)
     ? getCameraControlDisplayLabel('orbitId', context.orbit)
@@ -11147,7 +11159,14 @@ function buildCompositionPromptLine(context, {
   omitAngle = false,
   omitOrbit = false,
 } = {}) {
-  if (context?.observationCapture) return [context.fixedFramingCompositionOpening || context.framing?.en, context.angle?.en].filter(Boolean).map(ensureTerminalPeriod).join(' ');
+  if (context?.observationCapture) {
+    const capture = context.sharedCaptureFraming;
+    return [
+      context.fixedFramingCompositionOpening || (capture ? capture.framingText : context.framing?.en),
+      capture?.sizeText,
+      context.angle?.en,
+    ].filter(Boolean).map(ensureTerminalPeriod).join(' ');
+  }
   if (isCarriageFixedSet(context?.fixedCompositionSet) || isCarriageFixedSet(context?.carriageFixedSceneSource)) {
     return [context.fixedFramingCompositionOpening || compactCameraDescriptor(context.framing, 'framing'),
       compactCameraDescriptor(context.angle, 'angle'), carriageCameraText(context.orbit)]
@@ -16300,9 +16319,7 @@ function resolveMainSubjectFraming(context) {
 function buildGrokImaginePrototype(context, character, wardrobe, wardrobeColors) {
   if (![1, 2].includes(context.subject?.count)) return null;
   const cardMode = isCharacterProfileSubject(context.subject);
-  const captureComposition = context.observationCapture
-    ? captureGrokImagineComposition(context.rawLocks?.observationCapture, getCompositionVisibilityProjection(context).bucket)
-    : null;
+  const captureComposition = context.captureComposition;
   const chestCapture = captureComposition?.bucket === COMPOSITION_VISIBILITY_BUCKETS.CHEST_UP;
   const waistOrKneeCapture = captureComposition?.bucket === COMPOSITION_VISIBILITY_BUCKETS.MEDIUM_WAIST
     || captureComposition?.bucket === COMPOSITION_VISIBILITY_BUCKETS.COWBOY_KNEE;
@@ -16550,11 +16567,20 @@ function buildScenePersonPerformance(context, character) {
 }
 
 function buildPrompts(context, character, wardrobe, wardrobeColors, lightDirection, film, opticalEffect) {
-  const compositionVisibility = getCompositionVisibilityProjection(context);
+  // Project only the main renderers. E still owns the selection, MJ ratio fallback and derivative sources.
+  const sharedCaptureFraming = context.captureComposition?.grokOnly ? null : context.captureComposition;
+  const bucket = sharedCaptureFraming?.bucket;
+  const compositionVisibility = bucket
+    ? retainResolvedWardrobe({ ...COMPOSITION_VISIBILITY_CONTRACT[bucket], bucket })
+    : getCompositionVisibilityProjection(context);
   const poseComposer = extractCharacterSlots(character).poseComposer;
   const projectionContext = {
     ...context,
     compositionVisibility,
+    sharedCaptureFraming,
+    ...(bucket === COMPOSITION_VISIBILITY_BUCKETS.CHEST_UP && {
+      location: { ...context.location, en: captureChestScene(context.observationCapture) },
+    }),
   };
   const projectedCanonicalPoseText = buildProjectedCanonicalPoseText(projectionContext, poseComposer);
   const fixedCompositionPromptProjection = createFixedCompositionPromptProjection({
@@ -17461,7 +17487,10 @@ function generateSinglePrompt(index, inputLocks, runtime, runtimeOptions = {}) {
     characterProfilePrompt: String(runtimeOptions.characterProfilePrompt || '').trim(),
   };
   if (runtimeOptions.writingVersions) context.writingVersions = {};
-  if (capture) Object.assign(context, captureContext(capture.selections), { importedCapturePerson });
+  if (capture) Object.assign(context, captureContext(capture.selections), {
+    importedCapturePerson,
+    captureComposition: resolveCaptureComposition(capture.profile, compositionVisibility.bucket),
+  });
   const character = buildCharacter(context, runtime.catalog);
   const resolvedPose = extractCharacterSlots(character).poseComposer;
   context.lawsonPosition = resolveLawsonScenePosition({

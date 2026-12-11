@@ -1,5 +1,5 @@
 import { activeImportedPerson, importedPersonLocks } from './observationCaptureImport.js';
-import { CAPTURE_GROUPS, resolveCapture } from './observationCaptureMode.js';
+import { CAPTURE_GROUPS, captureCompositionLabel, resolveCapture } from './observationCaptureMode.js';
 import { DUO_ROLES, getDuoRoleSummary } from '../features/page1/duoEditor.js';
 import { coverGestureWardrobeActive, withoutCoverGestureGarments } from './engine/coverGestureWardrobe.js';
 import { getSpecifiedAction } from './engine/specifiedActions.js';
@@ -424,7 +424,11 @@ export function buildPage1GenerationSummary(locks, previewPrompt, controls) {
   const summary = buildWorkspaceSummary(resolvedLocks, controls, { groupDuo: false });
   if (resolvedLocks.captureMode === 'observation') {
     const capture = resolveCapture(resolvedLocks.observationCapture);
-    return [summary.character.summary, '觀察式抓拍', capture.error || CAPTURE_GROUPS.map(g => capture.selections[g.key].zh).join(' / ')].join(' / ');
+    const framing = captureCompositionLabel(capture.profile, getControlOptionLabel(controls, 'framingId', resolvedLocks.framingId));
+    return [
+      summary.character.summary, '觀察式抓拍', framing,
+      capture.error || CAPTURE_GROUPS.map(g => capture.selections[g.key].zh).join(' / '),
+    ].filter(Boolean).join(' / ');
   }
   return [
     summary.character.summary,
