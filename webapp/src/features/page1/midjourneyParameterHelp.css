@@ -1,0 +1,50 @@
+.mj-parameter-section .mj-parameter-grid > .mj-parameter-block,
+.mj-parameter-section .mj-ratio-grid > .mj-parameter-block-heading {
+  align-content: start;
+  gap: 10px;
+}
+
+.mj-parameter-section strong code {
+  margin-inline-start: 3px;
+  color: var(--text-secondary);
+  font-size: 0.76rem;
+  font-weight: 400;
+  white-space: nowrap;
+}
+
+.mj-parameter-section small {
+  font-size: 0.76rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+
+.mj-parameter-section .mj-parameter-numeric-field strong small {
+  display: block;
+  margin-top: 2px;
+  font-weight: 400;
+}
+
+.mj-parameter-section .mj-parameter-number-input {
+  width: 76px;
+  min-width: 76px;
+}
+
+.mj-parameter-section .mj-parameter-range-bounds {
+  align-items: start;
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.mj-parameter-section .mj-parameter-range-bounds span:last-child {
+  text-align: right;
+}
+
+.mj-parameter-section .mj-parameter-range-bounds small {
+  display: block;
+  margin-top: 2px;
+}
+
+.mj-parameter-section .mj-parameter-check {
+  align-self: start;
+}

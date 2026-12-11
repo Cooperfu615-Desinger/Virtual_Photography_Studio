@@ -1,6 +1,7 @@
 // Test-only exact inverse of the seven approved additions; historical seals stay immutable.
 // Unknown source bytes pass through, so earlier strict replay continues to reject drift.
 import { reverseReviewedSource } from './reverseReviewedSource.mjs';
+import midjourneyParameterHelp from './midjourneyParameterHelpHistory.json' with { type: 'json' };
 import hiddenAdjustTop from './hiddenAdjustTopHistory.json' with { type: 'json' };
 import midjourneyModels from './midjourneyModelsHistory.json' with { type: 'json' };
 import underbustTopOptions from './underbustTopOptionsHistory.json' with { type: 'json' };
@@ -62,6 +63,7 @@ export function preLaceBlindfoldFabricSource(path, source) {
 }
 
 export function preDllWritingVersionsSource(path, source) {
+  source = reverseReviewedSource(midjourneyParameterHelp, path, source);
   source = reverseReviewedSource(hiddenAdjustTop, path, source);
   source = reverseReviewedSource(midjourneyModels, path, source);
   source = reverseReviewedSource(underbustTopOptions, path, source);

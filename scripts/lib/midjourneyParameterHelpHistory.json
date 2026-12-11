@@ -1,0 +1,601 @@
+{
+  "base": "d513e9ed0309490bae67abe8a2f88f02fcca0a04",
+  "files": [
+    {
+      "path": "webapp/src/components/MidjourneyParameterControls.jsx",
+      "beforeHash": "6cd2822a5618f9438afe34f7e36aca944644be8a6e62db01eda36261b9c278b5",
+      "afterHash": "64c7f30374804d9f1e3aafa6198b75889e9571439fe3c1fa7a15f01a6f73d32d",
+      "edits": [
+        {
+          "line": 0,
+          "before": [
+            "import { useState } from 'react';\n"
+          ],
+          "after": [
+            "import { useId, useState } from 'react';\n"
+          ]
+        },
+        {
+          "line": 7,
+          "before": [],
+          "after": [
+            "import { getMidjourneyParameterHelp } from '../features/page1/midjourneyParameterHelp.js';\n"
+          ]
+        },
+        {
+          "line": 14,
+          "before": [],
+          "after": [
+            "import '../features/page1/midjourneyParameterHelp.css';\n"
+          ]
+        },
+        {
+          "line": 16,
+          "before": [
+            "function OptionButtons({ label, control, value, onChange }) {\n"
+          ],
+          "after": [
+            "function OptionButtons({ label, flag, hint, control, value, onChange }) {\n",
+            "  const hintId = useId();\n"
+          ]
+        },
+        {
+          "line": 20,
+          "before": [
+            "      <div className=\"mj-parameter-block-heading\"><strong>{label}</strong></div>\n",
+            "      <div className=\"mj-parameter-option-row\" role=\"group\" aria-label={`Midjourney ${label}`}>\n"
+          ],
+          "after": [
+            "      <div className=\"mj-parameter-block-heading\">\n",
+            "        <strong>{label} {flag && <code>{flag}</code>}</strong>\n",
+            "      </div>\n",
+            "      <div className=\"mj-parameter-option-row\" role=\"group\" aria-label={`Midjourney ${label}`} aria-describedby={hintId}>\n"
+          ]
+        },
+        {
+          "line": 36,
+          "before": [],
+          "after": [
+            "      <small id={hintId}>{hint}</small>\n"
+          ]
+        },
+        {
+          "line": 41,
+          "before": [
+            "function NumericParameterField({ label, control, value, onChange }) {\n"
+          ],
+          "after": [
+            "function NumericParameterField({ control, low, high, value, onChange }) {\n",
+            "  const [label, meaning] = MIDJOURNEY_PARAMETER_CONTRACT.parameterHelp\n",
+            "    .find(item => item.parameter === control.parameter).label.split('／');\n",
+            "  const hintId = useId();\n"
+          ]
+        },
+        {
+          "line": 46,
+          "before": [],
+          "after": [
+            "    'aria-describedby': hintId,\n"
+          ]
+        },
+        {
+          "line": 56,
+          "before": [
+            "        <strong>{label}</strong>\n"
+          ],
+          "after": [
+            "        <strong>{label} <code>{control.parameter}</code><small>{meaning}</small></strong>\n"
+          ]
+        },
+        {
+          "line": 65,
+          "before": [
+            "      <div className=\"mj-parameter-range-bounds\" aria-hidden=\"true\">\n",
+            "        <span>{control.min}</span>\n",
+            "        <span>{control.max}</span>\n"
+          ],
+          "after": [
+            "      <div className=\"mj-parameter-range-bounds\" id={hintId}>\n",
+            "        <span>{control.min} <small>{low}</small></span>\n",
+            "        <span>{control.max} <small>{high}</small></span>\n"
+          ]
+        },
+        {
+          "line": 74,
+          "before": [],
+          "after": [
+            "  const hintId = useId();\n"
+          ]
+        },
+        {
+          "line": 86,
+          "before": [
+            "          aria-label=\"自訂比例寬度\" placeholder=\"寬\" value={width}\n"
+          ],
+          "after": [
+            "          aria-label=\"自訂比例寬度\" aria-describedby={hintId} placeholder=\"寬\" value={width}\n"
+          ]
+        },
+        {
+          "line": 92,
+          "before": [
+            "          aria-label=\"自訂比例高度\" placeholder=\"高\" value={height}\n"
+          ],
+          "after": [
+            "          aria-label=\"自訂比例高度\" aria-describedby={hintId} placeholder=\"高\" value={height}\n"
+          ]
+        },
+        {
+          "line": 99,
+          "before": [
+            "      <span role=\"status\">\n",
+            "        {width && height && !valid ? '比例超出範圍。' : ''}寬高請填正整數，範圍 1:{limit} 至 {limit}:1\n",
+            "      </span>\n"
+          ],
+          "after": [
+            "      <small id={hintId} role=\"status\">\n",
+            "        {width && height && !valid ? '比例超出範圍。' : ''}左寬右高，請填正整數。範圍 1:{limit} 至 {limit}:1。\n",
+            "      </small>\n"
+          ]
+        },
+        {
+          "line": 106,
+          "before": [
+            "function AspectRatioParameterField({ value, resolvedAspectRatio, resolution, permutation, onChange }) {\n"
+          ],
+          "after": [
+            "function AspectRatioParameterField({ value, resolvedAspectRatio, resolution, permutation, hint, onChange }) {\n",
+            "  const hintId = useId();\n"
+          ]
+        },
+        {
+          "line": 120,
+          "before": [
+            "          <strong>畫面比例</strong>\n"
+          ],
+          "after": [
+            "          <strong>畫面比例 <code>--ar</code></strong>\n"
+          ]
+        },
+        {
+          "line": 128,
+          "before": [],
+          "after": [
+            "          aria-describedby={hintId}\n"
+          ]
+        },
+        {
+          "line": 136,
+          "before": [],
+          "after": [
+            "        <small id={hintId}>{hint}</small>\n"
+          ]
+        },
+        {
+          "line": 152,
+          "before": [
+            "function OptionalNumber({ label, value, onChange, ...props }) {\n"
+          ],
+          "after": [
+            "function Field({ label, hint, full, as: Control = 'input', ...props }) {\n",
+            "  const id = useId();\n",
+            "  const checkbox = props.type === 'checkbox';\n",
+            "  const className = { input: 'text-input', textarea: 'text-area' }[Control];\n",
+            "  const input = <Control id={id} className={checkbox ? undefined : className} aria-describedby={`${id}-hint`} {...props} />;\n",
+            "  return (\n",
+            "    <div className={full ? 'field field-full' : 'field'}>\n",
+            "      {checkbox ? (\n",
+            "        <label className=\"mj-parameter-check\">{input}{label}</label>\n",
+            "      ) : (\n",
+            "        <>\n",
+            "          <label htmlFor={id}><span>{label}</span></label>\n",
+            "          {input}\n",
+            "        </>\n",
+            "      )}\n",
+            "      <small id={`${id}-hint`} role={props['aria-invalid'] ? 'status' : undefined}>{hint}</small>\n",
+            "    </div>\n",
+            "  );\n",
+            "}\n",
+            "\n",
+            "function OptionalNumber({ hint, value, onChange, ...props }) {\n"
+          ]
+        },
+        {
+          "line": 176,
+          "before": [
+            "    <label className=\"field\">\n",
+            "      <span>{label}</span>\n",
+            "      <input\n",
+            "        className=\"text-input\" type=\"number\" value={draft?.value ?? value} {...props}\n",
+            "        aria-invalid={draft?.invalid || undefined}\n",
+            "        onChange={event => {\n",
+            "          setDraft({ value: event.target.value, invalid: !event.target.validity.valid });\n",
+            "          onChange(event);\n",
+            "        }}\n",
+            "        onBlur={() => setDraft(null)}\n",
+            "      />\n",
+            "      {draft?.invalid && <small role=\"status\">請輸入 {props.min} 至 {props.max} 的{props.step === 'any' ? '數值' : '整數'}。</small>}\n",
+            "    </label>\n"
+          ],
+          "after": [
+            "    <Field\n",
+            "      type=\"number\" value={draft?.value ?? value} {...props}\n",
+            "      aria-invalid={draft?.invalid || undefined}\n",
+            "      hint={draft?.invalid ? `請輸入 ${props.min} 至 ${props.max} 的${props.step === 'any' ? '數值' : '整數'}。` : hint}\n",
+            "      onChange={event => {\n",
+            "        setDraft({ value: event.target.value, invalid: !event.target.validity.valid });\n",
+            "        onChange(event);\n",
+            "      }}\n",
+            "      onBlur={() => setDraft(null)}\n",
+            "    />\n"
+          ]
+        },
+        {
+          "line": 189,
+          "before": [
+            "function ReferenceField({ label, hint, ...props }) {\n",
+            "  return (\n",
+            "    <label className=\"field\">\n",
+            "      <span>{label}</span>\n",
+            "      <textarea className=\"text-area\" rows=\"2\" spellCheck={false} {...props} />\n",
+            "      {hint && <small>{hint}</small>}\n",
+            "    </label>\n",
+            "  );\n"
+          ],
+          "after": [
+            "function ReferenceField(props) {\n",
+            "  return <Field as=\"textarea\" rows=\"2\" spellCheck={false} {...props} />;\n"
+          ]
+        },
+        {
+          "line": 194,
+          "before": [
+            "  const { controls, parameterHelp, presets } = MIDJOURNEY_PARAMETER_CONTRACT;\n"
+          ],
+          "after": [
+            "  const presetHintId = useId();\n",
+            "  const { controls, presets } = MIDJOURNEY_PARAMETER_CONTRACT;\n"
+          ]
+        },
+        {
+          "line": 199,
+          "before": [
+            "  const { warnings, editing, validImages, imageWeightMax, permutation } = resolveMidjourneyOptions(settings);\n"
+          ],
+          "after": [
+            "  const resolved = resolveMidjourneyOptions(settings);\n",
+            "  const { warnings, editing, validImages, imageWeightMax, permutation } = resolved;\n",
+            "  const help = getMidjourneyParameterHelp(settings, resolved);\n"
+          ]
+        },
+        {
+          "line": 220,
+          "before": [],
+          "after": [
+            "          flag={help.versionFlag} hint={help.version}\n"
+          ]
+        },
+        {
+          "line": 225,
+          "before": [],
+          "after": [
+            "          flag={settings.mjRawMode === 'raw' && controls.rawMode.parameter} hint={help.rawMode}\n"
+          ]
+        },
+        {
+          "line": 230,
+          "before": [],
+          "after": [
+            "          flag={help.resolutionFlag} hint={help.resolution}\n"
+          ]
+        },
+        {
+          "line": 240,
+          "before": [],
+          "after": [
+            "        hint={help.aspectRatio}\n"
+          ]
+        },
+        {
+          "line": 247,
+          "before": [
+            "          <span>只調整 Raw、Stylize、Chaos 與 Weirdness</span>\n"
+          ],
+          "after": [
+            "          <span id={presetHintId}>只調整 Raw、Stylize、Chaos 與 Weirdness</span>\n"
+          ]
+        },
+        {
+          "line": 249,
+          "before": [
+            "        <div className=\"mj-parameter-preset-grid\" role=\"group\" aria-label=\"Midjourney 快速預設\">\n"
+          ],
+          "after": [
+            "        <div className=\"mj-parameter-preset-grid\" role=\"group\" aria-label=\"Midjourney 快速預設\" aria-describedby={presetHintId}>\n"
+          ]
+        },
+        {
+          "line": 264,
+          "before": [
+            "          label=\"Stylize\" control={controls.stylize} value={settings.mjStylize}\n"
+          ],
+          "after": [
+            "          low=\"貼近 Prompt\" high=\"藝術化表現\" control={controls.stylize} value={settings.mjStylize}\n"
+          ]
+        },
+        {
+          "line": 268,
+          "before": [
+            "          label=\"Chaos\" control={controls.chaos} value={settings.mjChaos}\n"
+          ],
+          "after": [
+            "          low=\"結果較一致\" high=\"結果差異大\" control={controls.chaos} value={settings.mjChaos}\n"
+          ]
+        },
+        {
+          "line": 272,
+          "before": [
+            "          label=\"Weirdness\" control={controls.weirdness} value={settings.mjWeirdness}\n"
+          ],
+          "after": [
+            "          low=\"常規表現\" high=\"奇特、實驗性\" control={controls.weirdness} value={settings.mjWeirdness}\n"
+          ]
+        },
+        {
+          "line": 280,
+          "before": [],
+          "after": [
+            "          hint=\"固定起始雜訊，留空隨機。不影響工作台抽選。\"\n"
+          ]
+        },
+        {
+          "line": 282,
+          "before": [
+            "        <label className=\"field\">\n",
+            "          <span>排除內容（--no）</span>\n",
+            "          <input className=\"text-input\" placeholder=\"text, watermark\" {...field('mjNo')} />\n",
+            "        </label>\n"
+          ],
+          "after": [
+            "        <Field label=\"排除內容（--no）\" hint={help.no} placeholder=\"text, watermark\" {...field('mjNo')} />\n"
+          ]
+        },
+        {
+          "line": 292,
+          "before": [
+            "          <label className=\"mj-parameter-check field-full\">\n",
+            "            <input\n",
+            "              type=\"checkbox\" name=\"mjThinking\" disabled={editing} checked={settings.mjThinking ?? false}\n",
+            "              onChange={event => updateSetting('mjThinking', event.target.checked)}\n",
+            "            />\n",
+            "            Thinking 深度思考（--thinking）\n",
+            "          </label>\n"
+          ],
+          "after": [
+            "          <Field\n",
+            "            full label=\"Thinking 深度思考（--thinking）\" hint={help.thinking}\n",
+            "            type=\"checkbox\" name=\"mjThinking\" disabled={editing} checked={settings.mjThinking ?? false}\n",
+            "            onChange={event => updateSetting('mjThinking', event.target.checked)}\n",
+            "          />\n"
+          ]
+        },
+        {
+          "line": 299,
+          "before": [
+            "          <OptionalNumber label=\"實驗美感（--exp）\" min={0} max={100} placeholder=\"0–100\" {...field('mjExp')} />\n"
+          ],
+          "after": [
+            "          <OptionalNumber label=\"實驗美感（--exp）\" hint={help.exp} min={0} max={100} placeholder=\"0–100\" {...field('mjExp')} />\n"
+          ]
+        },
+        {
+          "line": 301,
+          "before": [
+            "        <label className=\"field\">\n",
+            "          <span>平鋪（--tile）</span>\n",
+            "          <select disabled={editing} {...field('mjTile')} value={!isV9 && settings.mjTile !== 'both' ? '' : settings.mjTile ?? ''}>\n",
+            "            <option value=\"\">關閉</option>\n",
+            "            <option value=\"both\">雙向</option>\n",
+            "            {isV9 && <option value=\"x\">水平（X）</option>}\n",
+            "            {isV9 && <option value=\"y\">垂直（Y）</option>}\n",
+            "          </select>\n",
+            "        </label>\n"
+          ],
+          "after": [
+            "        <Field\n",
+            "          as=\"select\" label=\"平鋪（--tile）\" hint={help.tile} disabled={editing}\n",
+            "          {...field('mjTile')} value={!isV9 && settings.mjTile !== 'both' ? '' : settings.mjTile ?? ''}\n",
+            "        >\n",
+            "          <option value=\"\">關閉</option>\n",
+            "          <option value=\"both\">雙向</option>\n",
+            "          {isV9 && <option value=\"x\">水平（X）</option>}\n",
+            "          {isV9 && <option value=\"y\">垂直（Y）</option>}\n",
+            "        </Field>\n"
+          ]
+        },
+        {
+          "line": 315,
+          "before": [],
+          "after": [
+            "          hint=\"參考圖片的構圖與內容。多個網址用空格分隔。\"\n"
+          ]
+        },
+        {
+          "line": 319,
+          "before": [],
+          "after": [
+            "          hint={help.imageWeight}\n"
+          ]
+        },
+        {
+          "line": 322,
+          "before": [
+            "        <div className=\"field-full\">\n",
+            "          <ReferenceField\n",
+            "            label=\"編輯圖片網址（--edit）\"\n",
+            "            placeholder={isNiji ? '角色圖、場景圖，最多 2 個網址' : '最多 4 個網址，以空格分隔'}\n",
+            "            hint={isV9 ? '填入即使用 V8.2 編輯模型，暫停 Thinking、平鋪與草稿。' : '填入即啟用編輯模型。'}\n",
+            "            {...field('mjEditUrls')}\n",
+            "          />\n",
+            "        </div>\n"
+          ],
+          "after": [
+            "        <ReferenceField\n",
+            "          full label=\"編輯圖片網址（--edit）\" hint={help.edit}\n",
+            "          placeholder={isNiji ? '角色圖、場景圖' : '多個網址以空格分隔'}\n",
+            "          {...field('mjEditUrls')}\n",
+            "        />\n"
+          ]
+        },
+        {
+          "line": 331,
+          "before": [
+            "          label=\"風格參考（--sref）\" placeholder=\"風格代碼、圖片網址或 random\"\n",
+            "          hint=\"多組以空格分隔，個別權重可寫成 12345::2。\" {...field('mjStyleRefs')}\n"
+          ],
+          "after": [
+            "          label=\"風格參考（--sref）\" placeholder=\"12345::2 random\"\n",
+            "          hint=\"風格代碼、圖片網址或 random 用空格分隔。個別權重可寫成 12345::2。\" {...field('mjStyleRefs')}\n"
+          ]
+        },
+        {
+          "line": 336,
+          "before": [],
+          "after": [
+            "          hint={settings.mjStyleRefs?.trim() ? help.styleWeight : '填入風格參考後可調整整組強度，預設 100。'}\n"
+          ]
+        },
+        {
+          "line": 339,
+          "before": [
+            "        <label className=\"field field-full\">\n",
+            "          <span>個人設定與 Moodboard（--p）</span>\n",
+            "          <input className=\"text-input\" spellCheck={false} placeholder=\"代碼以空格分隔\" {...field('mjProfile')} />\n",
+            "          <small>填入 default 可套用帳號預設，調整 Stylize 控制強度。</small>\n",
+            "        </label>\n"
+          ],
+          "after": [
+            "        <Field\n",
+            "          full label=\"個人設定與 Moodboard（--p）\" spellCheck={false} placeholder=\"代碼以空格分隔\"\n",
+            "          hint=\"填入 default 套用帳號預設，或用空格分隔多組代碼。調整 Stylize 可控制強度。\" {...field('mjProfile')}\n",
+            "        />\n"
+          ]
+        },
+        {
+          "line": 346,
+          "before": [
+            "        <label className=\"field\">\n",
+            "          <span>使用平台</span>\n",
+            "          <select {...field('mjTarget')}>\n",
+            "            <option value=\"\">通用／Discord</option>\n",
+            "            <option value=\"web\">Midjourney 網頁版</option>\n",
+            "          </select>\n",
+            "        </label>\n"
+          ],
+          "after": [
+            "        <Field as=\"select\" label=\"使用平台\" hint=\"依貼上 Prompt 的平台調整可用選項。\" {...field('mjTarget')}>\n",
+            "          <option value=\"\">通用／Discord</option>\n",
+            "          <option value=\"web\">Midjourney 網頁版</option>\n",
+            "        </Field>\n"
+          ]
+        },
+        {
+          "line": 351,
+          "before": [
+            "          <label className=\"mj-parameter-check\">\n",
+            "            <input\n",
+            "              type=\"checkbox\" name=\"mjDraft\" disabled={editing || (!isV9 && settings.mjTarget !== 'web')}\n",
+            "              checked={settings.mjDraft ?? false}\n",
+            "              onChange={event => updateSetting('mjDraft', event.target.checked)}\n",
+            "            />\n",
+            "            草稿（--draft）{!isV9 && '僅限網頁版'}\n",
+            "          </label>\n"
+          ],
+          "after": [
+            "          <Field\n",
+            "            label=\"草稿（--draft）\" hint={help.draft}\n",
+            "            type=\"checkbox\" name=\"mjDraft\" disabled={editing || (!isV9 && settings.mjTarget !== 'web')}\n",
+            "            checked={settings.mjDraft ?? false}\n",
+            "            onChange={event => updateSetting('mjDraft', event.target.checked)}\n",
+            "          />\n"
+          ]
+        },
+        {
+          "line": 358,
+          "before": [
+            "        <label className=\"field\">\n",
+            "          <span>生成速度</span>\n",
+            "          <select {...field('mjSpeed')}>\n",
+            "            <option value=\"\">沿用帳號設定</option>\n",
+            "            <option value=\"fast\">Fast</option>\n",
+            "            <option value=\"relax\">Relax</option>\n",
+            "          </select>\n",
+            "        </label>\n",
+            "        <label className=\"field\">\n",
+            "          <span>作品可見性</span>\n",
+            "          <select {...field('mjPrivacy')}>\n",
+            "            <option value=\"\">沿用帳號設定</option>\n",
+            "            <option value=\"public\">公開（Public）</option>\n",
+            "            <option value=\"stealth\">隱私（Stealth，限 Pro／Mega）</option>\n",
+            "          </select>\n",
+            "        </label>\n"
+          ],
+          "after": [
+            "        <Field as=\"select\" label=\"生成速度\" hint=\"Fast（--fast）可批次生成，Relax（--relax）會暫停批次。\" {...field('mjSpeed')}>\n",
+            "          <option value=\"\">沿用帳號設定</option>\n",
+            "          <option value=\"fast\">Fast</option>\n",
+            "          <option value=\"relax\">Relax</option>\n",
+            "        </Field>\n",
+            "        <Field as=\"select\" label=\"作品可見性\" hint=\"公開使用 --public，隱私使用 --stealth。\" {...field('mjPrivacy')}>\n",
+            "          <option value=\"\">沿用帳號設定</option>\n",
+            "          <option value=\"public\">公開（Public）</option>\n",
+            "          <option value=\"stealth\">隱私（Stealth，限 Pro／Mega）</option>\n",
+            "        </Field>\n"
+          ]
+        },
+        {
+          "line": 370,
+          "before": [],
+          "after": [
+            "          hint={help.repeat}\n"
+          ]
+        },
+        {
+          "line": 372,
+          "before": [
+            "        <label className=\"field\">\n",
+            "          <span>比較多組比例</span>\n",
+            "          <input\n",
+            "            className=\"text-input\" placeholder=\"3:4 4:5 9:16\" disabled={relax || Boolean(settings.mjRepeat)}\n",
+            "            {...field('mjRatios')}\n",
+            "          />\n",
+            "        </label>\n"
+          ],
+          "after": [
+            "        <Field\n",
+            "          label=\"比較多組比例\" hint={help.ratios} placeholder=\"3:4 4:5 9:16\"\n",
+            "          disabled={relax || Boolean(settings.mjRepeat)} {...field('mjRatios')}\n",
+            "        />\n"
+          ]
+        },
+        {
+          "line": 380,
+          "before": [
+            "      <ParameterGroup title=\"參數說明\">\n",
+            "        <ul className=\"mj-parameter-tail-help field-full\">\n",
+            "          {parameterHelp.map(help => (\n",
+            "            <li key={help.parameter}>\n",
+            "              <code>{help.parameter}</code>\n",
+            "              <strong>{help.label}</strong>\n",
+            "              <span>{help.description}</span>\n",
+            "            </li>\n",
+            "          ))}\n",
+            "        </ul>\n",
+            "      </ParameterGroup>\n"
+          ],
+          "after": []
+        }
+      ]
+    }
+  ]
+}
