@@ -186,7 +186,7 @@ export const GESTURE_OPTIONS = freeze([
   // whose item the resolved wardrobe lacks ('absent'). Waist-level hands drop out of chest-up.
   ...[
     ['adjust-top', '拉下上身服裝整理', 'one hand gently tugging the front of her clothing downward to adjust how it sits',
-      { requiresWardrobeRole: 'upperGarment', randomEligible: false }],
+      { requiresWardrobeRole: 'upperGarment', randomEligible: false, uiHidden: true }],
     ['lift-top-underbust', '雙手上拉上衣露出胸下緣', 'both hands lifting the front hem of her top to the lower ribcage, revealing the lower edge of the bust',
       { requiresWardrobeRole: 'topHem', randomEligible: false, omitInChestUp: true }],
     ['lift-waistband', '雙手把褲頭往上拉', 'both hands lightly gripping her waistband at both sides and giving it a small upward tug, elbows relaxed outward',

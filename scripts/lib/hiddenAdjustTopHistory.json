@@ -1,0 +1,53 @@
+{
+  "base": "d513e9ed0309490bae67abe8a2f88f02fcca0a04",
+  "files": [
+    {
+      "path": "webapp/src/lib/engine/gazeGesture.js",
+      "beforeHash": "6c532f0e6f546287bccc94a35da53e4bf144da731eaf170346521b96106d6730",
+      "afterHash": "3bc14489572e20e645405854859dcde657ffc4aec8517238faaf58aead86ae1d",
+      "edits": [
+        {
+          "line": 188,
+          "before": [
+            "      { requiresWardrobeRole: 'upperGarment', randomEligible: false }],\n"
+          ],
+          "after": [
+            "      { requiresWardrobeRole: 'upperGarment', randomEligible: false, uiHidden: true }],\n"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "webapp/src/features/page1/retiredPoseLocks.js",
+      "beforeHash": "c3a152d7ebf67d328a44bdb9703fd59f2b9899fdb5905c8a7478a3162597ca94",
+      "afterHash": "766b18a2d94403399ef02cdeab6d408acdc11be2aba20a3d38c9c3e7576611a6",
+      "edits": [
+        {
+          "line": 0,
+          "before": [
+            "import { captureStyleFromLegacyLocks } from '../../lib/engine/gazeGesture.js';\n"
+          ],
+          "after": [
+            "import { captureStyleFromLegacyLocks, GESTURE_OPTIONS } from '../../lib/engine/gazeGesture.js';\n"
+          ]
+        },
+        {
+          "line": 2,
+          "before": [],
+          "after": [
+            "\n",
+            "const hiddenGestureIds = new Set(GESTURE_OPTIONS.filter(option => option.meta?.uiHidden).map(option => option.id));\n"
+          ]
+        },
+        {
+          "line": 22,
+          "before": [],
+          "after": [
+            "  // A hidden gesture must not keep a wardrobe override active in the editor.\n",
+            "  if (hiddenGestureIds.has(migrated.gestureId)) retired.push('gestureId');\n"
+          ]
+        }
+      ]
+    }
+  ]
+}

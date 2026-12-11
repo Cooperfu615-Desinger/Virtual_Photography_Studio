@@ -1,5 +1,7 @@
-import { captureStyleFromLegacyLocks } from '../../lib/engine/gazeGesture.js';
+import { captureStyleFromLegacyLocks, GESTURE_OPTIONS } from '../../lib/engine/gazeGesture.js';
 import { migratePhoneCaptureLocks } from '../../lib/engine/phoneCapture.js';
+
+const hiddenGestureIds = new Set(GESTURE_OPTIONS.filter(option => option.meta?.uiHidden).map(option => option.id));
 
 // expression-pose-v2 P4 (Cooper 2026-10-20): the free composer layers left the B
 // panel. Workspace state drops them (older cards and storage skip retired
@@ -18,6 +20,8 @@ export function retirePage1PoseComposerLocks(locks) {
   const source = (locks.captureStyleId || 'standard') === captureStyleId ? locks : { ...locks, captureStyleId };
   const migrated = migratePhoneCaptureLocks(source);
   const retired = RETIRED_POSE_COMPOSER_KEYS.filter(key => migrated[key] && migrated[key] !== 'none');
+  // A hidden gesture must not keep a wardrobe override active in the editor.
+  if (hiddenGestureIds.has(migrated.gestureId)) retired.push('gestureId');
   if (!retired.length) return migrated;
   return { ...migrated, ...Object.fromEntries(retired.map(key => [key, 'none'])) };
 }
