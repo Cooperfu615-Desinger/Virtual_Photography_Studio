@@ -82,7 +82,7 @@ function generateFixture(parameterFixture) {
 }
 
 test('Midjourney parameter contract is frozen serializable rollout policy data', () => {
-  assert.equal(MIDJOURNEY_PARAMETER_CONTRACT_VERSION, '1.6.0');
+  assert.equal(MIDJOURNEY_PARAMETER_CONTRACT_VERSION, '2.0.0');
   assert.ok(Object.isFrozen(MIDJOURNEY_PARAMETER_CONTRACT));
   assert.ok(Object.isFrozen(MIDJOURNEY_PARAMETER_CONTRACT.controls.version.options));
   assert.deepEqual(
@@ -92,7 +92,8 @@ test('Midjourney parameter contract is frozen serializable rollout policy data',
 
   assert.deepEqual(
     MIDJOURNEY_PARAMETER_CONTRACT.parameterHelp.map((help) => help.parameter),
-    ['--v', '--ar', '--raw', '--s', '--c', '--w', '--sd', '--hd'],
+    ['--v', '--ar', '--raw', '--s', '--c', '--w', '--sd', '--hd', '--seed', '--no', '--thinking',
+      '--exp', '--tile', '--draft', '--iw', '--edit', '--sref', '--sw', '--p', '--repeat'],
   );
   assert.match(MIDJOURNEY_PARAMETER_CONTRACT.parameterHelp.find((help) => help.parameter === '--s').description, /越小/);
   assert.match(MIDJOURNEY_PARAMETER_CONTRACT.parameterHelp.find((help) => help.parameter === '--s').description, /越大/);
@@ -129,10 +130,12 @@ test('Midjourney parameter contract is frozen serializable rollout policy data',
     preserveAuthoredTokens: true,
     preserveSectionOrder: true,
   });
-  assert.equal(
-    MIDJOURNEY_PARAMETER_CONTRACT.assembly.tailPatternSource,
-    '--v (?:8\\.2|8\\.1)(?: --ar \\d+:\\d+)?(?: --raw)? --s \\d+ --c \\d+ --w \\d+ --(?:sd|hd)'
-  );
+  const tailPattern = new RegExp('^' + MIDJOURNEY_PARAMETER_CONTRACT.assembly.tailPatternSource + '$');
+  for (const model of ['--v 8.1', '--v 8.2', '--v 9', '--niji 8']) {
+    assert.match(model + ' --ar 3:4 --raw --s 25 --c 0 --w 0 --hd', tailPattern);
+  }
+  assert.doesNotMatch('--v 9 --niji 8 --s 25 --c 0 --w 0 --sd', tailPattern);
+  assert.doesNotMatch('--v 9 --s 25 --c 0 --w 0 --sd trailing text', tailPattern);
 });
 
 test('Midjourney parameter defaults, ranges, presets, and ordering are valid', () => {
@@ -158,8 +161,11 @@ test('Midjourney parameter defaults, ranges, presets, and ordering are valid', (
   assert.deepEqual(validateMidjourneyParameterSettings(defaults), []);
   assert.deepEqual(
     MIDJOURNEY_PARAMETER_CONTRACT.assembly.parameterOrder,
-    ['version', 'aspectRatio', 'rawMode', 'stylize', 'chaos', 'weirdness', 'resolution']
+    ['version', 'aspectRatio', 'rawMode', 'stylize', 'chaos', 'weirdness', 'resolution',
+      'seed', 'thinking', 'exp', 'tile', 'draft', 'imageWeight', 'styleRefs', 'styleWeight',
+      'profile', 'editUrls', 'speed', 'repeat', 'privacy', 'no']
   );
+  assert.deepEqual(MIDJOURNEY_PARAMETER_CONTRACT.assembly.prefixSelectionKeys, ['mjImageUrls']);
 
   for (const preset of Object.values(MIDJOURNEY_PARAMETER_CONTRACT.presets)) {
     assert.deepEqual(

@@ -1,3 +1,4 @@
+import { MIDJOURNEY_PARAMETER_SELECTION_KEYS } from '../../lib/engine/midjourneyParameterContract.js';
 import { getWardrobePanelKeys } from './wardrobeEditor.js';
 import { PAGE1_POSE_SUBPANELS } from '../../lib/page1WorkspacePanels.js';
 
@@ -328,17 +329,9 @@ export const SECTION_SUBPANELS = {
     {
       id: 'generation',
       label: '生成參數',
-      description: '設定 Midjourney V8 模型版本、畫面比例、解讀模式、風格化、變化幅度、非常規程度與輸出解析度。',
+      description: '設定 Midjourney 或 Niji 模型、畫面比例、風格、參考素材及送出選項。',
       randomization: 'excluded',
-      keys: [
-        'mjVersionId',
-        'mjAspectRatio',
-        'mjRawMode',
-        'mjStylize',
-        'mjChaos',
-        'mjWeirdness',
-        'mjResolution',
-      ],
+      keys: MIDJOURNEY_PARAMETER_SELECTION_KEYS,
     },
   ],
 };

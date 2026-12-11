@@ -1,3 +1,4 @@
+import { isMidjourneyAspectRatio, OPTIONAL_MIDJOURNEY_KEYS } from '../../lib/engine/midjourneyParameterContract.js';
 // PAGE1 persistence metadata only; never regenerate or infer a public output.
 import { resolveWallColor } from '../../lib/engine/outdoorWalls.js';
 import { underlayerKeys } from '../../lib/engine/manualUnderlayers.js';
@@ -46,9 +47,12 @@ function safeJson(text) {
 function validateSelection(selection, controls) {
   const defaults = normalizeLocks(createEmptyLocks(), controls);
   // Manual support fields are optional. Every original v1 key remains required.
-  keys(selection, [...Object.keys(defaults), 'indoorSeatId', 'indoorLeanId', 'indoorKneelId', 'lawsonPositionMode', 'wallColorId', ...underlayerKeys,
+  keys(selection, [...Object.keys(defaults), ...OPTIONAL_MIDJOURNEY_KEYS, 'indoorSeatId', 'indoorLeanId', 'indoorKneelId', 'lawsonPositionMode', 'wallColorId', ...underlayerKeys,
     ...SUBJECT_FRAMING_CONTROLS.map(control => control.key)], Object.keys(defaults));
   for (const [key, value] of Object.entries(selection)) {
+    // Optional F fields are type/range checked by the normalization comparison below.
+    if (OPTIONAL_MIDJOURNEY_KEYS.includes(key)) continue;
+    if (key === 'mjAspectRatio' && isMidjourneyAspectRatio(value)) continue;
     const framingControl = SUBJECT_FRAMING_CONTROLS.find(control => control.key === key);
     if (framingControl) {
       if (!value || !framingControl.options.some(option => option.id === value)) fail(`unknown ID: ${key}`);
@@ -153,6 +157,7 @@ export function encodeSavedCardExportMetadata(data) {
       for (const control of getLockControls()) {
         const value = data.selection[control.key];
         if (!control.options?.length || !value) continue;
+        if (control.key === 'mjAspectRatio' && isMidjourneyAspectRatio(value)) continue;
         for (const id of Array.isArray(value) ? value : [value]) {
           if (id === 'none' && SUPINE_SCENE_NONE_LOCKS[control.key] === 'none' && isSupinePoseSelection(data.selection)) continue;
           if (id && !control.options.some(option => option.id === id || option.legacyIds?.includes(id))) fail(`unknown stored ID: ${control.key}`);

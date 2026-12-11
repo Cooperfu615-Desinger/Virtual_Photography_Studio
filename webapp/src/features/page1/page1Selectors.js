@@ -1,3 +1,4 @@
+import { normalizeMidjourneyParameterSettings } from '../../lib/engine/midjourneyParameterContract.js';
 import { createEmptyLocks } from '../../lib/engine.js';
 import { coverGestureWardrobeActive, withoutCoverGestureGarments } from '../../lib/engine/coverGestureWardrobe.js';
 import { SCENE_CAMERA_CONTROL_ORDER } from '../../lib/page1ControlOrders.js';
@@ -49,7 +50,7 @@ export function buildAllNoneLocks(controls, currentLocks) {
         ? control.defaultValue
         : (Array.isArray(nextLocks[control.key]) ? [] : ''));
   });
-  return nextLocks;
+  return Object.assign(nextLocks, normalizeMidjourneyParameterSettings(currentLocks));
 }
 
 function getSelectedOption(controls, key, selectedId) {

@@ -89,6 +89,7 @@ import {
   buildMidjourneyParameterSummary,
   normalizeMidjourneyParameterDraft,
 } from '../features/page1/midjourneyParameterUi.js';
+import { parseMidjourneyParameterTail } from '../lib/engine/midjourneyParameterTail.js';
 import { createPromptGenerationLocks } from '../features/page1/midjourneyParameterState.js';
 import { normalizeZImageVisibleTextSettings } from '../lib/engine/zImageVisibleText.js';
 import '../features/page1/page1.css';
@@ -1822,16 +1823,17 @@ export default function Page1Workspace({ workspace, actions, importDialog }) {
       return (
         <MidjourneyParameterControls
           settings={midjourneyParameterSettings}
+          resolvedAspectRatio={parseMidjourneyParameterTail(previewPrompt?.midjourneyPrompt).aspectRatio}
           onChange={(updater) => updateLocks((previousLocks) => {
             const currentSettings = normalizeMidjourneyParameterDraft(previousLocks);
             const nextSettings = typeof updater === 'function'
               ? updater(currentSettings)
               : updater;
             return {
-              ...previousLocks,
+              ...createPromptGenerationLocks(previousLocks),
               ...normalizeMidjourneyParameterDraft(nextSettings),
             };
-          })}
+          }, { midjourneyOnly: true })}
         />
       );
     }

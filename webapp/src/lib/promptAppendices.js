@@ -1,4 +1,6 @@
-// Temporary presentation actions; explicit full-workspace transfer may use the composed text.
+import { parseMidjourneyParameterTail } from './engine/midjourneyParameterTail.js';
+
+// Presentation actions; explicit full-workspace transfer may use the composed text.
 // Never feed these back into source generation.
 export const PROMPT_APPENDICES = Object.freeze([
   Object.freeze({
@@ -50,4 +52,17 @@ export function appendPromptInstruction(original, templateId, {
   }
   if (customEnabled && customText.trim()) parts.push(customText);
   return parts.join('\n\n');
+}
+
+export function appendOutputInstruction({ id, value }, templateId, options) {
+  if (id === 'ai' && (templateId || options?.customEnabled)) {
+    // Parse only the original card. The note may itself contain parameter-like text.
+    const { matched, imagePrefix, content, tail } = parseMidjourneyParameterTail(value);
+    if (matched) {
+      const body = [imagePrefix, content].filter(Boolean).join(' ');
+      const annotated = appendPromptInstruction(body, templateId, options);
+      return annotated === body ? value : `${annotated} ${tail}`;
+    }
+  }
+  return appendPromptInstruction(value, templateId, options);
 }

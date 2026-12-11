@@ -1,3 +1,4 @@
+import { OPTIONAL_MIDJOURNEY_KEYS } from '../../lib/engine/midjourneyParameterContract.js';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
@@ -36,6 +37,7 @@ test('MJ parameters have a dedicated F section and stay outside engine random co
     'mjChaos',
     'mjWeirdness',
     'mjResolution',
+    ...OPTIONAL_MIDJOURNEY_KEYS,
   ]);
   assert.equal(SECTION_SUBPANELS.midjourney[0].randomization, 'excluded');
 });

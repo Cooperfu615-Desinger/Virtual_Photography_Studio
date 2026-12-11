@@ -87,7 +87,7 @@ import {
   normalizeMidjourneyParameterSettings,
 } from './engine/midjourneyParameterContract.js';
 import { MIDJOURNEY_DESCRIPTION_CONTRACT } from './engine/midjourneyDescriptionContract.js';
-import { appendMidjourneyParameterTail, midjourneyFramingAspectRatio } from './engine/midjourneyParameterTail.js';
+import { appendMidjourneyParameterTail, midjourneyFramingAspectRatio, stripMidjourneyParameterTail } from './engine/midjourneyParameterTail.js';
 import { CHARACTER_PROFILE_OPTIONS } from './engine/characterProfiles.js';
 import {
   DUO_EXPRESSION_OPTIONS,
@@ -3527,7 +3527,7 @@ export function normalizeLocks(rawLocks = {}, controls = getLockControls()) {
   if (!hasStoredSpecifiedAction) applySelfiePoseHandOrbitLock(normalizedWithLegacyColors, controls);
   Object.assign(
     normalizedWithLegacyColors,
-    normalizeMidjourneyParameterSettings(normalizedWithLegacyColors),
+    normalizeMidjourneyParameterSettings(rawLocks),
   );
   Object.assign(
     normalizedWithLegacyColors,
@@ -16716,7 +16716,7 @@ function buildPrompts(context, character, wardrobe, wardrobeColors, lightDirecti
     subjectFramingText: subjectFramingPrompt(cameraPriorityFraming, { compact: true }),
   });
   const midjourneyPrompt = appendMidjourneyParameterTail(
-    renderMainNaturalMidjourney(promptModel, sceneMirrorReflectionText, subjectFraming),
+    polishPublicPromptText(renderMainNaturalMidjourney(promptModel, sceneMirrorReflectionText, subjectFraming)),
     {
       ...context.locks,
       aspectRatio: context.aspectRatio.id,
@@ -16756,7 +16756,7 @@ function buildPrompts(context, character, wardrobe, wardrobeColors, lightDirecti
 
   // Repair assembly punctuation only; visual content is unchanged.
   return {
-    midjourneyPrompt: polishPublicPromptText(midjourneyPrompt),
+    midjourneyPrompt,
     grokPrompt: polishPublicPromptText(grokPrompt),
     zImagePrompt: polishPublicPromptText(zImagePrompt),
     chestUpPortraitPrompt: polishPublicPromptText(chestUpPortraitPrompt),
@@ -16804,7 +16804,6 @@ function buildSelectionSnapshot(context, wardrobe, wardrobeColors, character, li
     characterCardWardrobeLayerIds: characterCardSelection.characterCardWardrobeLayerIds,
     characterCardPromptOverride: characterCardSelection.characterCardPromptOverride,
     aspectRatio: context.aspectRatio.id,
-    ...normalizeMidjourneyParameterSettings(context.locks),
     imageTypePresetId: context.imageTypePreset?.id || 'photorealistic-photo',
     styleId: context.style?.id || '',
     cameraSystemId: context.cameraSystem?.id || '',
@@ -17030,6 +17029,7 @@ function buildSelectionSnapshot(context, wardrobe, wardrobeColors, character, li
   if (context.legacyPhoneConflict?.propId) resolvedSelection.propId = context.legacyPhoneConflict.propId;
   if (isPhoneProp(context.rawLocks.propId) || context.rawLocks.orbitId === COMPANION_ORBIT_ID) resolvedSelection.orbitId = context.rawLocks.orbitId;
   const snapshot = createSelectionSnapshot(LOCK_DEFINITIONS, resolvedSelection);
+  Object.assign(snapshot, normalizeMidjourneyParameterSettings(context.locks));
   Object.assign(snapshot, normalizeSubjectFraming(context.rawLocks));
   if (isOutdoorWall(context.location?.id) && context.location.id === context.locks?.locationId && resolveWallColor(context.locks)) snapshot.wallColorId = context.locks.wallColorId;
   if (isLawsonLocation(context.location?.zh)) snapshot.lawsonPositionMode = context.locks?.lawsonPositionMode === 'free' ? 'free' : 'auto';
@@ -17669,7 +17669,7 @@ function generateSinglePrompt(index, inputLocks, runtime, runtimeOptions = {}) {
         grokPrompt: referenceText(referenceOutputs.grokPrompt),
         zImagePrompt: referenceText(referenceOutputs.zImagePrompt),
         nanoBananaPrompt: referenceText(referenceOutputs.nanoBananaPrompt),
-        midjourneyPrompt: appendMidjourneyParameterTail(referenceText(referenceOutputs.midjourneyPrompt), {
+        midjourneyPrompt: appendMidjourneyParameterTail(referenceText(stripMidjourneyParameterTail(referenceOutputs.midjourneyPrompt)), {
           ...preview.selection,
           aspectRatio: context.aspectRatio.id,
           framingAspectRatio: midjourneyFramingAspectRatio(context.compositionVisibility?.bucket),

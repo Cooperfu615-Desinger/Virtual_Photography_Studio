@@ -5,7 +5,6 @@ import {
 import {
   appendMidjourneyParameterTail,
   framingAspectRatioForSelection,
-  stripMidjourneyParameterTail,
 } from '../../lib/engine/midjourneyParameterTail.js';
 import { getLockControls } from '../../lib/engine.js';
 
@@ -24,7 +23,7 @@ export function attachMidjourneySettingsToPrompt(prompt, settings = {}) {
   const framingOptions = controls.find(control => control.key === 'framingId')?.options || [];
   const fixedSetOptions = controls.find(control => control.key === 'fixedCompositionSetId')?.options || [];
   const selection = {
-    ...baseSelection,
+    ...createPromptGenerationLocks(baseSelection),
     ...normalizeMidjourneyParameterSettings(settings),
   };
   // Keep the approved framing ratio when F follows PAGE1 after a live F change.
@@ -35,7 +34,7 @@ export function attachMidjourneySettingsToPrompt(prompt, settings = {}) {
   return {
     ...prompt,
     midjourneyPrompt: appendMidjourneyParameterTail(
-      stripMidjourneyParameterTail(prompt.midjourneyPrompt),
+      prompt.midjourneyPrompt,
       tailSelection,
     ),
     selection,

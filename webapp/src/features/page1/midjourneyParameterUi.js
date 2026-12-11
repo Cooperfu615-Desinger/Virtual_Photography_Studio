@@ -1,13 +1,8 @@
 import {
   MIDJOURNEY_PARAMETER_CONTRACT,
-  getDefaultMidjourneyParameterSettings,
+  getNewMidjourneyParameterSettings,
   normalizeMidjourneyParameterSettings,
 } from '../../lib/engine/midjourneyParameterContract.js';
-
-const CONTROL_BY_SELECTION_KEY = new Map(
-  Object.entries(MIDJOURNEY_PARAMETER_CONTRACT.controls)
-    .map(([id, control]) => [control.selectionKey, { id, ...control }])
-);
 
 function getOptionLabel(controlId, value) {
   const control = MIDJOURNEY_PARAMETER_CONTRACT.controls[controlId];
@@ -29,7 +24,7 @@ export function getMidjourneyAspectRatioIdByIndex(value) {
 }
 
 export function createMidjourneyParameterDraft() {
-  return getDefaultMidjourneyParameterSettings();
+  return getNewMidjourneyParameterSettings();
 }
 
 export function normalizeMidjourneyParameterDraft(settings = {}) {
@@ -37,13 +32,12 @@ export function normalizeMidjourneyParameterDraft(settings = {}) {
 }
 
 export function updateMidjourneyParameterDraft(settings, selectionKey, value) {
-  const control = CONTROL_BY_SELECTION_KEY.get(selectionKey);
-  if (!control) return normalizeMidjourneyParameterDraft(settings);
   return normalizeMidjourneyParameterDraft({
     ...settings,
     [selectionKey]: value,
   });
 }
+
 export function applyMidjourneyParameterPreset(settings, presetId) {
   const preset = MIDJOURNEY_PARAMETER_CONTRACT.presets[presetId];
   if (!preset) return normalizeMidjourneyParameterDraft(settings);
@@ -56,7 +50,7 @@ export function applyMidjourneyParameterPreset(settings, presetId) {
 export function buildMidjourneyParameterSummary(settings) {
   const normalized = normalizeMidjourneyParameterDraft(settings);
   const modeLabel = normalized.mjRawMode === 'raw' ? 'Raw' : 'Standard';
-  const aspectRatioLabel = getOptionLabel('aspectRatio', normalized.mjAspectRatio);
+  const aspectRatioLabel = getOptionLabel('aspectRatio', normalized.mjAspectRatio) || normalized.mjAspectRatio;
   return {
     summary: [
       getOptionLabel('version', normalized.mjVersionId),

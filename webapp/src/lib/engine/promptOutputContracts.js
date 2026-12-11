@@ -80,7 +80,7 @@ function deepFreeze(value) {
   return value;
 }
 
-export const PROMPT_OUTPUT_CONTRACT_VERSION = '1.68.0';
+export const PROMPT_OUTPUT_CONTRACT_VERSION = '1.69.0';
 
 export const PHONE_CAPTURE_CONTRACT = deepFreeze({
   source: 'issued phone selfie IDs are manual props; companion viewpoint is a manual orbit choice',
@@ -347,7 +347,7 @@ export const PROMPT_OUTPUT_CONTRACTS = deepFreeze({
   midjourneyPrompt: {
     field: 'midjourneyPrompt',
     uiLabel: 'AI',
-    target: 'Compact Midjourney V8 prompt',
+    target: 'Compact Midjourney or Niji prompt',
     source: { kind: 'field', key: 'midjourneyPrompt' },
     applicability: {
       supportedModes: ['single', 'duo'],
@@ -570,7 +570,9 @@ export function validatePromptOutputContract(
     return [issue('unknown-contract', `No prompt-output contract exists for ${field}.`, { field, mode })];
   }
 
-  const value = typeof text === 'string' ? text : '';
+  const original = typeof text === 'string' ? text : '';
+  const mj = field === 'midjourneyPrompt' ? parseMidjourneyParameterTail(original) : null;
+  const value = mj?.content ?? original;
   const supported = contract.applicability.supportedModes.includes(mode);
   if (!supported) {
     return value.trim()
@@ -659,7 +661,7 @@ export function validatePromptOutputContract(
 
   if (
     contract.tail.requiredPatternSource
-    && !new RegExp(contract.tail.requiredPatternSource).test(value)
+    && !(mj ? mj.matched : new RegExp(contract.tail.requiredPatternSource).test(value))
   ) {
     issues.push(issue('tail-pattern', `${field} must end with its required parameter tail.`, {
       field,
@@ -713,4 +715,5 @@ export function validatePromptOutputContract(
 
   return issues;
 }
+import { parseMidjourneyParameterTail } from './midjourneyParameterTail.js';
 import { MIDJOURNEY_PARAMETER_TAIL_PATTERN_SOURCE } from './midjourneyParameterContract.js';

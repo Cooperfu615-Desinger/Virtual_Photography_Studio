@@ -1,3 +1,9 @@
+import {
+  isMidjourneyAspectRatio, normalizeAdvancedMidjourneySettings, OPTIONAL_MIDJOURNEY_KEYS,
+} from './midjourneyAdvanced.js';
+
+export { isMidjourneyAspectRatio, OPTIONAL_MIDJOURNEY_KEYS };
+
 function deepFreeze(value) {
   if (!value || typeof value !== 'object' || Object.isFrozen(value)) return value;
   Object.freeze(value);
@@ -5,10 +11,23 @@ function deepFreeze(value) {
   return value;
 }
 
-export const MIDJOURNEY_PARAMETER_CONTRACT_VERSION = '1.6.0';
+export const MIDJOURNEY_PARAMETER_CONTRACT_VERSION = '2.0.0';
 
-export const MIDJOURNEY_PARAMETER_TAIL_PATTERN_SOURCE =
-  '--v (?:8\\.2|8\\.1)(?: --ar \\d+:\\d+)?(?: --raw)? --s \\d+ --c \\d+ --w \\d+ --(?:sd|hd)';
+// Only recognize a complete workbench tail. Optional groups are in emission order.
+const listValue = /(?!--)\S+(?: (?!--)\S+)*/.source;
+export const MIDJOURNEY_PARAMETER_TAIL_PATTERN_SOURCE = [
+  /(?<model>--v (?:9|8\.2|8\.1)|--niji 8)/.source,
+  /(?: --ar (?<ratio>\d+:\d+|\{\d+:\d+(?:, ?\d+:\d+)+\}))?/.source,
+  /(?<raw> --raw)? --s (?<stylize>\d+) --c (?<chaos>\d+) --w (?<weird>\d+) --(?<resolution>sd|hd)/.source,
+  /(?: --seed (?<mjSeed>\d+))?(?<thinking> --thinking)?(?: --exp (?<mjExp>\d+))?/.source,
+  /(?: --(?<tile>tile(?: [xy])?))?(?<draft> --draft)?(?: --iw (?<mjImageWeight>\d+(?:\.\d+)?))?/.source,
+].join('') +
+  '(?: --sref (?<mjStyleRefs>' + listValue + '))?' +
+  /(?: --sw (?<mjStyleWeight>\d+))?/.source +
+  '(?<profile> --p(?: (?<mjProfile>' + listValue + '))?)?' +
+  '(?: --edit (?<mjEditUrls>' + listValue + '))?' +
+  /(?: --(?<mjSpeed>fast|relax))?(?: --repeat (?<mjRepeat>\d+))?(?: --(?<mjPrivacy>stealth|public))?/.source +
+  '(?: --no (?<mjNo>' + listValue + '))?';
 
 /**
  * Machine-readable contract for the PAGE1 "F | MJ parameters" controls.
@@ -20,7 +39,7 @@ export const MIDJOURNEY_PARAMETER_TAIL_PATTERN_SOURCE =
 export const MIDJOURNEY_PARAMETER_CONTRACT = deepFreeze({
   publicField: 'midjourneyPrompt',
   uiLabel: 'AI',
-  targetModel: 'Midjourney V8',
+  targetModel: 'Midjourney V9 / Niji 8 / V8.x',
   applicability: {
     supportedModes: ['single', 'duo'],
     affectsOnly: ['midjourneyPrompt'],
@@ -44,6 +63,8 @@ export const MIDJOURNEY_PARAMETER_CONTRACT = deepFreeze({
       type: 'enum',
       defaultValue: 'v8-2',
       options: [
+        { id: 'v9', label: 'V9', value: '9' },
+        { id: 'niji-8', label: 'Niji 8', parameter: '--niji', value: '8' },
         { id: 'v8-2', label: 'V8.2', value: '8.2' },
         { id: 'v8-1', label: 'V8.1', value: '8.1' },
       ],
@@ -132,7 +153,7 @@ export const MIDJOURNEY_PARAMETER_CONTRACT = deepFreeze({
     {
       parameter: '--v',
       label: '模型版本',
-      description: 'V8.2／V8.1 是不同模型版本，不是數值越大越強。',
+      description: 'V9、V8.2 和 V8.1 使用 --v，Niji 8 使用 --niji 8。',
     },
     {
       parameter: '--ar',
@@ -169,6 +190,18 @@ export const MIDJOURNEY_PARAMETER_CONTRACT = deepFreeze({
       label: '高解析度',
       description: '使用較高解析度與像素量，細節更多但資源需求較高。',
     },
+    { parameter: '--seed', label: 'MJ Seed', description: '固定 Midjourney 的起始雜訊。工作台的隨機選值不受影響。' },
+    { parameter: '--no', label: '排除內容', description: '填入想減少的元素，多個項目可用逗號分隔。' },
+    { parameter: '--thinking', label: '深度思考', description: 'V9 可在首次生成時啟用。編輯圖片時暫停。' },
+    { parameter: '--exp', label: '實驗美感', description: '提高數值可增加風格變化，也可能降低對文字的遵循度。' },
+    { parameter: '--tile', label: '平鋪', description: '建立可重複拼接的畫面。V9 可指定只沿水平或垂直方向拼接。' },
+    { parameter: '--draft', label: '草稿', description: '先試看構圖。V8.1 和 V8.2 限 Midjourney 網頁版使用。' },
+    { parameter: '--iw', label: '圖片權重', description: '影響圖片參考的強度。預設 1，Niji 8 上限 2，其餘模型上限 3。' },
+    { parameter: '--edit', label: '圖片編輯', description: '指定要修改的原圖。Niji 8 最多兩張，其餘模型最多四張。' },
+    { parameter: '--sref', label: '風格參考', description: '輸入風格代碼、圖片網址或 random，可搭配多組參考。' },
+    { parameter: '--sw', label: '風格權重', description: '調整整組風格參考的影響，預設 100。' },
+    { parameter: '--p', label: '個人化', description: '使用帳號預設、個人風格代碼或 Moodboard，強度由 Stylize 調整。' },
+    { parameter: '--repeat', label: '重複生成', description: '用同一份 Prompt 產生多組結果。實際可用組數依方案而定。' },
   ],
   presets: {
     preciseRealistic: {
@@ -208,6 +241,7 @@ export const MIDJOURNEY_PARAMETER_CONTRACT = deepFreeze({
       preserveSectionOrder: true,
     },
     tailPatternSource: MIDJOURNEY_PARAMETER_TAIL_PATTERN_SOURCE,
+    prefixSelectionKeys: ['mjImageUrls'],
     parameterOrder: [
       'version',
       'aspectRatio',
@@ -216,10 +250,12 @@ export const MIDJOURNEY_PARAMETER_CONTRACT = deepFreeze({
       'chaos',
       'weirdness',
       'resolution',
+      'seed', 'thinking', 'exp', 'tile', 'draft', 'imageWeight', 'styleRefs', 'styleWeight',
+      'profile', 'editUrls', 'speed', 'repeat', 'privacy', 'no',
     ],
-    placement: 'single tail after all descriptive text',
+    placement: 'image URLs before the description, one parameter tail after all text and appendices',
     textAfterParameters: 'forbidden',
-    punctuationInsideParameters: 'forbidden',
+    punctuationInsideParameters: 'only inside a parameter value',
   },
   compatibility: {
     preservePublicFieldMapping: {
@@ -231,7 +267,6 @@ export const MIDJOURNEY_PARAMETER_CONTRACT = deepFreeze({
     unsupportedParameters: [
       '--q',
       '--quality',
-      '--draft',
       '--oref',
       '--ow',
       '--turbo',
@@ -308,12 +343,18 @@ export function getDefaultMidjourneyParameterSettings() {
   );
 }
 
-export const MIDJOURNEY_PARAMETER_SELECTION_KEYS = Object.freeze(
-  Object.values(MIDJOURNEY_PARAMETER_CONTRACT.controls)
-    .map((control) => control.selectionKey)
-);
+// Legacy locks and cards without a model retain the established V8.2 fallback.
+export function getNewMidjourneyParameterSettings() {
+  return { ...getDefaultMidjourneyParameterSettings(), mjVersionId: 'v9' };
+}
+
+export const MIDJOURNEY_PARAMETER_SELECTION_KEYS = Object.freeze([
+  ...Object.values(MIDJOURNEY_PARAMETER_CONTRACT.controls).map(control => control.selectionKey),
+  ...OPTIONAL_MIDJOURNEY_KEYS,
+]);
 
 function normalizeMidjourneyParameterValue(control, value) {
+  if (control.selectionKey === 'mjAspectRatio' && isMidjourneyAspectRatio(value)) return value;
   if (control.type === 'enum') {
     return control.options.some((option) => option.id === value)
       ? value
@@ -327,13 +368,11 @@ function normalizeMidjourneyParameterValue(control, value) {
 }
 
 export function normalizeMidjourneyParameterSettings(settings = {}) {
-  return Object.fromEntries(
-    Object.values(MIDJOURNEY_PARAMETER_CONTRACT.controls)
-      .map((control) => [
-        control.selectionKey,
-        normalizeMidjourneyParameterValue(control, settings[control.selectionKey]),
-      ])
-  );
+  const normalized = {};
+  for (const control of Object.values(MIDJOURNEY_PARAMETER_CONTRACT.controls)) {
+    normalized[control.selectionKey] = normalizeMidjourneyParameterValue(control, settings[control.selectionKey]);
+  }
+  return Object.assign(normalized, normalizeAdvancedMidjourneySettings(settings));
 }
 
 export function validateMidjourneyParameterSettings(settings = {}) {
@@ -347,6 +386,7 @@ export function validateMidjourneyParameterSettings(settings = {}) {
     }
 
     if (control.type === 'enum') {
+      if (controlId === 'aspectRatio' && isMidjourneyAspectRatio(value, settings.mjResolution)) continue;
       const validIds = control.options.map((option) => option.id);
       if (!validIds.includes(value)) {
         issues.push({ controlId, code: 'invalid-enum', value, validIds });

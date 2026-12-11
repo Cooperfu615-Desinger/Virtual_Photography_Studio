@@ -1,6 +1,7 @@
 // Test-only exact inverse of the seven approved additions; historical seals stay immutable.
 // Unknown source bytes pass through, so earlier strict replay continues to reject drift.
 import { reverseReviewedSource } from './reverseReviewedSource.mjs';
+import midjourneyModels from './midjourneyModelsHistory.json' with { type: 'json' };
 import underbustTopOptions from './underbustTopOptionsHistory.json' with { type: 'json' };
 import captureSharedComposition from './captureSharedCompositionHistory.json' with { type: 'json' };
 import dllWorkbenchAppendix from './dllWorkbenchAppendixHistory.json' with { type: 'json' };
@@ -60,6 +61,7 @@ export function preLaceBlindfoldFabricSource(path, source) {
 }
 
 export function preDllWritingVersionsSource(path, source) {
+  source = reverseReviewedSource(midjourneyModels, path, source);
   source = reverseReviewedSource(underbustTopOptions, path, source);
   source = reverseReviewedSource(captureSharedComposition, path, source);
   source = reverseReviewedSource(dllWorkbenchAppendix, path, source);
@@ -91,7 +93,7 @@ export function preOpenButtonShirtTopsSource(path, source) {
 
 const copyFiles = [...promptCopyHistoricalPaths.map(path => ({ path })), ...copyInfrastructure.files];
 export const gestureExpressionGazeHistoricalPaths = [...new Set(
-  [...underbustTopOptions.files, ...captureSharedComposition.files, ...dllWorkbenchAppendix.files, ...appendixPreferences.files, ...chestGroinCover.files, ...dllUpscaleUploadHistoricalPaths.map(path => ({ path })), ...captureGrokComposition.files, ...singleSubjectIdentity.files, ...mjCompactTags.files, ...dllWritingVersions.files, ...writingVersions.files, ...mainSubjectFraming.files, ...portableSeat.files, ...ornateArmchair.files, ...hipFabricPinch.files, ...laceBlindfoldFabric.files, ...sideKickWaist.files, ...laceBlindfoldEyewear.files, ...outdoorWallMaterials.files, ...outdoorWalls.files, ...portraitCrops.files, ...distressedOveralls.files, ...openButtonShirtTops.files, ...copyFiles, ...threeHandGestures.files, ...subjectFramingCrop.files, ...subjectFraming.files, ...observationCaptureExpansion.files, ...page3PersonPerformance.files, ...page3LocationExpansion.files, ...page3LocationPilot.files, ...waistbandStrings.files, ...waistbandHeight.files, ...biteHemGesture.files, ...bodyTightFit.files, ...adjustTopGesture.files, ...waistbandLiftGesture.files, ...underbustTeeGesture.files, ...raisedTopHem.files, ...page3FieldActions.files, ...page3Person.files, ...page3Compression.files, ...closedEyeReview.files, ...review.files].map(file => file.path)
+  [...midjourneyModels.files, ...underbustTopOptions.files, ...captureSharedComposition.files, ...dllWorkbenchAppendix.files, ...appendixPreferences.files, ...chestGroinCover.files, ...dllUpscaleUploadHistoricalPaths.map(path => ({ path })), ...captureGrokComposition.files, ...singleSubjectIdentity.files, ...mjCompactTags.files, ...dllWritingVersions.files, ...writingVersions.files, ...mainSubjectFraming.files, ...portableSeat.files, ...ornateArmchair.files, ...hipFabricPinch.files, ...laceBlindfoldFabric.files, ...sideKickWaist.files, ...laceBlindfoldEyewear.files, ...outdoorWallMaterials.files, ...outdoorWalls.files, ...portraitCrops.files, ...distressedOveralls.files, ...openButtonShirtTops.files, ...copyFiles, ...threeHandGestures.files, ...subjectFramingCrop.files, ...subjectFraming.files, ...observationCaptureExpansion.files, ...page3PersonPerformance.files, ...page3LocationExpansion.files, ...page3LocationPilot.files, ...waistbandStrings.files, ...waistbandHeight.files, ...biteHemGesture.files, ...bodyTightFit.files, ...adjustTopGesture.files, ...waistbandLiftGesture.files, ...underbustTeeGesture.files, ...raisedTopHem.files, ...page3FieldActions.files, ...page3Person.files, ...page3Compression.files, ...closedEyeReview.files, ...review.files].map(file => file.path)
 )];
 export function preGestureExpressionGazeSource(path, source) {
   const prePage3PromptSource = reverseReviewedSource(page3Compression, path, prePage3PersonSource(path, source));

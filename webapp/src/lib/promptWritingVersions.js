@@ -1,7 +1,7 @@
 import { parseMidjourneyParameterTail } from './engine/midjourneyParameterTail.js';
 import { polishPublicPromptText } from './engine/publicPromptPolish.js';
 import { buildPage1DllPromptSources } from './page1PromptOutputs.js';
-import { appendPromptInstruction } from './promptAppendices.js';
+import { appendOutputInstruction } from './promptAppendices.js';
 
 export const WRITING_VERSIONS = {
   'grok-imagine': [['2.0', '現行敘述'], ['1.1', '經典逐欄'], ['1.0', '早期攝影指令']],
@@ -117,9 +117,11 @@ export function applyWritingVersions(prompt, choices = {}) {
   const projected = { ...prompt };
   if (z) projected.zImagePrompt = prefix + z;
   if (mj) {
-    const { aspectRatio, tail } = parseMidjourneyParameterTail(prompt.midjourneyPrompt);
-    const body = typeof mj === 'function' ? mj(aspectRatio) : mj;
-    projected.midjourneyPrompt = [prefix + body, tail].filter(Boolean).join(' ');
+    const { aspectRatio, imagePrefix, tail } = parseMidjourneyParameterTail(prompt.midjourneyPrompt);
+    // Repeating a ratio permutation in the description would multiply the batch.
+    const ratio = /^\d+:\d+$/.test(aspectRatio) ? aspectRatio : '';
+    const body = typeof mj === 'function' ? mj(ratio) : mj;
+    projected.midjourneyPrompt = [imagePrefix, prefix + body, tail].filter(Boolean).join(' ');
   }
   // Materialize the active text so object spreads, favorites and export all read
   // the same seventh output (also for reference previews when only MJ/Z change).
@@ -133,7 +135,7 @@ export function applyWritingVersions(prompt, choices = {}) {
 // same resolved prompt, including the exact reference and appendix at transfer.
 export function buildDllWritingSources(prompt, choices, appendixId = '', options = {}) {
   return buildPage1DllPromptSources(prompt).map(source => {
-    const value = appendPromptInstruction(source.value, appendixId, options);
+    const value = appendOutputInstruction(source, appendixId, options);
     const versions = WRITING_VERSIONS[source.id];
     if (!versions || !value) return { ...source, value };
     const [[defaultVersion], ...alternatives] = versions;
@@ -141,7 +143,7 @@ export function buildDllWritingSources(prompt, choices, appendixId = '', options
     for (const [version] of alternatives) {
       const projected = applyWritingVersions(prompt, { [source.id]: version });
       const variant = buildPage1DllPromptSources(projected).find(entry => entry.id === source.id);
-      writingTexts[version] = appendPromptInstruction(variant.value, appendixId, options);
+      writingTexts[version] = appendOutputInstruction(variant, appendixId, options);
     }
     return { ...source, writingTexts, value: writingTexts[choices[source.id]] ?? value };
   });

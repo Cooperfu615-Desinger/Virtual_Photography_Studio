@@ -13,7 +13,7 @@ import {
   getLockControls,
   normalizeLocks,
 } from '../../lib/engine.js';
-import { MIDJOURNEY_PARAMETER_CONTRACT } from '../../lib/engine/midjourneyParameterContract.js';
+import { MIDJOURNEY_PARAMETER_SELECTION_KEYS, OPTIONAL_MIDJOURNEY_KEYS } from '../../lib/engine/midjourneyParameterContract.js';
 import { framingAspectRatioForSelection, parseMidjourneyParameterTail } from '../../lib/engine/midjourneyParameterTail.js';
 import {
   Z_IMAGE_VISIBLE_TEXT_SELECTION_KEYS,
@@ -326,14 +326,15 @@ function findWearableTargetColorMatch(options, prompt, target) {
     .find(entry => prompt.includes(entry.phrase))?.option || null;
 }
 
-export function parseLocksFromStandardPrompt(promptText, controls, { legacyDressPrompt = promptText } = {}) {
-  const parsedMidjourneyTail = parseMidjourneyParameterTail(promptText);
-  const normalizedPrompt = normalizePromptText(parsedMidjourneyTail.content);
+export function parseLocksFromStandardPrompt(promptText, controls, { legacyDressPrompt, mjText = promptText } = {}) {
+  const parsedMidjourneyTail = parseMidjourneyParameterTail(mjText);
+  const body = promptText.slice(0, promptText.length - mjText.length) + parsedMidjourneyTail.content;
+  const normalizedPrompt = normalizePromptText(body);
   const locks = createEmptyLocks();
-  const wardrobeRecovery = createWardrobeRecoveryContext(promptText);
+  const wardrobeRecovery = createWardrobeRecoveryContext(body);
   const matchedControls = [];
   const controlMap = new Map(controls.map((control) => [control.key, control]));
-  const visibleTextSettings = parseZImageVisibleTextSentence(promptText);
+  const visibleTextSettings = parseZImageVisibleTextSentence(body);
 
   if (visibleTextSettings) {
     Object.assign(locks, visibleTextSettings);
@@ -477,23 +478,14 @@ export function parseLocksFromStandardPrompt(promptText, controls, { legacyDress
       // framing-derived. Keep it as the MJ-only F ratio and never invent a PAGE1 ratio.
       parsedMidjourneyTail.aspectRatio = '';
     }
-    if (parsedMidjourneyTail.aspectRatio) {
+    if (controlMap.get('aspectRatio')?.options.some(option => option.id === parsedMidjourneyTail.aspectRatio)) {
       // Keep the historical PAGE1 ratio restoration while also restoring the
-      // new AI-only F control. Unknown/custom ratios continue to flow through
-      // the legacy PAGE1 field and therefore remain renderable.
+      // F control. Custom ratios and permutations belong only to Midjourney.
       locks.aspectRatio = parsedMidjourneyTail.aspectRatio;
     }
-    const tailValues = {
-      ...parsedMidjourneyTail.settings,
-      ...(parsedMidjourneyTail.aspectRatio && !parsedMidjourneyTail.settings?.mjAspectRatio
-        ? { mjAspectRatio: parsedMidjourneyTail.aspectRatio }
-        : {}),
-    };
-    for (const parameterId of MIDJOURNEY_PARAMETER_CONTRACT.assembly.parameterOrder) {
-      const key = MIDJOURNEY_PARAMETER_CONTRACT.controls[parameterId]?.selectionKey
-        || (parameterId === 'aspectRatio' ? 'aspectRatio' : parameterId);
-      if (!Object.hasOwn(tailValues, key)) continue;
-      const value = tailValues[key];
+    for (const key of MIDJOURNEY_PARAMETER_SELECTION_KEYS) {
+      if (!Object.hasOwn(parsedMidjourneyTail.settings, key)) continue;
+      const value = parsedMidjourneyTail.settings[key];
       locks[key] = value;
       const control = controlMap.get(key);
       const option = control?.options?.find((entry) => entry.id === value) || {
@@ -515,7 +507,7 @@ export function parseLocksFromStandardPrompt(promptText, controls, { legacyDress
     locks.poseBaseId = specifiedAction.baseId;
     locks.poseOrientationId = specifiedAction.orientationId;
   }
-  const legacyDress = prepareLegacyDressProseRecovery(legacyDressPrompt, locks, controls);
+  const legacyDress = prepareLegacyDressProseRecovery(legacyDressPrompt ?? body, locks, controls);
   const recoveredColors = recoverWardrobeColors(wardrobeRecovery, locks, controls);
   // A color inside the garment name interrupts the plain catalog substring.
   // Recognize only a complete rendered description in the correct wearer's section.
@@ -658,7 +650,7 @@ export function parseExportedMarkdownPrompt(markdownText, controls, fallbackId) 
   const parsed = parseLocksFromStandardPrompt(
     `${grokPrompt}\n${zImagePrompt}\n${midjourneyPrompt}`,
     controls,
-    { legacyDressPrompt: grokPrompt },
+    { legacyDressPrompt: grokPrompt, mjText: midjourneyPrompt },
   );
   if (parsed.matchedControls.length === 0) {
     throw new Error('no recoverable controls found in prompt');
@@ -719,6 +711,7 @@ export function compactPromptSelection(selection) {
   return Object.fromEntries(
     Object.entries(normalized).filter(([key, value]) => {
       if (key === 'subjectCount' || key === 'aspectRatio') return true;
+      if (value === 0 && (key === 'mjStylize' || OPTIONAL_MIDJOURNEY_KEYS.includes(key))) return true;
       if (normalized.captureMode === 'observation' && normalized.observationCapture?.personSource === 'full-body' && isImportedPersonKey(key)) return true;
       if (['specialSubjectId', 'characterProfileId', 'importedWorldSceneMode', 'topBottomPaletteId'].includes(key) && value === 'none') return false;
       return Array.isArray(value) ? value.length > 0 : Boolean(value);

@@ -1,0 +1,1993 @@
+{
+  "base": "08625016f312a54ffd558668260a42a6f1676a8f",
+  "files": [
+    {
+      "path": "webapp/src/components/Page1Workspace.jsx",
+      "beforeHash": "cbe1d442920330580050f00cf51cb67101bc557b01fa03c1454c2d50189c170a",
+      "afterHash": "337dbaed6fe5130e09baef568cbd0acb17917bfa040be02351926d85a93b9dab",
+      "edits": [
+        {
+          "line": 91,
+          "before": [],
+          "after": [
+            "import { parseMidjourneyParameterTail } from '../lib/engine/midjourneyParameterTail.js';\n"
+          ]
+        },
+        {
+          "line": 1825,
+          "before": [],
+          "after": [
+            "          resolvedAspectRatio={parseMidjourneyParameterTail(previewPrompt?.midjourneyPrompt).aspectRatio}\n"
+          ]
+        },
+        {
+          "line": 1832,
+          "before": [
+            "              ...previousLocks,\n"
+          ],
+          "after": [
+            "              ...createPromptGenerationLocks(previousLocks),\n"
+          ]
+        },
+        {
+          "line": 1835,
+          "before": [
+            "          })}\n"
+          ],
+          "after": [
+            "          }, { midjourneyOnly: true })}\n"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "webapp/src/features/page1/page1.css",
+      "beforeHash": "4d3bd9a0bb39134e27f15052b91f4098bc937603aa684908c9e3b8079f014430",
+      "afterHash": "65fcc5f875b4f4a1e15de39d0ee0e60d5714867efd50ca99c91f26a1ac4e82a7",
+      "edits": [
+        {
+          "line": 293,
+          "before": [
+            "  gap: 18px;\n"
+          ],
+          "after": [
+            "  container-type: inline-size;\n",
+            "  gap: 12px;\n"
+          ]
+        },
+        {
+          "line": 357,
+          "before": [
+            ".mj-parameter-slider-grid {\n"
+          ],
+          "after": [
+            ".mj-parameter-slider-grid,\n",
+            ".mj-parameter-fields {\n"
+          ]
+        },
+        {
+          "line": 364,
+          "before": [
+            "  grid-template-columns: repeat(3, minmax(0, 1fr));\n"
+          ],
+          "after": [
+            "  grid-template-columns: minmax(0, 2fr) repeat(2, minmax(0, 1fr));\n",
+            "}\n",
+            "\n",
+            ".mj-parameter-fields,\n",
+            ".mj-ratio-grid {\n",
+            "  grid-template-columns: repeat(2, minmax(0, 1fr));\n"
+          ]
+        },
+        {
+          "line": 378,
+          "before": [
+            ".mj-parameter-tail-note {\n"
+          ],
+          "after": [
+            ".mj-parameter-group {\n",
+            "  min-width: 0;\n"
+          ]
+        },
+        {
+          "line": 387,
+          "before": [
+            ".mj-parameter-numeric-field {\n"
+          ],
+          "after": [
+            ".mj-parameter-numeric-field,\n",
+            ".mj-ratio-presets {\n"
+          ]
+        },
+        {
+          "line": 399,
+          "before": [
+            ".mj-parameter-field-heading strong,\n",
+            ".mj-parameter-tail-note strong {\n"
+          ],
+          "after": [
+            ".mj-parameter-field-heading strong {\n"
+          ]
+        },
+        {
+          "line": 405,
+          "before": [
+            ".mj-parameter-tail-note-copy span {\n"
+          ],
+          "after": [
+            ".mj-parameter-section small {\n"
+          ]
+        },
+        {
+          "line": 426,
+          "before": [],
+          "after": [
+            ".mj-parameter-grid > :first-child .mj-parameter-option-row {\n",
+            "  grid-template-columns: repeat(4, minmax(0, 1fr));\n",
+            "}\n",
+            "\n"
+          ]
+        },
+        {
+          "line": 433,
+          "before": [
+            "  padding: 8px 10px;\n"
+          ],
+          "after": [
+            "  padding: 8px 5px;\n",
+            "  font-size: 0.8rem;\n"
+          ]
+        },
+        {
+          "line": 437,
+          "before": [
+            ".mj-parameter-option-active,\n",
+            ".mj-parameter-option-active:hover {\n"
+          ],
+          "after": [
+            "button.secondary.mj-parameter-option-active,\n",
+            "button.secondary.mj-parameter-option-active:hover {\n"
+          ]
+        },
+        {
+          "line": 452,
+          "before": [
+            ".mj-parameter-field-heading > span:first-child {\n",
+            "  display: grid;\n",
+            "  gap: 3px;\n",
+            "}\n",
+            "\n"
+          ],
+          "after": []
+        },
+        {
+          "line": 459,
+          "before": [
+            ".mj-parameter-discrete-input {\n",
+            "  width: 112px;\n",
+            "  min-width: 112px;\n",
+            "  text-align: center;\n"
+          ],
+          "after": [
+            ".mj-ratio-presets output {\n",
+            "  color: var(--text-label);\n",
+            "  font-size: 0.8rem;\n",
+            "  overflow-wrap: anywhere;\n",
+            "}\n",
+            "\n",
+            ".mj-ratio-inputs {\n",
+            "  display: grid;\n",
+            "  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto;\n",
+            "  align-items: center;\n",
+            "  gap: 6px;\n",
+            "}\n",
+            "\n",
+            ".mj-ratio-inputs .text-input,\n",
+            ".mj-ratio-inputs button {\n",
+            "  padding: 6px 8px;\n",
+            "  font-size: 0.8rem;\n"
+          ]
+        },
+        {
+          "line": 479,
+          "before": [],
+          "after": [
+            "  min-width: 0;\n"
+          ]
+        },
+        {
+          "line": 489,
+          "before": [
+            "}\n",
+            "\n",
+            ".mj-parameter-range-bounds {\n"
+          ],
+          "after": []
+        },
+        {
+          "line": 494,
+          "before": [
+            ".mj-parameter-tail-note {\n",
+            "  display: grid;\n",
+            "  gap: 10px;\n"
+          ],
+          "after": [
+            ".mj-parameter-group {\n",
+            "  padding: 0;\n"
+          ]
+        },
+        {
+          "line": 498,
+          "before": [
+            ".mj-parameter-tail-note-copy {\n",
+            "  display: grid;\n",
+            "  gap: 4px;\n"
+          ],
+          "after": [
+            ".mj-parameter-group > summary {\n",
+            "  display: flex;\n",
+            "  align-items: center;\n",
+            "  justify-content: space-between;\n",
+            "  list-style: none;\n",
+            "  min-height: 48px;\n",
+            "  padding: 12px 14px;\n",
+            "  font-size: 0.84rem;\n",
+            "  font-weight: 600;\n",
+            "  color: var(--text-primary);\n",
+            "  cursor: pointer;\n",
+            "}\n",
+            "\n",
+            ".mj-parameter-group > summary::-webkit-details-marker {\n",
+            "  display: none;\n",
+            "}\n",
+            "\n",
+            ".mj-parameter-group[open] > summary svg {\n",
+            "  transform: rotate(180deg);\n",
+            "}\n",
+            "\n",
+            ".mj-parameter-group > .mj-parameter-fields {\n",
+            "  padding: 0 14px 14px;\n",
+            "}\n",
+            "\n",
+            ".mj-parameter-section .field,\n",
+            ".mj-parameter-section .text-input,\n",
+            ".mj-parameter-section select {\n",
+            "  min-width: 0;\n",
+            "}\n",
+            "\n",
+            ".mj-parameter-fields :is(input, select, textarea) {\n",
+            "  font-size: 0.82rem;\n",
+            "}\n",
+            "\n",
+            ".mj-parameter-fields textarea {\n",
+            "  min-height: 64px;\n",
+            "  line-height: 1.45;\n",
+            "}\n",
+            "\n",
+            ".mj-parameter-section :is(input, select):disabled {\n",
+            "  opacity: 0.5;\n",
+            "}\n",
+            "\n",
+            ".mj-parameter-check {\n",
+            "  display: flex;\n",
+            "  gap: 8px;\n",
+            "  align-items: center;\n",
+            "  min-height: 40px;\n",
+            "  align-self: end;\n",
+            "  font-size: 0.8rem;\n",
+            "  color: var(--text-label);\n",
+            "}\n",
+            "\n",
+            ".mj-parameter-check input {\n",
+            "  width: 17px;\n",
+            "  height: 17px;\n",
+            "  flex-shrink: 0;\n",
+            "  accent-color: var(--accent);\n",
+            "}\n",
+            "\n",
+            ".mj-parameter-section .mj-parameter-warnings {\n",
+            "  margin: 0;\n",
+            "  padding-left: 28px;\n",
+            "  overflow-wrap: anywhere;\n",
+            "  border-color: var(--accent-border);\n",
+            "  font-size: 0.8rem;\n"
+          ]
+        },
+        {
+          "line": 595,
+          "before": [],
+          "after": [
+            "}\n",
+            "\n",
+            "@container (max-width: 760px) {\n",
+            "  .mj-parameter-grid {\n",
+            "    grid-template-columns: repeat(2, minmax(0, 1fr));\n",
+            "  }\n",
+            "  .mj-parameter-grid > :first-child {\n",
+            "    grid-column: 1 / -1;\n",
+            "  }\n",
+            "}\n",
+            "\n",
+            "@container (max-width: 620px) {\n",
+            "  .mj-parameter-slider-grid,\n",
+            "  .mj-ratio-grid {\n",
+            "    grid-template-columns: minmax(0, 1fr);\n",
+            "  }\n",
+            "}\n",
+            "\n",
+            "@container (max-width: 470px) {\n",
+            "  .mj-parameter-grid,\n",
+            "  .mj-parameter-fields {\n",
+            "    grid-template-columns: minmax(0, 1fr);\n",
+            "  }\n",
+            "  .mj-parameter-grid > :first-child .mj-parameter-option-row,\n",
+            "  .mj-parameter-tail-help li {\n",
+            "    grid-template-columns: repeat(2, minmax(0, 1fr));\n",
+            "  }\n",
+            "  .mj-parameter-tail-help li span {\n",
+            "    grid-column: 1 / -1;\n",
+            "  }\n"
+          ]
+        },
+        {
+          "line": 851,
+          "before": [
+            "  .mj-parameter-grid,\n",
+            "  .mj-parameter-slider-grid,\n"
+          ],
+          "after": []
+        }
+      ]
+    },
+    {
+      "path": "webapp/src/features/page1/page1Schema.js",
+      "beforeHash": "304fd9a8e089ce46a21247676ed163a485b98ab97ec77f18b29f8ae820e661c0",
+      "afterHash": "b99621ac7094c6424dbe5cb05cd902f3d770b7cdf581c98330a62e52edfd944e",
+      "edits": [
+        {
+          "line": 0,
+          "before": [],
+          "after": [
+            "import { MIDJOURNEY_PARAMETER_SELECTION_KEYS } from '../../lib/engine/midjourneyParameterContract.js';\n"
+          ]
+        },
+        {
+          "line": 331,
+          "before": [
+            "      description: '設定 Midjourney V8 模型版本、畫面比例、解讀模式、風格化、變化幅度、非常規程度與輸出解析度。',\n"
+          ],
+          "after": [
+            "      description: '設定 Midjourney 或 Niji 模型、畫面比例、風格、參考素材及送出選項。',\n"
+          ]
+        },
+        {
+          "line": 333,
+          "before": [
+            "      keys: [\n",
+            "        'mjVersionId',\n",
+            "        'mjAspectRatio',\n",
+            "        'mjRawMode',\n",
+            "        'mjStylize',\n",
+            "        'mjChaos',\n",
+            "        'mjWeirdness',\n",
+            "        'mjResolution',\n",
+            "      ],\n"
+          ],
+          "after": [
+            "      keys: MIDJOURNEY_PARAMETER_SELECTION_KEYS,\n"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "webapp/src/features/page1/page1Schema.test.js",
+      "beforeHash": "879a3bfefc19c51629c665e1e5ed30ba443bced94fcf62e169244462e654247a",
+      "afterHash": "9ada7ae587a08ddc0d42f662823bd94fe6803145d4bf222fcedebc6f30d18403",
+      "edits": [
+        {
+          "line": 0,
+          "before": [],
+          "after": [
+            "import { OPTIONAL_MIDJOURNEY_KEYS } from '../../lib/engine/midjourneyParameterContract.js';\n"
+          ]
+        },
+        {
+          "line": 39,
+          "before": [],
+          "after": [
+            "    ...OPTIONAL_MIDJOURNEY_KEYS,\n"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "webapp/src/features/page1/usePromptWorkspace.js",
+      "beforeHash": "80520377a6ffc74e62177ae855824f6bf6edd22dd3e1836a8a335227775cc059",
+      "afterHash": "4fe5ceb486b7c34b1f656aa719ac9c73eea25ae480d9396e45c68d62e78f4b85",
+      "edits": [
+        {
+          "line": 15,
+          "before": [],
+          "after": [
+            "import { getNewMidjourneyParameterSettings } from '../../lib/engine/midjourneyParameterContract.js';\n"
+          ]
+        },
+        {
+          "line": 40,
+          "before": [
+            "      normalizeLocks(loadJsonStorage(LOCKS_STORAGE_KEY, emptyLocks)),\n"
+          ],
+          "after": [
+            "      normalizeLocks(loadJsonStorage(LOCKS_STORAGE_KEY, { ...emptyLocks, ...getNewMidjourneyParameterSettings() })),\n"
+          ]
+        },
+        {
+          "line": 96,
+          "before": [
+            "  const updateLocks = useCallback((updater, { restoringSelection = false, discardSupineSceneRestore = false } = {}) => {\n"
+          ],
+          "after": [
+            "  const updateLocks = useCallback((updater, { restoringSelection = false, discardSupineSceneRestore = false, midjourneyOnly = false } = {}) => {\n",
+            "    // Preserve the resolved draw, including exclusions from the most recent reroll.\n",
+            "    if (midjourneyOnly) {\n",
+            "      setLocks(updater);\n",
+            "      return;\n",
+            "    }\n"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "webapp/src/features/page1/page1Selectors.js",
+      "beforeHash": "6b80bad3cf2b697cde0ef43c3b31b91d86317fcdd109b0f9b8260ecbc70d1f0e",
+      "afterHash": "abe6893a1a79ee98ce88f479ed5142a76e86ce3ea1f7fecda1bc40c7ad36ab0c",
+      "edits": [
+        {
+          "line": 0,
+          "before": [],
+          "after": [
+            "import { normalizeMidjourneyParameterSettings } from '../../lib/engine/midjourneyParameterContract.js';\n"
+          ]
+        },
+        {
+          "line": 52,
+          "before": [
+            "  return nextLocks;\n"
+          ],
+          "after": [
+            "  return Object.assign(nextLocks, normalizeMidjourneyParameterSettings(currentLocks));\n"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "webapp/src/features/saved-cards/cardCodec.js",
+      "beforeHash": "9a634606cbd6cc41cd008e1d31c660aaa6693564b9e5b483c192ec4f3d360727",
+      "afterHash": "db2a6477949e9e50e3a69c3045a1bf35d5b4e345a0f336d7f76f7b7053e940fc",
+      "edits": [
+        {
+          "line": 15,
+          "before": [
+            "import { MIDJOURNEY_PARAMETER_CONTRACT } from '../../lib/engine/midjourneyParameterContract.js';\n"
+          ],
+          "after": [
+            "import { MIDJOURNEY_PARAMETER_SELECTION_KEYS, OPTIONAL_MIDJOURNEY_KEYS } from '../../lib/engine/midjourneyParameterContract.js';\n"
+          ]
+        },
+        {
+          "line": 328,
+          "before": [
+            "export function parseLocksFromStandardPrompt(promptText, controls, { legacyDressPrompt = promptText } = {}) {\n",
+            "  const parsedMidjourneyTail = parseMidjourneyParameterTail(promptText);\n",
+            "  const normalizedPrompt = normalizePromptText(parsedMidjourneyTail.content);\n"
+          ],
+          "after": [
+            "export function parseLocksFromStandardPrompt(promptText, controls, { legacyDressPrompt, mjText = promptText } = {}) {\n",
+            "  const parsedMidjourneyTail = parseMidjourneyParameterTail(mjText);\n",
+            "  const body = promptText.slice(0, promptText.length - mjText.length) + parsedMidjourneyTail.content;\n",
+            "  const normalizedPrompt = normalizePromptText(body);\n"
+          ]
+        },
+        {
+          "line": 333,
+          "before": [
+            "  const wardrobeRecovery = createWardrobeRecoveryContext(promptText);\n"
+          ],
+          "after": [
+            "  const wardrobeRecovery = createWardrobeRecoveryContext(body);\n"
+          ]
+        },
+        {
+          "line": 336,
+          "before": [
+            "  const visibleTextSettings = parseZImageVisibleTextSentence(promptText);\n"
+          ],
+          "after": [
+            "  const visibleTextSettings = parseZImageVisibleTextSentence(body);\n"
+          ]
+        },
+        {
+          "line": 480,
+          "before": [
+            "    if (parsedMidjourneyTail.aspectRatio) {\n"
+          ],
+          "after": [
+            "    if (controlMap.get('aspectRatio')?.options.some(option => option.id === parsedMidjourneyTail.aspectRatio)) {\n"
+          ]
+        },
+        {
+          "line": 482,
+          "before": [
+            "      // new AI-only F control. Unknown/custom ratios continue to flow through\n",
+            "      // the legacy PAGE1 field and therefore remain renderable.\n"
+          ],
+          "after": [
+            "      // F control. Custom ratios and permutations belong only to Midjourney.\n"
+          ]
+        },
+        {
+          "line": 485,
+          "before": [
+            "    const tailValues = {\n",
+            "      ...parsedMidjourneyTail.settings,\n",
+            "      ...(parsedMidjourneyTail.aspectRatio && !parsedMidjourneyTail.settings?.mjAspectRatio\n",
+            "        ? { mjAspectRatio: parsedMidjourneyTail.aspectRatio }\n",
+            "        : {}),\n",
+            "    };\n",
+            "    for (const parameterId of MIDJOURNEY_PARAMETER_CONTRACT.assembly.parameterOrder) {\n",
+            "      const key = MIDJOURNEY_PARAMETER_CONTRACT.controls[parameterId]?.selectionKey\n",
+            "        || (parameterId === 'aspectRatio' ? 'aspectRatio' : parameterId);\n",
+            "      if (!Object.hasOwn(tailValues, key)) continue;\n",
+            "      const value = tailValues[key];\n"
+          ],
+          "after": [
+            "    for (const key of MIDJOURNEY_PARAMETER_SELECTION_KEYS) {\n",
+            "      if (!Object.hasOwn(parsedMidjourneyTail.settings, key)) continue;\n",
+            "      const value = parsedMidjourneyTail.settings[key];\n"
+          ]
+        },
+        {
+          "line": 509,
+          "before": [
+            "  const legacyDress = prepareLegacyDressProseRecovery(legacyDressPrompt, locks, controls);\n"
+          ],
+          "after": [
+            "  const legacyDress = prepareLegacyDressProseRecovery(legacyDressPrompt ?? body, locks, controls);\n"
+          ]
+        },
+        {
+          "line": 652,
+          "before": [
+            "    { legacyDressPrompt: grokPrompt },\n"
+          ],
+          "after": [
+            "    { legacyDressPrompt: grokPrompt, mjText: midjourneyPrompt },\n"
+          ]
+        },
+        {
+          "line": 713,
+          "before": [],
+          "after": [
+            "      if (value === 0 && (key === 'mjStylize' || OPTIONAL_MIDJOURNEY_KEYS.includes(key))) return true;\n"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "webapp/src/features/saved-cards/page1MarkdownSnapshot.js",
+      "beforeHash": "7b5ac4a1c6b4ac87570f56ed072d52345b32a6d4ee610e8497b7b913c95c1b90",
+      "afterHash": "8b4937bb6a9c70820f58663033be441f85bccb7114d2ac00dd34026e73bec4e8",
+      "edits": [
+        {
+          "line": 0,
+          "before": [],
+          "after": [
+            "import { isMidjourneyAspectRatio, OPTIONAL_MIDJOURNEY_KEYS } from '../../lib/engine/midjourneyParameterContract.js';\n"
+          ]
+        },
+        {
+          "line": 49,
+          "before": [
+            "  keys(selection, [...Object.keys(defaults), 'indoorSeatId', 'indoorLeanId', 'indoorKneelId', 'lawsonPositionMode', 'wallColorId', ...underlayerKeys,\n"
+          ],
+          "after": [
+            "  keys(selection, [...Object.keys(defaults), ...OPTIONAL_MIDJOURNEY_KEYS, 'indoorSeatId', 'indoorLeanId', 'indoorKneelId', 'lawsonPositionMode', 'wallColorId', ...underlayerKeys,\n"
+          ]
+        },
+        {
+          "line": 52,
+          "before": [],
+          "after": [
+            "    // Optional F fields are type/range checked by the normalization comparison below.\n",
+            "    if (OPTIONAL_MIDJOURNEY_KEYS.includes(key)) continue;\n",
+            "    if (key === 'mjAspectRatio' && isMidjourneyAspectRatio(value)) continue;\n"
+          ]
+        },
+        {
+          "line": 159,
+          "before": [],
+          "after": [
+            "        if (control.key === 'mjAspectRatio' && isMidjourneyAspectRatio(value)) continue;\n"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "webapp/src/lib/engine.js",
+      "beforeHash": "787ed107e96df23b19b0150034609eb78fcf0a760474e9ca2c9b9b4ca3d72a60",
+      "afterHash": "1f230286e96b279614df3151c719630879469ff1c037456bb3593927e80575f7",
+      "edits": [
+        {
+          "line": 89,
+          "before": [
+            "import { appendMidjourneyParameterTail, midjourneyFramingAspectRatio } from './engine/midjourneyParameterTail.js';\n"
+          ],
+          "after": [
+            "import { appendMidjourneyParameterTail, midjourneyFramingAspectRatio, stripMidjourneyParameterTail } from './engine/midjourneyParameterTail.js';\n"
+          ]
+        },
+        {
+          "line": 3529,
+          "before": [
+            "    normalizeMidjourneyParameterSettings(normalizedWithLegacyColors),\n"
+          ],
+          "after": [
+            "    normalizeMidjourneyParameterSettings(rawLocks),\n"
+          ]
+        },
+        {
+          "line": 16718,
+          "before": [
+            "    renderMainNaturalMidjourney(promptModel, sceneMirrorReflectionText, subjectFraming),\n"
+          ],
+          "after": [
+            "    polishPublicPromptText(renderMainNaturalMidjourney(promptModel, sceneMirrorReflectionText, subjectFraming)),\n"
+          ]
+        },
+        {
+          "line": 16758,
+          "before": [
+            "    midjourneyPrompt: polishPublicPromptText(midjourneyPrompt),\n"
+          ],
+          "after": [
+            "    midjourneyPrompt,\n"
+          ]
+        },
+        {
+          "line": 16806,
+          "before": [
+            "    ...normalizeMidjourneyParameterSettings(context.locks),\n"
+          ],
+          "after": []
+        },
+        {
+          "line": 17031,
+          "before": [],
+          "after": [
+            "  Object.assign(snapshot, normalizeMidjourneyParameterSettings(context.locks));\n"
+          ]
+        },
+        {
+          "line": 17671,
+          "before": [
+            "        midjourneyPrompt: appendMidjourneyParameterTail(referenceText(referenceOutputs.midjourneyPrompt), {\n"
+          ],
+          "after": [
+            "        midjourneyPrompt: appendMidjourneyParameterTail(referenceText(stripMidjourneyParameterTail(referenceOutputs.midjourneyPrompt)), {\n"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "webapp/src/lib/engine/promptOutputContracts.js",
+      "beforeHash": "4a1880a0b46d009039e03cd54b24dcdf3999f652c0d39db29badfee9ed68b6c4",
+      "afterHash": "b7a8b011379dc2d8774582f22493126821f7db39e38c246b1fcc3682d49bf766",
+      "edits": [
+        {
+          "line": 82,
+          "before": [
+            "export const PROMPT_OUTPUT_CONTRACT_VERSION = '1.68.0';\n"
+          ],
+          "after": [
+            "export const PROMPT_OUTPUT_CONTRACT_VERSION = '1.69.0';\n"
+          ]
+        },
+        {
+          "line": 349,
+          "before": [
+            "    target: 'Compact Midjourney V8 prompt',\n"
+          ],
+          "after": [
+            "    target: 'Compact Midjourney or Niji prompt',\n"
+          ]
+        },
+        {
+          "line": 572,
+          "before": [
+            "  const value = typeof text === 'string' ? text : '';\n"
+          ],
+          "after": [
+            "  const original = typeof text === 'string' ? text : '';\n",
+            "  const mj = field === 'midjourneyPrompt' ? parseMidjourneyParameterTail(original) : null;\n",
+            "  const value = mj?.content ?? original;\n"
+          ]
+        },
+        {
+          "line": 663,
+          "before": [
+            "    && !new RegExp(contract.tail.requiredPatternSource).test(value)\n"
+          ],
+          "after": [
+            "    && !(mj ? mj.matched : new RegExp(contract.tail.requiredPatternSource).test(value))\n"
+          ]
+        },
+        {
+          "line": 717,
+          "before": [],
+          "after": [
+            "import { parseMidjourneyParameterTail } from './midjourneyParameterTail.js';\n"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "webapp/src/lib/promptWritingVersions.js",
+      "beforeHash": "8003ee69a1088837ddaadaf71fecd89d61eafb578faa8de7b79120f3f39449d2",
+      "afterHash": "691e7deb4862e627e44102333abb8007a09b5b13c13518be320c573c731ce6e7",
+      "edits": [
+        {
+          "line": 3,
+          "before": [
+            "import { appendPromptInstruction } from './promptAppendices.js';\n"
+          ],
+          "after": [
+            "import { appendOutputInstruction } from './promptAppendices.js';\n"
+          ]
+        },
+        {
+          "line": 119,
+          "before": [
+            "    const { aspectRatio, tail } = parseMidjourneyParameterTail(prompt.midjourneyPrompt);\n",
+            "    const body = typeof mj === 'function' ? mj(aspectRatio) : mj;\n",
+            "    projected.midjourneyPrompt = [prefix + body, tail].filter(Boolean).join(' ');\n"
+          ],
+          "after": [
+            "    const { aspectRatio, imagePrefix, tail } = parseMidjourneyParameterTail(prompt.midjourneyPrompt);\n",
+            "    // Repeating a ratio permutation in the description would multiply the batch.\n",
+            "    const ratio = /^\\d+:\\d+$/.test(aspectRatio) ? aspectRatio : '';\n",
+            "    const body = typeof mj === 'function' ? mj(ratio) : mj;\n",
+            "    projected.midjourneyPrompt = [imagePrefix, prefix + body, tail].filter(Boolean).join(' ');\n"
+          ]
+        },
+        {
+          "line": 137,
+          "before": [
+            "    const value = appendPromptInstruction(source.value, appendixId, options);\n"
+          ],
+          "after": [
+            "    const value = appendOutputInstruction(source, appendixId, options);\n"
+          ]
+        },
+        {
+          "line": 145,
+          "before": [
+            "      writingTexts[version] = appendPromptInstruction(variant.value, appendixId, options);\n"
+          ],
+          "after": [
+            "      writingTexts[version] = appendOutputInstruction(variant, appendixId, options);\n"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "webapp/src/lib/engine/midjourneyParameterContract.js",
+      "beforeHash": "b5b60193c5902365c4b53a7aaa31f488cca210331a7df567a1e700a86ba3f187",
+      "afterHash": "89dc83d28b87a474e21d4ead18b10ea96327943d1dc64e9e3a71bbaa3f724acf",
+      "edits": [
+        {
+          "line": 0,
+          "before": [],
+          "after": [
+            "import {\n",
+            "  isMidjourneyAspectRatio, normalizeAdvancedMidjourneySettings, OPTIONAL_MIDJOURNEY_KEYS,\n",
+            "} from './midjourneyAdvanced.js';\n",
+            "\n",
+            "export { isMidjourneyAspectRatio, OPTIONAL_MIDJOURNEY_KEYS };\n",
+            "\n"
+          ]
+        },
+        {
+          "line": 13,
+          "before": [
+            "export const MIDJOURNEY_PARAMETER_CONTRACT_VERSION = '1.6.0';\n"
+          ],
+          "after": [
+            "export const MIDJOURNEY_PARAMETER_CONTRACT_VERSION = '2.0.0';\n"
+          ]
+        },
+        {
+          "line": 15,
+          "before": [
+            "export const MIDJOURNEY_PARAMETER_TAIL_PATTERN_SOURCE =\n",
+            "  '--v (?:8\\\\.2|8\\\\.1)(?: --ar \\\\d+:\\\\d+)?(?: --raw)? --s \\\\d+ --c \\\\d+ --w \\\\d+ --(?:sd|hd)';\n"
+          ],
+          "after": [
+            "// Only recognize a complete workbench tail. Optional groups are in emission order.\n",
+            "const listValue = /(?!--)\\S+(?: (?!--)\\S+)*/.source;\n",
+            "export const MIDJOURNEY_PARAMETER_TAIL_PATTERN_SOURCE = [\n",
+            "  /(?<model>--v (?:9|8\\.2|8\\.1)|--niji 8)/.source,\n",
+            "  /(?: --ar (?<ratio>\\d+:\\d+|\\{\\d+:\\d+(?:, ?\\d+:\\d+)+\\}))?/.source,\n",
+            "  /(?<raw> --raw)? --s (?<stylize>\\d+) --c (?<chaos>\\d+) --w (?<weird>\\d+) --(?<resolution>sd|hd)/.source,\n",
+            "  /(?: --seed (?<mjSeed>\\d+))?(?<thinking> --thinking)?(?: --exp (?<mjExp>\\d+))?/.source,\n",
+            "  /(?: --(?<tile>tile(?: [xy])?))?(?<draft> --draft)?(?: --iw (?<mjImageWeight>\\d+(?:\\.\\d+)?))?/.source,\n",
+            "].join('') +\n",
+            "  '(?: --sref (?<mjStyleRefs>' + listValue + '))?' +\n",
+            "  /(?: --sw (?<mjStyleWeight>\\d+))?/.source +\n",
+            "  '(?<profile> --p(?: (?<mjProfile>' + listValue + '))?)?' +\n",
+            "  '(?: --edit (?<mjEditUrls>' + listValue + '))?' +\n",
+            "  /(?: --(?<mjSpeed>fast|relax))?(?: --repeat (?<mjRepeat>\\d+))?(?: --(?<mjPrivacy>stealth|public))?/.source +\n",
+            "  '(?: --no (?<mjNo>' + listValue + '))?';\n"
+          ]
+        },
+        {
+          "line": 41,
+          "before": [
+            "  targetModel: 'Midjourney V8',\n"
+          ],
+          "after": [
+            "  targetModel: 'Midjourney V9 / Niji 8 / V8.x',\n"
+          ]
+        },
+        {
+          "line": 65,
+          "before": [],
+          "after": [
+            "        { id: 'v9', label: 'V9', value: '9' },\n",
+            "        { id: 'niji-8', label: 'Niji 8', parameter: '--niji', value: '8' },\n"
+          ]
+        },
+        {
+          "line": 155,
+          "before": [
+            "      description: 'V8.2／V8.1 是不同模型版本，不是數值越大越強。',\n"
+          ],
+          "after": [
+            "      description: 'V9、V8.2 和 V8.1 使用 --v，Niji 8 使用 --niji 8。',\n"
+          ]
+        },
+        {
+          "line": 192,
+          "before": [],
+          "after": [
+            "    { parameter: '--seed', label: 'MJ Seed', description: '固定 Midjourney 的起始雜訊。工作台的隨機選值不受影響。' },\n",
+            "    { parameter: '--no', label: '排除內容', description: '填入想減少的元素，多個項目可用逗號分隔。' },\n",
+            "    { parameter: '--thinking', label: '深度思考', description: 'V9 可在首次生成時啟用。編輯圖片時暫停。' },\n",
+            "    { parameter: '--exp', label: '實驗美感', description: '提高數值可增加風格變化，也可能降低對文字的遵循度。' },\n",
+            "    { parameter: '--tile', label: '平鋪', description: '建立可重複拼接的畫面。V9 可指定只沿水平或垂直方向拼接。' },\n",
+            "    { parameter: '--draft', label: '草稿', description: '先試看構圖。V8.1 和 V8.2 限 Midjourney 網頁版使用。' },\n",
+            "    { parameter: '--iw', label: '圖片權重', description: '影響圖片參考的強度。預設 1，Niji 8 上限 2，其餘模型上限 3。' },\n",
+            "    { parameter: '--edit', label: '圖片編輯', description: '指定要修改的原圖。Niji 8 最多兩張，其餘模型最多四張。' },\n",
+            "    { parameter: '--sref', label: '風格參考', description: '輸入風格代碼、圖片網址或 random，可搭配多組參考。' },\n",
+            "    { parameter: '--sw', label: '風格權重', description: '調整整組風格參考的影響，預設 100。' },\n",
+            "    { parameter: '--p', label: '個人化', description: '使用帳號預設、個人風格代碼或 Moodboard，強度由 Stylize 調整。' },\n",
+            "    { parameter: '--repeat', label: '重複生成', description: '用同一份 Prompt 產生多組結果。實際可用組數依方案而定。' },\n"
+          ]
+        },
+        {
+          "line": 243,
+          "before": [],
+          "after": [
+            "    prefixSelectionKeys: ['mjImageUrls'],\n"
+          ]
+        },
+        {
+          "line": 252,
+          "before": [],
+          "after": [
+            "      'seed', 'thinking', 'exp', 'tile', 'draft', 'imageWeight', 'styleRefs', 'styleWeight',\n",
+            "      'profile', 'editUrls', 'speed', 'repeat', 'privacy', 'no',\n"
+          ]
+        },
+        {
+          "line": 255,
+          "before": [
+            "    placement: 'single tail after all descriptive text',\n"
+          ],
+          "after": [
+            "    placement: 'image URLs before the description, one parameter tail after all text and appendices',\n"
+          ]
+        },
+        {
+          "line": 257,
+          "before": [
+            "    punctuationInsideParameters: 'forbidden',\n"
+          ],
+          "after": [
+            "    punctuationInsideParameters: 'only inside a parameter value',\n"
+          ]
+        },
+        {
+          "line": 269,
+          "before": [
+            "      '--draft',\n"
+          ],
+          "after": []
+        },
+        {
+          "line": 345,
+          "before": [
+            "export const MIDJOURNEY_PARAMETER_SELECTION_KEYS = Object.freeze(\n",
+            "  Object.values(MIDJOURNEY_PARAMETER_CONTRACT.controls)\n",
+            "    .map((control) => control.selectionKey)\n",
+            ");\n"
+          ],
+          "after": [
+            "// Legacy locks and cards without a model retain the established V8.2 fallback.\n",
+            "export function getNewMidjourneyParameterSettings() {\n",
+            "  return { ...getDefaultMidjourneyParameterSettings(), mjVersionId: 'v9' };\n",
+            "}\n",
+            "\n",
+            "export const MIDJOURNEY_PARAMETER_SELECTION_KEYS = Object.freeze([\n",
+            "  ...Object.values(MIDJOURNEY_PARAMETER_CONTRACT.controls).map(control => control.selectionKey),\n",
+            "  ...OPTIONAL_MIDJOURNEY_KEYS,\n",
+            "]);\n"
+          ]
+        },
+        {
+          "line": 356,
+          "before": [],
+          "after": [
+            "  if (control.selectionKey === 'mjAspectRatio' && isMidjourneyAspectRatio(value)) return value;\n"
+          ]
+        },
+        {
+          "line": 370,
+          "before": [
+            "  return Object.fromEntries(\n",
+            "    Object.values(MIDJOURNEY_PARAMETER_CONTRACT.controls)\n",
+            "      .map((control) => [\n",
+            "        control.selectionKey,\n",
+            "        normalizeMidjourneyParameterValue(control, settings[control.selectionKey]),\n",
+            "      ])\n",
+            "  );\n"
+          ],
+          "after": [
+            "  const normalized = {};\n",
+            "  for (const control of Object.values(MIDJOURNEY_PARAMETER_CONTRACT.controls)) {\n",
+            "    normalized[control.selectionKey] = normalizeMidjourneyParameterValue(control, settings[control.selectionKey]);\n",
+            "  }\n",
+            "  return Object.assign(normalized, normalizeAdvancedMidjourneySettings(settings));\n"
+          ]
+        },
+        {
+          "line": 388,
+          "before": [],
+          "after": [
+            "      if (controlId === 'aspectRatio' && isMidjourneyAspectRatio(value, settings.mjResolution)) continue;\n"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "webapp/src/lib/engine/midjourneyParameterTail.js",
+      "beforeHash": "91793715404c704eee20c06c98bf22441c620cb80655a5fbd64c817c280caea5",
+      "afterHash": "5d3706689e1b6508d107393d5486865aa4d0ca6e389c90b0275c18d50c042d3c",
+      "edits": [
+        {
+          "line": 2,
+          "before": [],
+          "after": [
+            "  MIDJOURNEY_PARAMETER_TAIL_PATTERN_SOURCE,\n",
+            "  isMidjourneyAspectRatio,\n"
+          ]
+        },
+        {
+          "line": 6,
+          "before": [],
+          "after": [
+            "import { resolveMidjourneyOptions } from './midjourneyAdvanced.js';\n"
+          ]
+        },
+        {
+          "line": 9,
+          "before": [
+            "const CAPTURED_TAIL_PATTERN = /(?:^|\\s)(--v (8\\.2|8\\.1)(?: --ar (\\d+:\\d+))?( --raw)? --s (\\d+) --c (\\d+) --w (\\d+) --(sd|hd))\\s*$/;\n"
+          ],
+          "after": [
+            "const CAPTURED_TAIL_PATTERN = new RegExp('(?:^|\\\\s)(' + MIDJOURNEY_PARAMETER_TAIL_PATTERN_SOURCE + ')\\\\s*$');\n",
+            "const IMAGE_PREFIX = /^(?:https?:\\/\\/\\S+[ \\t]+)+/i;\n",
+            "const versions = MIDJOURNEY_PARAMETER_CONTRACT.controls.version.options;\n"
+          ]
+        },
+        {
+          "line": 13,
+          "before": [
+            "function getEnumOption(controlId, optionId) {\n",
+            "  return MIDJOURNEY_PARAMETER_CONTRACT.controls[controlId].options\n",
+            "    .find((option) => option.id === optionId);\n",
+            "}\n",
+            "\n",
+            "function normalizeAspectRatio(value) {\n",
+            "  const normalized = String(value || '').trim();\n",
+            "  if (\n",
+            "    MIDJOURNEY_PARAMETER_CONTRACT.derivedParameters.aspectRatio.omitValues\n",
+            "      .includes(normalized)\n",
+            "  ) {\n",
+            "    return '';\n",
+            "  }\n",
+            "  return /^\\d+:\\d+$/.test(normalized) ? normalized : '';\n"
+          ],
+          "after": [
+            "function modelFlag(version) {\n",
+            "  return (version.parameter || '--v') + ' ' + version.value;\n"
+          ]
+        },
+        {
+          "line": 48,
+          "before": [
+            "function resolveAspectRatio(selection, settings) {\n",
+            "  if (settings.mjAspectRatio !== 'page1') {\n",
+            "    return normalizeAspectRatio(settings.mjAspectRatio);\n",
+            "  }\n",
+            "  return normalizeAspectRatio(selection.aspectRatio)\n",
+            "    || normalizeAspectRatio(selection.framingAspectRatio);\n"
+          ],
+          "after": [
+            "function buildParameters(selection, options) {\n",
+            "  const settings = normalizeMidjourneyParameterSettings(selection);\n",
+            "  const { model, flags, imagePrefix, permutation } = resolveMidjourneyOptions(settings, options);\n",
+            "  const version = versions.find(option => option.id === model);\n",
+            "  const aspectRatio = permutation || [settings.mjAspectRatio, selection.aspectRatio, selection.framingAspectRatio]\n",
+            "    .find(value => isMidjourneyAspectRatio(value, settings.mjResolution));\n",
+            "  const parts = [modelFlag(version)];\n",
+            "  if (aspectRatio) parts.push('--ar', aspectRatio);\n",
+            "  if (settings.mjRawMode === 'raw') parts.push('--raw');\n",
+            "  parts.push('--s', settings.mjStylize, '--c', settings.mjChaos, '--w', settings.mjWeirdness,\n",
+            "    '--' + settings.mjResolution, ...flags);\n",
+            "  return { imagePrefix, tail: parts.join(' ') };\n"
+          ]
+        },
+        {
+          "line": 63,
+          "before": [
+            "  const settings = normalizeMidjourneyParameterSettings(selection);\n",
+            "  const version = getEnumOption('version', settings.mjVersionId);\n",
+            "  const resolution = getEnumOption('resolution', settings.mjResolution);\n",
+            "  const aspectRatio = resolveAspectRatio(selection, settings);\n",
+            "  const parts = [\n",
+            "    MIDJOURNEY_PARAMETER_CONTRACT.controls.version.parameter,\n",
+            "    version.value,\n",
+            "  ];\n",
+            "\n",
+            "  if (aspectRatio) {\n",
+            "    parts.push(\n",
+            "      MIDJOURNEY_PARAMETER_CONTRACT.derivedParameters.aspectRatio.parameter,\n",
+            "      aspectRatio\n",
+            "    );\n",
+            "  }\n",
+            "  if (settings.mjRawMode === 'raw') {\n",
+            "    parts.push(MIDJOURNEY_PARAMETER_CONTRACT.controls.rawMode.parameter);\n",
+            "  }\n",
+            "  parts.push(\n",
+            "    MIDJOURNEY_PARAMETER_CONTRACT.controls.stylize.parameter,\n",
+            "    String(settings.mjStylize),\n",
+            "    MIDJOURNEY_PARAMETER_CONTRACT.controls.chaos.parameter,\n",
+            "    String(settings.mjChaos),\n",
+            "    MIDJOURNEY_PARAMETER_CONTRACT.controls.weirdness.parameter,\n",
+            "    String(settings.mjWeirdness),\n",
+            "    resolution.parameter,\n",
+            "  );\n",
+            "\n",
+            "  return parts.join(' ');\n"
+          ],
+          "after": [
+            "  return buildParameters(selection).tail;\n"
+          ]
+        },
+        {
+          "line": 69,
+          "before": [
+            "  if (!match) {\n",
+            "    return {\n",
+            "      matched: false,\n",
+            "      content: text,\n",
+            "      aspectRatio: '',\n",
+            "      settings: null,\n",
+            "      tail: '',\n",
+            "    };\n",
+            "  }\n",
+            "\n"
+          ],
+          "after": [
+            "  const unmatched = { matched: false, content: text, aspectRatio: '', settings: null, tail: '' };\n",
+            "  if (!match) return unmatched;\n",
+            "  const fields = match.groups;\n",
+            "  const version = versions.find(option => modelFlag(option) === fields.model);\n",
+            "  const aspectRatio = fields.ratio || '';\n",
+            "  const batch = aspectRatio.startsWith('{');\n",
+            "  const beforeTail = text.slice(0, match.index).trimEnd();\n",
+            "  const imagePrefix = beforeTail.match(IMAGE_PREFIX)?.[0].trimEnd() || '';\n"
+          ]
+        },
+        {
+          "line": 78,
+          "before": [
+            "    mjVersionId: match[2] === '8.1' ? 'v8-1' : 'v8-2',\n",
+            "    mjAspectRatio: match[3] || 'page1',\n",
+            "    mjRawMode: match[4] ? 'raw' : 'standard',\n",
+            "    mjStylize: match[5],\n",
+            "    mjChaos: match[6],\n",
+            "    mjWeirdness: match[7],\n",
+            "    mjResolution: match[8],\n"
+          ],
+          "after": [
+            "    ...fields,\n",
+            "    mjVersionId: version.id,\n",
+            "    mjAspectRatio: batch ? 'page1' : aspectRatio || 'page1',\n",
+            "    mjRatios: batch ? aspectRatio.slice(1, -1).split(/, */).join(' ') : '',\n",
+            "    mjRawMode: fields.raw ? 'raw' : 'standard',\n",
+            "    mjStylize: fields.stylize,\n",
+            "    mjChaos: fields.chaos,\n",
+            "    mjWeirdness: fields.weird,\n",
+            "    mjResolution: fields.resolution,\n",
+            "    mjTile: fields.tile === 'tile' ? 'both' : fields.tile?.slice(-1),\n",
+            "    mjDraft: Boolean(fields.draft),\n",
+            "    mjTarget: fields.draft && version.id.startsWith('v8-') ? 'web' : '',\n",
+            "    mjThinking: Boolean(fields.thinking),\n",
+            "    mjImageUrls: imagePrefix,\n",
+            "    mjProfile: fields.profile ? fields.mjProfile || 'default' : '',\n"
+          ]
+        },
+        {
+          "line": 94,
+          "before": [],
+          "after": [
+            "  // Reject foreign or incompatible suffixes instead of stripping user-authored text.\n",
+            "  const canonical = buildParameters(settings, { standaloneTail: !beforeTail });\n",
+            "  if (canonical.tail !== match[1] || canonical.imagePrefix !== imagePrefix) return unmatched;\n"
+          ]
+        },
+        {
+          "line": 99,
+          "before": [
+            "    content: text.slice(0, match.index).trimEnd(),\n",
+            "    aspectRatio: match[3] || '',\n"
+          ],
+          "after": [
+            "    content: imagePrefix ? beforeTail.slice(imagePrefix.length).trimStart() : beforeTail,\n",
+            "    aspectRatio,\n"
+          ]
+        },
+        {
+          "line": 103,
+          "before": [],
+          "after": [
+            "    ...(imagePrefix ? { imagePrefix } : {}),\n"
+          ]
+        },
+        {
+          "line": 113,
+          "before": [
+            "  const tail = buildMidjourneyParameterTail(selection);\n",
+            "  return descriptiveText ? `${descriptiveText} ${tail}` : tail;\n"
+          ],
+          "after": [
+            "  const { imagePrefix, tail } = buildParameters(selection);\n",
+            "  return [imagePrefix, descriptiveText, tail].filter(Boolean).join(' ');\n"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "webapp/src/lib/promptAppendices.js",
+      "beforeHash": "7e7fb654d2e69da8fd92f9f08f8d1c07dc5e96dee4a91a730df3a4aad4ef67b8",
+      "afterHash": "c54de49591cc39f7a5ffa30b9dce8e62b6ccb17ebe5ab409877f458a1f1a6660",
+      "edits": [
+        {
+          "line": 0,
+          "before": [
+            "// Temporary presentation actions; explicit full-workspace transfer may use the composed text.\n"
+          ],
+          "after": [
+            "import { parseMidjourneyParameterTail } from './engine/midjourneyParameterTail.js';\n",
+            "\n",
+            "// Presentation actions; explicit full-workspace transfer may use the composed text.\n"
+          ]
+        },
+        {
+          "line": 55,
+          "before": [],
+          "after": [
+            "\n",
+            "export function appendOutputInstruction({ id, value }, templateId, options) {\n",
+            "  if (id === 'ai' && (templateId || options?.customEnabled)) {\n",
+            "    // Parse only the original card. The note may itself contain parameter-like text.\n",
+            "    const { matched, imagePrefix, content, tail } = parseMidjourneyParameterTail(value);\n",
+            "    if (matched) {\n",
+            "      const body = [imagePrefix, content].filter(Boolean).join(' ');\n",
+            "      const annotated = appendPromptInstruction(body, templateId, options);\n",
+            "      return annotated === body ? value : `${annotated} ${tail}`;\n",
+            "    }\n",
+            "  }\n",
+            "  return appendPromptInstruction(value, templateId, options);\n",
+            "}\n"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "webapp/src/lib/page1PromptOutputs.js",
+      "beforeHash": "b0b7db21560d631e107af1df8d57db77f3036d506daf26e1fd787b2f1a4e6173",
+      "afterHash": "c06bcfd84b8770c29ac6369a40e9776ac56a4acc89cef46bed0c576183d194a9",
+      "edits": [
+        {
+          "line": 1,
+          "before": [
+            "import { appendPromptInstruction } from './promptAppendices.js';\n"
+          ],
+          "after": [
+            "import { appendOutputInstruction } from './promptAppendices.js';\n"
+          ]
+        },
+        {
+          "line": 124,
+          "before": [
+            "    ...card, value: appendPromptInstruction(card.value, templateId, options),\n"
+          ],
+          "after": [
+            "    ...card, value: appendOutputInstruction(card, templateId, options),\n"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "webapp/src/features/page1/midjourneyParameterUi.js",
+      "beforeHash": "825f56872c12de14586f6d74350705efe02b46c1c829ded345f95a736c944512",
+      "afterHash": "874c6ab7dcbf7318f99c0ede2fa8e01ad00467f0bde77a9c044f8d3215317756",
+      "edits": [
+        {
+          "line": 2,
+          "before": [
+            "  getDefaultMidjourneyParameterSettings,\n"
+          ],
+          "after": [
+            "  getNewMidjourneyParameterSettings,\n"
+          ]
+        },
+        {
+          "line": 5,
+          "before": [
+            "\n",
+            "const CONTROL_BY_SELECTION_KEY = new Map(\n",
+            "  Object.entries(MIDJOURNEY_PARAMETER_CONTRACT.controls)\n",
+            "    .map(([id, control]) => [control.selectionKey, { id, ...control }])\n",
+            ");\n"
+          ],
+          "after": []
+        },
+        {
+          "line": 26,
+          "before": [
+            "  return getDefaultMidjourneyParameterSettings();\n"
+          ],
+          "after": [
+            "  return getNewMidjourneyParameterSettings();\n"
+          ]
+        },
+        {
+          "line": 34,
+          "before": [
+            "  const control = CONTROL_BY_SELECTION_KEY.get(selectionKey);\n",
+            "  if (!control) return normalizeMidjourneyParameterDraft(settings);\n"
+          ],
+          "after": []
+        },
+        {
+          "line": 39,
+          "before": [],
+          "after": [
+            "\n"
+          ]
+        },
+        {
+          "line": 52,
+          "before": [
+            "  const aspectRatioLabel = getOptionLabel('aspectRatio', normalized.mjAspectRatio);\n"
+          ],
+          "after": [
+            "  const aspectRatioLabel = getOptionLabel('aspectRatio', normalized.mjAspectRatio) || normalized.mjAspectRatio;\n"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "webapp/src/features/page1/midjourneyParameterState.js",
+      "beforeHash": "9932e82eae2e478fc74dd2e0fba7b7f31a2c36ad06c3a560afc488ef2fdcbab4",
+      "afterHash": "08d538ec2996bb32acd74c8e253ba5cbabb440a0f60191154aef37df0b273681",
+      "edits": [
+        {
+          "line": 7,
+          "before": [
+            "  stripMidjourneyParameterTail,\n"
+          ],
+          "after": []
+        },
+        {
+          "line": 25,
+          "before": [
+            "    ...baseSelection,\n"
+          ],
+          "after": [
+            "    ...createPromptGenerationLocks(baseSelection),\n"
+          ]
+        },
+        {
+          "line": 36,
+          "before": [
+            "      stripMidjourneyParameterTail(prompt.midjourneyPrompt),\n"
+          ],
+          "after": [
+            "      prompt.midjourneyPrompt,\n"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "webapp/src/components/MidjourneyParameterControls.jsx",
+      "beforeHash": "da456ce7e22d88a34310104901aae3a86e2629a06a5bd33326ead6d6f8e811ec",
+      "afterHash": "6cd2822a5618f9438afe34f7e36aca944644be8a6e62db01eda36261b9c278b5",
+      "edits": [
+        {
+          "line": 0,
+          "before": [
+            "import { MIDJOURNEY_PARAMETER_CONTRACT } from '../lib/engine/midjourneyParameterContract.js';\n"
+          ],
+          "after": [
+            "import { useState } from 'react';\n",
+            "import { ChevronDown } from 'lucide-react';\n",
+            "import {\n",
+            "  MIDJOURNEY_PARAMETER_CONTRACT,\n",
+            "  isMidjourneyAspectRatio,\n",
+            "} from '../lib/engine/midjourneyParameterContract.js';\n",
+            "import { resolveMidjourneyOptions } from '../lib/engine/midjourneyAdvanced.js';\n"
+          ]
+        },
+        {
+          "line": 14,
+          "before": [
+            "function OptionButtons({ ariaLabel, control, value, onChange }) {\n"
+          ],
+          "after": [
+            "function OptionButtons({ label, control, value, onChange }) {\n"
+          ]
+        },
+        {
+          "line": 16,
+          "before": [
+            "    <div className=\"mj-parameter-option-row\" role=\"group\" aria-label={ariaLabel}>\n",
+            "      {control.options.map((option) => (\n",
+            "        <button\n",
+            "          key={option.id}\n",
+            "          type=\"button\"\n",
+            "          className={`secondary mj-parameter-option ${value === option.id ? 'mj-parameter-option-active' : ''}`}\n",
+            "          aria-pressed={value === option.id}\n",
+            "          onClick={() => onChange(option.id)}\n",
+            "        >\n",
+            "          {option.label}\n",
+            "        </button>\n",
+            "      ))}\n"
+          ],
+          "after": [
+            "    <div className=\"mj-parameter-block\">\n",
+            "      <div className=\"mj-parameter-block-heading\"><strong>{label}</strong></div>\n",
+            "      <div className=\"mj-parameter-option-row\" role=\"group\" aria-label={`Midjourney ${label}`}>\n",
+            "        {control.options.map((option) => (\n",
+            "          <button\n",
+            "            key={option.id}\n",
+            "            type=\"button\"\n",
+            "            className={`secondary mj-parameter-option ${value === option.id ? 'mj-parameter-option-active' : ''}`}\n",
+            "            aria-pressed={value === option.id}\n",
+            "            onClick={() => onChange(option.id)}\n",
+            "          >\n",
+            "            {option.label}\n",
+            "          </button>\n",
+            "        ))}\n",
+            "      </div>\n"
+          ]
+        },
+        {
+          "line": 34,
+          "before": [],
+          "after": [
+            "\n"
+          ]
+        },
+        {
+          "line": 36,
+          "before": [],
+          "after": [
+            "  const input = {\n",
+            "    min: control.min,\n",
+            "    max: control.max,\n",
+            "    step: 1,\n",
+            "    value,\n",
+            "    onChange: (event) => onChange(event.target.value),\n",
+            "  };\n"
+          ]
+        },
+        {
+          "line": 44,
+          "before": [
+            "    <label className=\"mj-parameter-numeric-field\">\n",
+            "      <span className=\"mj-parameter-field-heading\">\n",
+            "        <span>\n",
+            "          <strong>{label}</strong>\n",
+            "        </span>\n"
+          ],
+          "after": [
+            "    <div className=\"mj-parameter-numeric-field\">\n",
+            "      <div className=\"mj-parameter-field-heading\">\n",
+            "        <strong>{label}</strong>\n"
+          ]
+        },
+        {
+          "line": 50,
+          "before": [
+            "          min={control.min}\n",
+            "          max={control.max}\n",
+            "          step=\"1\"\n",
+            "          value={value}\n",
+            "          onChange={(event) => onChange(event.target.value)}\n"
+          ],
+          "after": [
+            "          aria-label={`${label} 數值`}\n",
+            "          {...input}\n"
+          ]
+        },
+        {
+          "line": 53,
+          "before": [
+            "      </span>\n",
+            "      <input\n",
+            "        className=\"mj-parameter-range\"\n",
+            "        type=\"range\"\n",
+            "        min={control.min}\n",
+            "        max={control.max}\n",
+            "        step=\"1\"\n",
+            "        value={value}\n",
+            "        onChange={(event) => onChange(event.target.value)}\n",
+            "      />\n",
+            "      <span className=\"mj-parameter-range-bounds\" aria-hidden=\"true\">\n"
+          ],
+          "after": [
+            "      </div>\n",
+            "      <input className=\"mj-parameter-range\" type=\"range\" aria-label={label} {...input} />\n",
+            "      <div className=\"mj-parameter-range-bounds\" aria-hidden=\"true\">\n"
+          ]
+        },
+        {
+          "line": 58,
+          "before": [],
+          "after": [
+            "      </div>\n",
+            "    </div>\n",
+            "  );\n",
+            "}\n",
+            "\n",
+            "function CustomAspectRatio({ value, resolution, onChange }) {\n",
+            "  const [width, setWidth] = useState(value.split(':')[0]);\n",
+            "  const [height, setHeight] = useState(value.split(':')[1] ?? '');\n",
+            "  const ratio = `${width}:${height}`;\n",
+            "  const valid = isMidjourneyAspectRatio(ratio, resolution);\n",
+            "  const limit = resolution === 'hd' ? 4 : 14;\n",
+            "  return (\n",
+            "    <div className=\"mj-parameter-block-heading\">\n",
+            "      <strong>自訂比例</strong>\n",
+            "      <div className=\"mj-ratio-inputs\">\n",
+            "        <input\n",
+            "          className=\"text-input\" type=\"number\" inputMode=\"numeric\" min=\"1\" step=\"1\"\n",
+            "          aria-label=\"自訂比例寬度\" placeholder=\"寬\" value={width}\n",
+            "          onChange={event => setWidth(event.target.value)}\n",
+            "        />\n",
+            "        <span>∶</span>\n",
+            "        <input\n",
+            "          className=\"text-input\" type=\"number\" inputMode=\"numeric\" min=\"1\" step=\"1\"\n",
+            "          aria-label=\"自訂比例高度\" placeholder=\"高\" value={height}\n",
+            "          onChange={event => setHeight(event.target.value)}\n",
+            "        />\n",
+            "        <button type=\"button\" className=\"secondary\" disabled={!valid || value === ratio} onClick={() => onChange(ratio)}>\n",
+            "          套用比例\n",
+            "        </button>\n",
+            "      </div>\n",
+            "      <span role=\"status\">\n",
+            "        {width && height && !valid ? '比例超出範圍。' : ''}寬高請填正整數，範圍 1:{limit} 至 {limit}:1\n"
+          ]
+        },
+        {
+          "line": 91,
+          "before": [],
+          "after": [
+            "    </div>\n",
+            "  );\n",
+            "}\n",
+            "\n",
+            "function AspectRatioParameterField({ value, resolvedAspectRatio, resolution, permutation, onChange }) {\n",
+            "  const { options } = MIDJOURNEY_PARAMETER_CONTRACT.controls.aspectRatio;\n",
+            "  const index = getMidjourneyAspectRatioOptionIndex(value);\n",
+            "  const custom = options[index].id !== value;\n",
+            "  const current = custom ? value : options[index].label;\n",
+            "  const followsPage = value === 'page1' || !isMidjourneyAspectRatio(value, resolution);\n",
+            "  let display = current;\n",
+            "  if (followsPage && resolvedAspectRatio) display = `${options[0].label} · ${resolvedAspectRatio}`;\n",
+            "  if (permutation) display = `多組比例 · ${permutation.split(',').length} 組`;\n",
+            "  return (\n",
+            "    <div className=\"mj-parameter-block mj-ratio-grid\">\n",
+            "      <div className=\"mj-ratio-presets\">\n",
+            "        <div className=\"mj-parameter-field-heading\">\n",
+            "          <strong>畫面比例</strong>\n",
+            "          <output aria-label=\"畫面比例（--ar）目前值\">{display}</output>\n",
+            "        </div>\n",
+            "        <input\n",
+            "          className=\"mj-parameter-range\" type=\"range\" min=\"0\" step=\"1\"\n",
+            "          max={custom ? options.length : options.length - 1}\n",
+            "          value={custom ? options.length : index}\n",
+            "          aria-label=\"畫面比例（--ar）\"\n",
+            "          aria-valuetext={display}\n",
+            "          onChange={event => onChange(getMidjourneyAspectRatioIdByIndex(event.target.value))}\n",
+            "        />\n",
+            "        <div className=\"mj-parameter-range-bounds\" aria-hidden=\"true\">\n",
+            "          <span>{options[0].label}</span>\n",
+            "          <span>{custom ? value : options.at(-1).label}</span>\n",
+            "        </div>\n",
+            "      </div>\n",
+            "      <CustomAspectRatio key={value} value={custom ? value : ''} resolution={resolution} onChange={onChange} />\n",
+            "    </div>\n",
+            "  );\n",
+            "}\n",
+            "\n",
+            "function ParameterGroup({ title, children }) {\n",
+            "  return (\n",
+            "    <details className=\"mj-parameter-group\">\n",
+            "      <summary>{title}<ChevronDown size={16} aria-hidden=\"true\" /></summary>\n",
+            "      <div className=\"mj-parameter-fields\">{children}</div>\n",
+            "    </details>\n",
+            "  );\n",
+            "}\n",
+            "\n",
+            "function OptionalNumber({ label, value, onChange, ...props }) {\n",
+            "  // Keep partial entries such as the first digit of a repeat count editable.\n",
+            "  const [draft, setDraft] = useState(null);\n",
+            "  return (\n",
+            "    <label className=\"field\">\n",
+            "      <span>{label}</span>\n",
+            "      <input\n",
+            "        className=\"text-input\" type=\"number\" value={draft?.value ?? value} {...props}\n",
+            "        aria-invalid={draft?.invalid || undefined}\n",
+            "        onChange={event => {\n",
+            "          setDraft({ value: event.target.value, invalid: !event.target.validity.valid });\n",
+            "          onChange(event);\n",
+            "        }}\n",
+            "        onBlur={() => setDraft(null)}\n",
+            "      />\n",
+            "      {draft?.invalid && <small role=\"status\">請輸入 {props.min} 至 {props.max} 的{props.step === 'any' ? '數值' : '整數'}。</small>}\n"
+          ]
+        },
+        {
+          "line": 158,
+          "before": [
+            "function AspectRatioParameterField({ label, control, value, onChange }) {\n",
+            "  const optionIndex = getMidjourneyAspectRatioOptionIndex(value);\n",
+            "  const currentOption = control.options[optionIndex];\n",
+            "\n"
+          ],
+          "after": [
+            "function ReferenceField({ label, hint, ...props }) {\n"
+          ]
+        },
+        {
+          "line": 160,
+          "before": [
+            "    <label className=\"mj-parameter-numeric-field\">\n",
+            "      <span className=\"mj-parameter-field-heading\">\n",
+            "        <span>\n",
+            "          <strong>{label}</strong>\n",
+            "        </span>\n",
+            "        <input\n",
+            "          className=\"text-input mj-parameter-number-input mj-parameter-discrete-input\"\n",
+            "          type=\"text\"\n",
+            "          value={currentOption.label}\n",
+            "          aria-label={`${label}目前值`}\n",
+            "          readOnly\n",
+            "        />\n",
+            "      </span>\n",
+            "      <input\n",
+            "        className=\"mj-parameter-range\"\n",
+            "        type=\"range\"\n",
+            "        min=\"0\"\n",
+            "        max={control.options.length - 1}\n",
+            "        step=\"1\"\n",
+            "        value={optionIndex}\n",
+            "        aria-label={label}\n",
+            "        aria-valuetext={currentOption.label}\n",
+            "        onChange={(event) => onChange(getMidjourneyAspectRatioIdByIndex(event.target.value))}\n",
+            "      />\n",
+            "      <span className=\"mj-parameter-range-bounds\" aria-hidden=\"true\">\n",
+            "        <span>{control.options[0].label}</span>\n",
+            "        <span>{control.options[control.options.length - 1].label}</span>\n",
+            "      </span>\n"
+          ],
+          "after": [
+            "    <label className=\"field\">\n",
+            "      <span>{label}</span>\n",
+            "      <textarea className=\"text-area\" rows=\"2\" spellCheck={false} {...props} />\n",
+            "      {hint && <small>{hint}</small>}\n"
+          ]
+        },
+        {
+          "line": 168,
+          "before": [
+            "export default function MidjourneyParameterControls({ settings, onChange }) {\n"
+          ],
+          "after": [
+            "export default function MidjourneyParameterControls({ settings, onChange, resolvedAspectRatio }) {\n"
+          ]
+        },
+        {
+          "line": 170,
+          "before": [
+            "  const updateSetting = (selectionKey, value) => {\n",
+            "    onChange((previous) => updateMidjourneyParameterDraft(previous, selectionKey, value));\n",
+            "  };\n"
+          ],
+          "after": [
+            "  const isV9 = settings.mjVersionId === 'v9';\n",
+            "  const isNiji = settings.mjVersionId === 'niji-8';\n",
+            "  const relax = settings.mjSpeed === 'relax';\n",
+            "  const { warnings, editing, validImages, imageWeightMax, permutation } = resolveMidjourneyOptions(settings);\n",
+            "\n",
+            "  function updateSetting(key, value) {\n",
+            "    onChange(previous => updateMidjourneyParameterDraft(previous, key, value));\n",
+            "  }\n",
+            "\n",
+            "  function field(key) {\n",
+            "    return {\n",
+            "      name: key,\n",
+            "      value: settings[key] ?? '',\n",
+            "      onChange: event => updateSetting(key, event.target.value),\n",
+            "    };\n",
+            "  }\n"
+          ]
+        },
+        {
+          "line": 189,
+          "before": [
+            "      <div className=\"control-section-header\">\n",
+            "        <div>\n",
+            "          <div className=\"control-section-title\">Midjourney V8 Controls</div>\n",
+            "          <p className=\"workspace-panel-copy\">\n",
+            "            設定 AI Prompt 的生成參數。\n",
+            "          </p>\n",
+            "        </div>\n"
+          ],
+          "after": [
+            "      <div className=\"mj-parameter-grid\">\n",
+            "        <OptionButtons\n",
+            "          label=\"模型版本\" control={controls.version} value={settings.mjVersionId}\n",
+            "          onChange={value => updateSetting('mjVersionId', value)}\n",
+            "        />\n",
+            "        <OptionButtons\n",
+            "          label=\"解讀模式\" control={controls.rawMode} value={settings.mjRawMode}\n",
+            "          onChange={value => updateSetting('mjRawMode', value)}\n",
+            "        />\n",
+            "        <OptionButtons\n",
+            "          label=\"輸出解析度\" control={controls.resolution} value={settings.mjResolution}\n",
+            "          onChange={value => updateSetting('mjResolution', value)}\n",
+            "        />\n"
+          ]
+        },
+        {
+          "line": 204,
+          "before": [
+            "      <div className=\"context-note\">\n",
+            "        設定會保存在 PAGE1、隨生成 selection 進入 Saved Cards 並可回填，並自動附加在 AI Prompt 尾端；不參與「全部隨機」或「清空」。\n",
+            "      </div>\n"
+          ],
+          "after": [
+            "      <AspectRatioParameterField\n",
+            "        value={settings.mjAspectRatio}\n",
+            "        resolution={settings.mjResolution}\n",
+            "        resolvedAspectRatio={resolvedAspectRatio}\n",
+            "        permutation={permutation}\n",
+            "        onChange={value => updateSetting('mjAspectRatio', value)}\n",
+            "      />\n"
+          ]
+        },
+        {
+          "line": 223,
+          "before": [
+            "              onClick={() => onChange((previous) => applyMidjourneyParameterPreset(previous, presetId))}\n"
+          ],
+          "after": [
+            "              onClick={() => onChange(previous => applyMidjourneyParameterPreset(previous, presetId))}\n"
+          ]
+        },
+        {
+          "line": 230,
+          "before": [
+            "\n",
+            "      <div className=\"mj-parameter-grid\">\n",
+            "        <div className=\"mj-parameter-block\">\n",
+            "          <div className=\"mj-parameter-block-heading\">\n",
+            "            <strong>模型版本</strong>\n",
+            "          </div>\n",
+            "          <OptionButtons\n",
+            "            ariaLabel=\"Midjourney 模型版本\"\n",
+            "            control={controls.version}\n",
+            "            value={settings.mjVersionId}\n",
+            "            onChange={(value) => updateSetting('mjVersionId', value)}\n",
+            "          />\n",
+            "        </div>\n",
+            "\n",
+            "        <div className=\"mj-parameter-block\">\n",
+            "          <div className=\"mj-parameter-block-heading\">\n",
+            "            <strong>解讀模式</strong>\n",
+            "          </div>\n",
+            "          <OptionButtons\n",
+            "            ariaLabel=\"Midjourney 解讀模式\"\n",
+            "            control={controls.rawMode}\n",
+            "            value={settings.mjRawMode}\n",
+            "            onChange={(value) => updateSetting('mjRawMode', value)}\n",
+            "          />\n",
+            "        </div>\n",
+            "\n",
+            "        <div className=\"mj-parameter-block\">\n",
+            "          <div className=\"mj-parameter-block-heading\">\n",
+            "            <strong>輸出解析度</strong>\n",
+            "          </div>\n",
+            "          <OptionButtons\n",
+            "            ariaLabel=\"Midjourney 輸出解析度\"\n",
+            "            control={controls.resolution}\n",
+            "            value={settings.mjResolution}\n",
+            "            onChange={(value) => updateSetting('mjResolution', value)}\n",
+            "          />\n",
+            "        </div>\n",
+            "      </div>\n",
+            "\n"
+          ],
+          "after": []
+        },
+        {
+          "line": 231,
+          "before": [
+            "        <AspectRatioParameterField\n",
+            "          label=\"畫面比例（--ar）\"\n",
+            "          control={controls.aspectRatio}\n",
+            "          value={settings.mjAspectRatio}\n",
+            "          onChange={(value) => updateSetting('mjAspectRatio', value)}\n"
+          ],
+          "after": [
+            "        <NumericParameterField\n",
+            "          label=\"Stylize\" control={controls.stylize} value={settings.mjStylize}\n",
+            "          onChange={value => updateSetting('mjStylize', value)}\n"
+          ]
+        },
+        {
+          "line": 236,
+          "before": [
+            "          label=\"Stylize\"\n",
+            "          control={controls.stylize}\n",
+            "          value={settings.mjStylize}\n",
+            "          onChange={(value) => updateSetting('mjStylize', value)}\n"
+          ],
+          "after": [
+            "          label=\"Chaos\" control={controls.chaos} value={settings.mjChaos}\n",
+            "          onChange={value => updateSetting('mjChaos', value)}\n"
+          ]
+        },
+        {
+          "line": 240,
+          "before": [
+            "          label=\"Chaos\"\n",
+            "          control={controls.chaos}\n",
+            "          value={settings.mjChaos}\n",
+            "          onChange={(value) => updateSetting('mjChaos', value)}\n",
+            "        />\n",
+            "        <NumericParameterField\n",
+            "          label=\"Weirdness\"\n",
+            "          control={controls.weirdness}\n",
+            "          value={settings.mjWeirdness}\n",
+            "          onChange={(value) => updateSetting('mjWeirdness', value)}\n"
+          ],
+          "after": [
+            "          label=\"Weirdness\" control={controls.weirdness} value={settings.mjWeirdness}\n",
+            "          onChange={value => updateSetting('mjWeirdness', value)}\n"
+          ]
+        },
+        {
+          "line": 245,
+          "before": [
+            "      <div className=\"mj-parameter-tail-note\">\n",
+            "        <div className=\"mj-parameter-tail-note-copy\">\n",
+            "          <strong>參數尾段</strong>\n",
+            "          <span>以下說明只供設定參考，不會寫入 Prompt；參數會依固定順序附加在 AI Prompt 尾端。</span>\n"
+          ],
+          "after": [
+            "      <div className=\"mj-parameter-fields\">\n",
+            "        <OptionalNumber\n",
+            "          label=\"MJ Seed（--seed）\" min={0} max={4294967295} placeholder=\"留空隨機\" {...field('mjSeed')}\n",
+            "        />\n",
+            "        <label className=\"field\">\n",
+            "          <span>排除內容（--no）</span>\n",
+            "          <input className=\"text-input\" placeholder=\"text, watermark\" {...field('mjNo')} />\n",
+            "        </label>\n",
+            "      </div>\n",
+            "\n",
+            "      {warnings.length > 0 && (\n",
+            "        <ul className=\"context-note mj-parameter-warnings\" role=\"status\">\n",
+            "          {warnings.map(message => <li key={message}>{message}</li>)}\n",
+            "        </ul>\n",
+            "      )}\n",
+            "      <ParameterGroup title={isNiji ? '平鋪' : '進階畫面設定'}>\n",
+            "        {isV9 && (\n",
+            "          <label className=\"mj-parameter-check field-full\">\n",
+            "            <input\n",
+            "              type=\"checkbox\" name=\"mjThinking\" disabled={editing} checked={settings.mjThinking ?? false}\n",
+            "              onChange={event => updateSetting('mjThinking', event.target.checked)}\n",
+            "            />\n",
+            "            Thinking 深度思考（--thinking）\n",
+            "          </label>\n",
+            "        )}\n",
+            "        {!isNiji && (\n",
+            "          <OptionalNumber label=\"實驗美感（--exp）\" min={0} max={100} placeholder=\"0–100\" {...field('mjExp')} />\n",
+            "        )}\n",
+            "        <label className=\"field\">\n",
+            "          <span>平鋪（--tile）</span>\n",
+            "          <select disabled={editing} {...field('mjTile')} value={!isV9 && settings.mjTile !== 'both' ? '' : settings.mjTile ?? ''}>\n",
+            "            <option value=\"\">關閉</option>\n",
+            "            <option value=\"both\">雙向</option>\n",
+            "            {isV9 && <option value=\"x\">水平（X）</option>}\n",
+            "            {isV9 && <option value=\"y\">垂直（Y）</option>}\n",
+            "          </select>\n",
+            "        </label>\n",
+            "      </ParameterGroup>\n",
+            "\n",
+            "      <ParameterGroup title=\"參考圖與編輯\">\n",
+            "        <ReferenceField\n",
+            "          label=\"圖片參考網址\" placeholder=\"多個網址以空格分隔\" {...field('mjImageUrls')}\n",
+            "        />\n",
+            "        <OptionalNumber\n",
+            "          label=\"圖片權重（--iw）\" min={0} max={imageWeightMax} step=\"any\" placeholder={'0–' + imageWeightMax}\n",
+            "          disabled={!validImages} {...field('mjImageWeight')}\n",
+            "        />\n",
+            "        <div className=\"field-full\">\n",
+            "          <ReferenceField\n",
+            "            label=\"編輯圖片網址（--edit）\"\n",
+            "            placeholder={isNiji ? '角色圖、場景圖，最多 2 個網址' : '最多 4 個網址，以空格分隔'}\n",
+            "            hint={isV9 ? '填入即使用 V8.2 編輯模型，暫停 Thinking、平鋪與草稿。' : '填入即啟用編輯模型。'}\n",
+            "            {...field('mjEditUrls')}\n",
+            "          />\n"
+          ]
+        },
+        {
+          "line": 300,
+          "before": [
+            "        <ul className=\"mj-parameter-tail-help\">\n",
+            "          {parameterHelp.map((help) => (\n"
+          ],
+          "after": [
+            "      </ParameterGroup>\n",
+            "\n",
+            "      <ParameterGroup title=\"風格參考與個人化\">\n",
+            "        <ReferenceField\n",
+            "          label=\"風格參考（--sref）\" placeholder=\"風格代碼、圖片網址或 random\"\n",
+            "          hint=\"多組以空格分隔，個別權重可寫成 12345::2。\" {...field('mjStyleRefs')}\n",
+            "        />\n",
+            "        <OptionalNumber\n",
+            "          label=\"風格權重（--sw）\" min={0} max={1000} placeholder=\"0–1000\"\n",
+            "          disabled={!settings.mjStyleRefs?.trim()} {...field('mjStyleWeight')}\n",
+            "        />\n",
+            "        <label className=\"field field-full\">\n",
+            "          <span>個人設定與 Moodboard（--p）</span>\n",
+            "          <input className=\"text-input\" spellCheck={false} placeholder=\"代碼以空格分隔\" {...field('mjProfile')} />\n",
+            "          <small>填入 default 可套用帳號預設，調整 Stylize 控制強度。</small>\n",
+            "        </label>\n",
+            "      </ParameterGroup>\n",
+            "\n",
+            "      <ParameterGroup title=\"送出與批次設定\">\n",
+            "        <label className=\"field\">\n",
+            "          <span>使用平台</span>\n",
+            "          <select {...field('mjTarget')}>\n",
+            "            <option value=\"\">通用／Discord</option>\n",
+            "            <option value=\"web\">Midjourney 網頁版</option>\n",
+            "          </select>\n",
+            "        </label>\n",
+            "        {!isNiji && (\n",
+            "          <label className=\"mj-parameter-check\">\n",
+            "            <input\n",
+            "              type=\"checkbox\" name=\"mjDraft\" disabled={editing || (!isV9 && settings.mjTarget !== 'web')}\n",
+            "              checked={settings.mjDraft ?? false}\n",
+            "              onChange={event => updateSetting('mjDraft', event.target.checked)}\n",
+            "            />\n",
+            "            草稿（--draft）{!isV9 && '僅限網頁版'}\n",
+            "          </label>\n",
+            "        )}\n",
+            "        <label className=\"field\">\n",
+            "          <span>生成速度</span>\n",
+            "          <select {...field('mjSpeed')}>\n",
+            "            <option value=\"\">沿用帳號設定</option>\n",
+            "            <option value=\"fast\">Fast</option>\n",
+            "            <option value=\"relax\">Relax</option>\n",
+            "          </select>\n",
+            "        </label>\n",
+            "        <label className=\"field\">\n",
+            "          <span>作品可見性</span>\n",
+            "          <select {...field('mjPrivacy')}>\n",
+            "            <option value=\"\">沿用帳號設定</option>\n",
+            "            <option value=\"public\">公開（Public）</option>\n",
+            "            <option value=\"stealth\">隱私（Stealth，限 Pro／Mega）</option>\n",
+            "          </select>\n",
+            "        </label>\n",
+            "        <OptionalNumber\n",
+            "          label=\"重複組數（--repeat）\" min={2} max={40} placeholder=\"2–40\" disabled={relax} {...field('mjRepeat')}\n",
+            "        />\n",
+            "        <label className=\"field\">\n",
+            "          <span>比較多組比例</span>\n",
+            "          <input\n",
+            "            className=\"text-input\" placeholder=\"3:4 4:5 9:16\" disabled={relax || Boolean(settings.mjRepeat)}\n",
+            "            {...field('mjRatios')}\n",
+            "          />\n",
+            "        </label>\n",
+            "        <small className=\"field-full\">\n",
+            "          重複與比例比較擇一，每組單獨計費。請使用 Fast，Basic 最多 4 組、Standard 10 組、Pro／Mega 40 組。\n",
+            "        </small>\n",
+            "      </ParameterGroup>\n",
+            "      <ParameterGroup title=\"參數說明\">\n",
+            "        <ul className=\"mj-parameter-tail-help field-full\">\n",
+            "          {parameterHelp.map(help => (\n"
+          ]
+        },
+        {
+          "line": 376,
+          "before": [
+            "      </div>\n"
+          ],
+          "after": [
+            "      </ParameterGroup>\n"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "webapp/src/lib/engine/promptOutputContracts.test.js",
+      "beforeHash": "505806575fdd6ba70f1656c666c241228173a13292d59bfe7eee0121f0535e05",
+      "afterHash": "69f44400228fef11e7cebc84cd9f4352076dd581a5af6f944d9478ea4605b2de",
+      "edits": [
+        {
+          "line": 110,
+          "before": [
+            "  assert.equal(PROMPT_OUTPUT_CONTRACT_VERSION, '1.68.0');\n"
+          ],
+          "after": [
+            "  assert.equal(PROMPT_OUTPUT_CONTRACT_VERSION, '1.69.0');\n"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "webapp/src/lib/engineBlackTieShirt.test.js",
+      "beforeHash": "99fbef849e9804a5ee872a115b595d539859338d7c78773641a117c0559a8636",
+      "afterHash": "c02c50123e985dbb503264e430c5ceb979601bd49e37fb5200693d5e69219ee7",
+      "edits": [
+        {
+          "line": 71,
+          "before": [
+            "  assert.equal(PROMPT_OUTPUT_CONTRACT_VERSION, '1.68.0');\n"
+          ],
+          "after": [
+            "  assert.equal(PROMPT_OUTPUT_CONTRACT_VERSION, '1.69.0');\n"
+          ]
+        }
+      ]
+    }
+  ]
+}

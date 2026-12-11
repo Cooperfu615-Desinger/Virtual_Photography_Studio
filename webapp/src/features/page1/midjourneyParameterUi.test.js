@@ -22,9 +22,9 @@ test('Midjourney aspect ratio slider maps discrete options without changing thei
   assert.equal(getMidjourneyAspectRatioIdByIndex(999), '5:4');
 });
 
-test('Midjourney parameter draft starts from the contract defaults', () => {
+test('new Midjourney drafts start on V9 and legacy drafts keep V8.2', () => {
   assert.deepEqual(createMidjourneyParameterDraft(), {
-    mjVersionId: 'v8-2',
+    mjVersionId: 'v9',
     mjAspectRatio: 'page1',
     mjRawMode: 'raw',
     mjStylize: 25,
@@ -32,6 +32,7 @@ test('Midjourney parameter draft starts from the contract defaults', () => {
     mjWeirdness: 0,
     mjResolution: 'sd',
   });
+  assert.equal(normalizeMidjourneyParameterDraft({}).mjVersionId, 'v8-2');
 });
 
 test('Midjourney parameter draft normalizes invalid enums and clamps integer ranges', () => {
@@ -57,10 +58,34 @@ test('Midjourney parameter draft normalizes invalid enums and clamps integer ran
 test('Midjourney numeric updates clamp values and enum updates reject unknown ids', () => {
   const initial = createMidjourneyParameterDraft();
   const clamped = updateMidjourneyParameterDraft(initial, 'mjChaos', 180);
-  const unchanged = updateMidjourneyParameterDraft(clamped, 'mjVersionId', 'v9');
+  const invalid = updateMidjourneyParameterDraft(clamped, 'mjVersionId', 'unsupported');
 
   assert.equal(clamped.mjChaos, 100);
-  assert.equal(unchanged.mjVersionId, 'v8-2');
+  assert.equal(invalid.mjVersionId, 'v8-2');
+  assert.deepEqual(updateMidjourneyParameterDraft(initial, 'locationId', 'bookshop'), initial);
+});
+
+test('switching models and presets preserves advanced inputs, including zero and paused choices', () => {
+  let draft = createMidjourneyParameterDraft();
+  const options = {
+    mjSeed: 0,
+    mjThinking: true,
+    mjNo: 'captions, logos',
+    mjTile: 'x',
+    mjStyleRefs: 'random',
+    mjStyleWeight: 0,
+    mjAspectRatio: '7:5',
+  };
+  for (const [key, value] of Object.entries(options)) {
+    draft = updateMidjourneyParameterDraft(draft, key, value);
+  }
+  const niji = updateMidjourneyParameterDraft(draft, 'mjVersionId', 'niji-8');
+  assert.match(buildMidjourneyParameterSummary(niji).summary, /Niji 8 \/ AR 7:5/);
+  const preset = applyMidjourneyParameterPreset(niji, 'balanced');
+  const restored = updateMidjourneyParameterDraft(preset, 'mjVersionId', 'v9');
+  for (const [key, value] of Object.entries(options)) assert.equal(restored[key], value, key);
+  assert.equal(updateMidjourneyParameterDraft(restored, 'mjSeed', '').mjSeed, undefined);
+  assert.equal(updateMidjourneyParameterDraft(restored, 'mjThinking', false).mjThinking, undefined);
 });
 
 test('Midjourney presets only replace their declared creative controls', () => {

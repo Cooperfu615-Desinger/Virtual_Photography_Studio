@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { createEmptyLocks, createSeededRandom, generatePrompts, getLockControls } from './engine.js';
 import { applyWritingVersions, buildDllWritingSources, normalizeWritingVersions, restoreDllWritingSource, WRITING_VERSIONS } from './promptWritingVersions.js';
 import { buildPage1DisplayOutputs } from './page1PromptOutputs.js';
+import { parseMidjourneyParameterTail } from './engine/midjourneyParameterTail.js';
 import { getGrokImagineResult, withGrokImagineForSave } from './grokImagineResult.js';
 import { getReferencePersonPreview } from './referencePersonPreview.js';
 import { attachMidjourneySettingsToPrompt } from '../features/page1/midjourneyParameterState.js';
@@ -90,11 +91,48 @@ test('DLL draft keeps every bookshop writing version with its transferred refere
     for (const [version, value] of Object.entries(entry.writingTexts)) {
       const displayed = buildPage1DisplayOutputs(applyWritingVersions(source, { [entry.id]: version }), 'everyday-snapshots', options);
       assert.equal(value, displayed.cards.find(card => card.id === entry.id).value);
+      if (entry.id === 'ai') {
+        const { content, tail } = parseMidjourneyParameterTail(value);
+        assert.ok(content.endsWith(options.customText));
+        assert.match(content, /same person and outfit from the attached reference image/);
+        assert.equal(tail, parseMidjourneyParameterTail(source.midjourneyPrompt).tail);
+      } else {
+        assert.ok(value.endsWith(options.customText));
+      }
     }
     const old = { id: entry.id, value: entry.writingTexts['1.0'] };
     assert.equal(restoreDllWritingSource(old, sources).writingTexts, entry.writingTexts);
     const edited = { ...old, value: 'A previously saved scene.' };
     assert.equal(restoreDllWritingSource(edited, sources), edited);
+  }
+});
+
+test('MJ image URLs precede each writing, reference instructions and notes, with a single ratio permutation', () => {
+  const urls = 'https://example.com/shop.jpg https://example.com/book.png';
+  const options = { customEnabled: true, customText: 'Keep book titles legible.\nRetain the warm light.' };
+  const originalUrl = 'https://example.com/original.png';
+  const [prompt] = generatePrompts(1, { ...bookshop(), mjImageUrls: originalUrl }, [], {
+    random: createSeededRandom('page1-seven-bookshop-v1'), writingVersions: true,
+  });
+  assert.ok(getReferencePersonPreview(prompt).midjourneyPrompt.startsWith(originalUrl + ' Use the attached reference image'));
+  for (const [mjVersionId, selector] of [['v9', '--v 9'], ['niji-8', '--niji 8']]) {
+    const current = attachMidjourneySettingsToPrompt(prompt, { mjVersionId, mjImageUrls: urls, mjRatios: '3:4 4:5' });
+    for (const source of [current, getReferencePersonPreview(current)]) {
+      const transferred = buildDllWritingSources(source, { ai: '1.1' }, '', options).find(item => item.id === 'ai');
+      assert.equal(transferred.value, transferred.writingTexts['1.1']);
+      for (const [ai] of WRITING_VERSIONS.ai) {
+        const projected = applyWritingVersions(source, { ai });
+        const displayed = buildPage1DisplayOutputs(projected, '', options).cards.find(card => card.id === 'ai').value;
+        assert.equal(transferred.writingTexts[ai], displayed);
+        assert.ok(displayed.startsWith(urls + ' '));
+        assert.ok(!displayed.includes(originalUrl));
+        assert.equal(displayed.split(urls).length, 2);
+        if (source !== current) assert.ok(displayed.startsWith(urls + ' Use the attached reference image'));
+        assert.ok(displayed.includes(options.customText + ' ' + selector + ' --ar {'));
+        assert.equal(displayed.match(/\{/g)?.length, 1);
+        assert.equal(parseMidjourneyParameterTail(displayed).tail, parseMidjourneyParameterTail(current.midjourneyPrompt).tail);
+      }
+    }
   }
 });
 

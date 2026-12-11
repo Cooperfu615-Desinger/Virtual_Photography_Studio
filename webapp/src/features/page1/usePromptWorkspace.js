@@ -13,6 +13,7 @@ import {
   normalizeLocks,
   sanitizeLocksForCloseupMode,
 } from '../../lib/engine.js';
+import { getNewMidjourneyParameterSettings } from '../../lib/engine/midjourneyParameterContract.js';
 import { loadJsonStorage, saveJsonStorage } from '../storage/browserStorage.js';
 import { transitionPage1Locks } from './lockTransitions.js';
 import { reconcilePage1SingleWardrobeLocks } from './page1WardrobeExclusivity.js';
@@ -37,7 +38,7 @@ export function usePromptWorkspace() {
   const [locks, setLocks] = useState(() => {
     const emptyLocks = createEmptyLocks();
     const normalizedLocks = sanitizeLocksForCloseupMode(
-      normalizeLocks(loadJsonStorage(LOCKS_STORAGE_KEY, emptyLocks)),
+      normalizeLocks(loadJsonStorage(LOCKS_STORAGE_KEY, { ...emptyLocks, ...getNewMidjourneyParameterSettings() })),
       lockControls,
     );
     return retirePage1PoseComposerLocks(reconcilePage1SingleWardrobeLocks({
@@ -93,7 +94,12 @@ export function usePromptWorkspace() {
     saveJsonStorage(LOCKS_STORAGE_KEY, locks);
   }, [locks]);
 
-  const updateLocks = useCallback((updater, { restoringSelection = false, discardSupineSceneRestore = false } = {}) => {
+  const updateLocks = useCallback((updater, { restoringSelection = false, discardSupineSceneRestore = false, midjourneyOnly = false } = {}) => {
+    // Preserve the resolved draw, including exclusions from the most recent reroll.
+    if (midjourneyOnly) {
+      setLocks(updater);
+      return;
+    }
     setPreviewRerollExclusion(null);
     setLocks((previousLocks) => {
       let candidateLocks = typeof updater === 'function'

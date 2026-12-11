@@ -110,3 +110,22 @@ test('display composition without appendices preserves existing single, duo and 
     assert.deepEqual(dllSources, buildPage1DllPromptSources(input));
   }
 });
+
+test('only the main MJ card places active appendices before a recognized parameter tail', () => {
+  const tail = '--v 8.2 --ar 3:4 --raw --s 25 --c 0 --w 0 --sd';
+  const body = 'Books on oak shelves.';
+  const original = `${body} ${tail}`;
+  const input = { grokPrompt: original, midjourneyPrompt: original };
+  const customText = '  Keep title text.\nWrite “--ar 4:5” as printed.  ';
+  for (const template of [null, ...PROMPT_APPENDICES]) {
+    for (const customEnabled of [false, true]) {
+      const notes = [template?.text, customEnabled && customText].filter(Boolean);
+      const expected = [body, ...notes].join('\n\n') + ' ' + tail;
+      const { cards, dllSources } = buildPage1DisplayOutputs(input, template?.id, { customEnabled, customText });
+      assert.equal(cards.find(card => card.id === 'ai').value, expected);
+      assert.equal(dllSources.find(card => card.id === 'ai').value, expected);
+      assert.equal(cards.find(card => card.id === 'gpt').value, [original, ...notes].join('\n\n'));
+      assert.equal(input.midjourneyPrompt, original);
+    }
+  }
+});

@@ -543,6 +543,23 @@ She wears sculptural hoop earrings, a short gold curb-link necklace, and a silve
 
 目前已新增全配件保留與雙人高密度 deterministic coverage，再由 MJ 專屬 renderer 套用短片語壓縮；Gpt、Grok/Z-Image 與其他輸出未因這項 MJ 壓縮規則同步改寫。
 
+#### F MJ 參數設定（2026-12-11）
+
+下列規則取代歷史章節的版本預設與適用範圍。F 只影響主 MIDJOURNEY（`AI` → `midjourneyPrompt`）。工作台的四種寫法獨立選擇，切換模型、編輯 F 或套用快速預設都保留既有抽選結果。第一次開啟且沒有儲存過工作台設定時使用 V9。舊鎖與收藏保留原模型，缺少版本時仍按 V8.2 還原。
+
+| 模型 | 輸出 | 進階畫面設定 | 圖片權重 | 編輯圖片 |
+| --- | --- | --- | --- | --- |
+| V9 | `--v 9` | Thinking、實驗美感、雙向或單向平鋪、草稿 | 0–3 | 使用 V8.2 Edit，最多 4 張 |
+| Niji 8 | `--niji 8` | 雙向平鋪 | 0–2 | 使用 Niji 8，最多 2 張 |
+| V8.2、V8.1 | `--v 8.2`、`--v 8.1` | 實驗美感、雙向平鋪、網頁版草稿 | 0–3 | 使用所選版本，最多 4 張 |
+
+- 自訂比例使用正整數。SD 最寬或最高 14 倍，HD 最多 4 倍。切換到 HD 時超限的自訂值暫停，依 PAGE1 與景別規則決定本次比例。MJ Seed 獨立於工作台抽選種子，零是有效值。
+- 進階設定可選。圖片提示網址排在最前，圖片權重需要有效圖片提示，風格權重需要有效風格參考。編輯圖片啟用時暫停 Thinking、平鋪與草稿。模型不支援的選值可保留在工作台與結構化收藏中，純文字只能還原實際輸出的參數。
+- 速度、可見性留空時沿用帳號設定。重複生成和多組比例擇一，Relax 時兩者暫停。多組比例只在 `--ar` 展開一次。工作台只組合文字，無法檢查遠端圖片能否讀取、帳號權限與扣點。
+- [附加指令](page1-prompt-appendices-v1.md) 放在正文和參數之間。修改已帶入的 DLL 完整版草稿後，工作台的後續變動不會覆寫手動文字。
+
+模型差異參照 [Midjourney 版本表](https://docs.midjourney.com/hc/en-us/articles/32199405667853-Version)、[圖片參考與權重](https://docs.midjourney.com/hc/en-us/articles/32040250122381-Image-Prompts)、[編輯模型](https://docs.midjourney.com/hc/en-us/articles/48495453462797-Edit-Model)、[網頁版草稿](https://docs.midjourney.com/hc/en-us/articles/35577175650957-Draft-Conversational-Modes)及 [Niji 8 發布說明](https://nijijourney.com/en/blog/niji-8)。
+
 #### Midjourney V8 專屬參數改造（第一階段契約）
 
 第一階段只建立未來 PAGE1 `F｜MJ 參數設定` 的機器可讀契約、deterministic fixtures 與逐 byte 基準，不註冊新控制、不修改 UI、不附加參數，也不重寫目前 AI Prompt。歷史公開映射仍為 `AI` → `midjourneyPrompt`；Gpt、Grok/Z-Image、五官特寫照、胸上特寫照與全身角色照都在 F 影響範圍之外。

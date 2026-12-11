@@ -39,7 +39,7 @@ const CUSTOM_SETTINGS = Object.freeze({
 
 function pickSettings(source) {
   return Object.fromEntries(
-    MIDJOURNEY_PARAMETER_SELECTION_KEYS.map((key) => [key, source[key]])
+    MIDJOURNEY_PARAMETER_SELECTION_KEYS.filter(key => Object.hasOwn(source, key)).map(key => [key, source[key]])
   );
 }
 
