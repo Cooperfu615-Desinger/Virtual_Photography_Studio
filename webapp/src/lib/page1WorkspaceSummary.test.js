@@ -9,6 +9,7 @@ import {
   buildWardrobeLayerInsights,
   buildWorkspaceSummary,
   getControlOptionLabel,
+  withLiftTopPreview,
 } from './page1WorkspaceSummary.js';
 
 const controls = getLockControls();
@@ -19,6 +20,46 @@ const optionId = (key, zh) => {
   assert.ok(option, `Missing ${zh} for ${key}`);
   return option.id;
 };
+
+test('the lifted top summary follows B or C without leaking the paused color and styling', () => {
+  const locks = {
+    ...createEmptyLocks(), subjectCount: '1', specifiedActionId: optionId('specifiedActionId', '單腳重心'),
+    gestureId: 'gesture-legacy-lift-top-underbust',
+    topId: optionId('topId', '襯衫'), topFitId: 'tight', topColorId: 'white', topStylingId: 'tucked',
+    underbustTopId: optionId('topId', '短袖上衣'), underbustTopColorId: 'black',
+  };
+  const summary = overrides => buildWorkspaceSummary({ ...locks, ...overrides }, controls);
+  const fixed = summary({}).wardrobe.summary;
+  assert.match(fixed, /黑色｜短袖緊身上衣/);
+  assert.doesNotMatch(fixed, /白色|襯衫|紮入/);
+  const fromC = summary({ underbustTopId: 'wardrobe' }).wardrobe.summary;
+  assert.match(fromC, /白色｜襯衫/);
+  assert.match(fromC, /緊身/);
+  assert.doesNotMatch(fromC, /黑色|短袖|紮入/);
+  const paired = summary({ underbustTopId: 'wardrobe', topBottomPaletteId: 'cherry-blossom-cream', topStylingId: 'standard' });
+  assert.match(paired.wardrobe.summary, /櫻花粉｜襯衫/);
+  assert.match(paired.wardrobe.summary, /正常穿著/);
+  assert.doesNotMatch(paired.wardrobe.summary, /黑色|白色/);
+  const paused = summary({ underbustTopId: 'wardrobe', topId: optionId('topId', '全無') });
+  assert.match(paused.pose.summary, /暫停/);
+  assert.doesNotMatch(paused.wardrobe.summary, /黑色|白色|短袖|緊身|紮入/);
+  assert.match(summary({ gestureId: 'none' }).wardrobe.summary, /紮入下身/);
+});
+
+test('a random C top uses the matching preview to signal a pause without changing the editor selection', () => {
+  const locks = {
+    ...createEmptyLocks(), subjectCount: '1', specifiedActionId: optionId('specifiedActionId', '單腳重心'),
+    gestureId: 'gesture-legacy-lift-top-underbust', underbustTopId: 'wardrobe', topId: 'random',
+  };
+  const preview = { ...locks, topId: optionId('topId', 'X形胸貼') };
+  const displayed = withLiftTopPreview(locks, preview);
+  assert.match(buildWorkspaceSummary(displayed, controls).pose.summary, /暫停/);
+  assert.equal(locks.topId, 'random');
+  assert.equal(withLiftTopPreview(locks, { ...preview, gestureId: 'none' }), locks);
+  assert.equal(withLiftTopPreview(locks, { ...preview, underbustTopId: 'tee' }), locks);
+  const explicit = { ...locks, topId: optionId('topId', '襯衫') };
+  assert.equal(withLiftTopPreview(explicit, preview), explicit);
+});
 
 test('workspace wardrobe summary hides granular top and bottom selections when an outfit preset is active', () => {
   const locks = {

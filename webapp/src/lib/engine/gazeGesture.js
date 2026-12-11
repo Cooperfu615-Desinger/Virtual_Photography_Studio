@@ -139,12 +139,12 @@ export function withWaistbandLift(gesture, sides, bottom) {
   };
 }
 
-export function withFixedUnderbustTee(gesture) {
-  return {
-    ...gesture,
-    en: `She lifts the front hem of her ${UNDERBUST_TEE_NAME} with both hands, revealing the lower edge of her bust.`,
-    meta: { ...gesture.meta, standaloneSentence: true },
-  };
+export function withUnderbustTop(gesture, grip, top) {
+  const action = grip === 'cups'
+    ? `She grips the lower edge of each cup of her ${top} and lifts both cups upward`
+    : `She lifts the ${grip === 'band' ? 'bottom band' : 'front hem'} of her ${top} with both hands`;
+  const end = grip === 'fitted-hem' ? 'her bust' : 'the lower edge of her bust';
+  return { ...gesture, en: `${action}, revealing ${end}.`, meta: { ...gesture.meta, standaloneSentence: true } };
 }
 
 export function raisedTopHemGarmentName(id) {

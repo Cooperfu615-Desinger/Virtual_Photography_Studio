@@ -3,7 +3,7 @@ import { applyIndoorSeat, indoorSeatingModel, indoorSeatLockId, isIndoorSeatId, 
 import { applyIndoorLean, indoorLeaningModel, isIndoorLeanId } from './engine/indoorLeaning.js';
 import { isSkirtLiftGesture } from './engine/skirtUnderlayers.js';
 import { COVER_GESTURE_GARMENT_KEYS, coverGestureWardrobeActive, withoutCoverGestureGarments } from './engine/coverGestureWardrobe.js';
-import { THIGH_RISE, UNDERBUST_TEE_PAUSED_KEYS, WAISTBAND_LIFT_PAUSED_KEYS, adjustTopField, attachUnderlayers, describeRevealGesture, normalizeUnderlayers, prepareUnderlayerHosts, underbustTeeActive, underlayerField, upperUnderlayerFront, waistbandLiftField } from './engine/manualUnderlayers.js';
+import { THIGH_RISE, UNDERBUST_TEE_PAUSED_KEYS, WAISTBAND_LIFT_PAUSED_KEYS, adjustTopField, attachUnderlayers, describeRevealGesture, normalizeUnderlayers, prepareUnderlayerHosts, liftConflictsWithStyling, underbustTopField, underlayerField, upperUnderlayerFront, waistbandLiftField, wardrobeLiftGrip } from './engine/manualUnderlayers.js';
 import { applyIndoorKneel, indoorKneelingModel, isIndoorKneelId } from './engine/indoorKneeling.js';
 import { registerWritingVersions, renderSubjectFirstZ, renderWritingGrok, renderWritingMj } from './promptWritingVersions.js';
 import { registerGrokImagineResult } from './grokImagineResult.js';
@@ -28,7 +28,7 @@ import { midjourneyBodyDescription } from './engine/midjourneyBodyDescriptions.j
 import { SPECIFIED_ACTION_OPTIONS, getSpecifiedAction, getSpecifiedActionEffectiveLocks, resolveRandomSpecifiedAction, specifiedActionSupportsCamera } from './engine/specifiedActions.js';
 import { LYING_CAMERA_OPTIONS, isLyingAction, lyingSurfaceFor, resolveLyingCamera, withLyingSurface } from './engine/lyingSurface.js';
 import { HEAD_POSTURE_OPTIONS, headPostureById, mergeHeadPosture, resolveHeadPosture } from './engine/headPosture.js';
-import { ADJUST_TOP_GESTURE_ID, CAPTURE_STYLE_OPTIONS, COVER_CHEST_GROIN_GESTURE_ID, GAZE_OPTIONS, GESTURE_OPTIONS, PROP_OPTIONS, UNDERBUST_TEE_GESTURE_ID, UNDERBUST_TEE_LABEL, UNDERBUST_TEE_NAME, WAISTBAND_LIFT_GESTURE_ID, actionTextWithGesture, applyCaptureStyleLocks, authoredGazeHead, expressionHasReviewedEyesAndMouth, gazeAvoidsBackView, gazeUsesHeadOnly, gestureWardrobeIssue, isBackViewOrbit, isRaisedTopHemGesture, raisedTopHemGarmentName, resolveGaze, resolveGesture, resolveProp, withAdjustedTop, withFixedUnderbustTee, withWaistbandLift } from './engine/gazeGesture.js';
+import { ADJUST_TOP_GESTURE_ID, CAPTURE_STYLE_OPTIONS, COVER_CHEST_GROIN_GESTURE_ID, GAZE_OPTIONS, GESTURE_OPTIONS, PROP_OPTIONS, UNDERBUST_TEE_GESTURE_ID, WAISTBAND_LIFT_GESTURE_ID, actionTextWithGesture, applyCaptureStyleLocks, authoredGazeHead, expressionHasReviewedEyesAndMouth, gazeAvoidsBackView, gazeUsesHeadOnly, gestureWardrobeIssue, isBackViewOrbit, isRaisedTopHemGesture, raisedTopHemGarmentName, resolveGaze, resolveGesture, resolveProp, withAdjustedTop, withUnderbustTop, withWaistbandLift } from './engine/gazeGesture.js';
 import { applyDefaultEthnicity, applyDefaultEthnicityToCharacter, resolveDefaultEthnicity } from './engine/defaultEthnicity.js';
 import { renderNanoBananaNarrative } from './engine/nanoBananaPrompt.js';
 import { polishPublicPromptText } from './engine/publicPromptPolish.js';
@@ -5321,17 +5321,19 @@ function buildPoseComposerItem(context) {
     const headText = isActivePoseComposerOption(head) ? `She has ${normalizePoseComposerHeadPhrase(head)}.` : '';
     const phoneStatus = phoneCaptureStatus(context.locks, specifiedAction);
     const requestedGesture = context.locks?.gestureId;
-    const fixedTee = requestedGesture === UNDERBUST_TEE_GESTURE_ID && context.underbustTee;
+    const liftTop = requestedGesture === UNDERBUST_TEE_GESTURE_ID && context.underbustTop;
     const waistbandLift = requestedGesture === WAISTBAND_LIFT_GESTURE_ID && context.waistbandLift;
     const adjustedTop = requestedGesture === ADJUST_TOP_GESTURE_ID && context.adjustTop;
     const paused = phoneStatus.active || (requestedGesture === COVER_CHEST_GROIN_GESTURE_ID && !context.coverGestureActive)
-      || (requestedGesture === UNDERBUST_TEE_GESTURE_ID && !fixedTee)
+      || (requestedGesture === UNDERBUST_TEE_GESTURE_ID && (!liftTop || liftTop.pauseReason))
       || (requestedGesture === WAISTBAND_LIFT_GESTURE_ID && !waistbandLift)
       || (requestedGesture === ADJUST_TOP_GESTURE_ID && !adjustedTop);
-    const ownedRole = fixedTee ? 'topHem' : waistbandLift ? 'bottom' : adjustedTop ? 'upperGarment' : '';
+    const ownedRole = liftTop && !liftTop.useWardrobe ? 'topHem' : waistbandLift ? 'bottom' : adjustedTop ? 'upperGarment' : '';
     const wardrobeSignals = ownedRole ? { ...context.wardrobeSignals, [ownedRole]: 'present' } : context.wardrobeSignals;
     const resolvedGesture = resolveGesture(paused ? 'none' : requestedGesture, specifiedAction, { wardrobeSignals, orbit: context.orbit }, random);
-    const wardrobeGesture = resolvedGesture?.meta?.wardrobeCheck ? resolvedGesture : null;
+    // An inherited top is resolved by C after the pose. Use that same draw for
+    // the hand position, including when the chosen garment has no liftable hem.
+    const wardrobeGesture = resolvedGesture?.meta?.wardrobeCheck || liftTop?.useWardrobe ? resolvedGesture : null;
     const gesture = wardrobeGesture ? null : applyBoundGarmentGesture(
       describeRevealGesture(resolvedGesture, context.revealedUnderlayer, context.liftedSkirt, context.raisedHem), context);
     if (context.poseResolution) context.poseResolution.gesture = gesture;
@@ -5361,11 +5363,17 @@ function buildPoseComposerItem(context) {
       },
     };
     if (wardrobeGesture && context.poseResolution) {
-      context.poseResolution.applyWardrobeGesture = ({ pants, headphones, faceCovering }) => {
+      context.poseResolution.applyWardrobeGesture = ({ top, pants, headphones, faceCovering }) => {
         if (gestureWardrobeIssue(wardrobeGesture, { pants: pants || null, headphones, faceCovering })) return;
-        context.poseResolution.gesture = wardrobeGesture;
-        pose.en = poseText(wardrobeGesture);
-        pose.meta.gestureId = wardrobeGesture.id;
+        let applied = wardrobeGesture;
+        if (liftTop?.useWardrobe) {
+          const grip = wardrobeLiftGrip(top || null);
+          if (!grip) return;
+          applied = withUnderbustTop(wardrobeGesture, grip, 'top');
+        }
+        context.poseResolution.gesture = applied;
+        pose.en = poseText(applied);
+        pose.meta.gestureId = applied.id;
       };
     }
     return pose;
@@ -5868,7 +5876,7 @@ function buildProjectedCanonicalPoseText(context, poseComposer, { omitAnchor = f
     if (projection.pose?.mode === 'fullCanonical' || projection.bucket === COMPOSITION_VISIBILITY_BUCKETS.COWBOY_KNEE) {
       if (context.referencePersonPreview && (
         context.raisedHem && isRaisedTopHemGesture(poseComposer.meta?.gestureId)
-        || context.underbustTee && poseComposer.meta?.gestureId === UNDERBUST_TEE_GESTURE_ID
+        || context.underbustTop && poseComposer.meta?.gestureId === UNDERBUST_TEE_GESTURE_ID
         || context.waistbandLift && poseComposer.meta?.gestureId === WAISTBAND_LIFT_GESTURE_ID
         || context.adjustTop && poseComposer.meta?.gestureId === ADJUST_TOP_GESTURE_ID
       )) {
@@ -6639,7 +6647,7 @@ function projectTightFitTension(pieces, context, { recoverCloseup = false } = {}
   // reframe it. Recover only this explicitly selected, newly visible detail.
   const slots = extractWardrobeSlots(pieces);
   if (context.locks?.topFitId === 'tight' && zones.includes('upperBody') && !slots.topFit
-    && slots.top && slots.top !== FIXED_UNDERBUST_TEE && !isNoneLikeItem(slots.top)) {
+    && slots.top && !slots.top.meta?.gestureOwnedTop && !isNoneLikeItem(slots.top)) {
     projected.push(createSyntheticWardrobeModifier('上身版型-top-fit', { ...getTopFitOption('tight'), en: TOP_TIGHT_TENSION }));
   }
   if (context.locks?.bottomFitId === 'tight' && zones.includes('waist') && !slots.bottomFit
@@ -7421,7 +7429,7 @@ function buildWardrobe(context, locks, catalog) {
     hasBottomPiece = true;
   } else {
     // A garment owned by a gesture can be combined only with separates.
-    const gestureOwnsGarment = context.underbustTee || context.waistbandLift || context.adjustTop;
+    const gestureOwnsGarment = context.underbustTop || context.waistbandLift || context.adjustTop;
     const randomPreset = gestureOwnsGarment || outfitPresetState.isExplicitNone
       ? null
       : pickRandomWardrobeItem(catalog.flatCatalog.outfitPresets, { allowNone: true, previousSelectionKeys: ['outfitPresetId'] });
@@ -7477,6 +7485,7 @@ function buildWardrobe(context, locks, catalog) {
       if (outfitPresetState.specifiedItem && matchesCloseupItem(item, outfitPresetState.specifiedItem.id)) return true;
       if (dressState.specifiedItem && matchesCloseupItem(item, dressState.specifiedItem.id)) return true;
       if (topState.specifiedItem && matchesCloseupItem(item, topState.specifiedItem.id)) return true;
+      if (context.underbustTop?.useWardrobe && topPiece && matchesCloseupItem(item, topPiece.id)) return true;
       if (pantsState.specifiedItem && matchesCloseupItem(item, pantsState.specifiedItem.id)) return true;
       if (skirtState.specifiedItem && matchesCloseupItem(item, skirtState.specifiedItem.id)) return true;
       if (locks?.topPatternId && matchesCloseupItem(item, locks.topPatternId)) return true;
@@ -7608,7 +7617,7 @@ function buildWardrobe(context, locks, catalog) {
     (piece) => piece.meta?.embeddedOuterwear
   );
   const allowsAutomaticOuterwear = !hasEmbeddedOuterwearPreset || hasSingleOuterwearLock;
-  const openingKeepsGestureTopVisible = (outerwear, opening) => !(context.underbustTee || context.adjustTop)
+  const openingKeepsGestureTopVisible = (outerwear, opening) => !(context.underbustTop || context.adjustTop)
     || !isFullyClosedOpening(opening) || closedInnerLayerIsVisible(outerwear);
 
   if (
@@ -8026,8 +8035,8 @@ function buildSummaryFields(context, wardrobe, character, wardrobeColors) {
     }
 
     const raisedHem = isRaisedTopHemGesture(context.poseResolution?.gesture?.id) ? context.raisedHem : null;
-    const topLabel = hasFixedUnderbustTee(context) ? UNDERBUST_TEE_LABEL : hasAdjustedTop(context)
-      ? joinSummaryParts(context.adjustTop.item.zh, context.adjustTop.color?.zh)
+    const boundTop = hasManualLiftTop(context) ? context.underbustTop : hasAdjustedTop(context) ? context.adjustTop : null;
+    const topLabel = boundTop ? joinSummaryParts(boundTop.item.zh, boundTop.color?.zh)
       : raisedHem
       ? joinSummaryParts(
           raisedHem.hemColor ? `衣襬配色：${raisedHem.hemColor.zh}` : '',
@@ -8430,15 +8439,13 @@ function extractWardrobeSlots(wardrobe) {
   };
 }
 
-const FIXED_UNDERBUST_TEE = Object.freeze({
-  id: 'wardrobe:上身-tops:underbust-gesture-tee',
-  zh: UNDERBUST_TEE_LABEL,
-  en: UNDERBUST_TEE_NAME,
-});
-
-function hasFixedUnderbustTee(context) {
-  return context.underbustTee && !context.referencePersonPreview
+function hasTopLift(context) {
+  return context.underbustTop && !context.referencePersonPreview
     && context.poseResolution?.gesture?.id === UNDERBUST_TEE_GESTURE_ID;
+}
+
+function hasManualLiftTop(context) {
+  return hasTopLift(context) && !context.underbustTop.useWardrobe;
 }
 
 function hasWaistbandLift(context) {
@@ -8453,7 +8460,11 @@ function hasAdjustedTop(context) {
 
 function applyBoundGarmentGesture(gesture, context) {
   if (!gesture || context.referencePersonPreview) return gesture;
-  if (gesture.id === UNDERBUST_TEE_GESTURE_ID && context.underbustTee) return withFixedUnderbustTee(gesture);
+  if (gesture.id === UNDERBUST_TEE_GESTURE_ID && context.underbustTop) {
+    const { useWardrobe, item, grip, color } = context.underbustTop;
+    if (useWardrobe) return context.poseResolution.gesture;
+    return withUnderbustTop(gesture, grip, composeWearableColorPrompt(item.en, color));
+  }
   if (gesture.id === WAISTBAND_LIFT_GESTURE_ID && context.waistbandLift) {
     const { item, color, profile } = context.waistbandLift;
     return withWaistbandLift(gesture, profile.sides, composeWearableColorPrompt(item.en, color));
@@ -8467,7 +8478,7 @@ function applyBoundGarmentGesture(gesture, context) {
 
 function projectGestureTopColor(colors, context) {
   if (hasAdjustedTop(context)) return { ...colors, topColor: context.adjustTop.color || null };
-  if (hasFixedUnderbustTee(context)) return { ...colors, topColor: null };
+  if (hasManualLiftTop(context)) return { ...colors, topColor: context.underbustTop.color || null };
   return colors;
 }
 
@@ -8479,16 +8490,25 @@ function projectGestureWardrobe(wardrobe, context) {
     return addConditionalGarterBeltLayer([context.waistbandLift.catalogItem, ...remaining]).slice(1);
   }
   const projection = getCompositionVisibilityProjection(context);
-  const fixedTee = hasFixedUnderbustTee(context);
+  const lift = hasTopLift(context) && context.underbustTop;
+  if (lift?.useWardrobe) {
+    // Keep C's actual garment in Wardrobe. Suppress only waist-level styling
+    // in this shot; the independent character reference still uses the source.
+    const { top, topStyling } = extractWardrobeSlots(wardrobe);
+    return wardrobe.filter(item => item !== topStyling || !liftConflictsWithStyling(item))
+      .map(item => item === top ? { ...item, meta: { ...item.meta, liftedTop: true } } : item);
+  }
   const adjustedTop = hasAdjustedTop(context);
-  if (!fixedTee && !adjustedTop && (!context.raisedHem || !isRaisedTopHemGesture(context.poseResolution?.gesture?.id)
+  if (!lift && !adjustedTop && (!context.raisedHem || !isRaisedTopHemGesture(context.poseResolution?.gesture?.id)
     || projection.pose?.mode === 'omit')) return wardrobe;
   const { top, topFit, topStyling, topPattern } = extractWardrobeSlots(wardrobe);
   const remaining = wardrobe.filter(item => item !== top && item !== topFit && item !== topStyling && item !== topPattern);
   // A chest or tighter crop may show the shirt while keeping the hands out of
   // the pose description. Keep the same garment even when the action is cropped.
-  if (fixedTee && (projection.pose?.mode === 'omit' || projection.bucket === COMPOSITION_VISIBILITY_BUCKETS.CHEST_UP)) {
-    return [...remaining, FIXED_UNDERBUST_TEE];
+  if (lift && (projection.pose?.mode === 'omit' || projection.bucket === COMPOSITION_VISIBILITY_BUCKETS.CHEST_UP)) {
+    const { item } = lift;
+    const id = item.id === 'tee' ? 'wardrobe:上身-tops:underbust-gesture-tee' : item.id;
+    return [...remaining, { id, zh: item.zh, en: item.en, meta: { liftedTop: true, gestureOwnedTop: true } }];
   }
   if (adjustedTop && projection.pose?.mode === 'omit') return [...remaining, context.adjustTop.item];
   return remaining;
@@ -9784,7 +9804,7 @@ function buildWaistlineCompatibilityPrompt(wardrobeSlots) {
     (bottomRise && ['低腰', '超低腰'].includes(bottomRise.zh)) || isLowRiseBottomItem(bottom)
   );
 
-  if (!bottom || !top || top === FIXED_UNDERBUST_TEE || !isLowRiseBottom || isCroppedTopItem(top) || top.zh === '比基尼上身' || isMinimalCoverageTop(top)) return '';
+  if (!bottom || !top || top.meta?.liftedTop || !isLowRiseBottom || isCroppedTopItem(top) || top.zh === '比基尼上身' || isMinimalCoverageTop(top)) return '';
   if (isHemOverlapStyling(topStyling)) return '';
   if (outerwearStylingKind(wardrobeSlots.outerwearStyling) === 'hem-overlap' && wardrobeSlots.outerwearStyling.en) return '';
 
@@ -16108,7 +16128,7 @@ function buildNaturalMjWardrobe(promptModel, role = '', tagged = false) {
   const addItem = (item, wardrobeRole) => {
     if (item && !isNoneLikeItem(item) && !(isCharacterProfileSubject(context.subject) && isCharacterCardLayerSlot(item))
       && shouldProjectWardrobeRole(projection, wardrobeRole, item.en)) {
-      if (hasAdjustedTop(context) && wardrobeRole === 'top') {
+      if ((hasAdjustedTop(context) || hasManualLiftTop(context)) && wardrobeRole === 'top') {
         names.push(composeWearableColorPrompt(item.en, wardrobeColors.topColor).replace(/,\s*/g, ' '));
         return;
       }
@@ -16120,7 +16140,7 @@ function buildNaturalMjWardrobe(promptModel, role = '', tagged = false) {
       } else {
         const color = wardrobeColors[`${wardrobeRole}${colorSuffix}Color`];
         const name = tagged ? taggedName(item, color, wardrobeRole, colorSuffix) : midjourneyItemName(item);
-        names.push(item === FIXED_UNDERBUST_TEE ? item.en : name);
+        names.push(name);
       }
       if (item.meta?.underlayer) {
         const { item: layer, color } = item.meta.underlayer;
@@ -17030,9 +17050,15 @@ function buildSelectionSnapshot(context, wardrobe, wardrobeColors, character, li
       if (key in context.coverReference.locks) snapshot[key] = context.coverReference.locks[key];
     }
   }
-  if (hasFixedUnderbustTee(context)) {
-    for (const key of UNDERBUST_TEE_PAUSED_KEYS) {
-      if (context.locks[key] && !isRandomLockValue(context.locks[key])) snapshot[key] = context.locks[key];
+  if (context.rawLocks.gestureId === UNDERBUST_TEE_GESTURE_ID) {
+    // Missing fields on older cards still mean a plain, uncolored T-shirt.
+    for (const key of ['underbustTopId', 'underbustTopColorId']) {
+      if (context.rawLocks[key]) snapshot[key] = context.rawLocks[key];
+    }
+    if (hasManualLiftTop(context) || context.underbustTop?.useWardrobe) {
+      for (const key of UNDERBUST_TEE_PAUSED_KEYS) {
+        if (context.locks[key] && !isRandomLockValue(context.locks[key])) snapshot[key] = context.locks[key];
+      }
     }
   }
   if (hasWaistbandLift(context)) {
@@ -17455,7 +17481,7 @@ function generateSinglePrompt(index, inputLocks, runtime, runtimeOptions = {}) {
     liftedSkirt: isSkirtLiftGesture(effectiveLocks.gestureId) ? innerLayer?.host : undefined,
     raisedHem,
     coverGestureActive,
-    underbustTee: !subject.reference && !runtimeOptions.characterProfilePrompt && underbustTeeActive(effectiveLocks, lockControls),
+    underbustTop: !subject.reference && !runtimeOptions.characterProfilePrompt && underbustTopField(effectiveLocks, lockControls),
     waistbandLift: !subject.reference && !runtimeOptions.characterProfilePrompt && waistbandLiftField(effectiveLocks, lockControls),
     adjustTop: !subject.reference && !runtimeOptions.characterProfilePrompt && adjustTopField(effectiveLocks, lockControls),
     indoorSeat: indoorSeatingModel(requestedLocks, location, lockControls),

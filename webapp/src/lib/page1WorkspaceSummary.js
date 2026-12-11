@@ -3,9 +3,9 @@ import { CAPTURE_GROUPS, captureCompositionLabel, resolveCapture } from './obser
 import { DUO_ROLES, getDuoRoleSummary } from '../features/page1/duoEditor.js';
 import { coverGestureWardrobeActive, withoutCoverGestureGarments } from './engine/coverGestureWardrobe.js';
 import { getSpecifiedAction } from './engine/specifiedActions.js';
-import { UNDERBUST_TEE_LABEL, applicableGestureOptions, closedEyeGazeLabel, gazeUsesHeadOnly, isRaisedTopHemGesture } from './engine/gazeGesture.js';
+import { UNDERBUST_TEE_GESTURE_ID, applicableGestureOptions, closedEyeGazeLabel, gazeUsesHeadOnly, isRaisedTopHemGesture } from './engine/gazeGesture.js';
 import { isPhoneProp, phoneCaptureStatus } from './engine/phoneCapture.js';
-import { adjustTopField, underbustTeeActive, underlayerField, waistbandLiftField } from './engine/manualUnderlayers.js';
+import { adjustTopField, underbustTopField, underlayerField, waistbandLiftField } from './engine/manualUnderlayers.js';
 import { bottomRiseConflict, bottomRiseControlContext } from './engine/bottomRiseCompatibility.js';
 import { isHeadDominantFraming, headDominantAngleAllowed } from './engine/headDominantFraming.js';
 import { CHARACTER_CARD_LAYER_KEYS, CHARACTER_CARD_LAYER_LABELS } from './characterCardLab.js';
@@ -176,6 +176,20 @@ export function normalizeCharacterCardLayerIds(layerIds) {
   return CHARACTER_CARD_LAYER_KEYS.filter((key) => selectedLayers.has(key));
 }
 
+// Show the grip and availability for this draw without locking a random garment.
+export function withLiftTopPreview(locks, selection) {
+  if (locks.gestureId !== UNDERBUST_TEE_GESTURE_ID || locks.underbustTopId !== 'wardrobe'
+    || selection?.gestureId !== locks.gestureId || selection.underbustTopId !== locks.underbustTopId
+    || selection.specifiedActionId !== locks.specifiedActionId) return locks;
+  const randomTop = !locks.topId || locks.topId === 'random';
+  if (!randomTop && locks.topId !== selection.topId) return locks;
+  return {
+    ...locks,
+    topId: randomTop ? selection.topId : locks.topId,
+    topStylingId: !locks.topStylingId || locks.topStylingId === 'random' ? selection.topStylingId : locks.topStylingId,
+  };
+}
+
 export function buildWorkspaceSummary(sourceLocks, controls, { groupDuo = true } = {}) {
   const locks = coverGestureWardrobeActive(sourceLocks, controls) ? withoutCoverGestureGarments(sourceLocks, controls) : sourceLocks;
   const person = activeImportedPerson(locks);
@@ -248,6 +262,7 @@ export function buildWorkspaceSummary(sourceLocks, controls, { groupDuo = true }
         getControlOptionLabel(controls, 'hairColorBId', locks.hairColorBId),
   ]);
   const specifiedAction = getSpecifiedAction(locks, { cameraControls: controls });
+  const underbustTop = underbustTopField(locks, controls, specifiedAction);
   const phonePropLabel = locks.subjectCount === '1' && isPhoneProp(locks.propId)
     ? getControlOptionLabel(controls, 'propId', locks.propId) : '';
   const gazeLabel = gazeUsesHeadOnly(locks, specifiedAction) && locks.gazeId && locks.gazeId !== 'none' && locks.gazeId !== 'random'
@@ -259,7 +274,7 @@ export function buildWorkspaceSummary(sourceLocks, controls, { groupDuo = true }
       phonePropLabel,
       // expression-pose-v2 P4: gesture and gaze replace the free composer layers.
       applicableGestureOptions(specifiedAction).some(option => option.id === locks.gestureId)
-        ? getControlOptionLabel(controls, 'gestureId', locks.gestureId) : '',
+        ? getControlOptionLabel(controls, 'gestureId', locks.gestureId) + (underbustTop?.pauseReason ? '（暫停）' : '') : '',
       specifiedAction.ownsHead ? specifiedAction.headLabel
         : [getControlOptionLabel(controls, 'headPostureId', locks.headPostureId), gazeLabel].filter(Boolean).join(' / '),
     ])
@@ -274,10 +289,14 @@ export function buildWorkspaceSummary(sourceLocks, controls, { groupDuo = true }
       locks.subjectCount === '1' ? gazeLabel : '',
     ]);
   const legacyDressPalette = getLegacyDressPalette(locks, controls);
-  const fixedUnderbustTee = underbustTeeActive(locks, controls, specifiedAction);
-  const adjustedTop = adjustTopField(locks, controls, specifiedAction);
+  const gestureTop = underbustTop?.useWardrobe ? null : underbustTop || adjustTopField(locks, controls, specifiedAction);
+  const wardrobeTop = wardrobeLabel('topId');
+  const liftedTopColor = underbustTop?.useWardrobe && wardrobeTop
+    ? controls.find(c => c.key === 'topBottomPaletteId')?.options.find(o => o.id === locks.topBottomPaletteId)?.topColor?.zh
+      || wardrobeLabel('topColorId') : '';
   const raisedHem = isRaisedTopHemGesture(locks.gestureId) && !phoneCaptureStatus(locks, specifiedAction).active
     ? underlayerField(locks, controls, 'gestureId') : null;
+  const hideTopDetails = gestureTop || raisedHem || (underbustTop?.pauseReason && !wardrobeTop);
   const wardrobeSummary = isSpecialSubjectMode ? '' : buildSummaryText([
     ...importedCharacterCardWardrobe,
     wardrobeLabel('specialOutfitId'),
@@ -293,15 +312,14 @@ export function buildWorkspaceSummary(sourceLocks, controls, { groupDuo = true }
     legacyDressPalette ? `連身配色：${legacyDressPalette.zh}` : '',
     wardrobeLabel('dressAId'),
     wardrobeLabel('dressBId'),
-    fixedUnderbustTee ? UNDERBUST_TEE_LABEL : adjustedTop
-      ? [adjustedTop.color?.zh, adjustedTop.item.zh].filter(Boolean).join('｜') : raisedHem
+    gestureTop ? [gestureTop.color?.zh, gestureTop.item.zh].filter(Boolean).join('｜') : raisedHem
       ? raisedHem.hemColor ? `衣襬配色：${raisedHem.hemColor.zh}` : ''
-      : wardrobeLabel('topId'),
+      : [liftedTopColor, wardrobeTop].filter(Boolean).join('｜'),
     raisedHem?.item ? `上身內搭：${[raisedHem.color?.zh, raisedHem.item.zh].filter(Boolean).join('｜')}` : '',
     wardrobeLabel('topAId'),
     wardrobeLabel('topBId'),
-    fixedUnderbustTee || adjustedTop || raisedHem ? '' : wardrobeLabel('topFitId'),
-    fixedUnderbustTee || adjustedTop || raisedHem ? '' : wardrobeLabel('topStylingId'),
+    hideTopDetails ? '' : wardrobeLabel('topFitId'),
+    hideTopDetails || underbustTop?.stylingPaused ? '' : wardrobeLabel('topStylingId'),
     wardrobeLabel('outerwearId'),
     wardrobeLabel('outerwearFitId'),
     wardrobeLabel('outerwearColorId'),

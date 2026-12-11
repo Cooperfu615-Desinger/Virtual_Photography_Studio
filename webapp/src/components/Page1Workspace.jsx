@@ -3,7 +3,7 @@ import { indoorSeatingModel, indoorSeatLockId } from '../lib/engine/indoorSeatin
 import { indoorLeaningModel } from '../lib/engine/indoorLeaning.js';
 import { COVER_GESTURE_GARMENT_KEYS, coverGestureWardrobeActive } from '../lib/engine/coverGestureWardrobe.js';
 import { isSkirtLiftGesture } from '../lib/engine/skirtUnderlayers.js';
-import { THIGH_RISE, UNDERBUST_TEE_PAUSED_KEYS, WAISTBAND_LIFT_PAUSED_KEYS, adjustTopField, canUseUnderbustTee, isRevealGesture, underbustTeeActive, underlayerField, waistbandLiftField } from '../lib/engine/manualUnderlayers.js';
+import { THIGH_RISE, UNDERBUST_TEE_PAUSED_KEYS, WAISTBAND_LIFT_PAUSED_KEYS, adjustTopField, isRevealGesture, underbustTopField, underlayerField, waistbandLiftField } from '../lib/engine/manualUnderlayers.js';
 import { indoorKneelingModel } from '../lib/engine/indoorKneeling.js';
 import ObservationCapturePanel from './ObservationCapturePanel';
 import { getLegacyDressPalette } from '../features/page1/page1WardrobeExclusivity.js';
@@ -12,7 +12,7 @@ import { prepareBottomRiseControl } from '../lib/engine/bottomRiseCompatibility.
 import { prepareHeadDominantAngleControl } from '../lib/engine/headDominantFraming.js';
 import { isLyingAction, lyingSurfaceFor } from '../lib/engine/lyingSurface.js';
 import { postureConflictsWithGaze } from '../lib/engine/headPosture.js';
-import { ADJUST_TOP_GESTURE_ID, COVER_CHEST_GROIN_GESTURE_ID, UNDERBUST_TEE_GESTURE_ID, WAISTBAND_LIFT_GESTURE_ID, applicableGestureOptions, availableGazeOptions, authoredGazeHead, closedEyeGazeLabel, gazeForHeadPosture, gazeUsesHeadOnly, gestureWardrobeIssue, withAdjustedTop, withFixedUnderbustTee, withWaistbandLift } from '../lib/engine/gazeGesture.js';
+import { ADJUST_TOP_GESTURE_ID, COVER_CHEST_GROIN_GESTURE_ID, UNDERBUST_TEE_GESTURE_ID, WAISTBAND_LIFT_GESTURE_ID, applicableGestureOptions, availableGazeOptions, authoredGazeHead, closedEyeGazeLabel, gazeForHeadPosture, gazeUsesHeadOnly, gestureWardrobeIssue, withAdjustedTop, withUnderbustTop, withWaistbandLift } from '../lib/engine/gazeGesture.js';
 import { phoneCaptureStatus } from '../lib/engine/phoneCapture.js';
 import { getSpecifiedAction, getSpecifiedActionEffectiveLocks, specifiedActionOwnsControl, getSpecifiedActionCameraConflict } from '../lib/engine/specifiedActions.js';
 import { prepareAccessoryControl } from '../lib/engine/accessoryPolicy.js';
@@ -58,6 +58,7 @@ import {
   buildWorkspaceSummary,
   getControlOptionLabel,
   normalizeCharacterCardLayerIds,
+  withLiftTopPreview,
 } from '../lib/page1WorkspaceSummary.js';
 import { CHARACTER_CARD_LAYER_LABELS } from '../lib/characterCardLab.js';
 import {
@@ -146,21 +147,24 @@ const UNDERLAYER_PALETTE_TRIGGERS = {
   bottomUnderlayerColorId: 'bottomRiseId',
   waistbandBottomColorId: 'gestureId',
   adjustTopColorId: 'gestureId',
+  underbustTopColorId: 'gestureId',
 };
 
-const UNDERLAYER_PALETTE_LABELS = {
-  topUnderlayerColorId: '上身內搭配色',
-  bottomUnderlayerColorId: '下身內搭配色',
-  waistbandBottomColorId: '褲子配色',
-  adjustTopColorId: '上身配色',
+const UNDERLAYER_LABELS = {
+  topUnderlayerId: '上身內搭',
+  bottomUnderlayerId: '下身內搭',
+  waistbandBottomId: '褲子',
+  adjustTopId: '上身',
+  underbustTopId: '上衣',
 };
 
 function underlayerColorControl(inner) {
   if (!inner?.item) return null;
   return {
     key: inner.colorKey,
-    label: UNDERLAYER_PALETTE_LABELS[inner.colorKey],
-    options: [{ id: 'none', zh: '無', en: '' }, ...inner.colors],
+    label: `${UNDERLAYER_LABELS[inner.itemKey]}配色`,
+    options: inner.useWardrobe ? [{ id: 'none', zh: '沿用 C 區', en: '' }]
+      : [{ id: 'none', zh: '無', en: '' }, ...inner.colors],
   };
 }
 
@@ -817,10 +821,12 @@ export default function Page1Workspace({ workspace, actions, importDialog }) {
         : '躺姿機位在 E 區；目前場景沒有躺姿表面，Prompt 不寫表面。';
   const selectedSpecifiedAction = captureActive ? null : getSpecifiedAction(locks, { ignoreOwners: true });
   const effectiveFixedSceneLocks = useMemo(() => getSpecifiedActionEffectiveLocks(fixedScenePoseLocks(locks), { cameraControls: lockControls }), [locks, lockControls]);
+  const summaryLocks = useMemo(() => withLiftTopPreview(effectiveFixedSceneLocks, previewPrompt?.selection),
+    [effectiveFixedSceneLocks, previewPrompt]);
   const workspaceSummary = useMemo(() => ({
-    ...buildWorkspaceSummary(effectiveFixedSceneLocks, lockControls),
+    ...buildWorkspaceSummary(summaryLocks, lockControls),
     midjourney: buildMidjourneyParameterSummary(midjourneyParameterSettings),
-  }), [effectiveFixedSceneLocks, lockControls, midjourneyParameterSettings]);
+  }), [summaryLocks, lockControls, midjourneyParameterSettings]);
   const generationSummary = useMemo(
     () => buildPage1GenerationSummary(locks, previewPrompt, lockControls),
     [locks, previewPrompt, lockControls]
@@ -894,19 +900,22 @@ export default function Page1Workspace({ workspace, actions, importDialog }) {
   const underlayerTrigger = UNDERLAYER_PALETTE_TRIGGERS[activeWardrobePickerKey];
   const waistbandLift = waistbandLiftField(locks, lockControls, activeSpecifiedAction);
   const adjustedTop = adjustTopField(locks, lockControls, activeSpecifiedAction);
+  const underbustTop = underbustTopField(summaryLocks, lockControls, activeSpecifiedAction);
+  const gestureTop = underbustTop?.useWardrobe ? null : underbustTop || adjustedTop;
+  const gestureColorField = [gestureTop, waistbandLift].find(field => field?.colorKey === activeWardrobePickerKey);
+  const liftNotice = underbustTop?.pauseReason || (underbustTop?.stylingPaused
+    ? '上拉時暫停套用 C 區的上身穿法，原設定會保留。' : '');
   const raisedHemPickerField = activeWardrobePickerKey === 'raisedHemColor'
     ? underlayerField(locks, lockControls, 'gestureId') : null;
-  const activeWardrobePickerControl = activeWardrobePickerKey === 'waistbandBottomColorId' ? underlayerColorControl(waistbandLift)
-    : activeWardrobePickerKey === 'adjustTopColorId' ? underlayerColorControl(adjustedTop)
+  const activeWardrobePickerControl = gestureColorField ? underlayerColorControl(gestureColorField)
     : raisedHemPickerField ? raisedHemColorControl(raisedHemPickerField) : underlayerTrigger
     ? underlayerColorControl(underlayerField(locks, lockControls, underlayerTrigger)
       || (underlayerTrigger === 'bottomRiseId' && isSkirtLiftGesture(locks.gestureId) ? underlayerField(locks, lockControls, 'gestureId') : null))
     : [...characterLockControls, ...wardrobeLockControls].find(control => control.key === activeWardrobePickerKey);
   const phoneCapture = phoneCaptureStatus(locks, activeSpecifiedAction);
   const selectedPoseActionLocksOrbit = !fixedScenePosition && !captureActive && phoneCapture.active;
-  const fixedUnderbustTee = underbustTeeActive(locks, lockControls, activeSpecifiedAction);
   const coverGestureActive = wardrobeLocks !== locks;
-  const pausedWardrobeKeys = coverGestureActive ? COVER_GESTURE_GARMENT_KEYS : (fixedUnderbustTee || adjustedTop) ? UNDERBUST_TEE_PAUSED_KEYS
+  const pausedWardrobeKeys = coverGestureActive ? COVER_GESTURE_GARMENT_KEYS : gestureTop ? UNDERBUST_TEE_PAUSED_KEYS
     : waistbandLift ? WAISTBAND_LIFT_PAUSED_KEYS : [];
   const pausesWardrobeControl = key => pausedWardrobeKeys.includes(key);
   const specifiedActionCameraConflict = getSpecifiedActionCameraConflict(selectedSpecifiedAction, locks, lockControls);
@@ -1044,15 +1053,19 @@ export default function Page1Workspace({ workspace, actions, importDialog }) {
         };
         const wardrobeIssue = option => gestureWardrobeIssue(option, gestureWardrobe);
         const selectedIssue = wardrobeIssue(findControlOption(control, locks.gestureId));
-        return { ...control, ...(selectedIssue && { helpText: `手勢暫不套用：${selectedIssue}。` }),
+        const gestureNotice = liftNotice || (selectedIssue ? `手勢暫不套用：${selectedIssue}。` : '');
+        return { ...control, ...(gestureNotice && { helpText: gestureNotice }),
           options: control.options.filter(o => ['none', 'random'].includes(o.id) || applicable.has(o.id))
           .map(o => isRevealGesture(o.id) && !underlayerField({...locks,gestureId:o.id},lockControls,'gestureId') ? {...o,disabled:true} : o)
           .map(o => {
             if (o.id === COVER_CHEST_GROIN_GESTURE_ID && !coverGestureWardrobeActive({ ...locks, gestureId: o.id }, lockControls, activeSpecifiedAction)) {
               return { ...o, disabled: true, zh: `${o.zh}（限一般單人）` };
             }
-            if (o.id === UNDERBUST_TEE_GESTURE_ID) return canUseUnderbustTee(locks, lockControls, activeSpecifiedAction)
-              ? withFixedUnderbustTee(o) : { ...o, disabled: true };
+            if (o.id === UNDERBUST_TEE_GESTURE_ID) {
+              const field = underbustTop || underbustTopField({ ...locks, gestureId: o.id }, lockControls, activeSpecifiedAction);
+              if (!field) return { ...o, disabled: true };
+              return field.pauseReason ? { ...o, en: '' } : withUnderbustTop(o, field.grip, field.item.en);
+            }
             if (o.id === WAISTBAND_LIFT_GESTURE_ID) {
               const field = waistbandLift || waistbandLiftField({ ...locks, gestureId: o.id }, lockControls, activeSpecifiedAction);
               return field ? withWaistbandLift(o, field.profile.sides, field.item.en) : { ...o, disabled: true };
@@ -1385,12 +1398,12 @@ export default function Page1Workspace({ workspace, actions, importDialog }) {
           </div>;
         }
         const skirtGestureField = !selectedPoseActionLocksOrbit && isSkirtLiftGesture(locks.gestureId) && underlayerField(locks, lockControls, 'gestureId');
-        const gestureGarment = control.key === 'gestureId' ? adjustedTop || waistbandLift : null;
+        const gestureGarment = control.key === 'gestureId' ? underbustTop || adjustedTop || waistbandLift : null;
         const inner = !disabled && !(control.key === 'bottomRiseId' && skirtGestureField)
           && (gestureGarment || underlayerField(locks, lockControls, control.key));
         if (inner) {
           const isUpper = inner.itemKey === 'topUnderlayerId';
-          const label = gestureGarment ? adjustedTop ? '上身' : '褲子' : isUpper ? '上身內搭' : '下身內搭';
+          const label = UNDERLAYER_LABELS[inner.itemKey];
           const palette = underlayerColorControl(inner);
           const hemPalette = isUpper ? raisedHemColorControl(inner) : null;
           const pair = (
@@ -1405,7 +1418,8 @@ export default function Page1Workspace({ workspace, actions, importDialog }) {
               {palette && (
                 <WardrobePickerField
                   control={palette}
-                  value={inner.color?.id || 'none'}
+                  disabled={inner.useWardrobe}
+                  value={inner.useWardrobe ? 'none' : inner.color?.id || 'none'}
                   onOpen={() => openWardrobePicker(palette)}
                   onCopy={text => handleCopyText(palette.label, text)}
                 />
@@ -1582,7 +1596,7 @@ export default function Page1Workspace({ workspace, actions, importDialog }) {
       ?.options.find(option => option.id === wardrobeLocks[`outfitPreset${role}Id`])?.meta?.colorMode === 'fixed';
     const legacyDressPalette = !role && group.id === 'dress' ? getLegacyDressPalette(wardrobeLocks, lockControls) : null;
     const paletteKey = `topBottomPalette${role}Id`;
-    const gestureOwnsTop = !role && group.id === 'top' && (fixedUnderbustTee || adjustedTop);
+    const gestureOwnsTop = !role && group.id === 'top' && gestureTop;
     const gestureOwnsBottom = !role && group.id === 'bottom' && waistbandLift;
     const paired = !gestureOwnsTop && !gestureOwnsBottom && ['top', 'bottom'].includes(group.id) && getControlOptionLabel(lockControls, paletteKey, wardrobeLocks[paletteKey]);
     return <section key={group.id} className={`wardrobe-editor-card wardrobe-editor-card--${group.id}${active ? ' wardrobe-editor-card-active' : ''}`} aria-label={`${prefix}${group.label}`}>
@@ -1597,8 +1611,9 @@ export default function Page1Workspace({ workspace, actions, importDialog }) {
         </div>
       </div> : null}
       {paired ? <p className="wardrobe-card-note">配色由「特殊上下身配色」控制。</p> : null}
+      {!role && group.id === 'top' && liftNotice ? <p className="wardrobe-card-note" role="status">{liftNotice}</p> : null}
       {fields.length > 0 && allDisabled && !coverGestureActive ? <p className="wardrobe-card-note">{gestureOwnsTop
-        ? fixedUnderbustTee ? '此手勢使用固定短袖 T，取消手勢後恢復上身設定。' : '此手勢使用 B 區的上身與配色，取消手勢後恢復上身設定。'
+        ? '此手勢使用 B 區的上身與配色，取消手勢後恢復上身設定。'
         : gestureOwnsBottom ? '此手勢使用 B 區的褲子與配色，取消手勢後恢復下身設定。'
           : '目前設定下暫不適用，原設定保留。'}</p> : null}
       {!coverGestureActive && group.id === 'special' && !fields.some(control => control.key === `completeLookPalette${role}Id`) ? <p className="wardrobe-card-note">選擇特殊穿搭後，可在此調整對應色系。</p> : null}

@@ -1,0 +1,806 @@
+{
+  "base": "00f22977181b170af61c8e485c1538df57e6eca6",
+  "files": [
+    {
+      "path": "webapp/src/components/Page1Workspace.jsx",
+      "beforeHash": "5cb16b419f9ea6216f23ae9a72dc025d768041ab51a38fea111180f5d443d010",
+      "afterHash": "cbe1d442920330580050f00cf51cb67101bc557b01fa03c1454c2d50189c170a",
+      "edits": [
+        {
+          "line": 5,
+          "before": [
+            "import { THIGH_RISE, UNDERBUST_TEE_PAUSED_KEYS, WAISTBAND_LIFT_PAUSED_KEYS, adjustTopField, canUseUnderbustTee, isRevealGesture, underbustTeeActive, underlayerField, waistbandLiftField } from '../lib/engine/manualUnderlayers.js';\n"
+          ],
+          "after": [
+            "import { THIGH_RISE, UNDERBUST_TEE_PAUSED_KEYS, WAISTBAND_LIFT_PAUSED_KEYS, adjustTopField, isRevealGesture, underbustTopField, underlayerField, waistbandLiftField } from '../lib/engine/manualUnderlayers.js';\n"
+          ]
+        },
+        {
+          "line": 14,
+          "before": [
+            "import { ADJUST_TOP_GESTURE_ID, COVER_CHEST_GROIN_GESTURE_ID, UNDERBUST_TEE_GESTURE_ID, WAISTBAND_LIFT_GESTURE_ID, applicableGestureOptions, availableGazeOptions, authoredGazeHead, closedEyeGazeLabel, gazeForHeadPosture, gazeUsesHeadOnly, gestureWardrobeIssue, withAdjustedTop, withFixedUnderbustTee, withWaistbandLift } from '../lib/engine/gazeGesture.js';\n"
+          ],
+          "after": [
+            "import { ADJUST_TOP_GESTURE_ID, COVER_CHEST_GROIN_GESTURE_ID, UNDERBUST_TEE_GESTURE_ID, WAISTBAND_LIFT_GESTURE_ID, applicableGestureOptions, availableGazeOptions, authoredGazeHead, closedEyeGazeLabel, gazeForHeadPosture, gazeUsesHeadOnly, gestureWardrobeIssue, withAdjustedTop, withUnderbustTop, withWaistbandLift } from '../lib/engine/gazeGesture.js';\n"
+          ]
+        },
+        {
+          "line": 60,
+          "before": [],
+          "after": [
+            "  withLiftTopPreview,\n"
+          ]
+        },
+        {
+          "line": 149,
+          "before": [],
+          "after": [
+            "  underbustTopColorId: 'gestureId',\n"
+          ]
+        },
+        {
+          "line": 152,
+          "before": [
+            "const UNDERLAYER_PALETTE_LABELS = {\n",
+            "  topUnderlayerColorId: '上身內搭配色',\n",
+            "  bottomUnderlayerColorId: '下身內搭配色',\n",
+            "  waistbandBottomColorId: '褲子配色',\n",
+            "  adjustTopColorId: '上身配色',\n"
+          ],
+          "after": [
+            "const UNDERLAYER_LABELS = {\n",
+            "  topUnderlayerId: '上身內搭',\n",
+            "  bottomUnderlayerId: '下身內搭',\n",
+            "  waistbandBottomId: '褲子',\n",
+            "  adjustTopId: '上身',\n",
+            "  underbustTopId: '上衣',\n"
+          ]
+        },
+        {
+          "line": 164,
+          "before": [
+            "    label: UNDERLAYER_PALETTE_LABELS[inner.colorKey],\n",
+            "    options: [{ id: 'none', zh: '無', en: '' }, ...inner.colors],\n"
+          ],
+          "after": [
+            "    label: `${UNDERLAYER_LABELS[inner.itemKey]}配色`,\n",
+            "    options: inner.useWardrobe ? [{ id: 'none', zh: '沿用 C 區', en: '' }]\n",
+            "      : [{ id: 'none', zh: '無', en: '' }, ...inner.colors],\n"
+          ]
+        },
+        {
+          "line": 823,
+          "before": [],
+          "after": [
+            "  const summaryLocks = useMemo(() => withLiftTopPreview(effectiveFixedSceneLocks, previewPrompt?.selection),\n",
+            "    [effectiveFixedSceneLocks, previewPrompt]);\n"
+          ]
+        },
+        {
+          "line": 826,
+          "before": [
+            "    ...buildWorkspaceSummary(effectiveFixedSceneLocks, lockControls),\n"
+          ],
+          "after": [
+            "    ...buildWorkspaceSummary(summaryLocks, lockControls),\n"
+          ]
+        },
+        {
+          "line": 828,
+          "before": [
+            "  }), [effectiveFixedSceneLocks, lockControls, midjourneyParameterSettings]);\n"
+          ],
+          "after": [
+            "  }), [summaryLocks, lockControls, midjourneyParameterSettings]);\n"
+          ]
+        },
+        {
+          "line": 902,
+          "before": [],
+          "after": [
+            "  const underbustTop = underbustTopField(summaryLocks, lockControls, activeSpecifiedAction);\n",
+            "  const gestureTop = underbustTop?.useWardrobe ? null : underbustTop || adjustedTop;\n",
+            "  const gestureColorField = [gestureTop, waistbandLift].find(field => field?.colorKey === activeWardrobePickerKey);\n",
+            "  const liftNotice = underbustTop?.pauseReason || (underbustTop?.stylingPaused\n",
+            "    ? '上拉時暫停套用 C 區的上身穿法，原設定會保留。' : '');\n"
+          ]
+        },
+        {
+          "line": 909,
+          "before": [
+            "  const activeWardrobePickerControl = activeWardrobePickerKey === 'waistbandBottomColorId' ? underlayerColorControl(waistbandLift)\n",
+            "    : activeWardrobePickerKey === 'adjustTopColorId' ? underlayerColorControl(adjustedTop)\n"
+          ],
+          "after": [
+            "  const activeWardrobePickerControl = gestureColorField ? underlayerColorControl(gestureColorField)\n"
+          ]
+        },
+        {
+          "line": 916,
+          "before": [
+            "  const fixedUnderbustTee = underbustTeeActive(locks, lockControls, activeSpecifiedAction);\n"
+          ],
+          "after": []
+        },
+        {
+          "line": 917,
+          "before": [
+            "  const pausedWardrobeKeys = coverGestureActive ? COVER_GESTURE_GARMENT_KEYS : (fixedUnderbustTee || adjustedTop) ? UNDERBUST_TEE_PAUSED_KEYS\n"
+          ],
+          "after": [
+            "  const pausedWardrobeKeys = coverGestureActive ? COVER_GESTURE_GARMENT_KEYS : gestureTop ? UNDERBUST_TEE_PAUSED_KEYS\n"
+          ]
+        },
+        {
+          "line": 1055,
+          "before": [
+            "        return { ...control, ...(selectedIssue && { helpText: `手勢暫不套用：${selectedIssue}。` }),\n"
+          ],
+          "after": [
+            "        const gestureNotice = liftNotice || (selectedIssue ? `手勢暫不套用：${selectedIssue}。` : '');\n",
+            "        return { ...control, ...(gestureNotice && { helpText: gestureNotice }),\n"
+          ]
+        },
+        {
+          "line": 1063,
+          "before": [
+            "            if (o.id === UNDERBUST_TEE_GESTURE_ID) return canUseUnderbustTee(locks, lockControls, activeSpecifiedAction)\n",
+            "              ? withFixedUnderbustTee(o) : { ...o, disabled: true };\n"
+          ],
+          "after": [
+            "            if (o.id === UNDERBUST_TEE_GESTURE_ID) {\n",
+            "              const field = underbustTop || underbustTopField({ ...locks, gestureId: o.id }, lockControls, activeSpecifiedAction);\n",
+            "              if (!field) return { ...o, disabled: true };\n",
+            "              return field.pauseReason ? { ...o, en: '' } : withUnderbustTop(o, field.grip, field.item.en);\n",
+            "            }\n"
+          ]
+        },
+        {
+          "line": 1400,
+          "before": [
+            "        const gestureGarment = control.key === 'gestureId' ? adjustedTop || waistbandLift : null;\n"
+          ],
+          "after": [
+            "        const gestureGarment = control.key === 'gestureId' ? underbustTop || adjustedTop || waistbandLift : null;\n"
+          ]
+        },
+        {
+          "line": 1405,
+          "before": [
+            "          const label = gestureGarment ? adjustedTop ? '上身' : '褲子' : isUpper ? '上身內搭' : '下身內搭';\n"
+          ],
+          "after": [
+            "          const label = UNDERLAYER_LABELS[inner.itemKey];\n"
+          ]
+        },
+        {
+          "line": 1420,
+          "before": [
+            "                  value={inner.color?.id || 'none'}\n"
+          ],
+          "after": [
+            "                  disabled={inner.useWardrobe}\n",
+            "                  value={inner.useWardrobe ? 'none' : inner.color?.id || 'none'}\n"
+          ]
+        },
+        {
+          "line": 1598,
+          "before": [
+            "    const gestureOwnsTop = !role && group.id === 'top' && (fixedUnderbustTee || adjustedTop);\n"
+          ],
+          "after": [
+            "    const gestureOwnsTop = !role && group.id === 'top' && gestureTop;\n"
+          ]
+        },
+        {
+          "line": 1613,
+          "before": [],
+          "after": [
+            "      {!role && group.id === 'top' && liftNotice ? <p className=\"wardrobe-card-note\" role=\"status\">{liftNotice}</p> : null}\n"
+          ]
+        },
+        {
+          "line": 1615,
+          "before": [
+            "        ? fixedUnderbustTee ? '此手勢使用固定短袖 T，取消手勢後恢復上身設定。' : '此手勢使用 B 區的上身與配色，取消手勢後恢復上身設定。'\n"
+          ],
+          "after": [
+            "        ? '此手勢使用 B 區的上身與配色，取消手勢後恢復上身設定。'\n"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "webapp/src/lib/engine.js",
+      "beforeHash": "49b702beed22de81903765210217be695fe52e18519b565a9e9ab3b6ed28b9cd",
+      "afterHash": "787ed107e96df23b19b0150034609eb78fcf0a760474e9ca2c9b9b4ca3d72a60",
+      "edits": [
+        {
+          "line": 5,
+          "before": [
+            "import { THIGH_RISE, UNDERBUST_TEE_PAUSED_KEYS, WAISTBAND_LIFT_PAUSED_KEYS, adjustTopField, attachUnderlayers, describeRevealGesture, normalizeUnderlayers, prepareUnderlayerHosts, underbustTeeActive, underlayerField, upperUnderlayerFront, waistbandLiftField } from './engine/manualUnderlayers.js';\n"
+          ],
+          "after": [
+            "import { THIGH_RISE, UNDERBUST_TEE_PAUSED_KEYS, WAISTBAND_LIFT_PAUSED_KEYS, adjustTopField, attachUnderlayers, describeRevealGesture, normalizeUnderlayers, prepareUnderlayerHosts, liftConflictsWithStyling, underbustTopField, underlayerField, upperUnderlayerFront, waistbandLiftField, wardrobeLiftGrip } from './engine/manualUnderlayers.js';\n"
+          ]
+        },
+        {
+          "line": 30,
+          "before": [
+            "import { ADJUST_TOP_GESTURE_ID, CAPTURE_STYLE_OPTIONS, COVER_CHEST_GROIN_GESTURE_ID, GAZE_OPTIONS, GESTURE_OPTIONS, PROP_OPTIONS, UNDERBUST_TEE_GESTURE_ID, UNDERBUST_TEE_LABEL, UNDERBUST_TEE_NAME, WAISTBAND_LIFT_GESTURE_ID, actionTextWithGesture, applyCaptureStyleLocks, authoredGazeHead, expressionHasReviewedEyesAndMouth, gazeAvoidsBackView, gazeUsesHeadOnly, gestureWardrobeIssue, isBackViewOrbit, isRaisedTopHemGesture, raisedTopHemGarmentName, resolveGaze, resolveGesture, resolveProp, withAdjustedTop, withFixedUnderbustTee, withWaistbandLift } from './engine/gazeGesture.js';\n"
+          ],
+          "after": [
+            "import { ADJUST_TOP_GESTURE_ID, CAPTURE_STYLE_OPTIONS, COVER_CHEST_GROIN_GESTURE_ID, GAZE_OPTIONS, GESTURE_OPTIONS, PROP_OPTIONS, UNDERBUST_TEE_GESTURE_ID, WAISTBAND_LIFT_GESTURE_ID, actionTextWithGesture, applyCaptureStyleLocks, authoredGazeHead, expressionHasReviewedEyesAndMouth, gazeAvoidsBackView, gazeUsesHeadOnly, gestureWardrobeIssue, isBackViewOrbit, isRaisedTopHemGesture, raisedTopHemGarmentName, resolveGaze, resolveGesture, resolveProp, withAdjustedTop, withUnderbustTop, withWaistbandLift } from './engine/gazeGesture.js';\n"
+          ]
+        },
+        {
+          "line": 5323,
+          "before": [
+            "    const fixedTee = requestedGesture === UNDERBUST_TEE_GESTURE_ID && context.underbustTee;\n"
+          ],
+          "after": [
+            "    const liftTop = requestedGesture === UNDERBUST_TEE_GESTURE_ID && context.underbustTop;\n"
+          ]
+        },
+        {
+          "line": 5327,
+          "before": [
+            "      || (requestedGesture === UNDERBUST_TEE_GESTURE_ID && !fixedTee)\n"
+          ],
+          "after": [
+            "      || (requestedGesture === UNDERBUST_TEE_GESTURE_ID && (!liftTop || liftTop.pauseReason))\n"
+          ]
+        },
+        {
+          "line": 5330,
+          "before": [
+            "    const ownedRole = fixedTee ? 'topHem' : waistbandLift ? 'bottom' : adjustedTop ? 'upperGarment' : '';\n"
+          ],
+          "after": [
+            "    const ownedRole = liftTop && !liftTop.useWardrobe ? 'topHem' : waistbandLift ? 'bottom' : adjustedTop ? 'upperGarment' : '';\n"
+          ]
+        },
+        {
+          "line": 5333,
+          "before": [
+            "    const wardrobeGesture = resolvedGesture?.meta?.wardrobeCheck ? resolvedGesture : null;\n"
+          ],
+          "after": [
+            "    // An inherited top is resolved by C after the pose. Use that same draw for\n",
+            "    // the hand position, including when the chosen garment has no liftable hem.\n",
+            "    const wardrobeGesture = resolvedGesture?.meta?.wardrobeCheck || liftTop?.useWardrobe ? resolvedGesture : null;\n"
+          ]
+        },
+        {
+          "line": 5365,
+          "before": [
+            "      context.poseResolution.applyWardrobeGesture = ({ pants, headphones, faceCovering }) => {\n"
+          ],
+          "after": [
+            "      context.poseResolution.applyWardrobeGesture = ({ top, pants, headphones, faceCovering }) => {\n"
+          ]
+        },
+        {
+          "line": 5367,
+          "before": [
+            "        context.poseResolution.gesture = wardrobeGesture;\n",
+            "        pose.en = poseText(wardrobeGesture);\n",
+            "        pose.meta.gestureId = wardrobeGesture.id;\n"
+          ],
+          "after": [
+            "        let applied = wardrobeGesture;\n",
+            "        if (liftTop?.useWardrobe) {\n",
+            "          const grip = wardrobeLiftGrip(top || null);\n",
+            "          if (!grip) return;\n",
+            "          applied = withUnderbustTop(wardrobeGesture, grip, 'top');\n",
+            "        }\n",
+            "        context.poseResolution.gesture = applied;\n",
+            "        pose.en = poseText(applied);\n",
+            "        pose.meta.gestureId = applied.id;\n"
+          ]
+        },
+        {
+          "line": 5878,
+          "before": [
+            "        || context.underbustTee && poseComposer.meta?.gestureId === UNDERBUST_TEE_GESTURE_ID\n"
+          ],
+          "after": [
+            "        || context.underbustTop && poseComposer.meta?.gestureId === UNDERBUST_TEE_GESTURE_ID\n"
+          ]
+        },
+        {
+          "line": 6649,
+          "before": [
+            "    && slots.top && slots.top !== FIXED_UNDERBUST_TEE && !isNoneLikeItem(slots.top)) {\n"
+          ],
+          "after": [
+            "    && slots.top && !slots.top.meta?.gestureOwnedTop && !isNoneLikeItem(slots.top)) {\n"
+          ]
+        },
+        {
+          "line": 7431,
+          "before": [
+            "    const gestureOwnsGarment = context.underbustTee || context.waistbandLift || context.adjustTop;\n"
+          ],
+          "after": [
+            "    const gestureOwnsGarment = context.underbustTop || context.waistbandLift || context.adjustTop;\n"
+          ]
+        },
+        {
+          "line": 7487,
+          "before": [],
+          "after": [
+            "      if (context.underbustTop?.useWardrobe && topPiece && matchesCloseupItem(item, topPiece.id)) return true;\n"
+          ]
+        },
+        {
+          "line": 7619,
+          "before": [
+            "  const openingKeepsGestureTopVisible = (outerwear, opening) => !(context.underbustTee || context.adjustTop)\n"
+          ],
+          "after": [
+            "  const openingKeepsGestureTopVisible = (outerwear, opening) => !(context.underbustTop || context.adjustTop)\n"
+          ]
+        },
+        {
+          "line": 8037,
+          "before": [
+            "    const topLabel = hasFixedUnderbustTee(context) ? UNDERBUST_TEE_LABEL : hasAdjustedTop(context)\n",
+            "      ? joinSummaryParts(context.adjustTop.item.zh, context.adjustTop.color?.zh)\n"
+          ],
+          "after": [
+            "    const boundTop = hasManualLiftTop(context) ? context.underbustTop : hasAdjustedTop(context) ? context.adjustTop : null;\n",
+            "    const topLabel = boundTop ? joinSummaryParts(boundTop.item.zh, boundTop.color?.zh)\n"
+          ]
+        },
+        {
+          "line": 8441,
+          "before": [
+            "const FIXED_UNDERBUST_TEE = Object.freeze({\n",
+            "  id: 'wardrobe:上身-tops:underbust-gesture-tee',\n",
+            "  zh: UNDERBUST_TEE_LABEL,\n",
+            "  en: UNDERBUST_TEE_NAME,\n",
+            "});\n"
+          ],
+          "after": [
+            "function hasTopLift(context) {\n",
+            "  return context.underbustTop && !context.referencePersonPreview\n",
+            "    && context.poseResolution?.gesture?.id === UNDERBUST_TEE_GESTURE_ID;\n",
+            "}\n"
+          ]
+        },
+        {
+          "line": 8446,
+          "before": [
+            "function hasFixedUnderbustTee(context) {\n",
+            "  return context.underbustTee && !context.referencePersonPreview\n",
+            "    && context.poseResolution?.gesture?.id === UNDERBUST_TEE_GESTURE_ID;\n"
+          ],
+          "after": [
+            "function hasManualLiftTop(context) {\n",
+            "  return hasTopLift(context) && !context.underbustTop.useWardrobe;\n"
+          ]
+        },
+        {
+          "line": 8462,
+          "before": [
+            "  if (gesture.id === UNDERBUST_TEE_GESTURE_ID && context.underbustTee) return withFixedUnderbustTee(gesture);\n"
+          ],
+          "after": [
+            "  if (gesture.id === UNDERBUST_TEE_GESTURE_ID && context.underbustTop) {\n",
+            "    const { useWardrobe, item, grip, color } = context.underbustTop;\n",
+            "    if (useWardrobe) return context.poseResolution.gesture;\n",
+            "    return withUnderbustTop(gesture, grip, composeWearableColorPrompt(item.en, color));\n",
+            "  }\n"
+          ]
+        },
+        {
+          "line": 8480,
+          "before": [
+            "  if (hasFixedUnderbustTee(context)) return { ...colors, topColor: null };\n"
+          ],
+          "after": [
+            "  if (hasManualLiftTop(context)) return { ...colors, topColor: context.underbustTop.color || null };\n"
+          ]
+        },
+        {
+          "line": 8492,
+          "before": [
+            "  const fixedTee = hasFixedUnderbustTee(context);\n"
+          ],
+          "after": [
+            "  const lift = hasTopLift(context) && context.underbustTop;\n",
+            "  if (lift?.useWardrobe) {\n",
+            "    // Keep C's actual garment in Wardrobe. Suppress only waist-level styling\n",
+            "    // in this shot; the independent character reference still uses the source.\n",
+            "    const { top, topStyling } = extractWardrobeSlots(wardrobe);\n",
+            "    return wardrobe.filter(item => item !== topStyling || !liftConflictsWithStyling(item))\n",
+            "      .map(item => item === top ? { ...item, meta: { ...item.meta, liftedTop: true } } : item);\n",
+            "  }\n"
+          ]
+        },
+        {
+          "line": 8501,
+          "before": [
+            "  if (!fixedTee && !adjustedTop && (!context.raisedHem || !isRaisedTopHemGesture(context.poseResolution?.gesture?.id)\n"
+          ],
+          "after": [
+            "  if (!lift && !adjustedTop && (!context.raisedHem || !isRaisedTopHemGesture(context.poseResolution?.gesture?.id)\n"
+          ]
+        },
+        {
+          "line": 8507,
+          "before": [
+            "  if (fixedTee && (projection.pose?.mode === 'omit' || projection.bucket === COMPOSITION_VISIBILITY_BUCKETS.CHEST_UP)) {\n",
+            "    return [...remaining, FIXED_UNDERBUST_TEE];\n"
+          ],
+          "after": [
+            "  if (lift && (projection.pose?.mode === 'omit' || projection.bucket === COMPOSITION_VISIBILITY_BUCKETS.CHEST_UP)) {\n",
+            "    const { item } = lift;\n",
+            "    const id = item.id === 'tee' ? 'wardrobe:上身-tops:underbust-gesture-tee' : item.id;\n",
+            "    return [...remaining, { id, zh: item.zh, en: item.en, meta: { liftedTop: true, gestureOwnedTop: true } }];\n"
+          ]
+        },
+        {
+          "line": 9806,
+          "before": [
+            "  if (!bottom || !top || top === FIXED_UNDERBUST_TEE || !isLowRiseBottom || isCroppedTopItem(top) || top.zh === '比基尼上身' || isMinimalCoverageTop(top)) return '';\n"
+          ],
+          "after": [
+            "  if (!bottom || !top || top.meta?.liftedTop || !isLowRiseBottom || isCroppedTopItem(top) || top.zh === '比基尼上身' || isMinimalCoverageTop(top)) return '';\n"
+          ]
+        },
+        {
+          "line": 16130,
+          "before": [
+            "      if (hasAdjustedTop(context) && wardrobeRole === 'top') {\n"
+          ],
+          "after": [
+            "      if ((hasAdjustedTop(context) || hasManualLiftTop(context)) && wardrobeRole === 'top') {\n"
+          ]
+        },
+        {
+          "line": 16142,
+          "before": [
+            "        names.push(item === FIXED_UNDERBUST_TEE ? item.en : name);\n"
+          ],
+          "after": [
+            "        names.push(name);\n"
+          ]
+        },
+        {
+          "line": 17052,
+          "before": [
+            "  if (hasFixedUnderbustTee(context)) {\n",
+            "    for (const key of UNDERBUST_TEE_PAUSED_KEYS) {\n",
+            "      if (context.locks[key] && !isRandomLockValue(context.locks[key])) snapshot[key] = context.locks[key];\n"
+          ],
+          "after": [
+            "  if (context.rawLocks.gestureId === UNDERBUST_TEE_GESTURE_ID) {\n",
+            "    // Missing fields on older cards still mean a plain, uncolored T-shirt.\n",
+            "    for (const key of ['underbustTopId', 'underbustTopColorId']) {\n",
+            "      if (context.rawLocks[key]) snapshot[key] = context.rawLocks[key];\n",
+            "    }\n",
+            "    if (hasManualLiftTop(context) || context.underbustTop?.useWardrobe) {\n",
+            "      for (const key of UNDERBUST_TEE_PAUSED_KEYS) {\n",
+            "        if (context.locks[key] && !isRandomLockValue(context.locks[key])) snapshot[key] = context.locks[key];\n",
+            "      }\n"
+          ]
+        },
+        {
+          "line": 17483,
+          "before": [
+            "    underbustTee: !subject.reference && !runtimeOptions.characterProfilePrompt && underbustTeeActive(effectiveLocks, lockControls),\n"
+          ],
+          "after": [
+            "    underbustTop: !subject.reference && !runtimeOptions.characterProfilePrompt && underbustTopField(effectiveLocks, lockControls),\n"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "webapp/src/lib/engine/gazeGesture.js",
+      "beforeHash": "b0a1b5e1cb37fe91f52fc12d0b186c9c894a5e261f586511d0b4ddd73d007b05",
+      "afterHash": "6c532f0e6f546287bccc94a35da53e4bf144da731eaf170346521b96106d6730",
+      "edits": [
+        {
+          "line": 141,
+          "before": [
+            "export function withFixedUnderbustTee(gesture) {\n",
+            "  return {\n",
+            "    ...gesture,\n",
+            "    en: `She lifts the front hem of her ${UNDERBUST_TEE_NAME} with both hands, revealing the lower edge of her bust.`,\n",
+            "    meta: { ...gesture.meta, standaloneSentence: true },\n",
+            "  };\n"
+          ],
+          "after": [
+            "export function withUnderbustTop(gesture, grip, top) {\n",
+            "  const action = grip === 'cups'\n",
+            "    ? `She grips the lower edge of each cup of her ${top} and lifts both cups upward`\n",
+            "    : `She lifts the ${grip === 'band' ? 'bottom band' : 'front hem'} of her ${top} with both hands`;\n",
+            "  const end = grip === 'fitted-hem' ? 'her bust' : 'the lower edge of her bust';\n",
+            "  return { ...gesture, en: `${action}, revealing ${end}.`, meta: { ...gesture.meta, standaloneSentence: true } };\n"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "webapp/src/lib/engine/manualUnderlayers.js",
+      "beforeHash": "438236bb5e3132ea632ef6c79b678b77942635bea0b1e1f012b163bb15435476",
+      "afterHash": "dea548488e11f20935aaea6a34fdf7a855fe9e705103f90053892f044252fa23",
+      "edits": [
+        {
+          "line": 5,
+          "before": [
+            "import { ADJUST_TOP_GESTURE_ID, applicableGestureOptions, isRaisedTopHemGesture, raisedTopHemText, UNDERBUST_TEE_GESTURE_ID, WAISTBAND_LIFT_GESTURE_ID } from './gazeGesture.js';\n"
+          ],
+          "after": [
+            "import { ADJUST_TOP_GESTURE_ID, applicableGestureOptions, isRaisedTopHemGesture, raisedTopHemText, UNDERBUST_TEE_GESTURE_ID, UNDERBUST_TEE_LABEL, UNDERBUST_TEE_NAME, WAISTBAND_LIFT_GESTURE_ID } from './gazeGesture.js';\n",
+            "import { isUnderbustIncompatibleStyle } from './underbustTopFit.js';\n"
+          ]
+        },
+        {
+          "line": 55,
+          "before": [
+            "const slots = [upper, lower, waistband, adjustTop];\n"
+          ],
+          "after": [
+            "// Only the original tee and the instruction to use C are local choices.\n",
+            "// The other four point to existing garments, with short names for the pose.\n",
+            "const underbustTops = new Map([\n",
+            "  ['tee', { zh: UNDERBUST_TEE_LABEL, name: UNDERBUST_TEE_NAME, local: true }],\n",
+            "  ['wardrobe:上身-tops:短袖上衣:4', { zh: '短袖緊身上衣', name: 'tight-fitting short-sleeved top', grip: 'fitted-hem' }],\n",
+            "  ['wardrobe:上身-tops:坦克背心:10', { zh: '坦克背心', name: 'tank top' }],\n",
+            "  ['wardrobe:上身-tops:蕾絲胸罩:31', { zh: '蕾絲胸罩', name: 'lace bra', grip: 'band' }],\n",
+            "  ['wardrobe:上身-tops:比基尼上身:30', { zh: '比基尼', name: 'triangle bikini top', grip: 'cups' }],\n",
+            "  ['wardrobe', { zh: '不指定', name: 'top', local: true }],\n",
+            "]);\n",
+            "const underbustTop = {\n",
+            "  itemKey: 'underbustTopId', colorKey: 'underbustTopColorId',\n",
+            "  hostKey: 'topId', paletteKey: 'topColorId', ids: [...underbustTops.keys()],\n",
+            "};\n",
+            "const slots = [upper, lower, waistband, adjustTop, underbustTop];\n"
+          ]
+        },
+        {
+          "line": 93,
+          "before": [
+            "export function canUseUnderbustTee(locks, controls, action = getSpecifiedAction(locks, { cameraControls: controls })) {\n",
+            "  return allowsManualGarmentGesture(locks, controls)\n",
+            "    && !closedOuterwearHidesTop(locks, controls)\n",
+            "    && applicableGestureOptions(action).some(option => option.id === UNDERBUST_TEE_GESTURE_ID)\n",
+            "    && !phoneCaptureStatus(locks, action).active;\n"
+          ],
+          "after": [
+            "export function wardrobeLiftGrip(top) {\n",
+            "  // Undefined is an unresolved random choice in the editor; null is an absent garment.\n",
+            "  if (top === null || top?.zh === '全無' || ['wardrobe:上身-tops:小罩杯細帶蕾絲胸罩:43',\n",
+            "    'wardrobe:上身-tops:創可貼造型胸貼:45', 'wardrobe:上身-tops:高領連身上衣:12'].includes(top?.id)) return '';\n",
+            "  if (['wardrobe:上身-tops:比基尼上身:30', 'wardrobe:上身-tops:小三角細繩比基尼上身:44'].includes(top?.id)) return 'cups';\n",
+            "  if (['wardrobe:上身-tops:蕾絲胸罩:31', 'wardrobe:上身-tops:運動型內衣:32'].includes(top?.id)) return 'band';\n",
+            "  return 'hem';\n"
+          ]
+        },
+        {
+          "line": 102,
+          "before": [
+            "export function underbustTeeActive(locks, controls, action) {\n",
+            "  return locks.gestureId === UNDERBUST_TEE_GESTURE_ID && canUseUnderbustTee(locks, controls, action);\n"
+          ],
+          "after": [
+            "export function liftConflictsWithStyling(style) {\n",
+            "  return isUnderbustIncompatibleStyle(style) || style?.id?.split(':').at(-1) === 'untucked';\n",
+            "}\n",
+            "\n",
+            "export function underbustTopField(locks, controls, action) {\n",
+            "  if (locks.gestureId !== UNDERBUST_TEE_GESTURE_ID || closedOuterwearHidesTop(locks, controls)) return null;\n",
+            "  const field = boundGarmentField(locks, controls, action, UNDERBUST_TEE_GESTURE_ID, underbustTop, underbustTops);\n",
+            "  if (!field) return null;\n",
+            "  const useWardrobe = field.item.id === 'wardrobe';\n",
+            "  const top = selected(controls, 'topId', locks.topId);\n",
+            "  const grip = useWardrobe ? wardrobeLiftGrip(top) : field.profile.grip || 'hem';\n",
+            "  const pauseReason = grip ? '' : '手勢暫停，請在 C 區選擇可上拉的上衣。';\n",
+            "  const stylingPaused = useWardrobe && !!grip && liftConflictsWithStyling({ id: locks.topStylingId });\n",
+            "  return { ...field, useWardrobe, grip, pauseReason, stylingPaused };\n"
+          ]
+        },
+        {
+          "line": 137,
+          "before": [
+            "    const item = selected(controls, slot.hostKey, id);\n"
+          ],
+          "after": []
+        },
+        {
+          "line": 138,
+          "before": [],
+          "after": [
+            "    const item = profile.local ? { id } : selected(controls, slot.hostKey, id);\n"
+          ]
+        },
+        {
+          "line": 154,
+          "before": [
+            "    const hasItem = slot.ids.includes(id) && selected(controls, slot.hostKey,id);\n"
+          ],
+          "after": [
+            "    const hasItem = slot.ids.includes(id) && ((slot === underbustTop && underbustTops.get(id)?.local)\n",
+            "      || selected(controls, slot.hostKey, id));\n"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "webapp/src/lib/page1WorkspaceSummary.js",
+      "beforeHash": "60bc70ff73d4a88690d9ec5d4e0b20f517e4633c95e4f0b0f99ca346cd723c00",
+      "afterHash": "a4056824851d5303df49019d2021cc4e6b081183552b6d83527cbd724d28bcef",
+      "edits": [
+        {
+          "line": 5,
+          "before": [
+            "import { UNDERBUST_TEE_LABEL, applicableGestureOptions, closedEyeGazeLabel, gazeUsesHeadOnly, isRaisedTopHemGesture } from './engine/gazeGesture.js';\n"
+          ],
+          "after": [
+            "import { UNDERBUST_TEE_GESTURE_ID, applicableGestureOptions, closedEyeGazeLabel, gazeUsesHeadOnly, isRaisedTopHemGesture } from './engine/gazeGesture.js';\n"
+          ]
+        },
+        {
+          "line": 7,
+          "before": [
+            "import { adjustTopField, underbustTeeActive, underlayerField, waistbandLiftField } from './engine/manualUnderlayers.js';\n"
+          ],
+          "after": [
+            "import { adjustTopField, underbustTopField, underlayerField, waistbandLiftField } from './engine/manualUnderlayers.js';\n"
+          ]
+        },
+        {
+          "line": 178,
+          "before": [],
+          "after": [
+            "// Show the grip and availability for this draw without locking a random garment.\n",
+            "export function withLiftTopPreview(locks, selection) {\n",
+            "  if (locks.gestureId !== UNDERBUST_TEE_GESTURE_ID || locks.underbustTopId !== 'wardrobe'\n",
+            "    || selection?.gestureId !== locks.gestureId || selection.underbustTopId !== locks.underbustTopId\n",
+            "    || selection.specifiedActionId !== locks.specifiedActionId) return locks;\n",
+            "  const randomTop = !locks.topId || locks.topId === 'random';\n",
+            "  if (!randomTop && locks.topId !== selection.topId) return locks;\n",
+            "  return {\n",
+            "    ...locks,\n",
+            "    topId: randomTop ? selection.topId : locks.topId,\n",
+            "    topStylingId: !locks.topStylingId || locks.topStylingId === 'random' ? selection.topStylingId : locks.topStylingId,\n",
+            "  };\n",
+            "}\n",
+            "\n"
+          ]
+        },
+        {
+          "line": 264,
+          "before": [],
+          "after": [
+            "  const underbustTop = underbustTopField(locks, controls, specifiedAction);\n"
+          ]
+        },
+        {
+          "line": 276,
+          "before": [
+            "        ? getControlOptionLabel(controls, 'gestureId', locks.gestureId) : '',\n"
+          ],
+          "after": [
+            "        ? getControlOptionLabel(controls, 'gestureId', locks.gestureId) + (underbustTop?.pauseReason ? '（暫停）' : '') : '',\n"
+          ]
+        },
+        {
+          "line": 291,
+          "before": [
+            "  const fixedUnderbustTee = underbustTeeActive(locks, controls, specifiedAction);\n",
+            "  const adjustedTop = adjustTopField(locks, controls, specifiedAction);\n"
+          ],
+          "after": [
+            "  const gestureTop = underbustTop?.useWardrobe ? null : underbustTop || adjustTopField(locks, controls, specifiedAction);\n",
+            "  const wardrobeTop = wardrobeLabel('topId');\n",
+            "  const liftedTopColor = underbustTop?.useWardrobe && wardrobeTop\n",
+            "    ? controls.find(c => c.key === 'topBottomPaletteId')?.options.find(o => o.id === locks.topBottomPaletteId)?.topColor?.zh\n",
+            "      || wardrobeLabel('topColorId') : '';\n"
+          ]
+        },
+        {
+          "line": 298,
+          "before": [],
+          "after": [
+            "  const hideTopDetails = gestureTop || raisedHem || (underbustTop?.pauseReason && !wardrobeTop);\n"
+          ]
+        },
+        {
+          "line": 314,
+          "before": [
+            "    fixedUnderbustTee ? UNDERBUST_TEE_LABEL : adjustedTop\n",
+            "      ? [adjustedTop.color?.zh, adjustedTop.item.zh].filter(Boolean).join('｜') : raisedHem\n"
+          ],
+          "after": [
+            "    gestureTop ? [gestureTop.color?.zh, gestureTop.item.zh].filter(Boolean).join('｜') : raisedHem\n"
+          ]
+        },
+        {
+          "line": 316,
+          "before": [
+            "      : wardrobeLabel('topId'),\n"
+          ],
+          "after": [
+            "      : [liftedTopColor, wardrobeTop].filter(Boolean).join('｜'),\n"
+          ]
+        },
+        {
+          "line": 320,
+          "before": [
+            "    fixedUnderbustTee || adjustedTop || raisedHem ? '' : wardrobeLabel('topFitId'),\n",
+            "    fixedUnderbustTee || adjustedTop || raisedHem ? '' : wardrobeLabel('topStylingId'),\n"
+          ],
+          "after": [
+            "    hideTopDetails ? '' : wardrobeLabel('topFitId'),\n",
+            "    hideTopDetails || underbustTop?.stylingPaused ? '' : wardrobeLabel('topStylingId'),\n"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "webapp/src/lib/page1WorkspaceSummary.test.js",
+      "beforeHash": "720ea3e7cb8db94e339f28916dd7e95f2d290659dcbb7a72e29d78328b8454e0",
+      "afterHash": "e61948e0e9efa7cd570a9f6e3c7f4c8e2d6e586408a0cd5ac6b76f138c57cc62",
+      "edits": [
+        {
+          "line": 11,
+          "before": [],
+          "after": [
+            "  withLiftTopPreview,\n"
+          ]
+        },
+        {
+          "line": 22,
+          "before": [],
+          "after": [
+            "\n",
+            "test('the lifted top summary follows B or C without leaking the paused color and styling', () => {\n",
+            "  const locks = {\n",
+            "    ...createEmptyLocks(), subjectCount: '1', specifiedActionId: optionId('specifiedActionId', '單腳重心'),\n",
+            "    gestureId: 'gesture-legacy-lift-top-underbust',\n",
+            "    topId: optionId('topId', '襯衫'), topFitId: 'tight', topColorId: 'white', topStylingId: 'tucked',\n",
+            "    underbustTopId: optionId('topId', '短袖上衣'), underbustTopColorId: 'black',\n",
+            "  };\n",
+            "  const summary = overrides => buildWorkspaceSummary({ ...locks, ...overrides }, controls);\n",
+            "  const fixed = summary({}).wardrobe.summary;\n",
+            "  assert.match(fixed, /黑色｜短袖緊身上衣/);\n",
+            "  assert.doesNotMatch(fixed, /白色|襯衫|紮入/);\n",
+            "  const fromC = summary({ underbustTopId: 'wardrobe' }).wardrobe.summary;\n",
+            "  assert.match(fromC, /白色｜襯衫/);\n",
+            "  assert.match(fromC, /緊身/);\n",
+            "  assert.doesNotMatch(fromC, /黑色|短袖|紮入/);\n",
+            "  const paired = summary({ underbustTopId: 'wardrobe', topBottomPaletteId: 'cherry-blossom-cream', topStylingId: 'standard' });\n",
+            "  assert.match(paired.wardrobe.summary, /櫻花粉｜襯衫/);\n",
+            "  assert.match(paired.wardrobe.summary, /正常穿著/);\n",
+            "  assert.doesNotMatch(paired.wardrobe.summary, /黑色|白色/);\n",
+            "  const paused = summary({ underbustTopId: 'wardrobe', topId: optionId('topId', '全無') });\n",
+            "  assert.match(paused.pose.summary, /暫停/);\n",
+            "  assert.doesNotMatch(paused.wardrobe.summary, /黑色|白色|短袖|緊身|紮入/);\n",
+            "  assert.match(summary({ gestureId: 'none' }).wardrobe.summary, /紮入下身/);\n",
+            "});\n",
+            "\n",
+            "test('a random C top uses the matching preview to signal a pause without changing the editor selection', () => {\n",
+            "  const locks = {\n",
+            "    ...createEmptyLocks(), subjectCount: '1', specifiedActionId: optionId('specifiedActionId', '單腳重心'),\n",
+            "    gestureId: 'gesture-legacy-lift-top-underbust', underbustTopId: 'wardrobe', topId: 'random',\n",
+            "  };\n",
+            "  const preview = { ...locks, topId: optionId('topId', 'X形胸貼') };\n",
+            "  const displayed = withLiftTopPreview(locks, preview);\n",
+            "  assert.match(buildWorkspaceSummary(displayed, controls).pose.summary, /暫停/);\n",
+            "  assert.equal(locks.topId, 'random');\n",
+            "  assert.equal(withLiftTopPreview(locks, { ...preview, gestureId: 'none' }), locks);\n",
+            "  assert.equal(withLiftTopPreview(locks, { ...preview, underbustTopId: 'tee' }), locks);\n",
+            "  const explicit = { ...locks, topId: optionId('topId', '襯衫') };\n",
+            "  assert.equal(withLiftTopPreview(explicit, preview), explicit);\n",
+            "});\n"
+          ]
+        }
+      ]
+    }
+  ]
+}

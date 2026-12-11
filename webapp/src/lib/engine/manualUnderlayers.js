@@ -3,7 +3,8 @@ import { midjourneyItemName } from './midjourneyNaturalPrompt.js';
 import { bottomRiseConflict } from './bottomRiseCompatibility.js';
 import { isFullyClosedOpening, closedInnerLayerIsVisible } from './outerwearClosure.js';
 import { getSpecifiedAction } from './specifiedActions.js';
-import { ADJUST_TOP_GESTURE_ID, applicableGestureOptions, isRaisedTopHemGesture, raisedTopHemText, UNDERBUST_TEE_GESTURE_ID, WAISTBAND_LIFT_GESTURE_ID } from './gazeGesture.js';
+import { ADJUST_TOP_GESTURE_ID, applicableGestureOptions, isRaisedTopHemGesture, raisedTopHemText, UNDERBUST_TEE_GESTURE_ID, UNDERBUST_TEE_LABEL, UNDERBUST_TEE_NAME, WAISTBAND_LIFT_GESTURE_ID } from './gazeGesture.js';
+import { isUnderbustIncompatibleStyle } from './underbustTopFit.js';
 import { phoneCaptureStatus } from './phoneCapture.js';
 import { isSkirtLiftGesture, skirtLiftText, skirtUnderlayerProfile } from './skirtUnderlayers.js';
 
@@ -52,7 +53,21 @@ const adjustTop = {
   itemKey: 'adjustTopId', colorKey: 'adjustTopColorId',
   hostKey: 'topId', paletteKey: 'topColorId', ids: [...adjustableTops.keys()],
 };
-const slots = [upper, lower, waistband, adjustTop];
+// Only the original tee and the instruction to use C are local choices.
+// The other four point to existing garments, with short names for the pose.
+const underbustTops = new Map([
+  ['tee', { zh: UNDERBUST_TEE_LABEL, name: UNDERBUST_TEE_NAME, local: true }],
+  ['wardrobe:上身-tops:短袖上衣:4', { zh: '短袖緊身上衣', name: 'tight-fitting short-sleeved top', grip: 'fitted-hem' }],
+  ['wardrobe:上身-tops:坦克背心:10', { zh: '坦克背心', name: 'tank top' }],
+  ['wardrobe:上身-tops:蕾絲胸罩:31', { zh: '蕾絲胸罩', name: 'lace bra', grip: 'band' }],
+  ['wardrobe:上身-tops:比基尼上身:30', { zh: '比基尼', name: 'triangle bikini top', grip: 'cups' }],
+  ['wardrobe', { zh: '不指定', name: 'top', local: true }],
+]);
+const underbustTop = {
+  itemKey: 'underbustTopId', colorKey: 'underbustTopColorId',
+  hostKey: 'topId', paletteKey: 'topColorId', ids: [...underbustTops.keys()],
+};
+const slots = [upper, lower, waistband, adjustTop, underbustTop];
 export const underlayerKeys = slots.flatMap(slot => [slot.itemKey, slot.colorKey]);
 export const isRevealGesture = id => isRaisedTopHemGesture(id) || isSkirtLiftGesture(id);
 const options = (controls, key) => controls.find(c => c.key === key)?.options || [];
@@ -76,15 +91,29 @@ function closedOuterwearHidesTop(locks, controls) {
 
 export const UNDERBUST_TEE_PAUSED_KEYS = Object.freeze(['topId', 'topFitId', 'topStylingId', 'topColorId', 'topPatternId']);
 
-export function canUseUnderbustTee(locks, controls, action = getSpecifiedAction(locks, { cameraControls: controls })) {
-  return allowsManualGarmentGesture(locks, controls)
-    && !closedOuterwearHidesTop(locks, controls)
-    && applicableGestureOptions(action).some(option => option.id === UNDERBUST_TEE_GESTURE_ID)
-    && !phoneCaptureStatus(locks, action).active;
+export function wardrobeLiftGrip(top) {
+  // Undefined is an unresolved random choice in the editor; null is an absent garment.
+  if (top === null || top?.zh === '全無' || ['wardrobe:上身-tops:小罩杯細帶蕾絲胸罩:43',
+    'wardrobe:上身-tops:創可貼造型胸貼:45', 'wardrobe:上身-tops:高領連身上衣:12'].includes(top?.id)) return '';
+  if (['wardrobe:上身-tops:比基尼上身:30', 'wardrobe:上身-tops:小三角細繩比基尼上身:44'].includes(top?.id)) return 'cups';
+  if (['wardrobe:上身-tops:蕾絲胸罩:31', 'wardrobe:上身-tops:運動型內衣:32'].includes(top?.id)) return 'band';
+  return 'hem';
 }
 
-export function underbustTeeActive(locks, controls, action) {
-  return locks.gestureId === UNDERBUST_TEE_GESTURE_ID && canUseUnderbustTee(locks, controls, action);
+export function liftConflictsWithStyling(style) {
+  return isUnderbustIncompatibleStyle(style) || style?.id?.split(':').at(-1) === 'untucked';
+}
+
+export function underbustTopField(locks, controls, action) {
+  if (locks.gestureId !== UNDERBUST_TEE_GESTURE_ID || closedOuterwearHidesTop(locks, controls)) return null;
+  const field = boundGarmentField(locks, controls, action, UNDERBUST_TEE_GESTURE_ID, underbustTop, underbustTops);
+  if (!field) return null;
+  const useWardrobe = field.item.id === 'wardrobe';
+  const top = selected(controls, 'topId', locks.topId);
+  const grip = useWardrobe ? wardrobeLiftGrip(top) : field.profile.grip || 'hem';
+  const pauseReason = grip ? '' : '手勢暫停，請在 C 區選擇可上拉的上衣。';
+  const stylingPaused = useWardrobe && !!grip && liftConflictsWithStyling({ id: locks.topStylingId });
+  return { ...field, useWardrobe, grip, pauseReason, stylingPaused };
 }
 
 export const WAISTBAND_LIFT_PAUSED_KEYS = Object.freeze([
@@ -106,8 +135,8 @@ function boundGarmentField(locks, controls, action, gestureId, slot, profiles) {
   if (!applicableGestureOptions(activeAction).some(option => option.id === gestureId)
     || phoneCaptureStatus(locks, activeAction).active) return null;
   const items = slot.ids.map(id => {
-    const item = selected(controls, slot.hostKey, id);
     const profile = profiles.get(id);
+    const item = profile.local ? { id } : selected(controls, slot.hostKey, id);
     return item ? { ...item, zh: profile.zh, en: profile.name } : null;
   }).filter(Boolean);
   const item = items.find(option => option.id === locks[slot.itemKey]) || items[0];
@@ -123,7 +152,8 @@ export function normalizeUnderlayers(locks, controls) {
   const result = {};
   for (const slot of slots) {
     const id = locks[slot.itemKey];
-    const hasItem = slot.ids.includes(id) && selected(controls, slot.hostKey,id);
+    const hasItem = slot.ids.includes(id) && ((slot === underbustTop && underbustTops.get(id)?.local)
+      || selected(controls, slot.hostKey, id));
     if (!hasItem && (slot === upper || slot === lower)) continue;
     if (hasItem) result[slot.itemKey] = id;
     if (!locks[slot.colorKey]) continue;
