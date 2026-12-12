@@ -32,6 +32,17 @@
           "family": "neutral",
           "tags": []
         }
+      },
+      "garmentStructure": {
+        "region": "pelvis",
+        "layer": "accessory",
+        "features": [
+          {
+            "type": "buckle",
+            "location": "unspecified",
+            "text": "with a simple off-center buckle"
+          }
+        ]
       }
     },
     {
@@ -47,6 +58,17 @@
           "family": "neutral",
           "tags": []
         }
+      },
+      "garmentStructure": {
+        "region": "pelvis",
+        "layer": "accessory",
+        "features": [
+          {
+            "type": "buckle",
+            "location": "unspecified",
+            "text": "with a structured off-center buckle"
+          }
+        ]
       }
     },
     {
@@ -143,6 +165,22 @@
           "family": "neutral",
           "tags": []
         }
+      },
+      "garmentStructure": {
+        "region": "pelvis",
+        "layer": "accessory",
+        "features": [
+          {
+            "type": "hardware",
+            "location": "wrap",
+            "text": "with metal studs"
+          },
+          {
+            "type": "buckle",
+            "location": "unspecified",
+            "text": "and compact off-center buckle"
+          }
+        ]
       }
     },
     {

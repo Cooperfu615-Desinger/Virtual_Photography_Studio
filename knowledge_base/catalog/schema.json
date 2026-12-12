@@ -114,7 +114,133 @@
       }
     },
     "Wardrobe": {
-      "properties": {},
+      "properties": {
+        "garmentStructure": {
+          "type": "object",
+          "required": [
+            "region",
+            "layer"
+          ],
+          "properties": {
+            "region": {
+              "type": "string",
+              "enum": [
+                "body",
+                "torso",
+                "head",
+                "neck",
+                "pelvis",
+                "arms",
+                "legs",
+                "feet"
+              ]
+            },
+            "layer": {
+              "type": "string",
+              "enum": [
+                "accessory",
+                "bottom",
+                "dress",
+                "footwear",
+                "legwear",
+                "opening",
+                "outerwear",
+                "outfit",
+                "pattern",
+                "styling",
+                "top"
+              ]
+            },
+            "location": {
+              "type": "string",
+              "enum": [
+                "front",
+                "back",
+                "left",
+                "right",
+                "side",
+                "wrap",
+                "neckline",
+                "all",
+                "unspecified"
+              ]
+            },
+            "features": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "type",
+                  "location",
+                  "text"
+                ],
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "enum": [
+                      "fastener",
+                      "buckle",
+                      "placket",
+                      "pocket",
+                      "graphic",
+                      "collar",
+                      "trim",
+                      "hardware",
+                      "strap",
+                      "cut",
+                      "slit",
+                      "pendant",
+                      "footwear",
+                      "legwear",
+                      "alternative",
+                      "hem",
+                      "bag",
+                      "accessory"
+                    ]
+                  },
+                  "location": {
+                    "type": "string",
+                    "enum": [
+                      "front",
+                      "back",
+                      "left",
+                      "right",
+                      "side",
+                      "wrap",
+                      "neckline",
+                      "all",
+                      "unspecified"
+                    ]
+                  },
+                  "text": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "region": {
+                    "type": "string",
+                    "enum": [
+                      "body",
+                      "torso",
+                      "head",
+                      "neck",
+                      "pelvis",
+                      "arms",
+                      "legs",
+                      "feet"
+                    ]
+                  },
+                  "whenHidden": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          },
+          "additionalProperties": false
+        }
+      },
       "required": [],
       "categories": {
         "特殊穿搭 (Special Outfits)": {

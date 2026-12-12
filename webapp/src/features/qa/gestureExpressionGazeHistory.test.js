@@ -3,6 +3,7 @@ import { test } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { Buffer } from 'node:buffer';
+import { preWardrobeVisibilitySource } from '../../../../scripts/lib/wardrobeVisibilityReplay.mjs';
 import { preClosedEyeGazeSource, preGestureExpressionGazeSource, prePage3FieldActionsSource, prePage3LocationExpansionSource, prePage3LocationPilotSource, prePage3PersonPerformanceSource, prePage3PersonSource, preSubjectFramingSource } from '../../../../scripts/lib/gestureExpressionGazeHistoricalReplay.mjs';
 import review from '../../../../scripts/lib/gestureExpressionGazeHistory.json' with { type: 'json' };
 
@@ -48,7 +49,7 @@ test('shared main subject framing restores the previous sources exactly', () => 
 
 test('lace fabric wording reverses to its reviewed source and rejects unreviewed bytes', () => {
   for (const file of laceBlindfoldFabric.files) {
-    const source = readSource(file.path);
+    const source = preWardrobeVisibilitySource(file.path, readSource(file.path));
     assert.equal(hash(source), file.afterHash, file.path);
     assert.equal(hash(preLaceBlindfoldFabricSource(file.path, source)), file.beforeHash, file.path);
     const unknown = Buffer.concat([source, Buffer.from('unreviewed')]);

@@ -372,6 +372,60 @@ def merged_catalog_schema(wrapper, section, category):
     return result
 
 
+GARMENT_ROLES = {
+    '特殊穿搭': ('body', 'outfit'), '套裝': ('body', 'outfit'), '連身': ('body', 'dress'),
+    '上身': ('torso', 'top'), '外套': ('torso', 'outerwear'),
+    '外套開合': ('torso', 'opening'), '外套穿法': ('torso', 'styling'),
+    '上身圖案': ('torso', 'pattern'), '外套圖案': ('torso', 'pattern'),
+    '下身圖案': ('pelvis', 'pattern'), '褲裝': ('pelvis', 'bottom'), '裙裝': ('pelvis', 'bottom'),
+    '頭部配件': ('head', 'accessory'), '眼鏡': ('head', 'accessory'),
+    '耳環': ('head', 'accessory'), '鼻部穿孔': ('head', 'accessory'), '唇部穿孔': ('head', 'accessory'),
+    '頸部': ('neck', 'accessory'), '腰部配件': ('pelvis', 'accessory'),
+    '鞋款': ('feet', 'footwear'), '襪類': ('legs', 'legwear'),
+}
+
+
+def validate_garment_structure(category, row, file):
+    structure = row['garmentStructure']
+
+    def reject(field, expected, actual):
+        catalog_error(file, row['id'], '$.garmentStructure' + field, expected, actual)
+
+    role = GARMENT_ROLES.get(category.split(' (')[0])
+    if not role or row['zh'] == '全無' or row.get('outerwear', {}).get('retired'):
+        reject('', 'active garment or modifier', category)
+    if role != (structure['region'], structure['layer']):
+        reject('', str(role), structure)
+    # Only modifiers may disappear as a whole. A garment needs a surviving
+    # identity even when all of its surface features are occluded.
+    if 'location' in structure and (role[1] not in ('pattern', 'opening') or 'features' in structure):
+        reject('.location', 'a whole pattern or opening without nested details', structure)
+    if 'features' not in structure:
+        return
+    if not structure['features']:
+        reject('.features', 'at least one surface detail', [])
+    source = row['en']
+    start = 0
+    remaining = []
+    for i, feature in enumerate(structure['features']):
+        text = feature['text']
+        pos = source.find(text)
+        if pos < start or source.rfind(text) != pos or text != text.strip():
+            reject(f'.features[{i}].text', 'one ordered non-overlapping literal in en', text)
+        remaining.append(source[start:pos])
+        start = pos + len(text)
+        if 'whenHidden' in feature:
+            replacement = feature['whenHidden']
+            words = iter(re.findall(r"[\w’']+", text.lower()))
+            if (any(c in replacement for c in '\n\r|') or not any(c.isalpha() for c in replacement)
+                    or not all(token in words for token in re.findall(r"[\w’']+", replacement.lower()))):
+                reject(f'.features[{i}].whenHidden', 'ordered words from this feature', replacement)
+            remaining.append(replacement)
+    remaining.append(source[start:])
+    if not any(c.isalpha() for c in ''.join(remaining)):
+        reject('.features', 'surviving garment identity', structure['features'])
+
+
 def validate_catalog_records(wrapper, section, category, records, file='<catalog>'):
     schema = merged_catalog_schema(wrapper, section, category)
     if not isinstance(records, list) or not records:
@@ -379,6 +433,8 @@ def validate_catalog_records(wrapper, section, category, records, file='<catalog
     for row in records:
         entry_id = row.get('id', '<missing>') if isinstance(row, dict) else '<invalid>'
         validate_catalog_value(row, schema, file, entry_id, check_schema=False)
+        if section == 'Wardrobe' and 'garmentStructure' in row:
+            validate_garment_structure(category, row, file)
         for key in ('zh', 'en', 'desc', 'inspiration'):
             if key in row and ('|' in row[key] or '\n' in row[key] or '\r' in row[key]):
                 catalog_error(file, entry_id, key, 'single Markdown cell without pipes/newlines', row[key])

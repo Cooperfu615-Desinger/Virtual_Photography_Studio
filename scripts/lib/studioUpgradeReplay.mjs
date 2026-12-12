@@ -5,12 +5,14 @@ import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import assert from 'node:assert/strict';
 import review from './studioUpgradeHistory.json' with { type: 'json' };
+import { preWardrobeVisibilitySource } from './wardrobeVisibilityReplay.mjs';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const hash = input => createHash('sha256').update(input).digest('hex');
 const cache = new Map();
 
 export function preStudioSource(path, source) {
+  source = preWardrobeVisibilitySource(path, source);
   const entry = review.files.find(file => file.path === path);
   if (!entry || hash(source) !== entry.afterHash) return source;
   if (!cache.has(path)) {

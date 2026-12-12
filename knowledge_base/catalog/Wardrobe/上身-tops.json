@@ -36,6 +36,22 @@
           "family": "neutral",
           "tags": []
         }
+      },
+      "garmentStructure": {
+        "region": "torso",
+        "layer": "top",
+        "features": [
+          {
+            "type": "placket",
+            "location": "front",
+            "text": "clean placket construction"
+          },
+          {
+            "type": "collar",
+            "location": "neckline",
+            "text": "balanced collar line"
+          }
+        ]
       }
     },
     {
@@ -100,6 +116,10 @@
           "family": "neutral",
           "tags": []
         }
+      },
+      "garmentStructure": {
+        "region": "torso",
+        "layer": "top"
       }
     },
     {

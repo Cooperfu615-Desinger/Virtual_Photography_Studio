@@ -37,6 +37,17 @@
             "casual"
           ]
         }
+      },
+      "garmentStructure": {
+        "region": "pelvis",
+        "layer": "bottom",
+        "features": [
+          {
+            "type": "pocket",
+            "location": "wrap",
+            "text": "classic five-pocket construction"
+          }
+        ]
       }
     },
     {

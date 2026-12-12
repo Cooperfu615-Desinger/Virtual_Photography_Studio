@@ -5,6 +5,7 @@ import { createRequire } from 'node:module';
 import { isDeepStrictEqual } from 'node:util';
 import { execFileSync } from 'node:child_process';
 import { validateLegacyReferences } from './catalogLegacy.mjs';
+import { createGarmentIndex } from '../../webapp/src/lib/engine/garmentStructure.js';
 
 export function gazeHeadReferenceIsValid(option, headId, legacyHeads, authored) {
   if (!headId || legacyHeads.has(headId)) return true;
@@ -68,6 +69,7 @@ export function validateActions(actions, { bases, orientations, legacyCards }) {
 
 export function checkFieldMapping(database, entries, responsibility) {
   const issues = [], coverage = new Map();
+  const garment = createGarmentIndex(Object.values(database.Wardrobe ?? {}).flat());
   const groups = { Regional: 'regional', Wardrobe: 'wardrobe', CameraLighting: 'camera', Locations: 'locations', Character: 'character', Negative: 'negative' };
   const fail = (id, key, actual, expected) => issues.push({ code: 'FIELD_MAPPING', itemKey: `${id}:${key}`, message: `Compiled field differs at ${key}`, evidence: [JSON.stringify({ actual, expected })] });
   const clean = s => String(s).replace(/[`*]/g, '').replace(/\s+/g, ' ').trim();
@@ -85,6 +87,12 @@ export function checkFieldMapping(database, entries, responsibility) {
         if (key === 'en' || key === 'desc') { actual = out[key]; expected = clean(value); }
         else if (key === 'stableId') actual = out.id;
         else if (key === 'legacyIds') { actual = out.legacyIds; }
+        else if (key === 'garmentStructure') {
+          const record = garment(out.id);
+          actual = record?.structure;
+          const source = record?.parts.map(part => part.text).join('');
+          if (source !== out.en) fail(out.id, 'garmentStructure.source', source, out.en);
+        }
         else if (key === 'meta') { for (const [k, v] of Object.entries(value)) {
           if (k === 'semantic') {
             if (JSON.stringify(out.inferredMeta) !== JSON.stringify(v)) fail(out.id, 'meta.semantic', out.inferredMeta, v);

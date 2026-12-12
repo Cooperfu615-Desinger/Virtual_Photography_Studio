@@ -4594,6 +4594,22 @@
         "topUnderbust": {
           "baseEn": "shirt, crisp cotton poplin, clean placket construction, balanced collar line"
         },
+        "garmentStructure": {
+          "region": "torso",
+          "layer": "top",
+          "features": [
+            {
+              "type": "placket",
+              "location": "front",
+              "text": "clean placket construction"
+            },
+            {
+              "type": "collar",
+              "location": "neckline",
+              "text": "balanced collar line"
+            }
+          ]
+        },
         "stableId": "wardrobe:上身-tops:襯衫:1",
         "legacyIds": [
           "wardrobe:上身-tops:合身襯衫:1",
@@ -4657,6 +4673,10 @@
         },
         "topUnderbust": {
           "baseEn": "short-sleeve top, smooth stretch fabric, clean torso line, compact sleeve proportion"
+        },
+        "garmentStructure": {
+          "region": "torso",
+          "layer": "top"
         },
         "stableId": "wardrobe:上身-tops:短袖上衣:4",
         "legacyIds": [
@@ -5590,6 +5610,11 @@
             ]
           }
         },
+        "garmentStructure": {
+          "region": "torso",
+          "layer": "pattern",
+          "location": "front"
+        },
         "stableId": "wardrobe:上身圖案-top-surface-design:胸前龐克塗鴉印花:5",
         "legacyIds": [
           "wardrobe:上身圖案-top-surface-design:胸前龐克塗鴉印花:5"
@@ -5759,6 +5784,11 @@
             "family": "neutral",
             "tags": []
           }
+        },
+        "garmentStructure": {
+          "region": "torso",
+          "layer": "pattern",
+          "location": "front"
         },
         "stableId": "wardrobe:上身圖案-top-surface-design:胸前卡通塗鴉印花:15",
         "legacyIds": [
@@ -6551,6 +6581,17 @@
               "casual"
             ]
           }
+        },
+        "garmentStructure": {
+          "region": "pelvis",
+          "layer": "bottom",
+          "features": [
+            {
+              "type": "pocket",
+              "location": "wrap",
+              "text": "classic five-pocket construction"
+            }
+          ]
         },
         "stableId": "wardrobe:褲裝-pants:直筒牛仔褲:1",
         "legacyIds": [
@@ -8443,6 +8484,10 @@
         "legacyPromptAliases": [
           "blazer, tailored jacket structure, defined lapels, clean shoulder line, polished suiting fabric"
         ],
+        "garmentStructure": {
+          "region": "torso",
+          "layer": "outerwear"
+        },
         "stableId": "wardrobe:外套-outerwear:西裝外套:1",
         "legacyIds": [
           "wardrobe:外套-outerwear:西裝外套:1"
@@ -8468,6 +8513,17 @@
         "legacyPromptAliases": [
           "sport zip-up hoodie, athletic hooded jacket, ribbed cuffs and hem, casual performance knit structure"
         ],
+        "garmentStructure": {
+          "region": "torso",
+          "layer": "outerwear",
+          "features": [
+            {
+              "type": "fastener",
+              "location": "front",
+              "text": "zip-up"
+            }
+          ]
+        },
         "stableId": "wardrobe:外套-outerwear:連帽外套:2",
         "legacyIds": [
           "wardrobe:外套-outerwear:連帽外套:2"
@@ -8498,6 +8554,22 @@
         "legacyLabels": [
           "龐克皮衣"
         ],
+        "garmentStructure": {
+          "region": "torso",
+          "layer": "outerwear",
+          "features": [
+            {
+              "type": "hardware",
+              "location": "unspecified",
+              "text": "metal studs"
+            },
+            {
+              "type": "fastener",
+              "location": "front",
+              "text": "and prominent zipper hardware"
+            }
+          ]
+        },
         "stableId": "wardrobe:外套-outerwear:龐克皮衣:3",
         "legacyIds": [
           "wardrobe:外套-outerwear:龐克風皮衣:3"
@@ -8619,6 +8691,10 @@
         "legacyPromptAliases": [
           "denim jacket, washed denim texture, chest pockets, metal buttons, casual structured outerwear"
         ],
+        "garmentStructure": {
+          "region": "torso",
+          "layer": "outerwear"
+        },
         "stableId": "wardrobe:外套-outerwear:丹寧外套:8",
         "legacyIds": [
           "wardrobe:外套-outerwear:丹寧外套:8"
@@ -9000,6 +9076,11 @@
         "legacyPromptAliases": [
           "outerwear worn with its front closure in the normal default position, front panels aligned naturally"
         ],
+        "garmentStructure": {
+          "region": "torso",
+          "layer": "opening",
+          "location": "front"
+        },
         "stableId": "wardrobe:外套開合-outerwear-opening:正常:0",
         "legacyIds": [
           "wardrobe:外套開合-outerwear-opening:正常:0"
@@ -9019,6 +9100,11 @@
         "legacyPromptAliases": [
           "button-front outerwear partially buttoned, with some buttons fastened and the remaining front panels naturally open"
         ],
+        "garmentStructure": {
+          "region": "torso",
+          "layer": "opening",
+          "location": "front"
+        },
         "stableId": "wardrobe:外套開合-outerwear-opening:扣子扣一半:1",
         "legacyIds": [
           "wardrobe:外套開合-outerwear-opening:扣子扣一半:1"
@@ -9038,6 +9124,11 @@
         "legacyPromptAliases": [
           "zip-front outerwear partially zipped, zipper closed to the mid-front while the upper front remains naturally open"
         ],
+        "garmentStructure": {
+          "region": "torso",
+          "layer": "opening",
+          "location": "front"
+        },
         "stableId": "wardrobe:外套開合-outerwear-opening:拉鏈拉一半:2",
         "legacyIds": [
           "wardrobe:外套開合-outerwear-opening:拉鏈拉一半:2"
@@ -9052,6 +9143,11 @@
             "family": "neutral",
             "tags": []
           }
+        },
+        "garmentStructure": {
+          "region": "torso",
+          "layer": "opening",
+          "location": "front"
         },
         "stableId": "wardrobe:外套開合-outerwear-opening:敞開穿:3",
         "legacyIds": [
@@ -9094,6 +9190,11 @@
           "all front buttons fastened",
           "all front snap buttons fastened"
         ],
+        "garmentStructure": {
+          "region": "torso",
+          "layer": "opening",
+          "location": "front"
+        },
         "stableId": "wardrobe:外套開合-outerwear-opening:fully-closed:5",
         "legacyIds": [
           "wardrobe:外套開合-outerwear-opening:全扣上-全拉上:5"
@@ -9316,6 +9417,11 @@
         "legacyPromptAliases": [
           "large punk graffiti graphic on the front of the outerwear, bold statement artwork, rebellious streetwear focal point"
         ],
+        "garmentStructure": {
+          "region": "torso",
+          "layer": "pattern",
+          "location": "front"
+        },
         "stableId": "wardrobe:外套圖案-outerwear-surface-design:胸前龐克塗鴉印花:3",
         "legacyIds": [
           "wardrobe:外套圖案-outerwear-surface-design:胸前龐克塗鴉印花:3"
@@ -9354,6 +9460,11 @@
         "legacyPromptAliases": [
           "large cartoon doodle graphic on the front of the outerwear, playful illustrated focal artwork, bold casual layering"
         ],
+        "garmentStructure": {
+          "region": "torso",
+          "layer": "pattern",
+          "location": "front"
+        },
         "stableId": "wardrobe:外套圖案-outerwear-surface-design:胸前卡通塗鴉印花:5",
         "legacyIds": [
           "wardrobe:外套圖案-outerwear-surface-design:胸前卡通塗鴉印花:5"
@@ -11760,6 +11871,17 @@
             "tags": []
           }
         },
+        "garmentStructure": {
+          "region": "pelvis",
+          "layer": "accessory",
+          "features": [
+            {
+              "type": "buckle",
+              "location": "unspecified",
+              "text": "with a simple off-center buckle"
+            }
+          ]
+        },
         "stableId": "wardrobe:腰部配件-waist-accessories:細版皮革腰帶:1",
         "legacyIds": [
           "wardrobe:腰部配件-waist-accessories:細版皮革腰帶:1"
@@ -11774,6 +11896,17 @@
             "family": "neutral",
             "tags": []
           }
+        },
+        "garmentStructure": {
+          "region": "pelvis",
+          "layer": "accessory",
+          "features": [
+            {
+              "type": "buckle",
+              "location": "unspecified",
+              "text": "with a structured off-center buckle"
+            }
+          ]
         },
         "stableId": "wardrobe:腰部配件-waist-accessories:寬版皮革腰帶:2",
         "legacyIds": [
@@ -11870,6 +12003,22 @@
             "family": "neutral",
             "tags": []
           }
+        },
+        "garmentStructure": {
+          "region": "pelvis",
+          "layer": "accessory",
+          "features": [
+            {
+              "type": "hardware",
+              "location": "wrap",
+              "text": "with metal studs"
+            },
+            {
+              "type": "buckle",
+              "location": "unspecified",
+              "text": "and compact off-center buckle"
+            }
+          ]
         },
         "stableId": "wardrobe:腰部配件-waist-accessories:鉚釘皮革腰帶:8",
         "legacyIds": [

@@ -3,8 +3,9 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import patches from './maiOutfitHistoricalPatches.json' with { type: 'json' };
 import { preSelfiePropsSource } from './selfiePropsHistoricalReplay.mjs';
+import { wardrobeVisibilityHistoricalPaths } from './wardrobeVisibilityReplay.mjs';
 const hash = value => createHash('sha256').update(value).digest('hex');
-export const maiOutfitHistoricalPaths = patches.files.map(item => item.path);
+export const maiOutfitHistoricalPaths = [...new Set([...wardrobeVisibilityHistoricalPaths, ...patches.files.map(item => item.path)])];
 export function preMaiOutfitSource(path, source) {
  source = preSelfiePropsSource(path, source);
  const patch = patches.files.find(item => item.path === path);

@@ -12,6 +12,24 @@ from scripts import check_authoring_lengths as diagnostic
 from scripts.ci_prompt_copy import reverse_file
 
 
+def pre_visibility_schema(root, path, source):
+    history = json.loads((root/'scripts/lib/wardrobeVisibilityHistory.json').read_text())
+    record = next(item for item in history['files'] if item['path'] == path)
+    if hashlib.sha256(source.encode()).hexdigest() != record['afterHash']:
+        return source
+    data = json.loads(source)
+    if path.endswith('/schema.json'):
+        del data['sections']['Wardrobe']['properties']['garmentStructure']
+    else:
+        del data['fields']['garmentStructure']
+        data['paths'] = {k: v for k, v in data['paths'].items()
+                         if k != 'garmentStructure' and not k.startswith('garmentStructure.')}
+    before = json.dumps(data, ensure_ascii=False, indent=2) + '\n'
+    if hashlib.sha256(before.encode()).hexdigest() != record['beforeHash']:
+        raise ValueError('Unreviewed wardrobe schema difference at ' + path)
+    return before
+
+
 @contextmanager
 def historical_policy_context():
     root = diagnostic.ROOT
@@ -50,7 +68,7 @@ def historical_policy_context():
             shutil.copytree(root/path, directory/path)
         for path in ['knowledge_base/catalog/schema.json', 'knowledge_base/catalog/field_mapping.json']:
             target = directory/path
-            target.write_text(reverse_file(lace_files[path], target.read_text()))
+            target.write_text(reverse_file(lace_files[path], pre_visibility_schema(root, path, target.read_text())))
         for item in patches['files']:
             target = directory/item['path']
             target.parent.mkdir(parents=True, exist_ok=True)

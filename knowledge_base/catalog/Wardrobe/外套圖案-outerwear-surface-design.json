@@ -73,6 +73,11 @@
             "edgy"
           ]
         }
+      },
+      "garmentStructure": {
+        "region": "torso",
+        "layer": "pattern",
+        "location": "front"
       }
     },
     {
@@ -111,6 +116,11 @@
           "family": "neutral",
           "tags": []
         }
+      },
+      "garmentStructure": {
+        "region": "torso",
+        "layer": "pattern",
+        "location": "front"
       }
     },
     {

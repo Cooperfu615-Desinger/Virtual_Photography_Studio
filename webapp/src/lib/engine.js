@@ -1,4 +1,5 @@
 import { isPhoneProp, phoneCaptureStatus, migratePhoneCaptureLocks, COMPANION_ORBIT_ID } from './engine/phoneCapture.js';
+import { createGarmentIndex } from './engine/garmentStructure.js';
 import { applyIndoorSeat, indoorSeatingModel, indoorSeatLockId, isIndoorSeatId, projectIndoorSeatUpperBody } from './engine/indoorSeating.js';
 import { applyIndoorLean, indoorLeaningModel, isIndoorLeanId } from './engine/indoorLeaning.js';
 import { isSkirtLiftGesture } from './engine/skirtUnderlayers.js';
@@ -2864,7 +2865,7 @@ function applyCharacterExpressionPoseLegacyOptionIds(catalog) {
   applyCharacterLegacyOptionIds(catalog, CHARACTER_EXPRESSION_POSE_LEGACY_OPTION_MAP);
 }
 
-function buildEntries(groupName, groupedData, inferMeta, captureInference = false) {
+function buildEntries(groupName, groupedData, inferMeta, captureInference = false, garmentSources = null) {
   return Object.entries(groupedData).reduce((acc, [category, items]) => {
     acc[category] = items.map((item, index) => {
       const rawZh = stripMarkdown(item.zh);
@@ -2902,6 +2903,8 @@ function buildEntries(groupName, groupedData, inferMeta, captureInference = fals
         ])),
       };
 
+      // Collect a separate view of the source, never extra lock or card fields.
+      garmentSources?.push({ stableId: item.stableId, en: normalized.en, garmentStructure: item.garmentStructure });
       const rawSourceMeta = item.meta && typeof item.meta === 'object' && !Array.isArray(item.meta)
         ? item.meta
         : {};
@@ -2976,10 +2979,11 @@ function mergeCustomLibrary(customLibrary = []) {
 
 function buildCatalog(customLibrary = [], captureEntries = null) {
   const mergedDatabase = mergeCustomLibrary(customLibrary);
+  const garmentSources = [];
 
   const catalog = {
     regional: buildEntries('regional', mergedDatabase.Regional || {}, inferStyleMeta, Boolean(captureEntries)),
-    wardrobe: buildEntries('wardrobe', mergedDatabase.Wardrobe || {}, inferWardrobeMeta, Boolean(captureEntries)),
+    wardrobe: buildEntries('wardrobe', mergedDatabase.Wardrobe || {}, inferWardrobeMeta, Boolean(captureEntries), garmentSources),
     camera: buildEntries('camera', mergedDatabase.CameraLighting || {}, inferCameraMeta, Boolean(captureEntries)),
     locations: buildEntries('locations', mergedDatabase.Locations || {}, inferLocationMeta, Boolean(captureEntries)),
     character: buildEntries('character', mergedDatabase.Character || {}, inferCharacterMeta, Boolean(captureEntries)),
@@ -3028,6 +3032,7 @@ function buildCatalog(customLibrary = [], captureEntries = null) {
       ],
     },
     mergedDatabase,
+    garmentById: createGarmentIndex(garmentSources),
   };
 }
 

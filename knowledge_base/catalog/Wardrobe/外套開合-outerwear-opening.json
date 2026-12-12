@@ -19,6 +19,11 @@
           "family": "neutral",
           "tags": []
         }
+      },
+      "garmentStructure": {
+        "region": "torso",
+        "layer": "opening",
+        "location": "front"
       }
     },
     {
@@ -38,6 +43,11 @@
           "family": "neutral",
           "tags": []
         }
+      },
+      "garmentStructure": {
+        "region": "torso",
+        "layer": "opening",
+        "location": "front"
       }
     },
     {
@@ -57,6 +67,11 @@
           "family": "neutral",
           "tags": []
         }
+      },
+      "garmentStructure": {
+        "region": "torso",
+        "layer": "opening",
+        "location": "front"
       }
     },
     {
@@ -72,6 +87,11 @@
           "family": "neutral",
           "tags": []
         }
+      },
+      "garmentStructure": {
+        "region": "torso",
+        "layer": "opening",
+        "location": "front"
       }
     },
     {
@@ -113,6 +133,11 @@
             "heritage"
           ]
         }
+      },
+      "garmentStructure": {
+        "region": "torso",
+        "layer": "opening",
+        "location": "front"
       }
     }
   ]
