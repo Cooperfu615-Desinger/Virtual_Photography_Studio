@@ -38,6 +38,17 @@
             "futuristic"
           ]
         }
+      },
+      "garmentStructure": {
+        "region": "body",
+        "layer": "outfit",
+        "features": [
+          {
+            "type": "fastener",
+            "location": "front",
+            "text": "short center-front zipper"
+          }
+        ]
       }
     },
     {
@@ -58,7 +69,11 @@
       },
       "legacyPromptAliases": [
         "satin lingerie set, triangle bra top, high-cut string bottom, slim straps, chain connectors, small charm hardware, refined boudoir styling, dominant satin color controlled by the outfit color selection"
-      ]
+      ],
+      "garmentStructure": {
+        "region": "body",
+        "layer": "outfit"
+      }
     },
     {
       "id": "wardrobe:套裝-outfit-presets:套裝-皮革馬甲束腰:2",
@@ -100,6 +115,27 @@
             "heritage"
           ]
         }
+      },
+      "garmentStructure": {
+        "region": "body",
+        "layer": "outfit",
+        "features": [
+          {
+            "type": "cut",
+            "location": "front",
+            "text": "with sculpted underwire cups and a low sweetheart neckline"
+          },
+          {
+            "type": "fastener",
+            "location": "front",
+            "text": "front busk"
+          },
+          {
+            "type": "fastener",
+            "location": "back",
+            "text": "rear lace-up closure"
+          }
+        ]
       }
     },
     {
@@ -120,7 +156,11 @@
       },
       "legacyPromptAliases": [
         "Parisian linen trouser outfit, silk camisole, oversized linen shirt worn open, high-waisted wide-leg trousers, airy relaxed tailoring, tonal palette controlled by the outfit color selection"
-      ]
+      ],
+      "garmentStructure": {
+        "region": "body",
+        "layer": "outfit"
+      }
     },
     {
       "id": "wardrobe:套裝-outfit-presets:套裝-長版襯衫百褶長裙:4",
@@ -141,7 +181,18 @@
       },
       "legacyPromptAliases": [
         "long shirt and pleated maxi skirt outfit, oversized button-up shirt, flowing pleated maxi skirt, elongated draped silhouette, understated editorial styling, dominant fabric color controlled by the outfit color selection"
-      ]
+      ],
+      "garmentStructure": {
+        "region": "body",
+        "layer": "outfit",
+        "features": [
+          {
+            "type": "placket",
+            "location": "front",
+            "text": "button-up"
+          }
+        ]
+      }
     },
     {
       "id": "wardrobe:套裝-outfit-presets:套裝-西裝長褲:5",
@@ -162,7 +213,18 @@
       },
       "legacyPromptAliases": [
         "tailored pantsuit outfit, structured blazer, neat blouse or inner top, high-waisted tailored trousers, polished office suiting silhouette, dominant suit color controlled by the outfit color selection"
-      ]
+      ],
+      "garmentStructure": {
+        "region": "body",
+        "layer": "outfit",
+        "features": [
+          {
+            "type": "alternative",
+            "location": "all",
+            "text": "neat blouse or inner top"
+          }
+        ]
+      }
     },
     {
       "id": "wardrobe:套裝-outfit-presets:套裝-秘書短裙:6",
@@ -183,7 +245,11 @@
       },
       "legacyPromptAliases": [
         "secretary-style skirt suit outfit, body-hugging blazer, neat blouse, tight mini skirt, refined office-uniform silhouette, dominant suit color controlled by the outfit color selection"
-      ]
+      ],
+      "garmentStructure": {
+        "region": "body",
+        "layer": "outfit"
+      }
     },
     {
       "id": "wardrobe:套裝-outfit-presets:套裝-空服員制服:7",
@@ -204,7 +270,18 @@
       },
       "legacyPromptAliases": [
         "flight attendant uniform outfit, tailored jacket, fitted skirt or trousers, airline neck scarf, small pillbox-style cap, polished service-uniform silhouette, dominant uniform color controlled by the outfit color selection"
-      ]
+      ],
+      "garmentStructure": {
+        "region": "body",
+        "layer": "outfit",
+        "features": [
+          {
+            "type": "alternative",
+            "location": "all",
+            "text": "fitted skirt or trousers"
+          }
+        ]
+      }
     },
     {
       "id": "wardrobe:套裝-outfit-presets:套裝-護士制服:8",
@@ -222,7 +299,23 @@
       },
       "legacyPromptAliases": [
         "nurse uniform outfit, clean tunic or uniform dress, neat collar, front placket, nurse cap, crisp medical-service silhouette, dominant uniform color controlled by the outfit color selection"
-      ]
+      ],
+      "garmentStructure": {
+        "region": "body",
+        "layer": "outfit",
+        "features": [
+          {
+            "type": "alternative",
+            "location": "all",
+            "text": "clean tunic or uniform dress"
+          },
+          {
+            "type": "placket",
+            "location": "front",
+            "text": "front placket"
+          }
+        ]
+      }
     },
     {
       "id": "wardrobe:套裝-outfit-presets:套裝-醫生診療袍:9",
@@ -241,7 +334,11 @@
       },
       "legacyPromptAliases": [
         "doctor consultation coat outfit, structured medical coat, stethoscope hanging around the neck, medical chart held in one hand, simple inner layer, clean professional clinical silhouette, dominant coat color controlled by the outfit color selection"
-      ]
+      ],
+      "garmentStructure": {
+        "region": "body",
+        "layer": "outfit"
+      }
     },
     {
       "id": "wardrobe:套裝-outfit-presets:套裝-bdsm-束縛:10",
@@ -277,6 +374,22 @@
             "futuristic"
           ]
         }
+      },
+      "garmentStructure": {
+        "region": "body",
+        "layer": "outfit",
+        "features": [
+          {
+            "type": "cut",
+            "location": "front",
+            "text": "with a deep demi-cup neckline"
+          },
+          {
+            "type": "cut",
+            "location": "front",
+            "text": "fully exposed midriff and navel"
+          }
+        ]
       }
     },
     {
@@ -322,7 +435,11 @@
       },
       "legacyPromptAliases": [
         "Victorian-inspired outfit, high-neck lace blouse, corset structure, layered skirt volume, ruffled historical detailing, romantic period silhouette, dominant fabric color controlled by the outfit color selection"
-      ]
+      ],
+      "garmentStructure": {
+        "region": "body",
+        "layer": "outfit"
+      }
     },
     {
       "id": "wardrobe:套裝-outfit-presets:套裝-蘿莉塔:12",
@@ -364,7 +481,11 @@
       },
       "legacyPromptAliases": [
         "Lolita-inspired outfit, bell-shaped skirt, layered frills, bow details, petticoat volume, ornate doll-like silhouette, dominant fabric color controlled by the outfit color selection"
-      ]
+      ],
+      "garmentStructure": {
+        "region": "body",
+        "layer": "outfit"
+      }
     },
     {
       "id": "wardrobe:套裝-outfit-presets:套裝-內衣寫真:13",
@@ -414,7 +535,11 @@
       },
       "legacyPromptAliases": [
         "sensual lace lingerie set, underwire balconette bra, delicate shoulder straps on the bra, sheer openwork lace panels, delicate cutout detailing, matching low-rise thong bottoms with thin side-tie straps, scalloped trim, satin ribbon bows, curve-hugging boudoir silhouette, lingerie base controlled by outfit primary color, lace panels ribbons and trim controlled by outfit contrast color"
-      ]
+      ],
+      "garmentStructure": {
+        "region": "body",
+        "layer": "outfit"
+      }
     },
     {
       "id": "wardrobe:套裝-outfit-presets:套裝-泳裝度假:14",
@@ -458,7 +583,11 @@
       "legacyPromptAliases": [
         "triangle bikini swimwear set, slim halter strings, sliding triangle cups, low-rise side-tie bikini bottoms, clean resort swimwear silhouette, dominant swim fabric color controlled by the outfit color selection",
         "triangle bikini swimwear set, slim halter strings, sliding triangle cups, low-rise side-tie bikini bottoms, clean resort swimwear silhouette"
-      ]
+      ],
+      "garmentStructure": {
+        "region": "body",
+        "layer": "outfit"
+      }
     },
     {
       "id": "wardrobe:套裝-outfit-presets:套裝-素色緞面旗袍:15",
@@ -494,7 +623,18 @@
       },
       "legacyPromptAliases": [
         "solid satin cheongsam mini outfit, body-contouring short-sleeve cut, mandarin collar, diagonal frog-button placket, ultra-short mini hem, high side slit, smooth curve-emphasizing silhouette, dominant satin color controlled by the outfit color selection"
-      ]
+      ],
+      "garmentStructure": {
+        "region": "body",
+        "layer": "outfit",
+        "features": [
+          {
+            "type": "placket",
+            "location": "front",
+            "text": "diagonal frog-button placket"
+          }
+        ]
+      }
     },
     {
       "id": "wardrobe:套裝-outfit-presets:套裝-精緻刺繡旗袍:16",
@@ -532,7 +672,18 @@
       },
       "legacyPromptAliases": [
         "embroidered sleeveless cheongsam outfit, shoulder-baring armholes, mandarin collar, diagonal frog-button placket, body-contouring cut, waist-high side slit, ornate floral and dragon embroidery, dominant base color controlled by outfit color selection"
-      ]
+      ],
+      "garmentStructure": {
+        "region": "body",
+        "layer": "outfit",
+        "features": [
+          {
+            "type": "placket",
+            "location": "front",
+            "text": "diagonal frog-button placket"
+          }
+        ]
+      }
     },
     {
       "id": "wardrobe:套裝-outfit-presets:套裝-經典和服:17",
@@ -571,7 +722,11 @@
       },
       "legacyPromptAliases": [
         "traditional kimono outfit, wrapped full-body silhouette, layered collar, wide obi sash, refined textile drape, dominant textile color controlled by the outfit color selection"
-      ]
+      ],
+      "garmentStructure": {
+        "region": "body",
+        "layer": "outfit"
+      }
     },
     {
       "id": "wardrobe:套裝-outfit-presets:套裝-輕盈浴衣:18",
@@ -613,7 +768,18 @@
       },
       "legacyPromptAliases": [
         "lightweight yukata outfit, crossed wrap front, ankle-length straight fall, wide kimono sleeves, lace inner collar, wide obi with floral-petal motif and pearl cord, seigaiha wave pattern, shippo floral lattice panels, matching drawstring kinchaku pouch, dominant textile color controlled by the outfit color selection"
-      ]
+      ],
+      "garmentStructure": {
+        "region": "body",
+        "layer": "outfit",
+        "features": [
+          {
+            "type": "cut",
+            "location": "front",
+            "text": "crossed wrap front"
+          }
+        ]
+      }
     },
     {
       "id": "wardrobe:套裝-outfit-presets:套裝-兔女郎:19",
@@ -661,7 +827,18 @@
       },
       "legacyPromptAliases": [
         "bunny girl outfit, rabbit-ear headband, fitted corset bodysuit, sweetheart neckline, collar and cuff details, polished cabaret costume silhouette, main fabric color controlled by the outfit color selection, contrast details controlled by contrast palette"
-      ]
+      ],
+      "garmentStructure": {
+        "region": "body",
+        "layer": "outfit",
+        "features": [
+          {
+            "type": "cut",
+            "location": "front",
+            "text": "sweetheart neckline"
+          }
+        ]
+      }
     },
     {
       "id": "wardrobe:套裝-outfit-presets:套裝-女僕:20",
@@ -710,7 +887,11 @@
       },
       "legacyPromptAliases": [
         "maid outfit, fitted dress bodice, apron layer, ruffled neckline and hem, delicate headpiece, refined service-costume silhouette, main fabric color controlled by the outfit color selection, apron and ruffle contrast controlled by contrast palette"
-      ]
+      ],
+      "garmentStructure": {
+        "region": "body",
+        "layer": "outfit"
+      }
     },
     {
       "id": "wardrobe:套裝-outfit-presets:套裝-女僕風荷葉比基尼:21",
@@ -758,7 +939,11 @@
       },
       "legacyPromptAliases": [
         "maid-inspired ruffled bikini costume set, frilled headband, ruffled neck collar, triangle top, ruffled low-rise bikini bottoms, wrist cuffs, playful costume-lingerie structure, main fabric color controlled by the outfit color selection, ruffle contrast controlled by contrast palette"
-      ]
+      ],
+      "garmentStructure": {
+        "region": "body",
+        "layer": "outfit"
+      }
     },
     {
       "id": "wardrobe:套裝-outfit-presets:套裝-短袖女高生水手服:22",
@@ -802,7 +987,11 @@
       },
       "legacyPromptAliases": [
         "short-sleeve Japanese sailor school uniform, sailor blouse, pleated skirt, soft ribbon tie, clean summer seifuku silhouette, dominant uniform color controlled by the outfit color selection"
-      ]
+      ],
+      "garmentStructure": {
+        "region": "body",
+        "layer": "outfit"
+      }
     },
     {
       "id": "wardrobe:套裝-outfit-presets:套裝-長袖女高生水手服:23",
@@ -846,7 +1035,11 @@
       },
       "legacyPromptAliases": [
         "long-sleeve Japanese sailor school uniform, sailor blouse, pleated skirt, soft ribbon tie, classic seifuku silhouette, dominant uniform color controlled by the outfit color selection"
-      ]
+      ],
+      "garmentStructure": {
+        "region": "body",
+        "layer": "outfit"
+      }
     },
     {
       "id": "wardrobe:套裝-outfit-presets:套裝-玫瑰哥德蘿莉塔洋裝:24",
@@ -900,7 +1093,23 @@
       },
       "legacyPromptAliases": [
         "gothic Lolita rose-print dress outfit, corset bodice, lace-up front, heart-shaped neckline, sheer lace sleeves, voluminous skirt, tulle underskirt, ruffle trim, main fabric color controlled by the outfit color selection, contrast trim controlled by contrast palette"
-      ]
+      ],
+      "garmentStructure": {
+        "region": "body",
+        "layer": "outfit",
+        "features": [
+          {
+            "type": "fastener",
+            "location": "front",
+            "text": "lace-up front"
+          },
+          {
+            "type": "cut",
+            "location": "front",
+            "text": "heart-shaped neckline"
+          }
+        ]
+      }
     },
     {
       "id": "wardrobe:套裝-outfit-presets:套裝-哥德休閒針織荷葉短裙:25",
@@ -950,7 +1159,11 @@
       },
       "legacyPromptAliases": [
         "gothic casual knit-and-ruffle outfit, fitted knit top, lace camisole layer, large ribbon bow, high-waist layered ruffle mini skirt, button and strap details, main fabric color controlled by the outfit color selection, contrast panels controlled by contrast palette"
-      ]
+      ],
+      "garmentStructure": {
+        "region": "body",
+        "layer": "outfit"
+      }
     },
     {
       "id": "wardrobe:套裝-outfit-presets:套裝-豹紋蕾絲抹胸喇叭牛仔:26",
@@ -973,7 +1186,29 @@
       },
       "legacyPromptAliases": [
         "leopard-pattern strapless corset top, lace bust cups, long front ribbon ties, low-rise flared jeans, platform sandals, dominant fabric color controlled by the outfit color selection"
-      ]
+      ],
+      "garmentStructure": {
+        "region": "body",
+        "layer": "outfit",
+        "features": [
+          {
+            "type": "cut",
+            "location": "front",
+            "text": "lace bust cups"
+          },
+          {
+            "type": "fastener",
+            "location": "front",
+            "text": "long front ribbon ties"
+          },
+          {
+            "type": "footwear",
+            "location": "all",
+            "text": "platform sandals",
+            "region": "feet"
+          }
+        ]
+      }
     },
     {
       "id": "wardrobe:套裝-outfit-presets:套裝-網紗掛脖背心牛仔迷你裙:27",
@@ -997,7 +1232,19 @@
       },
       "legacyPromptAliases": [
         "sheer mesh halter camisole, visible lace bra layer, denim micro mini skirt, stacked waist jewelry, platform sandals, dominant fabric color controlled by the outfit color selection"
-      ]
+      ],
+      "garmentStructure": {
+        "region": "body",
+        "layer": "outfit",
+        "features": [
+          {
+            "type": "footwear",
+            "location": "all",
+            "text": "platform sandals",
+            "region": "feet"
+          }
+        ]
+      }
     },
     {
       "id": "wardrobe:套裝-outfit-presets:套裝-天使翅膀三角比基尼:28",
@@ -1017,7 +1264,19 @@
       },
       "legacyPromptAliases": [
         "triangle bikini costume set, feather angel wings, layered body chains, matching string bikini bottoms, platform sandals, dominant swim fabric color controlled by the outfit color selection"
-      ]
+      ],
+      "garmentStructure": {
+        "region": "body",
+        "layer": "outfit",
+        "features": [
+          {
+            "type": "footwear",
+            "location": "all",
+            "text": "platform sandals",
+            "region": "feet"
+          }
+        ]
+      }
     },
     {
       "id": "wardrobe:套裝-outfit-presets:套裝-透視背心漆皮短褲長靴:29",
@@ -1040,7 +1299,24 @@
       },
       "legacyPromptAliases": [
         "cropped sheer fitted tank top, exposed navel and abdomen, strapless lace bra layer, low-rise glossy micro shorts, knee-high leather boots, dominant fabric color controlled by the outfit color selection"
-      ]
+      ],
+      "garmentStructure": {
+        "region": "body",
+        "layer": "outfit",
+        "features": [
+          {
+            "type": "cut",
+            "location": "front",
+            "text": "exposed navel and abdomen"
+          },
+          {
+            "type": "footwear",
+            "location": "all",
+            "text": "knee-high leather boots",
+            "region": "feet"
+          }
+        ]
+      }
     },
     {
       "id": "wardrobe:套裝-outfit-presets:套裝-馬甲吊帶喇叭褲:30",
@@ -1062,7 +1338,24 @@
       },
       "legacyPromptAliases": [
         "button-front corset camisole, lingerie-trim neckline, low-rise slim flared trousers, open-toe heeled sandals, dominant fabric color controlled by the outfit color selection"
-      ]
+      ],
+      "garmentStructure": {
+        "region": "body",
+        "layer": "outfit",
+        "features": [
+          {
+            "type": "fastener",
+            "location": "front",
+            "text": "button-front"
+          },
+          {
+            "type": "footwear",
+            "location": "all",
+            "text": "open-toe heeled sandals",
+            "region": "feet"
+          }
+        ]
+      }
     },
     {
       "id": "wardrobe:套裝-outfit-presets:套裝-豹紋荷葉吊帶漆皮短褲:31",
@@ -1083,7 +1376,19 @@
       },
       "legacyPromptAliases": [
         "leopard-pattern ruffled camisole, draped handkerchief hem, glossy micro shorts, knee-high open-toe boots, dominant fabric color controlled by the outfit color selection"
-      ]
+      ],
+      "garmentStructure": {
+        "region": "body",
+        "layer": "outfit",
+        "features": [
+          {
+            "type": "footwear",
+            "location": "all",
+            "text": "knee-high open-toe boots",
+            "region": "feet"
+          }
+        ]
+      }
     },
     {
       "id": "wardrobe:套裝-outfit-presets:套裝-拼接掛脖長背心漆皮短褲:32",
@@ -1102,6 +1407,18 @@
             "romantic"
           ]
         }
+      },
+      "garmentStructure": {
+        "region": "body",
+        "layer": "outfit",
+        "features": [
+          {
+            "type": "footwear",
+            "location": "all",
+            "text": "lace-up ankle boots",
+            "region": "feet"
+          }
+        ]
       }
     },
     {
@@ -1123,7 +1440,19 @@
       },
       "legacyPromptAliases": [
         "metallic triangle bikini set, slim halter straps, side-tie bikini bottoms, layered body chains, platform sandals, dominant metallic fabric color controlled by the outfit color selection"
-      ]
+      ],
+      "garmentStructure": {
+        "region": "body",
+        "layer": "outfit",
+        "features": [
+          {
+            "type": "footwear",
+            "location": "all",
+            "text": "platform sandals",
+            "region": "feet"
+          }
+        ]
+      }
     },
     {
       "id": "wardrobe:套裝-outfit-presets:套裝-單肩短上衣印花圍裙短裙:34",
@@ -1144,7 +1473,19 @@
       },
       "legacyPromptAliases": [
         "one-shoulder cropped top, printed scarf-wrap mini skirt, asymmetric hip drape, lace-up heeled boots, dominant fabric color controlled by the outfit color selection"
-      ]
+      ],
+      "garmentStructure": {
+        "region": "body",
+        "layer": "outfit",
+        "features": [
+          {
+            "type": "footwear",
+            "location": "all",
+            "text": "lace-up heeled boots",
+            "region": "feet"
+          }
+        ]
+      }
     },
     {
       "id": "wardrobe:套裝-outfit-presets:套裝-垂墜背心腰鏈短裙:35",
@@ -1162,7 +1503,19 @@
       },
       "legacyPromptAliases": [
         "draped sleeveless top, asymmetric wrap mini skirt, chain belt layers, studded waist detail, heeled sandals, dominant fabric color controlled by the outfit color selection"
-      ]
+      ],
+      "garmentStructure": {
+        "region": "body",
+        "layer": "outfit",
+        "features": [
+          {
+            "type": "footwear",
+            "location": "all",
+            "text": "heeled sandals",
+            "region": "feet"
+          }
+        ]
+      }
     },
     {
       "id": "wardrobe:套裝-outfit-presets:套裝-皮革掛脖背心短褲長靴:36",
@@ -1180,7 +1533,24 @@
       },
       "legacyPromptAliases": [
         "zip-front leather halter vest, low-rise leather shorts, dangling side straps, knee-high leather boots, dominant leather color controlled by the outfit color selection"
-      ]
+      ],
+      "garmentStructure": {
+        "region": "body",
+        "layer": "outfit",
+        "features": [
+          {
+            "type": "fastener",
+            "location": "front",
+            "text": "zip-front"
+          },
+          {
+            "type": "footwear",
+            "location": "all",
+            "text": "knee-high leather boots",
+            "region": "feet"
+          }
+        ]
+      }
     },
     {
       "id": "wardrobe:套裝-outfit-presets:套裝-斑馬紋馬甲短褲長靴:37",
@@ -1201,7 +1571,24 @@
       },
       "legacyPromptAliases": [
         "zebra-pattern corset tank, zip-front center panel, glossy micro shorts, knee-high leather boots, dominant fabric color controlled by the outfit color selection"
-      ]
+      ],
+      "garmentStructure": {
+        "region": "body",
+        "layer": "outfit",
+        "features": [
+          {
+            "type": "fastener",
+            "location": "front",
+            "text": "zip-front center panel"
+          },
+          {
+            "type": "footwear",
+            "location": "all",
+            "text": "knee-high leather boots",
+            "region": "feet"
+          }
+        ]
+      }
     },
     {
       "id": "wardrobe:套裝-outfit-presets:套裝-短版運動t熱褲:38",
@@ -1223,7 +1610,36 @@
       },
       "legacyPromptAliases": [
         "sporty ringer baby-tee and dolphin shorts outfit, fitted cropped ringer T-shirt with contrast collar and sleeve binding, faint tonal chest graphic mark, low-rise dolphin micro shorts with contrast piping, contrast elastic waistband, front drawstring and side lace-up grommet detail, knee-high athletic socks, low-top sneakers, main jersey color controlled by the outfit color selection, contrast trim controlled by contrast palette"
-      ]
+      ],
+      "garmentStructure": {
+        "region": "body",
+        "layer": "outfit",
+        "features": [
+          {
+            "type": "graphic",
+            "location": "front",
+            "text": "faint tonal chest graphic mark"
+          },
+          {
+            "type": "fastener",
+            "location": "front",
+            "text": "front drawstring and",
+            "region": "pelvis"
+          },
+          {
+            "type": "legwear",
+            "location": "all",
+            "text": "knee-high athletic socks",
+            "region": "legs"
+          },
+          {
+            "type": "footwear",
+            "location": "all",
+            "text": "low-top sneakers",
+            "region": "feet"
+          }
+        ]
+      }
     },
     {
       "id": "wardrobe:套裝-outfit-presets:套裝-白蕾絲泡袖七分褲:39",
@@ -1244,6 +1660,36 @@
           ]
         },
         "colorMode": "fixed"
+      },
+      "garmentStructure": {
+        "region": "body",
+        "layer": "outfit",
+        "features": [
+          {
+            "type": "fastener",
+            "location": "front",
+            "text": "tie-front"
+          },
+          {
+            "type": "legwear",
+            "location": "all",
+            "text": "white lace socks",
+            "region": "legs"
+          },
+          {
+            "type": "footwear",
+            "location": "all",
+            "text": "black patent Mary Jane shoes",
+            "region": "feet"
+          },
+          {
+            "type": "pendant",
+            "location": "front",
+            "text": "small cross pendant necklace",
+            "whenHidden": "necklace",
+            "region": "neck"
+          }
+        ]
       }
     },
     {
@@ -1267,6 +1713,23 @@
           ]
         },
         "colorMode": "fixed"
+      },
+      "garmentStructure": {
+        "region": "body",
+        "layer": "outfit",
+        "features": [
+          {
+            "type": "fastener",
+            "location": "front",
+            "text": "with front tie"
+          },
+          {
+            "type": "footwear",
+            "location": "all",
+            "text": "silver ballet flats",
+            "region": "feet"
+          }
+        ]
       }
     },
     {
@@ -1286,6 +1749,24 @@
           ]
         },
         "colorMode": "fixed"
+      },
+      "garmentStructure": {
+        "region": "body",
+        "layer": "outfit",
+        "features": [
+          {
+            "type": "footwear",
+            "location": "all",
+            "text": "white chunky sneakers",
+            "region": "feet"
+          },
+          {
+            "type": "pendant",
+            "location": "front",
+            "text": "small cross pendant",
+            "region": "neck"
+          }
+        ]
       }
     },
     {
@@ -1308,6 +1789,25 @@
           ]
         },
         "colorMode": "fixed"
+      },
+      "garmentStructure": {
+        "region": "body",
+        "layer": "outfit",
+        "features": [
+          {
+            "type": "footwear",
+            "location": "all",
+            "text": "white strappy heeled sandals",
+            "region": "feet"
+          },
+          {
+            "type": "pendant",
+            "location": "front",
+            "text": "delicate pendant necklace",
+            "whenHidden": "delicate necklace",
+            "region": "neck"
+          }
+        ]
       }
     },
     {
@@ -1332,6 +1832,31 @@
           ]
         },
         "colorMode": "fixed"
+      },
+      "garmentStructure": {
+        "region": "body",
+        "layer": "outfit",
+        "features": [
+          {
+            "type": "legwear",
+            "location": "all",
+            "text": "white knee-high socks",
+            "region": "legs"
+          },
+          {
+            "type": "footwear",
+            "location": "all",
+            "text": "black chunky Mary Jane loafers",
+            "region": "feet"
+          },
+          {
+            "type": "pendant",
+            "location": "front",
+            "text": "delicate pendant necklace",
+            "whenHidden": "delicate necklace",
+            "region": "neck"
+          }
+        ]
       }
     },
     {
@@ -1351,6 +1876,24 @@
           ]
         },
         "colorMode": "fixed"
+      },
+      "garmentStructure": {
+        "region": "body",
+        "layer": "outfit",
+        "features": [
+          {
+            "type": "legwear",
+            "location": "all",
+            "text": "white crew socks",
+            "region": "legs"
+          },
+          {
+            "type": "footwear",
+            "location": "all",
+            "text": "black chunky Mary Jane shoes",
+            "region": "feet"
+          }
+        ]
       }
     },
     {
@@ -1373,6 +1916,25 @@
           ]
         },
         "colorMode": "fixed"
+      },
+      "garmentStructure": {
+        "region": "body",
+        "layer": "outfit",
+        "features": [
+          {
+            "type": "footwear",
+            "location": "all",
+            "text": "red pointed shoes",
+            "region": "feet"
+          },
+          {
+            "type": "pendant",
+            "location": "front",
+            "text": "layered pendant necklaces",
+            "whenHidden": "layered necklaces",
+            "region": "neck"
+          }
+        ]
       }
     },
     {
@@ -1392,6 +1954,34 @@
           ]
         },
         "colorMode": "fixed"
+      },
+      "garmentStructure": {
+        "region": "body",
+        "layer": "outfit",
+        "features": [
+          {
+            "type": "fastener",
+            "location": "front",
+            "text": "zip-up"
+          },
+          {
+            "type": "hem",
+            "location": "all",
+            "text": "skirt-like peplum hem peeking out below the jacket"
+          },
+          {
+            "type": "legwear",
+            "location": "all",
+            "text": "white crew socks",
+            "region": "legs"
+          },
+          {
+            "type": "footwear",
+            "location": "all",
+            "text": "black ballet flats",
+            "region": "feet"
+          }
+        ]
       }
     },
     {
@@ -1414,6 +2004,30 @@
           ]
         },
         "colorMode": "fixed"
+      },
+      "garmentStructure": {
+        "region": "body",
+        "layer": "outfit",
+        "features": [
+          {
+            "type": "fastener",
+            "location": "front",
+            "text": "tie-front"
+          },
+          {
+            "type": "footwear",
+            "location": "all",
+            "text": "burgundy ballet flats",
+            "region": "feet"
+          },
+          {
+            "type": "pendant",
+            "location": "front",
+            "text": "delicate pendant necklace",
+            "whenHidden": "delicate necklace",
+            "region": "neck"
+          }
+        ]
       }
     },
     {
@@ -1432,7 +2046,11 @@
       },
       "legacyPromptAliases": [
         "bath towel wrap outfit, thick terry towel texture, strapless wrapped construction, upper edge wrapped across the lower bust line, secure coverage from chest to above-knee length, tucked overlap fold, dominant towel color controlled by the outfit color selection"
-      ]
+      ],
+      "garmentStructure": {
+        "region": "body",
+        "layer": "outfit"
+      }
     },
     {
       "id": "wardrobe:套裝-outfit-presets:套裝-開扣短袖襯衫熱褲:49",
@@ -1457,6 +2075,22 @@
           "family": "neutral",
           "tags": []
         }
+      },
+      "garmentStructure": {
+        "region": "body",
+        "layer": "outfit",
+        "features": [
+          {
+            "type": "placket",
+            "location": "front",
+            "text": "button-up"
+          },
+          {
+            "type": "fastener",
+            "location": "front",
+            "text": "upper buttons left open, remaining front buttons fastened under tension, visible button placket pulling at the chest and waist, horizontal fabric wrinkles across the bust and midriff"
+          }
+        ]
       }
     },
     {
@@ -1482,6 +2116,22 @@
           "family": "neutral",
           "tags": []
         }
+      },
+      "garmentStructure": {
+        "region": "body",
+        "layer": "outfit",
+        "features": [
+          {
+            "type": "placket",
+            "location": "front",
+            "text": "button-up"
+          },
+          {
+            "type": "fastener",
+            "location": "front",
+            "text": "upper buttons left open, remaining front buttons fastened under tension, visible button placket pulling at the chest and waist, horizontal fabric wrinkles across the bust and midriff"
+          }
+        ]
       }
     },
     {
@@ -1547,7 +2197,31 @@
       },
       "legacyPromptAliases": [
         "gothic bunny corset outfit, bunny-ear headband with lace inner panels, one bunny ear standing upright and the other half-drooping, bow accents placed clearly on both the left and right sides of the headband, fitted corset bodysuit with shaped cup seams and vertical boning lines, lace neckline, cross appliques, ribbon and garter straps, matching main-color garter lace thigh-high stockings, leather neck choker with metal cross pendant, main fabric color controlled by outfit primary color, lace ribbons garter straps and trims controlled by outfit contrast color, cross decorations controlled by contrast palette"
-      ]
+      ],
+      "garmentStructure": {
+        "region": "body",
+        "layer": "outfit",
+        "features": [
+          {
+            "type": "cut",
+            "location": "front",
+            "text": "with shaped cup seams and vertical boning lines",
+            "whenHidden": "with vertical boning lines"
+          },
+          {
+            "type": "legwear",
+            "location": "all",
+            "text": "matching main-color garter lace thigh-high stockings",
+            "region": "legs"
+          },
+          {
+            "type": "pendant",
+            "location": "front",
+            "text": "with metal cross pendant",
+            "region": "neck"
+          }
+        ]
+      }
     },
     {
       "id": "wardrobe:套裝-outfit-presets:套裝-米白緞面蕾絲馬甲短裙:52",
@@ -1602,7 +2276,28 @@
       },
       "legacyPromptAliases": [
         "satin corset mini outfit, strapless underwire cup corset with structured cup seams, vertical boning channels, lace bust trim following the upper cup edge, front center lace-up cord threaded through small eyelets, tiny bow accent at the lower lacing point, fitted waistline, flared satin peplum overskirt, lace micro-skirt layer visible underneath the peplum, scalloped lace mini hem, tiny structured handbag, polished boudoir silhouette, satin base controlled by outfit primary color, lace cord eyelet and bow details controlled by outfit contrast color"
-      ]
+      ],
+      "garmentStructure": {
+        "region": "body",
+        "layer": "outfit",
+        "features": [
+          {
+            "type": "cut",
+            "location": "front",
+            "text": "with structured cup seams"
+          },
+          {
+            "type": "trim",
+            "location": "front",
+            "text": "lace bust trim following the upper cup edge"
+          },
+          {
+            "type": "fastener",
+            "location": "front",
+            "text": "front center lace-up cord threaded through small eyelets, tiny bow accent at the lower lacing point"
+          }
+        ]
+      }
     },
     {
       "id": "wardrobe:套裝-outfit-presets:套裝-哥德圖示包臀迷你裙:53",
@@ -1655,7 +2350,19 @@
       },
       "legacyPromptAliases": [
         "second-skin gothic graphic mini-dress outfit, ultra-tight bodycon fit, smooth elastic fabric with a skin-like surface, fabric clinging closely to the torso waist hips and upper thighs, scoop neckline, short puff sleeves, lace sleeve cuffs and hem trim, hand-drawn gothic cross symbols and handwritten icon graphics scattered irregularly across the fabric, non-repeating imperfect marker-like placement, choker with cross pendant, dress base controlled by outfit primary color, lace trims and gothic hand-drawn graphics controlled by outfit contrast color"
-      ]
+      ],
+      "garmentStructure": {
+        "region": "body",
+        "layer": "outfit",
+        "features": [
+          {
+            "type": "pendant",
+            "location": "front",
+            "text": "with cross pendant",
+            "region": "neck"
+          }
+        ]
+      }
     },
     {
       "id": "wardrobe:套裝-outfit-presets:套裝-網狀蕾絲馬甲短裙長靴:54",
@@ -1711,7 +2418,19 @@
       },
       "legacyPromptAliases": [
         "monochrome gothic mesh lace corset outfit, damaged fishnet long-sleeve lace corset top with torn open-knit texture, fitted lace bodice panels, lace spaghetti-strap bra visible underneath, asymmetrical deconstructed lace mini skirt with high side slit and irregular tattered lace panels, punk gothic waist belt with grommets chain charms and dangling metal hardware, lace ribbon choker with delicate metal necklace, metal earrings, tall lace-up boots, all fabric garments and boots controlled by outfit primary color"
-      ]
+      ],
+      "garmentStructure": {
+        "region": "body",
+        "layer": "outfit",
+        "features": [
+          {
+            "type": "footwear",
+            "location": "all",
+            "text": "tall lace-up boots",
+            "region": "feet"
+          }
+        ]
+      }
     },
     {
       "id": "wardrobe:套裝-outfit-presets:套裝-亮面膠帶束帶:55",
@@ -1741,6 +2460,10 @@
             "no_accessory"
           ]
         }
+      },
+      "garmentStructure": {
+        "region": "body",
+        "layer": "outfit"
       }
     },
     {
@@ -1757,6 +2480,17 @@
           "tags": []
         },
         "colorMode": "fixed"
+      },
+      "garmentStructure": {
+        "region": "body",
+        "layer": "outfit",
+        "features": [
+          {
+            "type": "graphic",
+            "location": "front",
+            "text": "sculpted spider emblem on the chest"
+          }
+        ]
       }
     },
     {
@@ -1775,6 +2509,18 @@
           ]
         },
         "colorMode": "fixed"
+      },
+      "garmentStructure": {
+        "region": "body",
+        "layer": "outfit",
+        "features": [
+          {
+            "type": "graphic",
+            "location": "front",
+            "text": "bold white spider emblem across the chest and shoulders",
+            "whenHidden": "bold white spider emblem across the shoulders"
+          }
+        ]
       }
     },
     {
@@ -1791,6 +2537,17 @@
           "tags": []
         },
         "colorMode": "fixed"
+      },
+      "garmentStructure": {
+        "region": "body",
+        "layer": "outfit",
+        "features": [
+          {
+            "type": "graphic",
+            "location": "front",
+            "text": "stylized spider emblem on the chest"
+          }
+        ]
       }
     },
     {
@@ -1814,6 +2571,30 @@
           "family": "neutral",
           "tags": []
         }
+      },
+      "garmentStructure": {
+        "region": "body",
+        "layer": "outfit",
+        "features": [
+          {
+            "type": "cut",
+            "location": "front",
+            "text": "with a deep plunging V-neckline and wide white trim",
+            "whenHidden": "with wide white trim"
+          },
+          {
+            "type": "footwear",
+            "location": "all",
+            "text": "matching traditional ninja footwear with white crisscross straps and black ankle bands",
+            "region": "feet"
+          },
+          {
+            "type": "trim",
+            "location": "back",
+            "text": "large white ribbon tied behind the waist",
+            "region": "pelvis"
+          }
+        ]
       }
     }
   ]

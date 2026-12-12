@@ -68,6 +68,7 @@ test('Z-Image keeps outerwear secondary when layered over an outfit preset', () 
 test('Z-Image moves special-outfit hair and body traits into the subject paragraph', () => {
   const [prompt] = generatePrompts(1, {
     ...createEmptyLocks(),
+    orbitId: optionId('orbitId', '正面 0 度'),
     framingId: optionId('framingId', '全身鏡頭 (Full Body Shot)'),
     specialOutfitId: optionId('specialOutfitId', '米色細肩背心蕾絲胸衣工裝寬褲造型'),
   });

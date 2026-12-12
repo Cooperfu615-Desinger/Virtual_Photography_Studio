@@ -1,4 +1,5 @@
 import { generateLegacyBodyPrompts } from './bodyTypeLegacyTestSupport.js';
+import { originalWardrobeDescription } from './wardrobeRevisionTestSupport.js';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { test } from 'node:test';
@@ -137,7 +138,7 @@ test('phase 5 freezes direct special modes and the accepted compact structure', 
     assert.match(target.phase3DescriptionHash, /^[a-f0-9]{64}$/, `${target.id}: phase 3`);
     assert.match(target.phase4DescriptionHash, /^[a-f0-9]{64}$/, `${target.id}: phase 4`);
     // Frozen hashes predate the 2026-10-14 ethnicity revision; reverse only that rollout.
-    assert.equal(hashPrompt(restorePreEthnicityText(description, 'midjourneyPrompt')), target.naturalDescriptionHash, `${target.id}: approved scoped revision`);
+    assert.equal(hashPrompt(restorePreEthnicityText(originalWardrobeDescription(description, target.id), 'midjourneyPrompt')), target.naturalDescriptionHash, `${target.id}: approved scoped revision`);
     assert.ok(description.startsWith(target.phase2Opening), `${target.id}: direct opening`);
     assert.doesNotMatch(description, /^Create an? /, `${target.id}: no imperative opening`);
   }

@@ -215,6 +215,7 @@ test('selected-layers character card accessory layers appear in AI and remain in
   });
   const [rikaPrompt] = generatePrompts(1, {
     ...createEmptyLocks(),
+    orbitId: optionId('orbitId', '正面 0 度'),
     characterProfileId: 'character-rika',
     characterCardWardrobeMode: 'selected-layers',
     characterCardWardrobeLayerIds: ['waistAccessory'],
@@ -222,6 +223,7 @@ test('selected-layers character card accessory layers appear in AI and remain in
   });
   const [yuriPrompt] = generatePrompts(1, {
     ...createEmptyLocks(),
+    orbitId: optionId('orbitId', '正面 0 度'),
     characterProfileId: 'character-yuri',
     characterCardWardrobeMode: 'selected-layers',
     characterCardWardrobeLayerIds: ['wristAccessory', 'waistAccessory'],

@@ -45,12 +45,20 @@ const reviewedNames = uniqueNames(Object.values(MIDJOURNEY_ITEM_NAMES))
   .filter(name => name && !/\band\b|\bor\b/.test(name));
 const NAME_PATTERN = new RegExp(`\\b(?:(?:(?:${MODIFIERS})[ -]){0,4}(?:${NOUNS.sort((a, b) => b.length - a.length).map(escape).join('|')})|${reviewedNames.sort((a, b) => b.length - a.length).map(escape).join('|')})\\b`, 'gi');
 
-export function extractMidjourneyItemNames(source) {
+export function extractMidjourneyItemNames(source, details = []) {
   const text = String(source || '').replace(/^complete (?:special )?outfit:\s*[^.]*\.\s*/i, '');
   // Styling/control clauses are not evidence of another selected garment.
   const visible = text.split(/[,;]|(?<=[.!?])\s+/).filter(fragment =>
     !/^(?:\s*)(?:no |not |without |avoid |preserv|controlled by|coordinated|main fabric color|upper\/main|lower or secondary)/i.test(fragment));
   const names = uniqueNames(visible.flatMap(fragment => {
+    // The outfit title repeats the ringer T-shirt in its detailed source.
+    if (/\bsporty ringer baby-tee and dolphin shorts outfit$/i.test(fragment.trim())
+      && /fitted cropped ringer T-shirt\b/i.test(text)) return ['dolphin shorts'];
+    // Only accept a reviewed relation when its entire phrase survived
+    // projection. A comparison such as a skirt-like hem is not a garment.
+    const relation = details.find(part => (part.type === 'alternative' || part.type === 'hem')
+      && fragment.toLowerCase().includes(part.text.toLowerCase()));
+    if (relation) return relation.type === 'alternative' ? [relation.text] : [];
     const identity = fragment.replace(/^\s*styled with\s+/i, '').split(/\s+(?:with|featuring|worn|tucked|peeking|styled|clipped)\b/i)[0];
     return [...identity.matchAll(NAME_PATTERN)]
       .filter(match => !/^\s*(?:loop|buckle|hardware|trim|detail|panel|hem|area|bodice|edge|band)\b/i.test(identity.slice(match.index + match[0].length)))

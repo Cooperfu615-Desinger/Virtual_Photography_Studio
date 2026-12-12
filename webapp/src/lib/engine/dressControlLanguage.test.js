@@ -2,6 +2,7 @@ import {preC4JewelryHistoricalTest} from '../../../../scripts/lib/c4JewelryHisto
 const c4JewelryHistoricalTest=preC4JewelryHistoricalTest(import.meta.url);
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { preWardrobeVisibilitySource } from '../../../../scripts/lib/wardrobeVisibilityReplay.mjs';
 import { test } from 'node:test';
 import { createEmptyLocks, createSeededRandom, generatePrompts, getLockControls, normalizeLocks, getKnowledgeBaseSnapshot } from '../engine.js';
 import { parseLocksFromStandardPrompt } from '../../features/saved-cards/cardCodec.js';
@@ -21,7 +22,8 @@ const leak = /controlled by dress color selection|contrast trim controlled by co
 const outputs = p => [p.grokPrompt, p.zImagePrompt, p.midjourneyPrompt, p.nanoBananaPrompt, ...p.extraPrompts.map(x => x.text)];
 
 test('A2 dresses change only reviewed control clauses and append exact old text aliases', () => {
-  const source = JSON.parse(readFileSync(new URL('../../../../' + review.sourceFile, import.meta.url)));
+  const source = JSON.parse(preWardrobeVisibilitySource(review.sourceFile,
+    readFileSync(new URL('../../../../' + review.sourceFile, import.meta.url))));
   assert.equal(review.rows.length, 24);
   assert.equal(source.entries.length, 25);
   for (const row of review.rows) {

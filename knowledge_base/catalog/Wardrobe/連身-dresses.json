@@ -38,7 +38,11 @@
       },
       "legacyPromptAliases": [
         "sleeveless mini dress, one-piece silhouette, clean shoulder line, compact short hem, main fabric color controlled by dress color selection"
-      ]
+      ],
+      "garmentStructure": {
+        "region": "body",
+        "layer": "dress"
+      }
     },
     {
       "id": "wardrobe:連身-dresses:連身-短版-細肩帶迷你洋裝:2",
@@ -58,7 +62,11 @@
       },
       "legacyPromptAliases": [
         "spaghetti-strap mini dress, one-piece silhouette, slim straps, fitted bodice, short hem, main fabric color controlled by dress color selection"
-      ]
+      ],
+      "garmentStructure": {
+        "region": "body",
+        "layer": "dress"
+      }
     },
     {
       "id": "wardrobe:連身-dresses:連身-短版-細肩帶蕾絲棉質迷你洋裝:3",
@@ -81,7 +89,11 @@
       },
       "legacyPromptAliases": [
         "spaghetti-strap lace cotton mini dress, one-piece silhouette, delicate lace trim, soft cotton texture, short hem, main fabric color controlled by dress color selection"
-      ]
+      ],
+      "garmentStructure": {
+        "region": "body",
+        "layer": "dress"
+      }
     },
     {
       "id": "wardrobe:連身-dresses:連身-短版-亮面乳膠迷你洋裝:4",
@@ -103,7 +115,11 @@
       },
       "legacyPromptAliases": [
         "glossy latex mini dress, one-piece bodycon silhouette, smooth reflective surface, short hem, main latex color controlled by dress color selection"
-      ]
+      ],
+      "garmentStructure": {
+        "region": "body",
+        "layer": "dress"
+      }
     },
     {
       "id": "wardrobe:連身-dresses:連身-短版-亮面深v掛脖迷你洋裝:5",
@@ -124,7 +140,23 @@
       },
       "legacyPromptAliases": [
         "glossy deep-V halter mini dress, one-piece bodycon silhouette, plunging neckline, open shoulder line, short hem, main glossy fabric color controlled by dress color selection"
-      ]
+      ],
+      "garmentStructure": {
+        "region": "body",
+        "layer": "dress",
+        "features": [
+          {
+            "type": "cut",
+            "location": "front",
+            "text": "deep-V"
+          },
+          {
+            "type": "cut",
+            "location": "front",
+            "text": "plunging neckline"
+          }
+        ]
+      }
     },
     {
       "id": "wardrobe:連身-dresses:連身-短版-一字領哥德迷你洋裝:6",
@@ -144,7 +176,11 @@
       },
       "legacyPromptAliases": [
         "off-shoulder gothic mini dress, one-piece fitted silhouette, off-shoulder neckline, ruffle trim, short hem, main fabric color controlled by dress color selection, contrast trim controlled by contrast palette"
-      ]
+      ],
+      "garmentStructure": {
+        "region": "body",
+        "layer": "dress"
+      }
     },
     {
       "id": "wardrobe:連身-dresses:連身-短版-復古雙排釦迷你洋裝:7",
@@ -165,7 +201,23 @@
       },
       "legacyPromptAliases": [
         "retro double-breasted mini dress, one-piece tailored silhouette, structured collar, button-front detail, short hem, main fabric color controlled by dress color selection"
-      ]
+      ],
+      "garmentStructure": {
+        "region": "body",
+        "layer": "dress",
+        "features": [
+          {
+            "type": "fastener",
+            "location": "front",
+            "text": "double-breasted"
+          },
+          {
+            "type": "fastener",
+            "location": "front",
+            "text": "button-front detail"
+          }
+        ]
+      }
     },
     {
       "id": "wardrobe:連身-dresses:連身-長版-無袖長洋裝:8",
@@ -185,7 +237,11 @@
       },
       "legacyPromptAliases": [
         "sleeveless maxi dress, one-piece elongated silhouette, clean shoulder line, long flowing hem, main fabric color controlled by dress color selection"
-      ]
+      ],
+      "garmentStructure": {
+        "region": "body",
+        "layer": "dress"
+      }
     },
     {
       "id": "wardrobe:連身-dresses:連身-長版-細肩帶緞面長洋裝:9",
@@ -205,7 +261,11 @@
       },
       "legacyPromptAliases": [
         "spaghetti-strap satin maxi dress, one-piece elongated silhouette, slim straps, smooth satin drape, long hem, main satin color controlled by dress color selection"
-      ]
+      ],
+      "garmentStructure": {
+        "region": "body",
+        "layer": "dress"
+      }
     },
     {
       "id": "wardrobe:連身-dresses:連身-長版-波希米亞罩衫洋裝:10",
@@ -227,7 +287,11 @@
       },
       "legacyPromptAliases": [
         "bohemian kaftan maxi dress, one-piece loose silhouette, embroidered lace texture, relaxed drape, long hem, main fabric color controlled by dress color selection"
-      ]
+      ],
+      "garmentStructure": {
+        "region": "body",
+        "layer": "dress"
+      }
     },
     {
       "id": "wardrobe:連身-dresses:連身-長版-針織長洋裝:11",
@@ -247,7 +311,11 @@
       },
       "legacyPromptAliases": [
         "knit maxi dress, one-piece elongated silhouette, soft ribbed knit texture, close-to-body drape, long hem, main knit color controlled by dress color selection"
-      ]
+      ],
+      "garmentStructure": {
+        "region": "body",
+        "layer": "dress"
+      }
     },
     {
       "id": "wardrobe:連身-dresses:連身-短版-蝴蝶結抹胸迷你洋裝:12",
@@ -268,7 +336,18 @@
       },
       "legacyPromptAliases": [
         "soft silk strapless mini dress, one-piece silhouette, tight cropped bodice ending above waistline, oversized front bow with long hanging ribbons, ultra-short mini skirt, main silk color controlled by dress color selection"
-      ]
+      ],
+      "garmentStructure": {
+        "region": "body",
+        "layer": "dress",
+        "features": [
+          {
+            "type": "trim",
+            "location": "front",
+            "text": "oversized front bow with long hanging ribbons"
+          }
+        ]
+      }
     },
     {
       "id": "wardrobe:連身-dresses:連身-長版-細肩帶斜荷葉長洋裝:13",
@@ -289,7 +368,11 @@
       },
       "legacyPromptAliases": [
         "sheer tulle spaghetti-strap maxi dress, one-piece flowing silhouette, soft vertical drape, diagonal draped waist panel, diagonal ruffle hem, main tulle color controlled by dress color selection"
-      ]
+      ],
+      "garmentStructure": {
+        "region": "body",
+        "layer": "dress"
+      }
     },
     {
       "id": "wardrobe:連身-dresses:連身-短版-單肩披袖亮片迷你洋裝:14",
@@ -310,7 +393,11 @@
       },
       "legacyPromptAliases": [
         "one-shoulder sequined mini dress, one-piece asymmetric silhouette, draped cape sleeve, shimmering torso panel, low-slung hip wrap detail, main fabric color controlled by dress color selection"
-      ]
+      ],
+      "garmentStructure": {
+        "region": "body",
+        "layer": "dress"
+      }
     },
     {
       "id": "wardrobe:連身-dresses:連身-短版-格紋吊帶荷葉迷你洋裝:15",
@@ -330,7 +417,11 @@
       },
       "legacyPromptAliases": [
         "plaid spaghetti-strap mini dress, one-piece babydoll silhouette, ruched bust panel, layered waterfall ruffle panels, main fabric color controlled by dress color selection"
-      ]
+      ],
+      "garmentStructure": {
+        "region": "body",
+        "layer": "dress"
+      }
     },
     {
       "id": "wardrobe:連身-dresses:連身-短版-緞面細肩帶迷你洋裝:16",
@@ -353,7 +444,18 @@
       },
       "legacyPromptAliases": [
         "satin spaghetti-strap mini dress, one-piece body-skimming silhouette, inner lace bra detail at neckline, ruched satin torso, short draped hem, main satin color controlled by dress color selection"
-      ]
+      ],
+      "garmentStructure": {
+        "region": "body",
+        "layer": "dress",
+        "features": [
+          {
+            "type": "trim",
+            "location": "front",
+            "text": "inner lace bra detail at neckline"
+          }
+        ]
+      }
     },
     {
       "id": "wardrobe:連身-dresses:連身-短版-高領挖腰連身泳裝:17",
@@ -375,7 +477,29 @@
       },
       "legacyPromptAliases": [
         "high-neck extreme front cut-out monokini swimsuit, bikini-like one-piece construction, separate high-neck chest panel and high-cut bikini bottom connected only by thin side straps, oversized open front torso gap exposing most of the abdomen and navel, smooth stretch swim fabric, main swim fabric color controlled by dress color selection"
-      ]
+      ],
+      "garmentStructure": {
+        "region": "body",
+        "layer": "dress",
+        "features": [
+          {
+            "type": "cut",
+            "location": "front",
+            "text": "extreme front cut-out"
+          },
+          {
+            "type": "cut",
+            "location": "front",
+            "text": "separate high-neck chest panel and high-cut bikini bottom connected only by thin side straps",
+            "whenHidden": "high-cut bikini bottom connected by thin side straps"
+          },
+          {
+            "type": "cut",
+            "location": "front",
+            "text": "oversized open front torso gap exposing most of the abdomen and navel"
+          }
+        ]
+      }
     },
     {
       "id": "wardrobe:連身-dresses:連身-短版-格紋吊帶不規則傘襬洋裝:18",
@@ -395,7 +519,11 @@
       },
       "legacyPromptAliases": [
         "plaid camisole handkerchief-hem dress, one-piece fit-and-flare silhouette, slim shoulder straps, fitted bodice, gathered waist, airy uneven pointed hem, main fabric color controlled by dress color selection"
-      ]
+      ],
+      "garmentStructure": {
+        "region": "body",
+        "layer": "dress"
+      }
     },
     {
       "id": "wardrobe:連身-dresses:連身-短版-波點方領泡袖迷你洋裝:19",
@@ -416,7 +544,11 @@
       },
       "legacyPromptAliases": [
         "polka-dot square-neck mini dress, one-piece A-line silhouette, short puff sleeves, softly gathered neckline, sheer dotted overlay, short hem, main fabric color controlled by dress color selection"
-      ]
+      ],
+      "garmentStructure": {
+        "region": "body",
+        "layer": "dress"
+      }
     },
     {
       "id": "wardrobe:連身-dresses:連身-短版-波點無袖蓬裙迷你洋裝:20",
@@ -438,7 +570,11 @@
       },
       "legacyPromptAliases": [
         "sleeveless polka-dot mini dress, one-piece fit-and-flare silhouette, round neckline, fitted bodice, full pleated skirt, sheer organza under-hem, main fabric color controlled by dress color selection"
-      ]
+      ],
+      "garmentStructure": {
+        "region": "body",
+        "layer": "dress"
+      }
     },
     {
       "id": "wardrobe:連身-dresses:連身-短版-條紋荷葉吊帶罩衫迷你洋裝:21",
@@ -460,7 +596,18 @@
       },
       "legacyPromptAliases": [
         "sheer striped camisole mini dress, one-piece babydoll overlay silhouette, slim straps, loose ruffled bodice, cascading front flounce panels, airy translucent short hem, main fabric color controlled by dress color selection"
-      ]
+      ],
+      "garmentStructure": {
+        "region": "body",
+        "layer": "dress",
+        "features": [
+          {
+            "type": "trim",
+            "location": "front",
+            "text": "cascading front flounce panels"
+          }
+        ]
+      }
     },
     {
       "id": "wardrobe:連身-dresses:連身-短版-流蘇細肩帶抓皺迷你洋裝:22",
@@ -480,7 +627,11 @@
       },
       "legacyPromptAliases": [
         "fringed spaghetti-strap mini dress, one-piece body-skimming silhouette, slim straps, soft bust cup shaping, vertical fringe texture across the bodice, low draped hip wrap mini hem, main fabric color controlled by dress color selection"
-      ]
+      ],
+      "garmentStructure": {
+        "region": "body",
+        "layer": "dress"
+      }
     },
     {
       "id": "wardrobe:連身-dresses:連身-短版-蝴蝶結抹胸蕾絲荷葉迷你洋裝:23",
@@ -504,7 +655,23 @@
       },
       "legacyPromptAliases": [
         "strapless bow-front lace mini dress, one-piece fitted silhouette, oversized chest bow with long hanging tails, lace bodice texture, low-waist tiered ruffle mini skirt, main fabric color controlled by dress color selection"
-      ]
+      ],
+      "garmentStructure": {
+        "region": "body",
+        "layer": "dress",
+        "features": [
+          {
+            "type": "trim",
+            "location": "front",
+            "text": "bow-front"
+          },
+          {
+            "type": "trim",
+            "location": "front",
+            "text": "oversized chest bow with long hanging tails"
+          }
+        ]
+      }
     },
     {
       "id": "wardrobe:連身-dresses:連身-短版-亮面乳膠拉鏈洋裝:24",
@@ -528,6 +695,17 @@
             "futuristic"
           ]
         }
+      },
+      "garmentStructure": {
+        "region": "body",
+        "layer": "dress",
+        "features": [
+          {
+            "type": "fastener",
+            "location": "front",
+            "text": "tone-on-tone center-front zipper from collar through the skirt, a single continuous front opening from the collar down to the navel, with the zipper slider at navel level and the front zipped closed below it"
+          }
+        ]
       }
     }
   ]

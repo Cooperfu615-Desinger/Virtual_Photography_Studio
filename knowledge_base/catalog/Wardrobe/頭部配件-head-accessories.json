@@ -32,6 +32,10 @@
           "family": "neutral",
           "tags": []
         }
+      },
+      "garmentStructure": {
+        "region": "head",
+        "layer": "accessory"
       }
     },
     {
@@ -47,6 +51,10 @@
           "family": "neutral",
           "tags": []
         }
+      },
+      "garmentStructure": {
+        "region": "head",
+        "layer": "accessory"
       }
     },
     {
@@ -62,6 +70,10 @@
           "family": "neutral",
           "tags": []
         }
+      },
+      "garmentStructure": {
+        "region": "head",
+        "layer": "accessory"
       }
     },
     {
@@ -79,6 +91,10 @@
             "uniform"
           ]
         }
+      },
+      "garmentStructure": {
+        "region": "head",
+        "layer": "accessory"
       }
     },
     {
@@ -94,6 +110,10 @@
           "family": "neutral",
           "tags": []
         }
+      },
+      "garmentStructure": {
+        "region": "head",
+        "layer": "accessory"
       }
     },
     {
@@ -109,6 +129,22 @@
           "family": "neutral",
           "tags": []
         }
+      },
+      "garmentStructure": {
+        "region": "head",
+        "layer": "accessory",
+        "features": [
+          {
+            "type": "trim",
+            "location": "front",
+            "text": "curved brim"
+          },
+          {
+            "type": "fastener",
+            "location": "back",
+            "text": "adjustable back closure"
+          }
+        ]
       }
     },
     {
@@ -124,6 +160,10 @@
           "family": "neutral",
           "tags": []
         }
+      },
+      "garmentStructure": {
+        "region": "head",
+        "layer": "accessory"
       }
     },
     {
@@ -139,6 +179,10 @@
           "family": "neutral",
           "tags": []
         }
+      },
+      "garmentStructure": {
+        "region": "head",
+        "layer": "accessory"
       }
     },
     {
@@ -154,6 +198,10 @@
           "family": "neutral",
           "tags": []
         }
+      },
+      "garmentStructure": {
+        "region": "head",
+        "layer": "accessory"
       }
     },
     {
@@ -169,6 +217,10 @@
           "family": "neutral",
           "tags": []
         }
+      },
+      "garmentStructure": {
+        "region": "head",
+        "layer": "accessory"
       }
     },
     {
@@ -184,6 +236,10 @@
           "family": "neutral",
           "tags": []
         }
+      },
+      "garmentStructure": {
+        "region": "head",
+        "layer": "accessory"
       }
     },
     {
@@ -201,6 +257,10 @@
             "casual"
           ]
         }
+      },
+      "garmentStructure": {
+        "region": "head",
+        "layer": "accessory"
       }
     },
     {
@@ -216,6 +276,10 @@
           "family": "neutral",
           "tags": []
         }
+      },
+      "garmentStructure": {
+        "region": "head",
+        "layer": "accessory"
       }
     },
     {
@@ -235,6 +299,10 @@
             "heritage"
           ]
         }
+      },
+      "garmentStructure": {
+        "region": "head",
+        "layer": "accessory"
       }
     },
     {
@@ -250,6 +318,10 @@
           "family": "neutral",
           "tags": []
         }
+      },
+      "garmentStructure": {
+        "region": "head",
+        "layer": "accessory"
       }
     },
     {
@@ -265,6 +337,10 @@
           "family": "neutral",
           "tags": []
         }
+      },
+      "garmentStructure": {
+        "region": "head",
+        "layer": "accessory"
       }
     },
     {
@@ -280,6 +356,10 @@
           "family": "neutral",
           "tags": []
         }
+      },
+      "garmentStructure": {
+        "region": "head",
+        "layer": "accessory"
       }
     },
     {
@@ -296,6 +376,10 @@
           "family": "neutral",
           "tags": []
         }
+      },
+      "garmentStructure": {
+        "region": "head",
+        "layer": "accessory"
       }
     }
   ]

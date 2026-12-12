@@ -1,3 +1,4 @@
+import { useId } from 'react';
 import { Copy } from 'lucide-react';
 import { getCameraControlDisplayLabel } from '../lib/page1CameraLabels.js';
 import { isRetiredOuterwear } from '../lib/engine/outerwearModel.js';
@@ -22,13 +23,14 @@ function isMutedSelectValue(control, value) {
 }
 
 export default function SelectControlField({ control, value, onChange, onCopy, disabled = false }) {
+  const selectId = useId();
   const copyText = getSelectedPromptText(control, value);
   const isCopyDisabled = disabled || !copyText;
 
   return (
-    <label className={`field ${disabled ? 'field-disabled' : ''}`}>
+    <div className={`field ${disabled ? 'field-disabled' : ''}`}>
       <div className="field-heading-row">
-        <span>{control.displayLabel || control.label}</span>
+        <span><label htmlFor={selectId}>{control.displayLabel || control.label}</label></span>
         <button
           type="button"
           className="icon-btn control-copy-icon-btn"
@@ -42,6 +44,7 @@ export default function SelectControlField({ control, value, onChange, onCopy, d
       </div>
       <div className="field-control-row">
         <select
+          id={selectId}
           aria-label={control.label}
           aria-describedby={control.helpText ? `${control.key}-help` : undefined}
           disabled={disabled}
@@ -58,6 +61,6 @@ export default function SelectControlField({ control, value, onChange, onCopy, d
         </select>
       </div>
       {control.helpText ? <small id={`${control.key}-help`} className="field-help">{control.helpText}</small> : null}
-    </label>
+    </div>
   );
 }

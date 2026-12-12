@@ -510,6 +510,7 @@ test('selected special outfit stays the complete wardrobe priority', () => {
 test('single Gpt special outfit moves hair and body details into Subject and uses named Wardrobe subsections', () => {
   const [prompt] = generatePrompts(1, {
     ...createEmptyLocks(),
+    orbitId: optionByLabel('orbitId', '正面 0 度').id,
     framingId: optionByLabel('framingId', '全身鏡頭 (Full Body Shot)').id,
     specialOutfitId: optionByLabel('specialOutfitId', '白色短袖背心格紋迷你裙白蕾絲襪造型').id,
   });
@@ -536,6 +537,7 @@ test('single Gpt special outfit moves hair and body details into Subject and use
 test('portrait special outfit output keeps visible upper garments and removes hidden lower-body fragments', () => {
   const [prompt] = generatePrompts(1, {
     ...createEmptyLocks(),
+    orbitId: optionByLabel('orbitId', '正面 0 度').id,
     framingId: optionByLabel('framingId', '特寫鏡頭 (Close-Up)').id,
     specialOutfitId: optionByLabel('specialOutfitId', '白色短袖背心格紋迷你裙白蕾絲襪造型').id,
   });
@@ -552,6 +554,7 @@ test('portrait special outfit output keeps visible upper garments and removes hi
 test('medium special outfit output keeps selected bottoms, socks, shoes and bags', () => {
   const [prompt] = generatePrompts(1, {
     ...createEmptyLocks(),
+    orbitId: optionByLabel('orbitId', '正面 0 度').id,
     framingId: optionByLabel('framingId', '中景鏡頭 (Medium Shot)').id,
     specialOutfitId: optionByLabel('specialOutfitId', '白色短袖背心格紋迷你裙白蕾絲襪造型').id,
   });
@@ -608,6 +611,7 @@ test('single Gpt special outfit creates an accessory group for hats without hair
 test('single Gpt special outfit omits accessory group when there are no hats glasses or bags', () => {
   const [prompt] = generatePrompts(1, {
     ...createEmptyLocks(),
+    orbitId: optionByLabel('orbitId', '正面 0 度').id,
     framingId: optionByLabel('framingId', '全身鏡頭 (Full Body Shot)').id,
     specialOutfitId: optionByLabel('specialOutfitId', '奶白透膚襯衫腰帶層裙短靴造型').id,
   });
@@ -638,6 +642,7 @@ test('single Gpt special outfit keeps generic styling fragments inside full outf
 test('single Gpt special outfit keeps tattoos with hair and body details', () => {
   const [prompt] = generatePrompts(1, {
     ...createEmptyLocks(),
+    orbitId: optionByLabel('orbitId', '正面 0 度').id,
     framingId: optionByLabel('framingId', '全身鏡頭 (Full Body Shot)').id,
     specialOutfitId: optionByLabel('specialOutfitId', '米色細肩背心蕾絲胸衣工裝寬褲造型').id,
   });

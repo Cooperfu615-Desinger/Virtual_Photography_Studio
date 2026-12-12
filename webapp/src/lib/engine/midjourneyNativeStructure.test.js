@@ -5,6 +5,7 @@ import { assertZImagePoseProjection, PRE_HOURGLASS_BODY_CATALOG } from './sceneI
 import { normalizeOnLocationAndFullCameraForLegacy as normalizeFullCameraForLegacy } from './zImageOnLocationTestSupport.js';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
+import { originalWardrobeDescription } from './wardrobeRevisionTestSupport.js';
 import { test } from 'node:test';
 
 import {
@@ -83,7 +84,8 @@ test('phase 5 emits one Midjourney-native description block before the canonical
     assert.ok(parameterFixture, `${target.id}: parameter fixture`);
     const { mode, prompt } = generateFixture(parameterFixture);
     // Frozen hashes/word counts predate the 2026-10-14 ethnicity revision; reverse only that rollout.
-    const description = normalizeSubjectLightForLegacy(stripMidjourneyParameterTail(restorePreEthnicityText(prompt.midjourneyPrompt, 'midjourneyPrompt')));
+    const description = normalizeSubjectLightForLegacy(stripMidjourneyParameterTail(restorePreEthnicityText(
+      originalWardrobeDescription(prompt.midjourneyPrompt, target.id), 'midjourneyPrompt')));
     const parsedTail = parseMidjourneyParameterTail(prompt.midjourneyPrompt);
 
     assert.equal(

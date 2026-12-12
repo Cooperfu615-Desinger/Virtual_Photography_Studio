@@ -57,7 +57,7 @@ test('legacy asymmetric lip-ring selections restore to the right-side single rin
   assert.ok(current.meta.legacyPromptAliases.includes('two small silver hoops placed asymmetrically along the lower lip, with their side and spacing varying naturally'));
   const restored = normalizeLocks(buildRestoreLocks({ ...baseLocks(), lipPiercingId: oldId }, controls));
   assert.equal(restored.lipPiercingId, current.id);
-  const [prompt] = generatePrompts(1, { ...baseLocks(), lipPiercingId: oldId }, [], { random: createSeededRandom('legacy-lip-ring') });
+  const [prompt] = generatePrompts(1, { ...baseLocks(), lipPiercingId: oldId, orbitId: option('orbitId', '正面 0 度').id }, [], { random: createSeededRandom('legacy-lip-ring') });
   assert.equal(prompt.selection.lipPiercingId, current.id);
   assert.match(prompt.zImagePrompt, /horseshoe-shaped lip ring on her right side/);
   const legacyMarkdown = buildMarkdownExport(prompt)

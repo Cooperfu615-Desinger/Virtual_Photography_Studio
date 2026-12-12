@@ -44,7 +44,7 @@ test('double-shoulder outerwear states where the jacket sits, without "uncovered
 test('selections and the set of descriptive clauses do not change with the order', () => {
   const base = { topId: option('topId', '襯衫'), topFitId: option('topFitId', '緊身'), topStylingId: option('topStylingId', '下擺打結'),
     pantsId: option('pantsId', '直筒牛仔褲'), bottomRiseId: option('bottomRiseId', '低腰'), bottomFitId: option('bottomFitId', '寬版') };
-  const text = wardrobe(generate(base));
+  const text = wardrobe(generate({ ...base, orbitId: option('orbitId', '正面 0 度') }));
   for (const clause of ['tight body-skimming upper-body fit', 'front hem tied into a compact knot below the waist',
     'low-rise waistband sitting on the hips', 'wide-leg volume with a broad lower-body opening']) {
     assert.ok(text.includes(clause), clause);

@@ -407,8 +407,18 @@ def validate_garment_structure(category, row, file):
     source = row['en']
     start = 0
     remaining = []
+    occupied = set()
     for i, feature in enumerate(structure['features']):
         text = feature['text']
+        kind = feature['type']
+        if kind in ('footwear', 'legwear'):
+            region = 'feet' if kind == 'footwear' else 'legs'
+            if (role[1] != 'outfit' or kind in occupied or feature.get('region') != region
+                    or feature['location'] != 'all' or 'whenHidden' in feature):
+                reject(f'.features[{i}]', f'one complete outfit {kind} on {region}', feature)
+            occupied.add(kind)
+        if kind == 'alternative' and not re.search(r'\S+ or \S+', text):
+            reject(f'.features[{i}].text', 'an explicit alternative in the source', text)
         pos = source.find(text)
         if pos < start or source.rfind(text) != pos or text != text.strip():
             reject(f'.features[{i}].text', 'one ordered non-overlapping literal in en', text)

@@ -219,6 +219,7 @@ test('lightweight yukata outfit preserves wrap styling patterns and pouch', () =
 
   const [prompt] = generatePrompts(1, {
     ...createEmptyLocks(),
+    orbitId: optionByLabel('orbitId', '正面 0 度').id,
     framingId: fullBodyFramingId,
     outfitPresetId: outfit.id,
     topId: optionByLabel('topId', '全無').id,
@@ -629,6 +630,7 @@ test('zippered latex mini dress uses the shared dress color and single-dress war
   const color = optionByLabel('dressColorId', '紅色');
   const [prompt] = generatePrompts(1, {
     ...createEmptyLocks(),
+    orbitId: optionByLabel('orbitId', '正面 0 度').id,
     dressId: dress.id,
     dressColorId: color.id,
     framingId: optionByLabel('framingId', '全身鏡頭 (Full Body Shot)').id,

@@ -78,7 +78,15 @@ function stablePromptResult(prompt) {
 }
 
 function assertLiteralExpectations(text, expectations, fixtureId, field) {
-  const lowerText = text.toLowerCase();
+  let lowerText = text.toLowerCase();
+  // Require the projected rear garment before checking the unchanged legacy
+  // fixture. The complete character reference still requires its full front.
+  if (fixtureId === 'bathroom-vanity-generic-reflection' && field !== 'fullBodyCharacterPrompt') {
+    const visible = 'longline cotton-poplin shirt.';
+    assert.equal(lowerText.split(visible).length, 2, field);
+    assert.doesNotMatch(lowerText, /button-up shirt/);
+    lowerText = lowerText.replace(visible, 'longline cotton-poplin button-up shirt.');
+  }
   for (const fragment of expectations.includes || []) {
     assert.ok(
       lowerText.includes(fragment.toLowerCase()),

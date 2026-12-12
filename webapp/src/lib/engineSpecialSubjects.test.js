@@ -165,6 +165,7 @@ test('character profile control exposes character profile cards separately from 
 test('character profile card replaces normal identity and wardrobe without extra reference guidance', () => {
   const [prompt] = generatePrompts(1, {
     ...createEmptyLocks(),
+    orbitId: optionId('orbitId', '正面 0 度'),
     characterProfileId: 'character-48g',
     framingId: optionId('framingId', '全身鏡頭 (Full Body Shot)'),
   });
@@ -197,6 +198,7 @@ test('character profile card replaces normal identity and wardrobe without extra
 test('Gpt character profile card groups Rin identity hair outfit and accessories', () => {
   const [prompt] = generatePrompts(1, {
     ...createEmptyLocks(),
+    orbitId: optionId('orbitId', '正面 0 度'),
     characterProfileId: 'character-rin',
     framingId: optionId('framingId', '全身鏡頭 (Full Body Shot)'),
   });
@@ -235,6 +237,7 @@ test('Gpt character profile card groups Rin identity hair outfit and accessories
 test('Gpt character profile card groups 48G outfit and bag separately', () => {
   const [prompt] = generatePrompts(1, {
     ...createEmptyLocks(),
+    orbitId: optionId('orbitId', '正面 0 度'),
     characterProfileId: 'character-48g',
     framingId: optionId('framingId', '全身鏡頭 (Full Body Shot)'),
   });
@@ -335,6 +338,7 @@ test('Gpt character profile cards use curated identity hair outfit and accessory
   for (const item of cases) {
     const [prompt] = generatePrompts(1, {
       ...createEmptyLocks(),
+      orbitId: optionId('orbitId', '正面 0 度'),
       characterProfileId: item.id,
       framingId: optionId('framingId', '全身鏡頭 (Full Body Shot)'),
     });
@@ -481,6 +485,7 @@ test('hinata character profile card preserves East Asian face-turnaround feature
 test('rika character profile card preserves distinct black wavy hair face and low-rise denim styling', () => {
   const [prompt] = generatePrompts(1, {
     ...createEmptyLocks(),
+    orbitId: optionId('orbitId', '正面 0 度'),
     characterProfileId: 'character-rika',
     framingId: optionId('framingId', '全身鏡頭 (Full Body Shot)'),
   });
@@ -516,6 +521,7 @@ test('rika character profile card preserves distinct black wavy hair face and lo
 test('rin character profile card preserves refined glasses face curly bob double-hoop earrings and white shirt formal styling', () => {
   const [prompt] = generatePrompts(1, {
     ...createEmptyLocks(),
+    orbitId: optionId('orbitId', '正面 0 度'),
     characterProfileId: 'character-rin',
     framingId: optionId('framingId', '全身鏡頭 (Full Body Shot)'),
   });
@@ -554,6 +560,7 @@ test('rin character profile card preserves refined glasses face curly bob double
 test('lily character profile card preserves auburn waves black faux fur and ankle strap heels', () => {
   const [prompt] = generatePrompts(1, {
     ...createEmptyLocks(),
+    orbitId: optionId('orbitId', '正面 0 度'),
     characterProfileId: 'character-lily',
     framingId: optionId('framingId', '全身鏡頭 (Full Body Shot)'),
   });
@@ -581,6 +588,7 @@ test('lily character profile card preserves auburn waves black faux fur and ankl
 test('yuri character profile card preserves black straight hair glasses white off-shoulder top and flared denim', () => {
   const [prompt] = generatePrompts(1, {
     ...createEmptyLocks(),
+    orbitId: optionId('orbitId', '正面 0 度'),
     characterProfileId: 'character-yuri',
     framingId: optionId('framingId', '全身鏡頭 (Full Body Shot)'),
   });
@@ -611,6 +619,7 @@ test('yuri character profile card preserves black straight hair glasses white of
 test('sui character profile card preserves freckled wistful face black waves mustard cardigan cream knit top jeans and brown boots', () => {
   const [prompt] = generatePrompts(1, {
     ...createEmptyLocks(),
+    orbitId: optionId('orbitId', '正面 0 度'),
     characterProfileId: 'character-sui',
     framingId: optionId('framingId', '全身鏡頭 (Full Body Shot)'),
   });

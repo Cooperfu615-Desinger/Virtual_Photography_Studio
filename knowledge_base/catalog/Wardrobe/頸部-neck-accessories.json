@@ -37,6 +37,10 @@
             "futuristic"
           ]
         }
+      },
+      "garmentStructure": {
+        "region": "neck",
+        "layer": "accessory"
       }
     },
     {
@@ -56,6 +60,10 @@
             "futuristic"
           ]
         }
+      },
+      "garmentStructure": {
+        "region": "neck",
+        "layer": "accessory"
       }
     },
     {
@@ -75,6 +83,10 @@
             "romantic"
           ]
         }
+      },
+      "garmentStructure": {
+        "region": "neck",
+        "layer": "accessory"
       }
     },
     {
@@ -94,6 +106,10 @@
             "romantic"
           ]
         }
+      },
+      "garmentStructure": {
+        "region": "neck",
+        "layer": "accessory"
       }
     },
     {
@@ -113,6 +129,10 @@
             "romantic"
           ]
         }
+      },
+      "garmentStructure": {
+        "region": "neck",
+        "layer": "accessory"
       }
     },
     {
@@ -133,6 +153,10 @@
             "futuristic"
           ]
         }
+      },
+      "garmentStructure": {
+        "region": "neck",
+        "layer": "accessory"
       }
     },
     {
@@ -152,6 +176,17 @@
             "romantic"
           ]
         }
+      },
+      "garmentStructure": {
+        "region": "neck",
+        "layer": "accessory",
+        "features": [
+          {
+            "type": "pendant",
+            "location": "front",
+            "text": "small teardrop pendant"
+          }
+        ]
       }
     },
     {
@@ -170,6 +205,17 @@
             "edgy_accessory"
           ]
         }
+      },
+      "garmentStructure": {
+        "region": "neck",
+        "layer": "accessory",
+        "features": [
+          {
+            "type": "pendant",
+            "location": "front",
+            "text": "vintage cameo pendant detail"
+          }
+        ]
       }
     },
     {
@@ -188,6 +234,17 @@
             "edgy_accessory"
           ]
         }
+      },
+      "garmentStructure": {
+        "region": "neck",
+        "layer": "accessory",
+        "features": [
+          {
+            "type": "buckle",
+            "location": "unspecified",
+            "text": "buckle"
+          }
+        ]
       }
     },
     {
@@ -206,6 +263,10 @@
             "edgy_accessory"
           ]
         }
+      },
+      "garmentStructure": {
+        "region": "neck",
+        "layer": "accessory"
       }
     },
     {
@@ -227,6 +288,10 @@
             "heritage"
           ]
         }
+      },
+      "garmentStructure": {
+        "region": "neck",
+        "layer": "accessory"
       }
     },
     {
@@ -245,6 +310,17 @@
             "edgy_accessory"
           ]
         }
+      },
+      "garmentStructure": {
+        "region": "neck",
+        "layer": "accessory",
+        "features": [
+          {
+            "type": "trim",
+            "location": "front",
+            "text": "bow"
+          }
+        ]
       }
     },
     {
@@ -263,6 +339,10 @@
             "futuristic"
           ]
         }
+      },
+      "garmentStructure": {
+        "region": "neck",
+        "layer": "accessory"
       }
     },
     {
@@ -282,6 +362,17 @@
             "romantic"
           ]
         }
+      },
+      "garmentStructure": {
+        "region": "neck",
+        "layer": "accessory",
+        "features": [
+          {
+            "type": "pendant",
+            "location": "front",
+            "text": "small lock pendant"
+          }
+        ]
       }
     },
     {
@@ -301,6 +392,17 @@
             "romantic"
           ]
         }
+      },
+      "garmentStructure": {
+        "region": "neck",
+        "layer": "accessory",
+        "features": [
+          {
+            "type": "pendant",
+            "location": "front",
+            "text": "cross pendant"
+          }
+        ]
       }
     },
     {
@@ -320,6 +422,10 @@
             "romantic"
           ]
         }
+      },
+      "garmentStructure": {
+        "region": "neck",
+        "layer": "accessory"
       }
     },
     {
@@ -340,6 +446,10 @@
             "romantic"
           ]
         }
+      },
+      "garmentStructure": {
+        "region": "neck",
+        "layer": "accessory"
       }
     },
     {
@@ -357,6 +467,17 @@
             "accessory_small"
           ]
         }
+      },
+      "garmentStructure": {
+        "region": "neck",
+        "layer": "accessory",
+        "features": [
+          {
+            "type": "accessory",
+            "location": "front",
+            "text": "narrow straight tie hanging from the collar"
+          }
+        ]
       }
     },
     {
@@ -375,6 +496,17 @@
             "futuristic"
           ]
         }
+      },
+      "garmentStructure": {
+        "region": "neck",
+        "layer": "accessory",
+        "features": [
+          {
+            "type": "trim",
+            "location": "front",
+            "text": "with small metal tips"
+          }
+        ]
       }
     },
     {
@@ -393,6 +525,10 @@
             "edgy_accessory"
           ]
         }
+      },
+      "garmentStructure": {
+        "region": "neck",
+        "layer": "accessory"
       }
     },
     {
@@ -413,6 +549,10 @@
             "futuristic"
           ]
         }
+      },
+      "garmentStructure": {
+        "region": "neck",
+        "layer": "accessory"
       }
     },
     {
@@ -432,6 +572,23 @@
             "romantic"
           ]
         }
+      },
+      "garmentStructure": {
+        "region": "neck",
+        "layer": "accessory",
+        "features": [
+          {
+            "type": "pendant",
+            "location": "front",
+            "text": "Y-drop"
+          },
+          {
+            "type": "pendant",
+            "location": "front",
+            "text": "fine chain descending to a single central drop",
+            "whenHidden": "fine chain"
+          }
+        ]
       }
     },
     {
@@ -451,6 +608,23 @@
             "romantic"
           ]
         }
+      },
+      "garmentStructure": {
+        "region": "neck",
+        "layer": "accessory",
+        "features": [
+          {
+            "type": "pendant",
+            "location": "front",
+            "text": "round medallion pendant"
+          },
+          {
+            "type": "pendant",
+            "location": "front",
+            "text": "simple circular metal pendant on a fine chain",
+            "whenHidden": "a fine chain"
+          }
+        ]
       }
     },
     {
@@ -471,6 +645,22 @@
             "futuristic"
           ]
         }
+      },
+      "garmentStructure": {
+        "region": "neck",
+        "layer": "accessory",
+        "features": [
+          {
+            "type": "pendant",
+            "location": "front",
+            "text": "small key pendant"
+          },
+          {
+            "type": "pendant",
+            "location": "front",
+            "text": "with a simple metal key charm"
+          }
+        ]
       }
     },
     {
@@ -490,6 +680,23 @@
             "futuristic"
           ]
         }
+      },
+      "garmentStructure": {
+        "region": "neck",
+        "layer": "accessory",
+        "features": [
+          {
+            "type": "hardware",
+            "location": "front",
+            "text": "O-ring choker",
+            "whenHidden": "choker"
+          },
+          {
+            "type": "hardware",
+            "location": "front",
+            "text": "with a small metal O-ring"
+          }
+        ]
       }
     },
     {
@@ -511,6 +718,23 @@
             "futuristic"
           ]
         }
+      },
+      "garmentStructure": {
+        "region": "neck",
+        "layer": "accessory",
+        "features": [
+          {
+            "type": "pendant",
+            "location": "front",
+            "text": "dog tag"
+          },
+          {
+            "type": "pendant",
+            "location": "front",
+            "text": "rectangular identification tag pendant on a fine chain",
+            "whenHidden": "a fine chain"
+          }
+        ]
       }
     },
     {
@@ -530,6 +754,10 @@
             "romantic"
           ]
         }
+      },
+      "garmentStructure": {
+        "region": "neck",
+        "layer": "accessory"
       }
     },
     {
@@ -549,6 +777,17 @@
             "romantic"
           ]
         }
+      },
+      "garmentStructure": {
+        "region": "neck",
+        "layer": "accessory",
+        "features": [
+          {
+            "type": "pendant",
+            "location": "front",
+            "text": "with a single round clear crystal pendant"
+          }
+        ]
       }
     },
     {
@@ -568,6 +807,17 @@
             "romantic"
           ]
         }
+      },
+      "garmentStructure": {
+        "region": "neck",
+        "layer": "accessory",
+        "features": [
+          {
+            "type": "pendant",
+            "location": "front",
+            "text": "with a small four-leaf clover pendant"
+          }
+        ]
       }
     },
     {
@@ -587,6 +837,17 @@
             "romantic"
           ]
         }
+      },
+      "garmentStructure": {
+        "region": "neck",
+        "layer": "accessory",
+        "features": [
+          {
+            "type": "pendant",
+            "location": "front",
+            "text": "with a small silver whale-tail pendant"
+          }
+        ]
       }
     }
   ]

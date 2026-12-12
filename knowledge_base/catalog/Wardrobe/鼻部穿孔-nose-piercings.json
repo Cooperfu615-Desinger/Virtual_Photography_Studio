@@ -35,6 +35,11 @@
             "accessory_small"
           ]
         }
+      },
+      "garmentStructure": {
+        "region": "head",
+        "layer": "accessory",
+        "location": "front"
       }
     },
     {
@@ -52,6 +57,11 @@
             "accessory_small"
           ]
         }
+      },
+      "garmentStructure": {
+        "region": "head",
+        "layer": "accessory",
+        "location": "front"
       }
     },
     {
@@ -69,6 +79,11 @@
             "accessory_small"
           ]
         }
+      },
+      "garmentStructure": {
+        "region": "head",
+        "layer": "accessory",
+        "location": "front"
       }
     },
     {
@@ -86,6 +101,11 @@
             "accessory_small"
           ]
         }
+      },
+      "garmentStructure": {
+        "region": "head",
+        "layer": "accessory",
+        "location": "front"
       }
     }
   ]

@@ -1,5 +1,7 @@
 import { isPhoneProp, phoneCaptureStatus, migratePhoneCaptureLocks, COMPANION_ORBIT_ID } from './engine/phoneCapture.js';
 import { createGarmentIndex } from './engine/garmentStructure.js';
+import { resolveOutfitLayers } from './engine/outfitLayers.js';
+import { characterLayerForView, projectCharacterWardrobe } from './engine/characterWardrobeView.js';
 import { resolveWardrobeView } from './engine/wardrobeView.js';
 import { projectWardrobeForView, projectedItemName, projectedClosureText } from './engine/wardrobeProjection.js';
 import { applyIndoorSeat, indoorSeatingModel, indoorSeatLockId, isIndoorSeatId, projectIndoorSeatUpperBody } from './engine/indoorSeating.js';
@@ -557,13 +559,28 @@ const BOTTOM_FIT_OPTIONS = [
   { id: 'wide', zh: '寬版', en: 'wide-leg volume with a broad lower-body opening' },
 ];
 
+const FRONT_WAIST_OPENING = 'waist button undone and front zipper slightly lowered';
 const BOTTOM_RISE_OPTIONS = [
   { id: 'none', zh: '全無', en: '', meta: { tags: ['none'] } },
   { id: 'high-rise', zh: '高腰', en: 'high-rise waistband sitting above the natural waist' },
   { id: 'mid-rise', zh: '正常腰線', en: 'mid-rise waistband sitting at the natural waist' },
   { id: 'low-rise', zh: '低腰', en: 'low-rise waistband sitting on the hips' },
   { id: 'ultra-low-rise', zh: '超低腰', en: 'ultra-low-rise waistband sitting very low on the hips' },
-  { id: 'unbuttoned-slightly-unzipped', zh: '扣子解開拉鏈微開', en: 'waist button undone and front zipper slightly lowered, relaxed loosened waistband styling, still worn securely on the hips' },
+  { id: 'unbuttoned-slightly-unzipped', zh: '扣子解開拉鏈微開', en: `${FRONT_WAIST_OPENING}, relaxed loosened waistband styling, still worn securely on the hips` },
+];
+
+// These three synthetic controls have no catalog row. Bind the projection
+// directly to their owning English text, leaving the controls unchanged.
+const stylingSources = [
+  ...TOP_STYLING_OPTIONS.filter(({ id }) => ['half-tucked', 'knot-tied'].includes(id)).map(({ id, en }) => ({
+    stableId: 'wardrobe:上身穿法-top-styling:' + id, en,
+    garmentStructure: { layer: 'styling', region: 'torso', location: 'front' },
+  })),
+  ...BOTTOM_RISE_OPTIONS.filter(({ id }) => id === 'unbuttoned-slightly-unzipped').map(({ id, en }) => ({
+    stableId: 'wardrobe:下身腰線-bottom-rise:' + id, en,
+    garmentStructure: { layer: 'rise', region: 'pelvis',
+      features: [{ type: 'fastener', location: 'front', text: FRONT_WAIST_OPENING }] },
+  })),
 ];
 
 const LEGWEAR_COLOR_OPTIONS = [
@@ -2906,7 +2923,8 @@ function buildEntries(groupName, groupedData, inferMeta, captureInference = fals
       };
 
       // Collect a separate view of the source, never extra lock or card fields.
-      garmentSources?.push({ stableId: item.stableId, en: normalized.en, garmentStructure: item.garmentStructure });
+      garmentSources?.push({ stableId: item.stableId, en: normalized.en, garmentStructure: item.garmentStructure,
+        topUnderbust: item.topUnderbust, outerwear: item.outerwear });
       const rawSourceMeta = item.meta && typeof item.meta === 'object' && !Array.isArray(item.meta)
         ? item.meta
         : {};
@@ -3034,7 +3052,7 @@ function buildCatalog(customLibrary = [], captureEntries = null) {
       ],
     },
     mergedDatabase,
-    garmentById: createGarmentIndex(garmentSources),
+    garmentById: createGarmentIndex([...garmentSources, ...stylingSources]),
   };
 }
 
@@ -4700,7 +4718,7 @@ function getCharacterCardImportedLayers(subject, locks) {
       return {
         id: `character-card-layer:${subject.id}:${key}`,
         zh: `來自角色卡｜${layer.label}`,
-        en: layer.prompt,
+        en: characterLayerForView(subject, key, layer.prompt),
         desc: layer.prompt,
         meta: { characterCardLayer: key },
       };
@@ -9135,8 +9153,8 @@ function buildSpecialOutfitPrompt(item, palette = null) {
 
 // Project already-resolved sources only. The source wardrobe, colors and saved
 // selection remain intact; complete looks retain their lower pieces/accessories.
-function projectShootingWardrobe(wardrobe, context) {
-  return projectWardrobeForView(wardrobe, context, extractWardrobeSlots(wardrobe));
+function projectShootingWardrobe(wardrobe, context, neutral = false) {
+  return projectWardrobeForView(wardrobe, context, extractWardrobeSlots(wardrobe), neutral);
 }
 
 function projectClosedOuterwearWardrobe(wardrobe) {
@@ -13240,6 +13258,7 @@ function buildFixedFramingDerivedPromptModel({
 }) {
   const baseDerivedContext = createFixedFramingDerivedContext(sourceContext, preset);
   if (preset.id === 'chest-up-portrait') {
+    baseDerivedContext.subject = projectCharacterWardrobe(baseDerivedContext.subject, sourceContext.wardrobeView);
     baseDerivedContext.compositionVisibility = retainResolvedWardrobe(baseDerivedContext.compositionVisibility);
     wardrobe = projectGestureWardrobe(wardrobe, baseDerivedContext);
     wardrobeColors = projectGestureTopColor(wardrobeColors, baseDerivedContext);
@@ -13248,7 +13267,7 @@ function buildFixedFramingDerivedPromptModel({
   wardrobe = projectTightFitTension(wardrobe, baseDerivedContext, {
     recoverCloseup: sourceContext.framing?.meta?.visibility === 'close',
   });
-  if (preset.id === 'chest-up-portrait') wardrobe = projectShootingWardrobe(wardrobe, sourceContext);
+  wardrobe = projectShootingWardrobe(wardrobe, baseDerivedContext, preset.id === 'full-body-character');
 
   if (!preset.projectResolvedSources) {
     const projectedCharacter = projectBodyTypeCharacter(character, baseDerivedContext, wardrobe);
@@ -15600,12 +15619,10 @@ function getAiCharacterCardLayerSources(context, wardrobe) {
     'waistAccessory',
   ]
     .filter((key) => included.has(key) && layerMap[key] && !(hideInner && key === 'top'))
-    .map((key) => ({
-      key,
-      source: hideInner && key === 'dress'
-        ? projectClosedInnerLook(importedSourceByLayer.get(key) || layerMap[key].prompt)
-        : importedSourceByLayer.get(key) || layerMap[key].prompt,
-    }))
+    .map((key) => {
+      const source = characterLayerForView(context.subject, key, importedSourceByLayer.get(key) ?? layerMap[key].prompt);
+      return { key, source: hideInner && key === 'dress' ? projectClosedInnerLook(source) : source };
+    })
     .filter((entry) => entry.source);
 }
 
@@ -16097,7 +16114,8 @@ function buildNaturalMjWardrobe(promptModel, role = '', tagged = false) {
   const slots = extractWardrobeSlots(wardrobe);
   const projection = getCompositionVisibilityProjection(context);
   const names = [];
-  const addSource = source => names.push(...extractMidjourneyItemNames(source));
+  const outfitDetails = item => item && context.garmentById?.(item.id)?.structure.features;
+  const addSource = (source, item) => names.push(...extractMidjourneyItemNames(source, outfitDetails(item)));
   // Only the compact tagged version adds color and a distinguishing garment detail.
   // Keep the MJ projection and role ownership that admitted the item.
   const taggedName = (item, color, wardrobeRole, suffix = '') => {
@@ -16122,14 +16140,14 @@ function buildNaturalMjWardrobe(promptModel, role = '', tagged = false) {
         // bindings together with the surviving garments in the projected source.
         const catalog = new Set(splitPromptClauses(item.en));
         const parts = splitPromptClauses(cleanGptDuoFullWardrobePart(source))
-          .filter((part, i) => i < 2 || !catalog.has(part) || extractMidjourneyItemNames(part).length);
+          .filter((part, i) => i < 2 || !catalog.has(part) || extractMidjourneyItemNames(part, outfitDetails(item)).length);
         names.push(parts.join(', ').replace(/^(?:a|an) /i, '').replace(/outfit palette: /gi, 'palette of '));
-      } else addSource(source);
+      } else addSource(source, item);
       return;
     }
     // Read only surviving projected garment identities. In particular, do not
     // recreate the shirt behind a closed coat or a bottom outside the crop.
-    const shirt = String(source || '').match(/\b(short|long)-sleeve button-up shirt\b/i)?.[0];
+    const shirt = String(source || '').match(/\b(short|long)-sleeve (?:button-up )?shirt\b/i)?.[0];
     if (shirt) {
       const color = wardrobeColors[`outfitPreset${suffix}PrimaryColor`] || wardrobeColors[`outfitPreset${suffix}Color`];
       names.push(composeWearableColorPrompt(shirt, color).replace(/,\s*/g, ' '));
@@ -16170,7 +16188,7 @@ function buildNaturalMjWardrobe(promptModel, role = '', tagged = false) {
     const roleSpecial = slots[`specialOutfit${suffix}`];
     const special = roleSpecial && !isNoneLikeItem(roleSpecial) ? roleSpecial : slots.specialOutfit;
     if (special && !isNoneLikeItem(special)) {
-      addSource(buildGptDuoSpecialOutfitText(special, wardrobeColors[`completeLookPalette${suffix}`] || wardrobeColors.completeLookPalette, context));
+      addSource(buildGptDuoSpecialOutfitText(special, wardrobeColors[`completeLookPalette${suffix}`] || wardrobeColors.completeLookPalette, context), special);
     } else {
       const hasRoleMain = ['outfitPreset', 'dress', 'top', 'pants', 'skirt']
         .some(key => slots[`${key}${suffix}`] && !isNoneLikeItem(slots[`${key}${suffix}`]));
@@ -16196,7 +16214,8 @@ function buildNaturalMjWardrobe(promptModel, role = '', tagged = false) {
   } else if (isCharacterProfileSubject(context.subject)) {
     for (const layer of getAiCharacterCardLayerSources(context, wardrobe)) {
       const source = filterCompleteLookPromptForFraming(layer.source, context);
-      const reviewed = MIDJOURNEY_CARD_ITEM_NAMES[context.subject.id]?.[layer.key];
+      const reviewed = context.subject.projectedCardLayers?.[layer.key]?.name
+        ?? MIDJOURNEY_CARD_ITEM_NAMES[context.subject.id]?.[layer.key];
       if (source) names.push(...(reviewed ? reviewed.split(', ') : extractMidjourneyItemNames(source)));
     }
     // Selected card layers may be combined with PAGE1 garments in the vacant slots.
@@ -16208,7 +16227,7 @@ function buildNaturalMjWardrobe(promptModel, role = '', tagged = false) {
   } else {
     const complete = firstStructuredValue(valuesByLabel, ['Special Outfit', 'Outfit Preset']);
     if (complete) {
-      if (firstStructuredValue(valuesByLabel, ['Special Outfit'])) addSource(complete);
+      if (firstStructuredValue(valuesByLabel, ['Special Outfit'])) addSource(complete, slots.specialOutfit);
       else addPreset(slots.outfitPreset, complete);
     }
     else {
@@ -16437,12 +16456,13 @@ function buildGrokImaginePrototype(context, character, wardrobe, wardrobeColors)
   const bucket = croppedCapture ? captureComposition.bucket : COMPOSITION_VISIBILITY_BUCKETS.UNCONSTRAINED;
   const prototypeContext = {
     ...context,
+    subject: projectCharacterWardrobe(context.subject, context.wardrobeView),
     compositionVisibility: { ...COMPOSITION_VISIBILITY_CONTRACT[bucket], bucket },
   };
   prototypeContext.projectedScene = buildProjectedScene(prototypeContext);
   prototypeWardrobe = projectGestureWardrobe(prototypeWardrobe, prototypeContext);
   prototypeWardrobe = projectTightFitTension(prototypeWardrobe, context);
-  prototypeWardrobe = projectShootingWardrobe(prototypeWardrobe, context);
+  prototypeWardrobe = projectShootingWardrobe(prototypeWardrobe, prototypeContext);
   const sections = buildStructuredPromptSections(prototypeContext, character, prototypeWardrobe, prototypeColors, context.lightDirection, context.film);
   const source = buildGptPromptSectionSources(sections.valuesByLabel, prototypeContext, { includeBodyType: true });
   const slots = extractCharacterSlots(character);
@@ -16479,7 +16499,7 @@ function buildGrokImaginePrototype(context, character, wardrobe, wardrobeColors)
       .replace(/\s+Wears /g, ` Woman ${number} wears `);
     return [body && !isNoneLikeItem(body) ? `Woman ${number} has ${body.en}.` : '', roleText].filter(Boolean).join(' ');
   }).join(' ') : '';
-  const profileSubject = croppedCapture ? projectCharacterProfileSubject(context.subject, prototypeContext.compositionVisibility) : context.subject;
+  const profileSubject = croppedCapture ? projectCharacterProfileSubject(prototypeContext.subject, prototypeContext.compositionVisibility) : prototypeContext.subject;
   const groups = cardMode ? buildCharacterCardProfileGroups(profileSubject, context.locks, prototypeWardrobe) : null;
   const cardLead = groups?.identityAndBody?.match(/^a\s+20-year-old\s+adult\s+[^,]*?\bwoman\b/i)?.[0] || '';
   const cardIdentity = cardMode ? [cardLead, groups.facialGeometry, groups.eyeSignature, groups.noseSignature, groups.mouthSignature, groups.skinSignature, groups.makeup, groups.body, groups.distinctiveFeatures, groups.hair, buildCharacterCardHairVariantText(context.subject, context.locks)].filter(Boolean).join(', ') : '';
@@ -16650,7 +16670,7 @@ function buildPrompts(context, character, wardrobe, wardrobeColors, lightDirecti
   const mainContext = {
     ...rendererContext,
     subject: isCharacterProfileSubject(rendererContext.subject)
-      ? projectCharacterProfileSubject(rendererContext.subject, compositionVisibility)
+      ? projectCharacterWardrobe(projectCharacterProfileSubject(rendererContext.subject, compositionVisibility), context.wardrobeView)
       : rendererContext.subject,
     projectedScene: buildProjectedScene(rendererContext),
   };
@@ -17592,8 +17612,18 @@ function generateSinglePrompt(index, inputLocks, runtime, runtimeOptions = {}) {
     context.poseResolution.applyWardrobeGesture(extractWardrobeSlots(wardrobe));
   }
   const colorSources = coverGestureActive ? [...sourceWardrobe, ...wardrobe] : wardrobe;
-  const wardrobeColors = importedCapturePerson ? structuredClone(importedCapturePerson.wardrobeColors)
+  let wardrobeColors = importedCapturePerson ? structuredClone(importedCapturePerson.wardrobeColors)
     : buildWardrobeColors(extractWardrobeSlots(colorSources), outfitLocks, random);
+  if (!importedCapturePerson) {
+    const layers = resolveOutfitLayers(coverGestureActive ? sourceWardrobe : wardrobe, wardrobeColors,
+      extractWardrobeSlots(sourceWardrobe), outfitLocks, runtime.garmentById);
+    if (layers.retain) {
+      if (coverGestureActive) context.coverReference.wardrobe = layers.wardrobe;
+      else context.wardrobe = wardrobe = layers.wardrobe;
+      wardrobeColors = layers.colors;
+      if (preCropWardrobe) preCropWardrobe = preCropWardrobe.filter(layers.retain);
+    }
+  }
 
   let renderScenePersonAppearance;
   let renderScenePersonPerformance;

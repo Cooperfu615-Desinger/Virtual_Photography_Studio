@@ -711,6 +711,1514 @@
           ]
         }
       ]
+    },
+    {
+      "phase": 5,
+      "base": "d92ef0a079d3db54c4622a94d4341ed04c5863eb",
+      "files": [
+        {
+          "path": "knowledge_base/catalog/Wardrobe/上身-tops.json",
+          "beforeHash": "7e5bbcfba75c3f1637c4dcd568f089de0ca05617a249f0a1552bb840ff15eea1",
+          "afterHash": "de4a184feb668d9e1cfcf4867345d6796d9ae63c6ec65c635d566d00be5c0ac3",
+          "afterBytes": 44661,
+          "previousStructures": {
+            "wardrobe:上身-tops:襯衫:1": {
+              "region": "torso",
+              "layer": "top",
+              "features": [
+                {
+                  "type": "placket",
+                  "location": "front",
+                  "text": "clean placket construction"
+                },
+                {
+                  "type": "collar",
+                  "location": "neckline",
+                  "text": "balanced collar line"
+                }
+              ]
+            },
+            "wardrobe:上身-tops:短袖上衣:4": {
+              "region": "torso",
+              "layer": "top"
+            }
+          }
+        },
+        {
+          "path": "knowledge_base/catalog/Wardrobe/下身圖案-bottom-surface-design.json",
+          "beforeHash": "45b99294207ebbe6e3647b4f55bc0118785ca8cc9ae7803f309eeadabf563f21",
+          "afterHash": "ae4b942cae2872ea65d7fc33e00b58e6681dd808433c21f40c8c31dc14984bdf",
+          "afterBytes": 10969,
+          "previousStructures": {}
+        },
+        {
+          "path": "knowledge_base/catalog/Wardrobe/唇部穿孔-lip-piercings.json",
+          "beforeHash": "61b155267f7d12e0bac6832b00b5a50720508a739c600276fbcc3110f500272d",
+          "afterHash": "b869c6f0fd2191e10e662fab657388a6ab668894fc895164fc7992066c068b53",
+          "afterBytes": 3379,
+          "previousStructures": {}
+        },
+        {
+          "path": "knowledge_base/catalog/Wardrobe/外套-outerwear.json",
+          "beforeHash": "48877932fe0914d4e95d9cbab435871e9c7adf72960c55210953c545f9d90de9",
+          "afterHash": "34b514f48bcc0b5d3b2c887fca23672d24962b494f9f7cd33a6b95f56f3099c0",
+          "afterBytes": 21002,
+          "previousStructures": {
+            "wardrobe:外套-outerwear:西裝外套:1": {
+              "region": "torso",
+              "layer": "outerwear"
+            },
+            "wardrobe:外套-outerwear:連帽外套:2": {
+              "region": "torso",
+              "layer": "outerwear",
+              "features": [
+                {
+                  "type": "fastener",
+                  "location": "front",
+                  "text": "zip-up"
+                }
+              ]
+            },
+            "wardrobe:外套-outerwear:龐克皮衣:3": {
+              "region": "torso",
+              "layer": "outerwear",
+              "features": [
+                {
+                  "type": "hardware",
+                  "location": "unspecified",
+                  "text": "metal studs"
+                },
+                {
+                  "type": "fastener",
+                  "location": "front",
+                  "text": "and prominent zipper hardware"
+                }
+              ]
+            },
+            "wardrobe:外套-outerwear:丹寧外套:8": {
+              "region": "torso",
+              "layer": "outerwear"
+            }
+          }
+        },
+        {
+          "path": "knowledge_base/catalog/Wardrobe/外套穿法-outerwear-styling.json",
+          "beforeHash": "bcc4bde2a89879a19bece775cddd78ac7266ee0f3729bdce9bf568902adfe795",
+          "afterHash": "483211b47a6a46c74ddf99b9886b996cfbc88397d692e089008a48e0188a68ea",
+          "afterBytes": 6143,
+          "previousStructures": {}
+        },
+        {
+          "path": "knowledge_base/catalog/Wardrobe/套裝-outfit-presets.json",
+          "beforeHash": "c7c7580f2f842dbe2a1e2600f3ccac739462a2e66e012dcc118cd82273afa169",
+          "afterHash": "4778f11cfed865a97e64153c10d17063ac87735c0c3f7ac35ff368434e530353",
+          "afterBytes": 102209,
+          "previousStructures": {}
+        },
+        {
+          "path": "knowledge_base/catalog/Wardrobe/特殊穿搭-special-outfits.json",
+          "beforeHash": "eb8a969ea77e2e546f21763c5ac31aa6113580f8691faa6cc727384dfba8a77e",
+          "afterHash": "cfe0f31ca3dde8cd5cc3c2d6bd31191f6c7f7aa2cb36629120940e2d34be2aa4",
+          "afterBytes": 145817,
+          "previousStructures": {}
+        },
+        {
+          "path": "knowledge_base/catalog/Wardrobe/眼鏡-eyewear.json",
+          "beforeHash": "d5f1d4c0f29b525f95c7e35b82d016c68c9d456987dc10e5491990ed2ebf2f92",
+          "afterHash": "0aaa4be130f2708cbdd448d3ebed6af6644192b986521fb2e1215d3ba3a118d7",
+          "afterBytes": 7229,
+          "previousStructures": {}
+        },
+        {
+          "path": "knowledge_base/catalog/Wardrobe/耳環-earrings.json",
+          "beforeHash": "a6aa622ef216542b1feb0f141f35db0748261c62057bb72d14803b3ae90b1b21",
+          "afterHash": "17fe2ceff63cbca035859679bca051843b0848b6fec8e43550939e151a895373",
+          "afterBytes": 6314,
+          "previousStructures": {}
+        },
+        {
+          "path": "knowledge_base/catalog/Wardrobe/裙裝-skirts.json",
+          "beforeHash": "21b1c26a96c2ef7aa6b334a2edb5da6349a3ca0779d2d60a49ff998e66984000",
+          "afterHash": "55bd6519596a20b7e74a2acabe40afbbf3327698fd9a3ae3b07ab14eaaff02ad",
+          "afterBytes": 20937,
+          "previousStructures": {}
+        },
+        {
+          "path": "knowledge_base/catalog/Wardrobe/褲裝-pants.json",
+          "beforeHash": "53e00ff12e693e7f89c08f48e3e9fafe030b6d863377c25ad90081417359d1f7",
+          "afterHash": "d61a1de172ad9fd6daf40793879a9bf07f68fbee5a6899452542a0eda8f762ef",
+          "afterBytes": 27275,
+          "previousStructures": {
+            "wardrobe:褲裝-pants:直筒牛仔褲:1": {
+              "region": "pelvis",
+              "layer": "bottom",
+              "features": [
+                {
+                  "type": "pocket",
+                  "location": "wrap",
+                  "text": "classic five-pocket construction"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "path": "knowledge_base/catalog/Wardrobe/襪類-legwear.json",
+          "beforeHash": "627cb1c543cf4bd1be8bc47687a74253b04906e18386813a444aca375ee9192c",
+          "afterHash": "829349e681bddf7089a1a9b8e6e81fa02de38abc9b3cd622ee2ac9ca363b0fb2",
+          "afterBytes": 7161,
+          "previousStructures": {}
+        },
+        {
+          "path": "knowledge_base/catalog/Wardrobe/連身-dresses.json",
+          "beforeHash": "b275096250ef3f9cc7478b36017f68fb1de278e0138778e40720cac546b6c23c",
+          "afterHash": "af8e1a7879e448f89aef1b3d6b346d5ad736be0615a7ebfdfbf35171781d2fc6",
+          "afterBytes": 29217,
+          "previousStructures": {}
+        },
+        {
+          "path": "knowledge_base/catalog/Wardrobe/鞋款-shoes.json",
+          "beforeHash": "1059d14fb9f329311767831ee5c2dec05ebf5659d0f97b74516671575bf7d900",
+          "afterHash": "1a108d83ea55ca46522bce16fda7cce0c1af87c5bd18926085b6ab196ed45eaf",
+          "afterBytes": 22030,
+          "previousStructures": {}
+        },
+        {
+          "path": "knowledge_base/catalog/Wardrobe/頭部配件-head-accessories.json",
+          "beforeHash": "d31fe7de5c04e7337d9abfc24a417498ccabe08df215e6a9a3acb9d83f661166",
+          "afterHash": "c89dc103e2ab33ff168e1eed367667ffc7db85fe802d6a6eb48649b9a0b89e77",
+          "afterBytes": 12253,
+          "previousStructures": {}
+        },
+        {
+          "path": "knowledge_base/catalog/Wardrobe/頸部-neck-accessories.json",
+          "beforeHash": "c52267f900ac03ca261b67ec27db91a9e8f7e70d1e69f4d648755ef122a5a9cf",
+          "afterHash": "787563cc4da514ef7ad349dc2202948acafbc5476f07c8c3f85e3adfca5a0051",
+          "afterBytes": 24855,
+          "previousStructures": {}
+        },
+        {
+          "path": "knowledge_base/catalog/Wardrobe/鼻部穿孔-nose-piercings.json",
+          "beforeHash": "178ef3e0842588da758b7e9a9ec1ccf3586ebef0b1157366e91c0cec6343c373",
+          "afterHash": "4e60f6d53e4256048e9a5f43f8ec837f7e0985f2c7323cbb1d91d9e1ea944abc",
+          "afterBytes": 2973,
+          "previousStructures": {}
+        },
+        {
+          "path": "webapp/src/components/SelectControlField.jsx",
+          "beforeHash": "18d0ed7a196b7ecbc91215e55415b4696955b2e18c1a00703e086897be043e10",
+          "afterHash": "fb03a8cd11e2972559327223625798221c9e4563d81c8b6a3906ee32b5e6480a",
+          "afterBytes": 2837,
+          "edits": [
+            {
+              "line": 0,
+              "before": [],
+              "after": [
+                "import { useId } from 'react';\n"
+              ]
+            },
+            {
+              "line": 25,
+              "before": [],
+              "after": [
+                "  const selectId = useId();\n"
+              ]
+            },
+            {
+              "line": 30,
+              "before": [
+                "    <label className={`field ${disabled ? 'field-disabled' : ''}`}>\n"
+              ],
+              "after": [
+                "    <div className={`field ${disabled ? 'field-disabled' : ''}`}>\n"
+              ]
+            },
+            {
+              "line": 32,
+              "before": [
+                "        <span>{control.displayLabel || control.label}</span>\n"
+              ],
+              "after": [
+                "        <span><label htmlFor={selectId}>{control.displayLabel || control.label}</label></span>\n"
+              ]
+            },
+            {
+              "line": 46,
+              "before": [],
+              "after": [
+                "          id={selectId}\n"
+              ]
+            },
+            {
+              "line": 63,
+              "before": [
+                "    </label>\n"
+              ],
+              "after": [
+                "    </div>\n"
+              ]
+            }
+          ]
+        },
+        {
+          "path": "webapp/src/data/database.json",
+          "beforeHash": "68ba1582cc70f256403ccac27bc3c73329186c3af588d4928e6ff1f029676cdb",
+          "afterHash": "556aeeab3a568d657b4448466c305b782a720c6dcbb062edd3f73d108e9aa046",
+          "afterBytes": 1019396,
+          "previousStructures": {
+            "wardrobe:上身-tops:襯衫:1": {
+              "region": "torso",
+              "layer": "top",
+              "features": [
+                {
+                  "type": "placket",
+                  "location": "front",
+                  "text": "clean placket construction"
+                },
+                {
+                  "type": "collar",
+                  "location": "neckline",
+                  "text": "balanced collar line"
+                }
+              ]
+            },
+            "wardrobe:上身-tops:短袖上衣:4": {
+              "region": "torso",
+              "layer": "top"
+            },
+            "wardrobe:上身圖案-top-surface-design:粗橫條紋:1": {
+              "region": "torso",
+              "layer": "pattern",
+              "location": "all"
+            },
+            "wardrobe:上身圖案-top-surface-design:細橫條紋:2": {
+              "region": "torso",
+              "layer": "pattern",
+              "location": "all"
+            },
+            "wardrobe:上身圖案-top-surface-design:細直條紋:3": {
+              "region": "torso",
+              "layer": "pattern",
+              "location": "all"
+            },
+            "wardrobe:上身圖案-top-surface-design:粗直條紋:4": {
+              "region": "torso",
+              "layer": "pattern",
+              "location": "all"
+            },
+            "wardrobe:上身圖案-top-surface-design:胸前龐克塗鴉印花:5": {
+              "region": "torso",
+              "layer": "pattern",
+              "location": "front"
+            },
+            "wardrobe:上身圖案-top-surface-design:胸前黑白龐克標語塗鴉:6": {
+              "region": "torso",
+              "layer": "pattern",
+              "location": "front"
+            },
+            "wardrobe:上身圖案-top-surface-design:胸前紅黑龐克海報塗鴉:7": {
+              "region": "torso",
+              "layer": "pattern",
+              "location": "front"
+            },
+            "wardrobe:上身圖案-top-surface-design:胸前龐克貼紙拼貼塗鴉:8": {
+              "region": "torso",
+              "layer": "pattern",
+              "location": "front"
+            },
+            "wardrobe:上身圖案-top-surface-design:胸前骷髏龐克塗鴉:9": {
+              "region": "torso",
+              "layer": "pattern",
+              "location": "front"
+            },
+            "wardrobe:上身圖案-top-surface-design:滿版龐克塗鴉印花:10": {
+              "region": "torso",
+              "layer": "pattern",
+              "location": "all"
+            },
+            "wardrobe:上身圖案-top-surface-design:滿版黑白龐克標語塗鴉:11": {
+              "region": "torso",
+              "layer": "pattern",
+              "location": "all"
+            },
+            "wardrobe:上身圖案-top-surface-design:滿版紅黑龐克海報塗鴉:12": {
+              "region": "torso",
+              "layer": "pattern",
+              "location": "all"
+            },
+            "wardrobe:上身圖案-top-surface-design:滿版噴漆標籤龐克塗鴉:13": {
+              "region": "torso",
+              "layer": "pattern",
+              "location": "all"
+            },
+            "wardrobe:上身圖案-top-surface-design:滿版龐克貼紙炸彈印花:14": {
+              "region": "torso",
+              "layer": "pattern",
+              "location": "all"
+            },
+            "wardrobe:上身圖案-top-surface-design:胸前卡通塗鴉印花:15": {
+              "region": "torso",
+              "layer": "pattern",
+              "location": "front"
+            },
+            "wardrobe:上身圖案-top-surface-design:胸前可愛角色塗鴉印花:16": {
+              "region": "torso",
+              "layer": "pattern",
+              "location": "front"
+            },
+            "wardrobe:上身圖案-top-surface-design:胸前怪奇小怪物塗鴉:17": {
+              "region": "torso",
+              "layer": "pattern",
+              "location": "front"
+            },
+            "wardrobe:上身圖案-top-surface-design:胸前漫畫泡泡塗鴉:18": {
+              "region": "torso",
+              "layer": "pattern",
+              "location": "front"
+            },
+            "wardrobe:上身圖案-top-surface-design:滿版卡通塗鴉印花:19": {
+              "region": "torso",
+              "layer": "pattern",
+              "location": "all"
+            },
+            "wardrobe:上身圖案-top-surface-design:滿版可愛角色塗鴉印花:20": {
+              "region": "torso",
+              "layer": "pattern",
+              "location": "all"
+            },
+            "wardrobe:上身圖案-top-surface-design:滿版怪奇小怪物塗鴉:21": {
+              "region": "torso",
+              "layer": "pattern",
+              "location": "all"
+            },
+            "wardrobe:上身圖案-top-surface-design:滿版漫畫符號塗鴉:22": {
+              "region": "torso",
+              "layer": "pattern",
+              "location": "all"
+            },
+            "wardrobe:上身圖案-top-surface-design:滿版粉彩手帳塗鴉:23": {
+              "region": "torso",
+              "layer": "pattern",
+              "location": "all"
+            },
+            "wardrobe:上身圖案-top-surface-design:滿版卡通貼紙拼貼印花:24": {
+              "region": "torso",
+              "layer": "pattern",
+              "location": "all"
+            },
+            "wardrobe:上身圖案-top-surface-design:胸前復古標語印花:25": {
+              "region": "torso",
+              "layer": "pattern",
+              "location": "front"
+            },
+            "wardrobe:褲裝-pants:直筒牛仔褲:1": {
+              "region": "pelvis",
+              "layer": "bottom",
+              "features": [
+                {
+                  "type": "pocket",
+                  "location": "wrap",
+                  "text": "classic five-pocket construction"
+                }
+              ]
+            },
+            "wardrobe:外套-outerwear:西裝外套:1": {
+              "region": "torso",
+              "layer": "outerwear"
+            },
+            "wardrobe:外套-outerwear:連帽外套:2": {
+              "region": "torso",
+              "layer": "outerwear",
+              "features": [
+                {
+                  "type": "fastener",
+                  "location": "front",
+                  "text": "zip-up"
+                }
+              ]
+            },
+            "wardrobe:外套-outerwear:龐克皮衣:3": {
+              "region": "torso",
+              "layer": "outerwear",
+              "features": [
+                {
+                  "type": "hardware",
+                  "location": "unspecified",
+                  "text": "metal studs"
+                },
+                {
+                  "type": "fastener",
+                  "location": "front",
+                  "text": "and prominent zipper hardware"
+                }
+              ]
+            },
+            "wardrobe:外套-outerwear:丹寧外套:8": {
+              "region": "torso",
+              "layer": "outerwear"
+            },
+            "wardrobe:外套開合-outerwear-opening:正常:0": {
+              "region": "torso",
+              "layer": "opening",
+              "location": "front"
+            },
+            "wardrobe:外套開合-outerwear-opening:扣子扣一半:1": {
+              "region": "torso",
+              "layer": "opening",
+              "location": "front"
+            },
+            "wardrobe:外套開合-outerwear-opening:拉鏈拉一半:2": {
+              "region": "torso",
+              "layer": "opening",
+              "location": "front"
+            },
+            "wardrobe:外套開合-outerwear-opening:敞開穿:3": {
+              "region": "torso",
+              "layer": "opening",
+              "location": "front"
+            },
+            "wardrobe:外套開合-outerwear-opening:fully-closed:5": {
+              "region": "torso",
+              "layer": "opening",
+              "location": "front"
+            },
+            "wardrobe:外套圖案-outerwear-surface-design:粗橫條紋:1": {
+              "region": "torso",
+              "layer": "pattern",
+              "location": "all"
+            },
+            "wardrobe:外套圖案-outerwear-surface-design:細直條紋:2": {
+              "region": "torso",
+              "layer": "pattern",
+              "location": "all"
+            },
+            "wardrobe:外套圖案-outerwear-surface-design:胸前龐克塗鴉印花:3": {
+              "region": "torso",
+              "layer": "pattern",
+              "location": "front"
+            },
+            "wardrobe:外套圖案-outerwear-surface-design:滿版龐克塗鴉印花:4": {
+              "region": "torso",
+              "layer": "pattern",
+              "location": "all"
+            },
+            "wardrobe:外套圖案-outerwear-surface-design:胸前卡通塗鴉印花:5": {
+              "region": "torso",
+              "layer": "pattern",
+              "location": "front"
+            },
+            "wardrobe:外套圖案-outerwear-surface-design:滿版卡通塗鴉印花:6": {
+              "region": "torso",
+              "layer": "pattern",
+              "location": "all"
+            },
+            "wardrobe:外套圖案-outerwear-surface-design:胸前復古標語印花:7": {
+              "region": "torso",
+              "layer": "pattern",
+              "location": "front"
+            },
+            "wardrobe:腰部配件-waist-accessories:細版皮革腰帶:1": {
+              "region": "pelvis",
+              "layer": "accessory",
+              "features": [
+                {
+                  "type": "buckle",
+                  "location": "unspecified",
+                  "text": "with a simple off-center buckle"
+                }
+              ]
+            },
+            "wardrobe:腰部配件-waist-accessories:寬版皮革腰帶:2": {
+              "region": "pelvis",
+              "layer": "accessory",
+              "features": [
+                {
+                  "type": "buckle",
+                  "location": "unspecified",
+                  "text": "with a structured off-center buckle"
+                }
+              ]
+            },
+            "wardrobe:腰部配件-waist-accessories:雙層銀鏈水晶腰鍊:3": {
+              "region": "pelvis",
+              "layer": "accessory",
+              "location": "wrap"
+            },
+            "wardrobe:腰部配件-waist-accessories:金色細鏈鑽石腰鍊:4": {
+              "region": "pelvis",
+              "layer": "accessory",
+              "location": "wrap"
+            },
+            "wardrobe:腰部配件-waist-accessories:雙層銀鏈愛心腰鍊:5": {
+              "region": "pelvis",
+              "layer": "accessory",
+              "features": [
+                {
+                  "type": "pendant",
+                  "location": "front",
+                  "text": "a small centered heart charm at the front"
+                }
+              ]
+            },
+            "wardrobe:腰部配件-waist-accessories:愛心垂墜銀腰鍊:6": {
+              "region": "pelvis",
+              "layer": "accessory",
+              "features": [
+                {
+                  "type": "pendant",
+                  "location": "front",
+                  "text": "heart-charm"
+                },
+                {
+                  "type": "pendant",
+                  "location": "front",
+                  "text": "multiple open heart motifs spaced across the front, a short vertical chain hanging from the center heart and ending in a smaller heart pendant"
+                }
+              ]
+            },
+            "wardrobe:腰部配件-waist-accessories:銀色水鑽蝴蝶腰鏈:7": {
+              "region": "pelvis",
+              "layer": "accessory",
+              "location": "wrap"
+            },
+            "wardrobe:腰部配件-waist-accessories:鉚釘皮革腰帶:8": {
+              "region": "pelvis",
+              "layer": "accessory",
+              "features": [
+                {
+                  "type": "hardware",
+                  "location": "wrap",
+                  "text": "with metal studs"
+                },
+                {
+                  "type": "buckle",
+                  "location": "unspecified",
+                  "text": "and compact off-center buckle"
+                }
+              ]
+            },
+            "wardrobe:腰部配件-waist-accessories:肚臍環:9": {
+              "region": "pelvis",
+              "layer": "accessory",
+              "location": "front"
+            },
+            "wardrobe:腰部配件-waist-accessories:馬甲束腰:10": {
+              "region": "pelvis",
+              "layer": "accessory",
+              "features": [
+                {
+                  "type": "fastener",
+                  "location": "front",
+                  "text": "front lace-up panel"
+                },
+                {
+                  "type": "buckle",
+                  "location": "unspecified",
+                  "text": "silver buckle hardware"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "path": "webapp/src/features/page1/wardrobeEditor.js",
+          "beforeHash": "a9ac23db1aebf7138f0aef899a1103b1ca4aef4bcbc310e4b7ff312bf61237ca",
+          "afterHash": "2cbe70cafff40c9d70b1f8a063f32bc99acc4ba650d6c205d736be5591c32f3d",
+          "afterBytes": 5146,
+          "edits": [
+            {
+              "line": 0,
+              "before": [],
+              "after": [
+                "import database from '../../data/database.json' with { type: 'json' };\n",
+                "import { createGarmentIndex } from '../../lib/engine/garmentStructure.js';\n",
+                "import { bundledWearables } from '../../lib/engine/outfitLayers.js';\n"
+              ]
+            },
+            {
+              "line": 31,
+              "before": [],
+              "after": [
+                "// Only a matching, reviewed preset can supply a hint. Custom text with\n",
+                "// the same ID must not inherit a shoe or hosiery description.\n",
+                "const presetById = createGarmentIndex(database.Wardrobe['套裝 (Outfit Presets)']);\n",
+                "\n"
+              ]
+            },
+            {
+              "line": 37,
+              "before": [],
+              "after": [
+                "  const wearable = control.key.match(/^(shoes|legwear)([AB]?)Id$/);\n",
+                "  if (wearable && getCompleteLookOwner(locks, controls, wearable[2]) === 'preset') {\n",
+                "    const key = `outfitPreset${wearable[2]}Id`;\n",
+                "    const preset = controls.find(c => c.key === key)?.options.find(item => item.id === locks[key]);\n",
+                "    const layer = wearable[1] === 'shoes' ? 'footwear' : 'legwear';\n",
+                "    const original = bundledWearables(preset, presetById).find(part => part.type === layer)?.text;\n",
+                "    if (original) {\n",
+                "      const selected = control.options.find(item => item.id === locks[control.key]);\n",
+                "      return selected && selected.zh !== '全無'\n",
+                "        ? `套裝內含「${original}」，目前改用「${selected.zh}」。選「全無」可恢復套裝原搭配。`\n",
+                "        : `套裝內含「${original}」。另選款式即可取代，隨機或全無會保留原搭配。`;\n",
+                "    }\n",
+                "  }\n"
+              ]
+            }
+          ]
+        },
+        {
+          "path": "webapp/src/lib/engine.js",
+          "beforeHash": "5b0340b62ec3858caced28308dd85df1efa1203ff3dd761c71d68fee911eca48",
+          "afterHash": "d996cbeaa4c8e931f7e5f5626cecd2c340a7e6e4bfb4619f9d70e858b147c732",
+          "afterBytes": 960053,
+          "edits": [
+            {
+              "line": 2,
+              "before": [],
+              "after": [
+                "import { resolveOutfitLayers } from './engine/outfitLayers.js';\n",
+                "import { characterLayerForView, projectCharacterWardrobe } from './engine/characterWardrobeView.js';\n"
+              ]
+            },
+            {
+              "line": 561,
+              "before": [],
+              "after": [
+                "const FRONT_WAIST_OPENING = 'waist button undone and front zipper slightly lowered';\n"
+              ]
+            },
+            {
+              "line": 568,
+              "before": [
+                "  { id: 'unbuttoned-slightly-unzipped', zh: '扣子解開拉鏈微開', en: 'waist button undone and front zipper slightly lowered, relaxed loosened waistband styling, still worn securely on the hips' },\n"
+              ],
+              "after": [
+                "  { id: 'unbuttoned-slightly-unzipped', zh: '扣子解開拉鏈微開', en: `${FRONT_WAIST_OPENING}, relaxed loosened waistband styling, still worn securely on the hips` },\n",
+                "];\n",
+                "\n",
+                "// These three synthetic controls have no catalog row. Bind the projection\n",
+                "// directly to their owning English text, leaving the controls unchanged.\n",
+                "const stylingSources = [\n",
+                "  ...TOP_STYLING_OPTIONS.filter(({ id }) => ['half-tucked', 'knot-tied'].includes(id)).map(({ id, en }) => ({\n",
+                "    stableId: 'wardrobe:上身穿法-top-styling:' + id, en,\n",
+                "    garmentStructure: { layer: 'styling', region: 'torso', location: 'front' },\n",
+                "  })),\n",
+                "  ...BOTTOM_RISE_OPTIONS.filter(({ id }) => id === 'unbuttoned-slightly-unzipped').map(({ id, en }) => ({\n",
+                "    stableId: 'wardrobe:下身腰線-bottom-rise:' + id, en,\n",
+                "    garmentStructure: { layer: 'rise', region: 'pelvis',\n",
+                "      features: [{ type: 'fastener', location: 'front', text: FRONT_WAIST_OPENING }] },\n",
+                "  })),\n"
+              ]
+            },
+            {
+              "line": 2925,
+              "before": [
+                "      garmentSources?.push({ stableId: item.stableId, en: normalized.en, garmentStructure: item.garmentStructure });\n"
+              ],
+              "after": [
+                "      garmentSources?.push({ stableId: item.stableId, en: normalized.en, garmentStructure: item.garmentStructure,\n",
+                "        topUnderbust: item.topUnderbust, outerwear: item.outerwear });\n"
+              ]
+            },
+            {
+              "line": 3054,
+              "before": [
+                "    garmentById: createGarmentIndex(garmentSources),\n"
+              ],
+              "after": [
+                "    garmentById: createGarmentIndex([...garmentSources, ...stylingSources]),\n"
+              ]
+            },
+            {
+              "line": 4720,
+              "before": [
+                "        en: layer.prompt,\n"
+              ],
+              "after": [
+                "        en: characterLayerForView(subject, key, layer.prompt),\n"
+              ]
+            },
+            {
+              "line": 9155,
+              "before": [
+                "function projectShootingWardrobe(wardrobe, context) {\n",
+                "  return projectWardrobeForView(wardrobe, context, extractWardrobeSlots(wardrobe));\n"
+              ],
+              "after": [
+                "function projectShootingWardrobe(wardrobe, context, neutral = false) {\n",
+                "  return projectWardrobeForView(wardrobe, context, extractWardrobeSlots(wardrobe), neutral);\n"
+              ]
+            },
+            {
+              "line": 13260,
+              "before": [],
+              "after": [
+                "    baseDerivedContext.subject = projectCharacterWardrobe(baseDerivedContext.subject, sourceContext.wardrobeView);\n"
+              ]
+            },
+            {
+              "line": 13269,
+              "before": [
+                "  if (preset.id === 'chest-up-portrait') wardrobe = projectShootingWardrobe(wardrobe, sourceContext);\n"
+              ],
+              "after": [
+                "  wardrobe = projectShootingWardrobe(wardrobe, baseDerivedContext, preset.id === 'full-body-character');\n"
+              ]
+            },
+            {
+              "line": 15621,
+              "before": [
+                "    .map((key) => ({\n",
+                "      key,\n",
+                "      source: hideInner && key === 'dress'\n",
+                "        ? projectClosedInnerLook(importedSourceByLayer.get(key) || layerMap[key].prompt)\n",
+                "        : importedSourceByLayer.get(key) || layerMap[key].prompt,\n",
+                "    }))\n"
+              ],
+              "after": [
+                "    .map((key) => {\n",
+                "      const source = characterLayerForView(context.subject, key, importedSourceByLayer.get(key) ?? layerMap[key].prompt);\n",
+                "      return { key, source: hideInner && key === 'dress' ? projectClosedInnerLook(source) : source };\n",
+                "    })\n"
+              ]
+            },
+            {
+              "line": 16116,
+              "before": [
+                "  const addSource = source => names.push(...extractMidjourneyItemNames(source));\n"
+              ],
+              "after": [
+                "  const outfitDetails = item => item && context.garmentById?.(item.id)?.structure.features;\n",
+                "  const addSource = (source, item) => names.push(...extractMidjourneyItemNames(source, outfitDetails(item)));\n"
+              ]
+            },
+            {
+              "line": 16142,
+              "before": [
+                "          .filter((part, i) => i < 2 || !catalog.has(part) || extractMidjourneyItemNames(part).length);\n"
+              ],
+              "after": [
+                "          .filter((part, i) => i < 2 || !catalog.has(part) || extractMidjourneyItemNames(part, outfitDetails(item)).length);\n"
+              ]
+            },
+            {
+              "line": 16144,
+              "before": [
+                "      } else addSource(source);\n"
+              ],
+              "after": [
+                "      } else addSource(source, item);\n"
+              ]
+            },
+            {
+              "line": 16149,
+              "before": [
+                "    const shirt = String(source || '').match(/\\b(short|long)-sleeve button-up shirt\\b/i)?.[0];\n"
+              ],
+              "after": [
+                "    const shirt = String(source || '').match(/\\b(short|long)-sleeve (?:button-up )?shirt\\b/i)?.[0];\n"
+              ]
+            },
+            {
+              "line": 16190,
+              "before": [
+                "      addSource(buildGptDuoSpecialOutfitText(special, wardrobeColors[`completeLookPalette${suffix}`] || wardrobeColors.completeLookPalette, context));\n"
+              ],
+              "after": [
+                "      addSource(buildGptDuoSpecialOutfitText(special, wardrobeColors[`completeLookPalette${suffix}`] || wardrobeColors.completeLookPalette, context), special);\n"
+              ]
+            },
+            {
+              "line": 16216,
+              "before": [
+                "      const reviewed = MIDJOURNEY_CARD_ITEM_NAMES[context.subject.id]?.[layer.key];\n"
+              ],
+              "after": [
+                "      const reviewed = context.subject.projectedCardLayers?.[layer.key]?.name\n",
+                "        ?? MIDJOURNEY_CARD_ITEM_NAMES[context.subject.id]?.[layer.key];\n"
+              ]
+            },
+            {
+              "line": 16229,
+              "before": [
+                "      if (firstStructuredValue(valuesByLabel, ['Special Outfit'])) addSource(complete);\n"
+              ],
+              "after": [
+                "      if (firstStructuredValue(valuesByLabel, ['Special Outfit'])) addSource(complete, slots.specialOutfit);\n"
+              ]
+            },
+            {
+              "line": 16458,
+              "before": [],
+              "after": [
+                "    subject: projectCharacterWardrobe(context.subject, context.wardrobeView),\n"
+              ]
+            },
+            {
+              "line": 16464,
+              "before": [
+                "  prototypeWardrobe = projectShootingWardrobe(prototypeWardrobe, context);\n"
+              ],
+              "after": [
+                "  prototypeWardrobe = projectShootingWardrobe(prototypeWardrobe, prototypeContext);\n"
+              ]
+            },
+            {
+              "line": 16501,
+              "before": [
+                "  const profileSubject = croppedCapture ? projectCharacterProfileSubject(context.subject, prototypeContext.compositionVisibility) : context.subject;\n"
+              ],
+              "after": [
+                "  const profileSubject = croppedCapture ? projectCharacterProfileSubject(prototypeContext.subject, prototypeContext.compositionVisibility) : prototypeContext.subject;\n"
+              ]
+            },
+            {
+              "line": 16672,
+              "before": [
+                "      ? projectCharacterProfileSubject(rendererContext.subject, compositionVisibility)\n"
+              ],
+              "after": [
+                "      ? projectCharacterWardrobe(projectCharacterProfileSubject(rendererContext.subject, compositionVisibility), context.wardrobeView)\n"
+              ]
+            },
+            {
+              "line": 17614,
+              "before": [
+                "  const wardrobeColors = importedCapturePerson ? structuredClone(importedCapturePerson.wardrobeColors)\n"
+              ],
+              "after": [
+                "  let wardrobeColors = importedCapturePerson ? structuredClone(importedCapturePerson.wardrobeColors)\n"
+              ]
+            },
+            {
+              "line": 17616,
+              "before": [],
+              "after": [
+                "  if (!importedCapturePerson) {\n",
+                "    const layers = resolveOutfitLayers(coverGestureActive ? sourceWardrobe : wardrobe, wardrobeColors,\n",
+                "      extractWardrobeSlots(sourceWardrobe), outfitLocks, runtime.garmentById);\n",
+                "    if (layers.retain) {\n",
+                "      if (coverGestureActive) context.coverReference.wardrobe = layers.wardrobe;\n",
+                "      else context.wardrobe = wardrobe = layers.wardrobe;\n",
+                "      wardrobeColors = layers.colors;\n",
+                "      if (preCropWardrobe) preCropWardrobe = preCropWardrobe.filter(layers.retain);\n",
+                "    }\n",
+                "  }\n"
+              ]
+            }
+          ]
+        },
+        {
+          "path": "webapp/src/lib/engine/aiPromptBudget.test.js",
+          "beforeHash": "13f05ab0144983f5d6794a68349c5646ed68769d66e2e33e9b319dfe3718db47",
+          "afterHash": "7b6d320f257bc24e088bbdd7149057b45fd9da4decd101b98eff2bcd971b25f5",
+          "afterBytes": 10131,
+          "edits": [
+            {
+              "line": 1,
+              "before": [],
+              "after": [
+                "import { originalWardrobeDescription } from './wardrobeRevisionTestSupport.js';\n"
+              ]
+            },
+            {
+              "line": 199,
+              "before": [
+                "    const output = restorePreEthnicityText(historical[index].output, 'midjourneyPrompt');\n"
+              ],
+              "after": [
+                "    const output = restorePreEthnicityText(originalWardrobeDescription(historical[index].output, fixtureId), 'midjourneyPrompt');\n"
+              ]
+            }
+          ]
+        },
+        {
+          "path": "webapp/src/lib/engine/dressControlLanguage.test.js",
+          "beforeHash": "f56b06e650558a685e29670eb468b15bbe6e0aac2b03c303e058074be6bc54ca",
+          "afterHash": "05e6a497ca2f8d296329343073a074494983d77f5f10f234389a58927ce5e254",
+          "afterBytes": 5978,
+          "edits": [
+            {
+              "line": 4,
+              "before": [],
+              "after": [
+                "import { preWardrobeVisibilitySource } from '../../../../scripts/lib/wardrobeVisibilityReplay.mjs';\n"
+              ]
+            },
+            {
+              "line": 24,
+              "before": [
+                "  const source = JSON.parse(readFileSync(new URL('../../../../' + review.sourceFile, import.meta.url)));\n"
+              ],
+              "after": [
+                "  const source = JSON.parse(preWardrobeVisibilitySource(review.sourceFile,\n",
+                "    readFileSync(new URL('../../../../' + review.sourceFile, import.meta.url))));\n"
+              ]
+            }
+          ]
+        },
+        {
+          "path": "webapp/src/lib/engine/fixedFramingMainPrompt.test.js",
+          "beforeHash": "a05bcf8e902fbe3757ee8fa0a6db2163b9df855adace371496497d510cb35874",
+          "afterHash": "93c34b736d20b52aeeed0d68d2cbfd0fd61938882b31896e6343f714545ff985",
+          "afterBytes": 8582,
+          "edits": [
+            {
+              "line": 145,
+              "before": [],
+              "after": [
+                "    orbitId: optionId('orbitId', '正面 0 度'),\n"
+              ]
+            }
+          ]
+        },
+        {
+          "path": "webapp/src/lib/engine/midjourneyCompletionGate.test.js",
+          "beforeHash": "9b23bde7c1f292038e59306c6aaa3d30c87b718d0307ffda33be73612a248608",
+          "afterHash": "60d689a622d6bf3461be4a7f2bef3850ab516b02323896709fc8ad07814e90c2",
+          "afterBytes": 14041,
+          "edits": [
+            {
+              "line": 7,
+              "before": [],
+              "after": [
+                "import { originalWardrobeDescription } from './wardrobeRevisionTestSupport.js';\n"
+              ]
+            },
+            {
+              "line": 315,
+              "before": [
+                "      hashPrompt(restorePreEthnicityText(description, 'midjourneyPrompt')),\n"
+              ],
+              "after": [
+                "      hashPrompt(restorePreEthnicityText(originalWardrobeDescription(description, parameterFixture.id), 'midjourneyPrompt')),\n"
+              ]
+            }
+          ]
+        },
+        {
+          "path": "webapp/src/lib/engine/midjourneyDescriptionContract.test.js",
+          "beforeHash": "be808b3ff5539a1dd8501bd1befdd89aeb46c6a6e48657dab89ad3c509b97e0f",
+          "afterHash": "864622c9cc63924d6c5943ae1693e9fa2156293e9c2a0030b2f6c8871a67100c",
+          "afterBytes": 6352,
+          "edits": [
+            {
+              "line": 1,
+              "before": [],
+              "after": [
+                "import { originalWardrobeDescription } from './wardrobeRevisionTestSupport.js';\n"
+              ]
+            },
+            {
+              "line": 140,
+              "before": [
+                "    assert.equal(hashPrompt(restorePreEthnicityText(description, 'midjourneyPrompt')), target.naturalDescriptionHash, `${target.id}: approved scoped revision`);\n"
+              ],
+              "after": [
+                "    assert.equal(hashPrompt(restorePreEthnicityText(originalWardrobeDescription(description, target.id), 'midjourneyPrompt')), target.naturalDescriptionHash, `${target.id}: approved scoped revision`);\n"
+              ]
+            }
+          ]
+        },
+        {
+          "path": "webapp/src/lib/engine/midjourneyNativeStructure.test.js",
+          "beforeHash": "6d72743404886a67eb9e75af692911fb397622f0d8f4f4c7381e650ae22688a9",
+          "afterHash": "0ecc567c2bc87fcb91bf3f36482f6abcabec61e97659ef42c5d330a957b941b2",
+          "afterBytes": 6945,
+          "edits": [
+            {
+              "line": 7,
+              "before": [],
+              "after": [
+                "import { originalWardrobeDescription } from './wardrobeRevisionTestSupport.js';\n"
+              ]
+            },
+            {
+              "line": 86,
+              "before": [
+                "    const description = normalizeSubjectLightForLegacy(stripMidjourneyParameterTail(restorePreEthnicityText(prompt.midjourneyPrompt, 'midjourneyPrompt')));\n"
+              ],
+              "after": [
+                "    const description = normalizeSubjectLightForLegacy(stripMidjourneyParameterTail(restorePreEthnicityText(\n",
+                "      originalWardrobeDescription(prompt.midjourneyPrompt, target.id), 'midjourneyPrompt')));\n"
+              ]
+            }
+          ]
+        },
+        {
+          "path": "webapp/src/lib/engine/midjourneyNaturalPrompt.js",
+          "beforeHash": "be9ee858eb14a95016751336765c6637c4792c87548176b6da3a6d4e7f609864",
+          "afterHash": "6a4c5fd0634fb83d47fe05ef521ac0e2da54fd32022ad260371fac4d56e738b3",
+          "afterBytes": 8316,
+          "edits": [
+            {
+              "line": 47,
+              "before": [
+                "export function extractMidjourneyItemNames(source) {\n"
+              ],
+              "after": [
+                "export function extractMidjourneyItemNames(source, details = []) {\n"
+              ]
+            },
+            {
+              "line": 53,
+              "before": [],
+              "after": [
+                "    // The outfit title repeats the ringer T-shirt in its detailed source.\n",
+                "    if (/\\bsporty ringer baby-tee and dolphin shorts outfit$/i.test(fragment.trim())\n",
+                "      && /fitted cropped ringer T-shirt\\b/i.test(text)) return ['dolphin shorts'];\n",
+                "    // Only accept a reviewed relation when its entire phrase survived\n",
+                "    // projection. A comparison such as a skirt-like hem is not a garment.\n",
+                "    const relation = details.find(part => (part.type === 'alternative' || part.type === 'hem')\n",
+                "      && fragment.toLowerCase().includes(part.text.toLowerCase()));\n",
+                "    if (relation) return relation.type === 'alternative' ? [relation.text] : [];\n"
+              ]
+            }
+          ]
+        },
+        {
+          "path": "webapp/src/lib/engine/minimalCoverageWardrobe.test.js",
+          "beforeHash": "d5018139a62574c1b97037ebfd7ad2d5494b3c7b164d1c552261ffc3be3c57a2",
+          "afterHash": "d0468e5d472661d129c72b8f7c39c8c27e4ec2a18a01c5178610a03b2a9ba9e1",
+          "afterBytes": 20285,
+          "edits": [
+            {
+              "line": 222,
+              "before": [
+                "    const p = generate(locks);\n"
+              ],
+              "after": [
+                "    const p = generate({ ...locks, orbitId: option('orbitId', '正面 0 度').id });\n"
+              ]
+            },
+            {
+              "line": 254,
+              "before": [
+                "  const p = generate(locks);\n"
+              ],
+              "after": [
+                "  // The full source includes both front and back. No orbit keeps both.\n",
+                "  const p = generate({ ...locks, orbitId: option('orbitId', '全無').id });\n"
+              ]
+            },
+            {
+              "line": 291,
+              "before": [
+                "  const p = generate(locks);\n"
+              ],
+              "after": [
+                "  // The full source includes both front and back. No orbit keeps both.\n",
+                "  const p = generate({ ...locks, orbitId: option('orbitId', '全無').id });\n"
+              ]
+            }
+          ]
+        },
+        {
+          "path": "webapp/src/lib/engine/promptOutputContracts.test.js",
+          "beforeHash": "69f44400228fef11e7cebc84cd9f4352076dd581a5af6f944d9478ea4605b2de",
+          "afterHash": "47fe8aa92516c93d26b10c588057198da94a9c2ee12235aa5f9f3810f4adcaad",
+          "afterBytes": 8809,
+          "edits": [
+            {
+              "line": 80,
+              "before": [
+                "  const lowerText = text.toLowerCase();\n"
+              ],
+              "after": [
+                "  let lowerText = text.toLowerCase();\n",
+                "  // Require the projected rear garment before checking the unchanged legacy\n",
+                "  // fixture. The complete character reference still requires its full front.\n",
+                "  if (fixtureId === 'bathroom-vanity-generic-reflection' && field !== 'fullBodyCharacterPrompt') {\n",
+                "    const visible = 'longline cotton-poplin shirt.';\n",
+                "    assert.equal(lowerText.split(visible).length, 2, field);\n",
+                "    assert.doesNotMatch(lowerText, /button-up shirt/);\n",
+                "    lowerText = lowerText.replace(visible, 'longline cotton-poplin button-up shirt.');\n",
+                "  }\n"
+              ]
+            }
+          ]
+        },
+        {
+          "path": "webapp/src/lib/engine/specialTapeControlLanguage.test.js",
+          "beforeHash": "6aff7c4f7ecffc4fc26eb8975c4b4521e965134ccb14d9308e87fa64261cc9b0",
+          "afterHash": "4381b668b3c63bb9579c4564c8a867e16a27edfd90f92ef231b5478f10fef24a",
+          "afterBytes": 6664,
+          "edits": [
+            {
+              "line": 1,
+              "before": [],
+              "after": [
+                "import { preWardrobeVisibilitySource } from '../../../../scripts/lib/wardrobeVisibilityReplay.mjs';\n"
+              ]
+            },
+            {
+              "line": 19,
+              "before": [
+                "  const base = JSON.parse(git(r.sourceFile)), source = JSON.parse(readFileSync(join(TAPE_ROOT, r.sourceFile)));\n"
+              ],
+              "after": [
+                "  const base = JSON.parse(git(r.sourceFile));\n",
+                "  const source = JSON.parse(preWardrobeVisibilitySource(r.sourceFile, readFileSync(join(TAPE_ROOT, r.sourceFile))));\n"
+              ]
+            }
+          ]
+        },
+        {
+          "path": "webapp/src/lib/engine/wardrobeModifierOrder.test.js",
+          "beforeHash": "5c791abd8aa50114b1b06c95de6b4181cb321beba29b801ce47f3ec6caba0555",
+          "afterHash": "a86ce8a13dca6b98f04cb4bb9c266341e83fa7dfe55903fb767555a5c6bc6778",
+          "afterBytes": 3338,
+          "edits": [
+            {
+              "line": 46,
+              "before": [
+                "  const text = wardrobe(generate(base));\n"
+              ],
+              "after": [
+                "  const text = wardrobe(generate({ ...base, orbitId: option('orbitId', '正面 0 度') }));\n"
+              ]
+            }
+          ]
+        },
+        {
+          "path": "webapp/src/lib/engineCharacterCardVariant.test.js",
+          "beforeHash": "4dd8ecb5ba039397f1b9ad667253637c1b70cc4e576eabe94cc4641b3746e5eb",
+          "afterHash": "68316a692a33b9684892d4b40ce8dbd04f9ddd3e5d2a1e36a4b11222e265b704",
+          "afterBytes": 19064,
+          "edits": [
+            {
+              "line": 217,
+              "before": [],
+              "after": [
+                "    orbitId: optionId('orbitId', '正面 0 度'),\n"
+              ]
+            },
+            {
+              "line": 225,
+              "before": [],
+              "after": [
+                "    orbitId: optionId('orbitId', '正面 0 度'),\n"
+              ]
+            }
+          ]
+        },
+        {
+          "path": "webapp/src/lib/engineFacialPiercings.test.js",
+          "beforeHash": "989bf60c023f9e6a44a859cebbfc3f2eb90b01508f06c45156088c10b7e76a7f",
+          "afterHash": "68ecd9b4515f88da5920ff83d85dcfc0870847521d09e44797a5017568c1f107",
+          "afterBytes": 5166,
+          "edits": [
+            {
+              "line": 59,
+              "before": [
+                "  const [prompt] = generatePrompts(1, { ...baseLocks(), lipPiercingId: oldId }, [], { random: createSeededRandom('legacy-lip-ring') });\n"
+              ],
+              "after": [
+                "  const [prompt] = generatePrompts(1, { ...baseLocks(), lipPiercingId: oldId, orbitId: option('orbitId', '正面 0 度').id }, [], { random: createSeededRandom('legacy-lip-ring') });\n"
+              ]
+            }
+          ]
+        },
+        {
+          "path": "webapp/src/lib/engineOutfitPresetDressCleanup.test.js",
+          "beforeHash": "3352df1b30d92b2c762174a9da462d62b1445a429e595fc7458fddfeb3d1ff1b",
+          "afterHash": "e585c0cf1a7b2f12fd2b087f3d18105ebe05c91fcd378adb587845403775a922",
+          "afterBytes": 41742,
+          "edits": [
+            {
+              "line": 221,
+              "before": [],
+              "after": [
+                "    orbitId: optionByLabel('orbitId', '正面 0 度').id,\n"
+              ]
+            },
+            {
+              "line": 632,
+              "before": [],
+              "after": [
+                "    orbitId: optionByLabel('orbitId', '正面 0 度').id,\n"
+              ]
+            }
+          ]
+        },
+        {
+          "path": "webapp/src/lib/enginePromptPipeline.test.js",
+          "beforeHash": "212ae95b68c7a713742881c88c911928515197004c245e77ea32b21baf231a18",
+          "afterHash": "e49e5dafcd0db29401ac754e867fe2d4b66728b933a06e7bf6604ffc3d9ece6b",
+          "afterBytes": 110911,
+          "edits": [
+            {
+              "line": 995,
+              "before": [],
+              "after": [
+                "    orbitId: optionId('orbitId', '正面 0 度'),\n"
+              ]
+            },
+            {
+              "line": 1629,
+              "before": [],
+              "after": [
+                "    orbitId: optionId('orbitId', '正面 0 度'),\n"
+              ]
+            },
+            {
+              "line": 1648,
+              "before": [],
+              "after": [
+                "    orbitId: optionId('orbitId', '正面 0 度'),\n"
+              ]
+            }
+          ]
+        },
+        {
+          "path": "webapp/src/lib/engineSailorSeparates.test.js",
+          "beforeHash": "381dcafcbf332c8feb506dd246e967acfe6f94d2360cf955f4c43d2d59215fe9",
+          "afterHash": "5f8ff0619ac2212f011210c13252619e7aaefcaacce637985be4346751c095cf",
+          "afterBytes": 4162,
+          "edits": [
+            {
+              "line": 10,
+              "before": [
+                "const render = ({ top, skirt, fit = '正常', bottomFit = '正常', topStyling = '全無', framing = '全身鏡頭 (Full Body Shot)' }) => {\n"
+              ],
+              "after": [
+                "const render = ({ top, skirt, fit = '正常', bottomFit = '正常', topStyling = '全無', framing = '全身鏡頭 (Full Body Shot)', orbit }) => {\n"
+              ]
+            },
+            {
+              "line": 14,
+              "before": [],
+              "after": [
+                "    ...(orbit ? { orbitId: option('orbitId', orbit) } : {}),\n"
+              ]
+            },
+            {
+              "line": 36,
+              "before": [
+                "    const result = render({ top, skirt });\n"
+              ],
+              "after": [
+                "    const result = render({ top, skirt, orbit: '正面 0 度' });\n"
+              ]
+            },
+            {
+              "line": 47,
+              "before": [],
+              "after": [
+                "    const rear = render({ top, skirt, orbit: '背面 180 度' });\n",
+                "    for (const key of ['grokPrompt', 'zImagePrompt', 'chestUpPortraitPrompt']) {\n",
+                "      assert.match(rear[key], new RegExp(sleeve), key);\n",
+                "      assert.match(rear[key], /navy sailor collar/, key);\n",
+                "      assert.match(rear[key], new RegExp(hem), key);\n",
+                "      assert.doesNotMatch(rear[key], /navy scarf tie|neckline insert/, key);\n",
+                "    }\n",
+                "    assert.match(rear.fullBodyCharacterPrompt, /navy scarf tie/);\n"
+              ]
+            }
+          ]
+        },
+        {
+          "path": "webapp/src/lib/engineSpecialOutfitCleanup.test.js",
+          "beforeHash": "06c0205ffbf28aa2826892032f70e9b5030348df9df2304d7a67c59a9e5e3507",
+          "afterHash": "253db54559e8c19d53a8603e56445b8e56a4d61de88b5b98ac84d3917c5b3a85",
+          "afterBytes": 35242,
+          "edits": [
+            {
+              "line": 512,
+              "before": [],
+              "after": [
+                "    orbitId: optionByLabel('orbitId', '正面 0 度').id,\n"
+              ]
+            },
+            {
+              "line": 539,
+              "before": [],
+              "after": [
+                "    orbitId: optionByLabel('orbitId', '正面 0 度').id,\n"
+              ]
+            },
+            {
+              "line": 556,
+              "before": [],
+              "after": [
+                "    orbitId: optionByLabel('orbitId', '正面 0 度').id,\n"
+              ]
+            },
+            {
+              "line": 613,
+              "before": [],
+              "after": [
+                "    orbitId: optionByLabel('orbitId', '正面 0 度').id,\n"
+              ]
+            },
+            {
+              "line": 644,
+              "before": [],
+              "after": [
+                "    orbitId: optionByLabel('orbitId', '正面 0 度').id,\n"
+              ]
+            }
+          ]
+        },
+        {
+          "path": "webapp/src/lib/engineSpecialSubjects.test.js",
+          "beforeHash": "248af83ccb48b01498dba55258ab43fa499793cf48325989e724928a8ad4e337",
+          "afterHash": "b152d1a7a87ee79a93f4d6a5c4f35cd710f365d91e00314e54eb6f114bc1c30a",
+          "afterBytes": 59741,
+          "edits": [
+            {
+              "line": 167,
+              "before": [],
+              "after": [
+                "    orbitId: optionId('orbitId', '正面 0 度'),\n"
+              ]
+            },
+            {
+              "line": 200,
+              "before": [],
+              "after": [
+                "    orbitId: optionId('orbitId', '正面 0 度'),\n"
+              ]
+            },
+            {
+              "line": 239,
+              "before": [],
+              "after": [
+                "    orbitId: optionId('orbitId', '正面 0 度'),\n"
+              ]
+            },
+            {
+              "line": 340,
+              "before": [],
+              "after": [
+                "      orbitId: optionId('orbitId', '正面 0 度'),\n"
+              ]
+            },
+            {
+              "line": 487,
+              "before": [],
+              "after": [
+                "    orbitId: optionId('orbitId', '正面 0 度'),\n"
+              ]
+            },
+            {
+              "line": 523,
+              "before": [],
+              "after": [
+                "    orbitId: optionId('orbitId', '正面 0 度'),\n"
+              ]
+            },
+            {
+              "line": 562,
+              "before": [],
+              "after": [
+                "    orbitId: optionId('orbitId', '正面 0 度'),\n"
+              ]
+            },
+            {
+              "line": 590,
+              "before": [],
+              "after": [
+                "    orbitId: optionId('orbitId', '正面 0 度'),\n"
+              ]
+            },
+            {
+              "line": 621,
+              "before": [],
+              "after": [
+                "    orbitId: optionId('orbitId', '正面 0 度'),\n"
+              ]
+            }
+          ]
+        },
+        {
+          "path": "webapp/src/lib/engineWardrobeControls.test.js",
+          "beforeHash": "c6c711f3e13a2e03bf6666dd076d84fad5450effd2d91cbb94f019cf03d30502",
+          "afterHash": "6a7b07438e72a5af895b488fda3fff1cbd74ab5cbe59e3c5293397a3d3ad1394",
+          "afterBytes": 68164,
+          "edits": [
+            {
+              "line": 72,
+              "before": [],
+              "after": [
+                "    orbitId: optionId('orbitId', '正面 0 度'),\n"
+              ]
+            },
+            {
+              "line": 265,
+              "before": [],
+              "after": [
+                "    orbitId: optionId('orbitId', '正面 0 度'),\n"
+              ]
+            },
+            {
+              "line": 362,
+              "before": [],
+              "after": [
+                "    orbitId: optionId('orbitId', '正面 0 度'),\n"
+              ]
+            },
+            {
+              "line": 548,
+              "before": [],
+              "after": [
+                "    orbitId: optionId('orbitId', '正面 0 度'),\n"
+              ]
+            },
+            {
+              "line": 562,
+              "before": [],
+              "after": [
+                "    outerwearId: optionId('outerwearId', '全無'),\n"
+              ]
+            },
+            {
+              "line": 578,
+              "before": [],
+              "after": [
+                "    outerwearId: optionId('outerwearId', '全無'),\n"
+              ]
+            },
+            {
+              "line": 615,
+              "before": [],
+              "after": [
+                "      outerwearId: optionId('outerwearId', '全無'),\n"
+              ]
+            },
+            {
+              "line": 653,
+              "before": [],
+              "after": [
+                "    outerwearAId: optionId('outerwearAId', '全無'),\n",
+                "    outerwearBId: optionId('outerwearBId', '全無'),\n"
+              ]
+            },
+            {
+              "line": 712,
+              "before": [],
+              "after": [
+                "    orbitId: optionId('orbitId', '正面 0 度'),\n"
+              ]
+            }
+          ]
+        },
+        {
+          "path": "webapp/src/lib/engineZImageWardrobeLanguage.test.js",
+          "beforeHash": "83c18136ea188a7f4a16c1b576d7b096d4b51a0e8110c4f66e59e90c7dbe4386",
+          "afterHash": "dd43ed043821b999b7e58c36130a597d674bc676e06318d0a8a23fef8ade96ab",
+          "afterBytes": 6835,
+          "edits": [
+            {
+              "line": 70,
+              "before": [],
+              "after": [
+                "    orbitId: optionId('orbitId', '正面 0 度'),\n"
+              ]
+            }
+          ]
+        }
+      ]
     }
   ]
 }

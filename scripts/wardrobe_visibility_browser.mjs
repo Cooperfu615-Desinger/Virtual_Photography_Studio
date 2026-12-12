@@ -104,6 +104,38 @@ try {
     assert.equal(await page.evaluate(() => navigator.clipboard.readText()), await preview.inputValue());
     await inspect('layers');
     console.log(width, 'coat, inner print and waist jewelry are reversible');
+    const sporty = wardrobeLocks({ orbitId: wardrobeAngles[4], topId: '全無', pantsId: '全無',
+      outfitPresetId: '套裝：短版運動T熱褲' }, getNewMidjourneyParameterSettings());
+    await page.evaluate(state => localStorage.setItem('vps.locks', JSON.stringify(state)), sporty);
+    await page.reload();
+    await preview.waitFor();
+    await page.getByRole('button', { name: /C 穿搭/ }).click();
+    await button('鞋襪與外層').click();
+    const shoes = page.locator('.wardrobe-editor-card--shoes').getByRole('combobox');
+    const help = page.locator('#shoesId-help');
+    await help.waitFor();
+    assert.ok(await shoes.isEnabled());
+    assert.ok(await shoes.getByRole('option', { name: '樂福鞋', exact: true }).isEnabled());
+    assert.ok(await shoes.evaluate(select => [...select.labels].some(label => label.control === select)));
+    assert.equal(await shoes.getAttribute('aria-describedby'), 'shoesId-help');
+    assert.match(await help.innerText(), /low-top sneakers/);
+    assert.match(await page.locator('#legwearId-help').innerText(), /knee-high athletic socks/);
+    assert.match(await preview.inputValue(), /low-top sneakers/i);
+    const loafers = wardrobeLocks({ shoesId: '樂福鞋' }).shoesId;
+    await shoes.selectOption(loafers);
+    await page.waitForFunction(id => JSON.parse(localStorage.getItem('vps.locks')).shoesId === id, loafers);
+    assert.match(await help.innerText(), /low-top sneakers.*樂福鞋.*全無/);
+    assert.match(await preview.inputValue(), /loafers/i);
+    assert.doesNotMatch(await preview.inputValue(), /low-top sneakers/i);
+    await help.scrollIntoViewIfNeeded();
+    await inspect('replacement');
+    await shoes.selectOption(sporty.shoesId);
+    await page.waitForFunction(id => JSON.parse(localStorage.getItem('vps.locks')).shoesId === id, sporty.shoesId);
+    assert.match(await preview.inputValue(), /low-top sneakers/i);
+    assert.doesNotMatch(await preview.inputValue(), /loafers/i);
+    assert.equal((await current()).outfitPresetId, sporty.outfitPresetId);
+    await inspect('bundled');
+    console.log(width, 'preset footwear, replacement and restore passed');
     await context.close();
   }
   assert.deepEqual(errors, []);

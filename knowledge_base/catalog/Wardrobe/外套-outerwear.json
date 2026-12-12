@@ -151,6 +151,10 @@
             "futuristic"
           ]
         }
+      },
+      "garmentStructure": {
+        "region": "torso",
+        "layer": "outerwear"
       }
     },
     {
@@ -173,6 +177,10 @@
           "family": "neutral",
           "tags": []
         }
+      },
+      "garmentStructure": {
+        "region": "torso",
+        "layer": "outerwear"
       }
     },
     {
@@ -197,6 +205,10 @@
           "family": "neutral",
           "tags": []
         }
+      },
+      "garmentStructure": {
+        "region": "torso",
+        "layer": "outerwear"
       }
     },
     {
@@ -226,6 +238,17 @@
             "edgy"
           ]
         }
+      },
+      "garmentStructure": {
+        "region": "torso",
+        "layer": "outerwear",
+        "features": [
+          {
+            "type": "fastener",
+            "location": "front",
+            "text": "with an asymmetrical front zipper"
+          }
+        ]
       }
     },
     {
@@ -283,6 +306,17 @@
           "family": "neutral",
           "tags": []
         }
+      },
+      "garmentStructure": {
+        "region": "torso",
+        "layer": "outerwear",
+        "features": [
+          {
+            "type": "fastener",
+            "location": "front",
+            "text": "zip-up"
+          }
+        ]
       }
     },
     {
@@ -387,6 +421,10 @@
           "family": "neutral",
           "tags": []
         }
+      },
+      "garmentStructure": {
+        "region": "torso",
+        "layer": "outerwear"
       }
     },
     {
@@ -412,6 +450,10 @@
             "revealing"
           ]
         }
+      },
+      "garmentStructure": {
+        "region": "torso",
+        "layer": "outerwear"
       }
     },
     {
@@ -440,6 +482,10 @@
           "family": "neutral",
           "tags": []
         }
+      },
+      "garmentStructure": {
+        "region": "torso",
+        "layer": "outerwear"
       }
     },
     {
@@ -463,6 +509,18 @@
           "family": "neutral",
           "tags": []
         }
+      },
+      "garmentStructure": {
+        "region": "torso",
+        "layer": "outerwear",
+        "features": [
+          {
+            "type": "collar",
+            "location": "front",
+            "text": "lapel collar",
+            "whenHidden": "collar"
+          }
+        ]
       }
     },
     {
@@ -488,6 +546,10 @@
           "family": "neutral",
           "tags": []
         }
+      },
+      "garmentStructure": {
+        "region": "torso",
+        "layer": "outerwear"
       }
     },
     {
@@ -513,6 +575,17 @@
           "family": "neutral",
           "tags": []
         }
+      },
+      "garmentStructure": {
+        "region": "torso",
+        "layer": "outerwear",
+        "features": [
+          {
+            "type": "fastener",
+            "location": "front",
+            "text": "and snap buttons"
+          }
+        ]
       }
     },
     {
@@ -567,6 +640,10 @@
             "heritage"
           ]
         }
+      },
+      "garmentStructure": {
+        "region": "torso",
+        "layer": "outerwear"
       }
     },
     {
@@ -593,6 +670,17 @@
           "family": "neutral",
           "tags": []
         }
+      },
+      "garmentStructure": {
+        "region": "torso",
+        "layer": "outerwear",
+        "features": [
+          {
+            "type": "placket",
+            "location": "front",
+            "text": "button-up"
+          }
+        ]
       }
     },
     {
@@ -615,6 +703,17 @@
           "family": "neutral",
           "tags": []
         }
+      },
+      "garmentStructure": {
+        "region": "torso",
+        "layer": "outerwear",
+        "features": [
+          {
+            "type": "fastener",
+            "location": "front",
+            "text": "zip-front"
+          }
+        ]
       }
     }
   ]

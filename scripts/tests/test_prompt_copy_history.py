@@ -28,6 +28,7 @@ class HistoryTests(unittest.TestCase):
         manifest = json.loads((ROOT / 'scripts/lib/ciPromptCopyInfrastructureHistory.json').read_text())
         identity = json.loads((ROOT / 'scripts/lib/singleSubjectIdentityHistory.json').read_text())
         shirts = json.loads((ROOT / 'scripts/lib/openButtonShirtTopsHistory.json').read_text())
+        wardrobe = strict_json((ROOT / 'scripts/lib/wardrobeVisibilityHistory.json').read_text())
         identity_changes = {file['path']: file for file in identity['files']}
         shirt_changes = {file['path']: file for file in shirts['files']}
         self.assertEqual(manifest['base'], '782a4516dcb813c55e35c8e76f99d6a640a09122')
@@ -35,6 +36,11 @@ class HistoryTests(unittest.TestCase):
             path = record['path']
             source = (ROOT / path).read_text()
             # Undo reviewed changes in reverse chronological order.
+            for step in reversed([wardrobe, *wardrobe['revisions']]):
+                for change in step['files']:
+                    if change['path'] == path:
+                        source = reverse_file(change, source)
+                        self.assertEqual(source, repo.read(step['base'], path))
             if path in identity_changes:
                 source = reverse_file(identity_changes[path], source)
             if path in shirt_changes:

@@ -2,9 +2,17 @@ import { detailVisibility } from './wardrobeView.js';
 import { isFullyClosedOpening, fullyClosedOuterwearText, closedInnerLayerIsVisible } from './outerwearClosure.js';
 import { outerwearStylingKind } from './outerwearStyling.js';
 import { midjourneyItemName } from './midjourneyNaturalPrompt.js';
+import { replacedOutfitDetails } from './outfitLayers.js';
+import { characterLayerForView } from './characterWardrobeView.js';
 
 function omitSurface(view, feature, region) {
   const at = feature.region ?? region;
+  // Side views can show a nose ring or a near-side lip stud. A turned head
+  // can show both even while the torso faces away.
+  if (feature.layer === 'accessory' && at === 'head') {
+    if (['rear', 'rear-quarter'].includes(view.head.aspect)) return true;
+    if (view.head.aspect === 'profile' && feature.location === 'front') return false;
+  }
   const state = detailVisibility(view, { location: feature.location, region: at });
   if (state === 'hidden') return true;
   // A strict profile gives no usable area for a centered graphic or placket.
@@ -12,7 +20,7 @@ function omitSurface(view, feature, region) {
   // Off-center is not left or right. Keep the strap and any wraparound studs,
   // without asking for the clasp to be visible on a rear or profile shot.
   return feature.type === 'buckle' && feature.location === 'unspecified'
-    && ['rear', 'rear-quarter', 'profile'].includes(view.pelvis.aspect);
+    && fromBehindOrSide(at === 'pelvis' ? view.pelvis : view.torso);
 }
 
 function joinParts(value) {
@@ -20,13 +28,71 @@ function joinParts(value) {
     .replace(/^[\s,;]+|[\s,;]+$/g, '').trim();
 }
 
-function projectItem(item, record, view) {
+// Keep secondary target phrases from restoring a removed detail or coloring
+// a manually selected replacement. The source color controls stay unchanged.
+function projectDetailColors(meta, hidden) {
+  const omitted = new Set();
+  const bindings = new Map();
+  for (const { text, type } of hidden) {
+    if (text === 'short center-front zipper') {
+      omitted.add('center_front_zipper_trim');
+      omitted.add('zipper_pull');
+    }
+    if (text === 'lace-up front') omitted.add('lace_up_ribbon');
+    if (text === 'with metal cross pendant') omitted.add('metal_cross_pendant');
+    if (text === 'tall lace-up boots' && type === 'footwear') {
+      omitted.add('tall_lace_up_boots');
+      bindings.set('all fabric garments and boots', 'all fabric garments');
+    }
+    if (type === 'legwear') omitted.add('garter_lace_thigh_high_stockings');
+    if (text.startsWith('front center lace-up cord')) {
+      for (const target of ['front_lace_up_cord', 'eyelets', 'lower_lacing_bow', 'lace_bust_trim']) omitted.add(target);
+      bindings.set('lace cord eyelet and bow details', 'lace details');
+    }
+  }
+  if (meta.colorTargets && omitted.size) {
+    meta.colorTargets = Object.fromEntries(Object.entries(meta.colorTargets)
+      .map(([key, targets]) => [key, targets.filter(target => !omitted.has(target))]));
+  }
+  if (meta.colorTextBindings && bindings.size) {
+    meta.colorTextBindings = meta.colorTextBindings.map(b => bindings.has(b.target)
+      ? { ...b, target: bindings.get(b.target) } : b);
+  }
+}
+
+function survivingText(parts, hidden) {
+  return joinParts(parts.map(({ text, feature }, i) => {
+    if (hidden.includes(feature)) return feature.whenHidden ?? '';
+    if (text.trim() === 'and'
+      && (hidden.includes(parts[i - 1]?.feature) || hidden.includes(parts[i + 1]?.feature))) return '';
+    return text;
+  }).join(''));
+}
+
+function compactNameForView(name, hidden) {
+  let result = name;
+  for (const feature of hidden) {
+    result = result.replace(feature.text, feature.whenHidden ?? '');
+    if (feature.text.includes('center-front zipper') && name === 'latex zipper mini dress') {
+      result = 'latex mini dress';
+    }
+    if (feature.text.includes('necktie fastened') && name === 'collared shirt and necktie') result = 'collared shirt';
+    if (feature.text === 'vintage cameo pendant detail' && name === 'vintage cameo pendant') result = 'neck accent';
+    if (feature.type === 'pendant' && /\bpendant necklace$/i.test(result)) {
+      result = result.replace(/(?:teardrop|lock|crystal|clover|whale-tail|key) pendant necklace$/i, 'necklace');
+    }
+  }
+  return joinParts(result);
+}
+
+function projectItem(item, original, view, replaced) {
   // An ID by itself is not enough. A custom or derived description must never
   // receive edits belonging to different source bytes.
+  const record = item.meta?.effectiveUnderbustTop && original?.cropped ? original.cropped : original;
   if (!record || item.en !== record.source) return item;
   const { structure, parts } = record;
-  if (structure.location && omitSurface(view, structure, structure.region)) {
-    if (structure.layer === 'pattern' || structure.layer === 'accessory') return null;
+  if (view && structure.location && omitSurface(view, structure, structure.region)) {
+    if (['pattern', 'accessory', 'styling'].includes(structure.layer)) return null;
     if (structure.layer === 'opening') {
       if (!isFullyClosedOpening(item)) return null;
       // Keep the ID for opaque/transparent inner-layer ownership and for the
@@ -35,19 +101,24 @@ function projectItem(item, record, view) {
     }
   }
   if (!structure.features?.length) return item;
-  const hidden = structure.features.filter(feature => omitSurface(view, feature, structure.region));
+  const hidden = structure.features.filter(feature => replaced?.has(feature)
+    || (view && omitSurface(view, feature, structure.region)));
   if (!hidden.length) return item;
-  const en = joinParts(parts.map(({ text, feature }) =>
-    hidden.includes(feature) ? feature.whenHidden ?? '' : text).join(''));
+  const en = survivingText(parts, hidden);
   if (!en) return item;
   const meta = { ...item.meta };
+  if (structure.layer === 'outfit') projectDetailColors(meta, hidden);
   if (meta.outerwear?.baseEn === record.source) meta.outerwear = { ...meta.outerwear, baseEn: en };
+  else if (record.coat && meta.outerwear?.baseEn === record.coat.source) {
+    const details = record.coat.structure.features.filter((_, index) => hidden.includes(structure.features[index]));
+    meta.outerwear = { ...meta.outerwear, baseEn: survivingText(record.coat.parts, details) };
+  }
   if (meta.topUnderbust?.baseEn === record.source) meta.topUnderbust = { ...meta.topUnderbust, baseEn: en };
   // Reviewed MJ names are an independent source. An exact descriptor such
   // as "zip-up" in a name must agree with the projected garment as well.
   const name = midjourneyItemName(item);
-  const projected = hidden.reduce((text, feature) => text.replace(feature.text, feature.whenHidden ?? ''), name);
-  if (name !== projected) meta.projectedItemName = joinParts(projected);
+  const projected = compactNameForView(name, hidden);
+  if (projected && name !== projected) meta.projectedItemName = projected;
   return { ...item, en, meta };
 }
 
@@ -96,10 +167,19 @@ function coveredItems(slots, view, garmentById) {
 }
 
 // Called after the physical closure and crop rules. Only renderer-owned copies
-// change. A neutral full-body reference and the persisted model use the source.
-export function projectWardrobeForView(wardrobe, { wardrobeView, garmentById }, slots) {
-  if (!wardrobeView || !garmentById) return wardrobe;
-  const covered = coveredItems(slots, wardrobeView, garmentById);
-  return wardrobe.map(item => covered.has(item) ? null
-    : projectItem(item, garmentById(item.id), wardrobeView)).filter(Boolean);
+// change. A neutral full-body reference retains all surfaces of the effective outfit.
+export function projectWardrobeForView(wardrobe, { wardrobeView, garmentById, subject }, slots, neutral = false) {
+  if (!garmentById) return wardrobe;
+  const view = neutral ? null : wardrobeView;
+  const replaced = replacedOutfitDetails(slots, garmentById);
+  if (!view && !replaced.size) return wardrobe;
+  const covered = view && coveredItems(slots, view, garmentById);
+  return wardrobe.map(item => {
+    if (covered?.has(item)) return null;
+    if (view && item.meta?.characterCardLayer) {
+      const en = characterLayerForView(subject, item.meta.characterCardLayer, item.en);
+      if (en !== item.en) return en ? { ...item, en } : null;
+    }
+    return projectItem(item, garmentById(item.id), view, replaced.get(item));
+  }).filter(Boolean);
 }

@@ -143,6 +143,7 @@ test('phase-5 half-face framing keeps selected upper clothing and does not trigg
   const topId = optionId('topId', '領帶襯衫');
   const [prompt] = generatePrompts(1, {
     ...createEmptyLocks(),
+    orbitId: optionId('orbitId', '正面 0 度'),
     framingId,
     topId,
   }, [], {

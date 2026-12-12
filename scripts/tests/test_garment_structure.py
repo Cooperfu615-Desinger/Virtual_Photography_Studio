@@ -69,3 +69,17 @@ class GarmentStructureTests(unittest.TestCase):
         row['garmentStructure']['features'] = [dict(self.detail, text='clear circular gemstone')]
         with self.assertRaisesRegex(sync.SyncValidationError, 'garmentStructure.location'):
             sync.validate_catalog_records(self.schema, 'Wardrobe', data['category'], [row])
+
+    def test_bundle_roles_are_unique_source_spans_and_alternatives_are_explicit(self):
+        data = json.loads((ROOT / 'Wardrobe/套裝-outfit-presets.json').read_text(encoding='utf-8'))
+        row = next(x for x in data['entries'] if x['zh'] == '短版運動T熱褲套裝')
+        self.assertEqual(row['garmentStructure']['layer'], 'outfit')
+        details = row['garmentStructure']['features']
+        shoe = next(x for x in details if x['type'] == 'footwear')
+        for patch in [
+            [dict(shoe, location='front')], [dict(shoe, region='torso')], [dict(shoe, whenHidden='sneakers')],
+            [dict(shoe, text='ringer T-shirt'), shoe], [dict(shoe, type='alternative')],
+        ]:
+            row['garmentStructure']['features'] = patch
+            with self.subTest(patch=patch), self.assertRaisesRegex(sync.SyncValidationError, 'garmentStructure'):
+                sync.validate_catalog_records(self.schema, 'Wardrobe', data['category'], [row])

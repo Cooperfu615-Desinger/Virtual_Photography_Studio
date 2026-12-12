@@ -1,4 +1,5 @@
 import { prePhase4Json } from '../../../../scripts/lib/phase4Replay.mjs';
+import { preWardrobeVisibilitySource } from '../../../../scripts/lib/wardrobeVisibilityReplay.mjs';
 import { preLegacyDressSource } from '../../../../scripts/lib/a2LegacyDressReplay.mjs';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
@@ -16,7 +17,8 @@ const texts = p => [p.grokPrompt, p.zImagePrompt, p.midjourneyPrompt, p.nanoBana
 const git = path => execFileSync('git', ['-C', TAPE_ROOT, 'show', r.baseCommit + ':' + path], { maxBuffer: 32 * 1024 * 1024 });
 
 test('A2 special tape source changes exactly two controls, no fixed red, and appends old English', () => {
-  const base = JSON.parse(git(r.sourceFile)), source = JSON.parse(readFileSync(join(TAPE_ROOT, r.sourceFile)));
+  const base = JSON.parse(git(r.sourceFile));
+  const source = JSON.parse(preWardrobeVisibilitySource(r.sourceFile, readFileSync(join(TAPE_ROOT, r.sourceFile))));
   assert.deepEqual(base.entries.find(x => x.id === r.id), r.before);
   const en = r.before.en.replace('palette-controlled ', '').replace(', tape color follows complete-look palette selection', '');
   const expected = { ...r.before, en, legacyPromptAliases: [...(r.before.legacyPromptAliases || []), r.before.en] };

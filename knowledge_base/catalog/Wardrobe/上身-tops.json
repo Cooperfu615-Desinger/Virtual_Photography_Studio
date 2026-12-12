@@ -73,6 +73,17 @@
             "elegant"
           ]
         }
+      },
+      "garmentStructure": {
+        "region": "torso",
+        "layer": "top",
+        "features": [
+          {
+            "type": "placket",
+            "location": "front",
+            "text": "full button-front placket"
+          }
+        ]
       }
     },
     {
@@ -97,6 +108,22 @@
           "family": "neutral",
           "tags": []
         }
+      },
+      "garmentStructure": {
+        "region": "torso",
+        "layer": "top",
+        "features": [
+          {
+            "type": "accessory",
+            "location": "front",
+            "text": "with a short soft black necktie fastened at the collar"
+          },
+          {
+            "type": "placket",
+            "location": "front",
+            "text": "clean front placket"
+          }
+        ]
       }
     },
     {
@@ -145,6 +172,10 @@
             "casual"
           ]
         }
+      },
+      "garmentStructure": {
+        "region": "torso",
+        "layer": "top"
       }
     },
     {
@@ -166,6 +197,10 @@
             "casual"
           ]
         }
+      },
+      "garmentStructure": {
+        "region": "torso",
+        "layer": "top"
       }
     },
     {
@@ -185,6 +220,10 @@
           "family": "neutral",
           "tags": []
         }
+      },
+      "garmentStructure": {
+        "region": "torso",
+        "layer": "top"
       }
     },
     {
@@ -203,6 +242,10 @@
           "family": "neutral",
           "tags": []
         }
+      },
+      "garmentStructure": {
+        "region": "torso",
+        "layer": "top"
       }
     },
     {
@@ -222,6 +265,10 @@
           "family": "neutral",
           "tags": []
         }
+      },
+      "garmentStructure": {
+        "region": "torso",
+        "layer": "top"
       }
     },
     {
@@ -240,6 +287,10 @@
           "family": "neutral",
           "tags": []
         }
+      },
+      "garmentStructure": {
+        "region": "torso",
+        "layer": "top"
       }
     },
     {
@@ -259,6 +310,10 @@
           "family": "neutral",
           "tags": []
         }
+      },
+      "garmentStructure": {
+        "region": "torso",
+        "layer": "top"
       }
     },
     {
@@ -278,6 +333,10 @@
           "family": "neutral",
           "tags": []
         }
+      },
+      "garmentStructure": {
+        "region": "torso",
+        "layer": "top"
       }
     },
     {
@@ -298,6 +357,10 @@
             "streetwear"
           ]
         }
+      },
+      "garmentStructure": {
+        "region": "torso",
+        "layer": "top"
       }
     },
     {
@@ -317,6 +380,10 @@
           "family": "neutral",
           "tags": []
         }
+      },
+      "garmentStructure": {
+        "region": "torso",
+        "layer": "top"
       }
     },
     {
@@ -341,6 +408,10 @@
             "heritage"
           ]
         }
+      },
+      "garmentStructure": {
+        "region": "torso",
+        "layer": "top"
       }
     },
     {
@@ -360,6 +431,10 @@
           "family": "neutral",
           "tags": []
         }
+      },
+      "garmentStructure": {
+        "region": "torso",
+        "layer": "top"
       }
     },
     {
@@ -378,6 +453,10 @@
           "family": "neutral",
           "tags": []
         }
+      },
+      "garmentStructure": {
+        "region": "torso",
+        "layer": "top"
       }
     },
     {
@@ -397,6 +476,10 @@
           "family": "neutral",
           "tags": []
         }
+      },
+      "garmentStructure": {
+        "region": "torso",
+        "layer": "top"
       }
     },
     {
@@ -418,6 +501,10 @@
             "revealing"
           ]
         }
+      },
+      "garmentStructure": {
+        "region": "torso",
+        "layer": "top"
       }
     },
     {
@@ -442,6 +529,10 @@
             "heritage"
           ]
         }
+      },
+      "garmentStructure": {
+        "region": "torso",
+        "layer": "top"
       }
     },
     {
@@ -461,6 +552,10 @@
           "family": "neutral",
           "tags": []
         }
+      },
+      "garmentStructure": {
+        "region": "torso",
+        "layer": "top"
       }
     },
     {
@@ -481,6 +576,10 @@
             "streetwear"
           ]
         }
+      },
+      "garmentStructure": {
+        "region": "torso",
+        "layer": "top"
       }
     },
     {
@@ -499,6 +598,10 @@
           "family": "neutral",
           "tags": []
         }
+      },
+      "garmentStructure": {
+        "region": "torso",
+        "layer": "top"
       }
     },
     {
@@ -521,6 +624,10 @@
             "heritage"
           ]
         }
+      },
+      "garmentStructure": {
+        "region": "torso",
+        "layer": "top"
       }
     },
     {
@@ -543,6 +650,22 @@
             "romantic"
           ]
         }
+      },
+      "garmentStructure": {
+        "region": "torso",
+        "layer": "top",
+        "features": [
+          {
+            "type": "trim",
+            "location": "front",
+            "text": "layered lace ruffles across the front"
+          },
+          {
+            "type": "trim",
+            "location": "front",
+            "text": "ribbon bow at the collar"
+          }
+        ]
       }
     },
     {
@@ -561,6 +684,17 @@
           "family": "neutral",
           "tags": []
         }
+      },
+      "garmentStructure": {
+        "region": "torso",
+        "layer": "top",
+        "features": [
+          {
+            "type": "fastener",
+            "location": "front",
+            "text": "frog-button detail"
+          }
+        ]
       }
     },
     {
@@ -579,6 +713,17 @@
           "family": "neutral",
           "tags": []
         }
+      },
+      "garmentStructure": {
+        "region": "torso",
+        "layer": "top",
+        "features": [
+          {
+            "type": "fastener",
+            "location": "front",
+            "text": "frog-button detail"
+          }
+        ]
       }
     },
     {
@@ -597,6 +742,17 @@
           "family": "neutral",
           "tags": []
         }
+      },
+      "garmentStructure": {
+        "region": "torso",
+        "layer": "top",
+        "features": [
+          {
+            "type": "cut",
+            "location": "front",
+            "text": "layered crossover front"
+          }
+        ]
       }
     },
     {
@@ -615,6 +771,17 @@
           "family": "neutral",
           "tags": []
         }
+      },
+      "garmentStructure": {
+        "region": "torso",
+        "layer": "top",
+        "features": [
+          {
+            "type": "cut",
+            "location": "front",
+            "text": "airy crossover front"
+          }
+        ]
       }
     },
     {
@@ -632,6 +799,10 @@
             "revealing"
           ]
         }
+      },
+      "garmentStructure": {
+        "region": "torso",
+        "layer": "top"
       }
     },
     {
@@ -652,6 +823,10 @@
             "heritage"
           ]
         }
+      },
+      "garmentStructure": {
+        "region": "torso",
+        "layer": "top"
       }
     },
     {
@@ -667,6 +842,10 @@
           "family": "techwear",
           "tags": []
         }
+      },
+      "garmentStructure": {
+        "region": "torso",
+        "layer": "top"
       }
     },
     {
@@ -689,6 +868,10 @@
             "heritage"
           ]
         }
+      },
+      "garmentStructure": {
+        "region": "torso",
+        "layer": "top"
       }
     },
     {
@@ -707,6 +890,17 @@
           "family": "bohemian",
           "tags": []
         }
+      },
+      "garmentStructure": {
+        "region": "torso",
+        "layer": "top",
+        "features": [
+          {
+            "type": "cut",
+            "location": "front",
+            "text": "deep relaxed neckline"
+          }
+        ]
       }
     },
     {
@@ -725,6 +919,10 @@
           "family": "neutral",
           "tags": []
         }
+      },
+      "garmentStructure": {
+        "region": "torso",
+        "layer": "top"
       }
     },
     {
@@ -745,6 +943,10 @@
             "ornate"
           ]
         }
+      },
+      "garmentStructure": {
+        "region": "torso",
+        "layer": "top"
       }
     },
     {
@@ -763,6 +965,10 @@
           "family": "neutral",
           "tags": []
         }
+      },
+      "garmentStructure": {
+        "region": "torso",
+        "layer": "top"
       }
     },
     {
@@ -781,6 +987,10 @@
           "family": "neutral",
           "tags": []
         }
+      },
+      "garmentStructure": {
+        "region": "torso",
+        "layer": "top"
       }
     },
     {
@@ -799,6 +1009,10 @@
           "family": "neutral",
           "tags": []
         }
+      },
+      "garmentStructure": {
+        "region": "torso",
+        "layer": "top"
       }
     },
     {
@@ -819,6 +1033,10 @@
             "streetwear"
           ]
         }
+      },
+      "garmentStructure": {
+        "region": "torso",
+        "layer": "top"
       }
     },
     {
@@ -839,6 +1057,17 @@
             "uniform"
           ]
         }
+      },
+      "garmentStructure": {
+        "region": "torso",
+        "layer": "top",
+        "features": [
+          {
+            "type": "accessory",
+            "location": "front",
+            "text": "matching navy scarf tie, modest neckline insert"
+          }
+        ]
       }
     },
     {
@@ -859,6 +1088,17 @@
             "uniform"
           ]
         }
+      },
+      "garmentStructure": {
+        "region": "torso",
+        "layer": "top",
+        "features": [
+          {
+            "type": "accessory",
+            "location": "front",
+            "text": "matching navy scarf tie, modest neckline insert"
+          }
+        ]
       }
     },
     {
@@ -880,6 +1120,17 @@
           "family": "neutral",
           "tags": []
         }
+      },
+      "garmentStructure": {
+        "region": "torso",
+        "layer": "top",
+        "features": [
+          {
+            "type": "graphic",
+            "location": "front",
+            "text": "one centered on each breast"
+          }
+        ]
       }
     },
     {
@@ -900,6 +1151,22 @@
             "revealing"
           ]
         }
+      },
+      "garmentStructure": {
+        "region": "torso",
+        "layer": "top",
+        "features": [
+          {
+            "type": "cut",
+            "location": "front",
+            "text": "with ultra-minimal fabric covering only the nipples, leaving most of the breasts exposed"
+          },
+          {
+            "type": "strap",
+            "location": "back",
+            "text": "and back"
+          }
+        ]
       }
     },
     {
@@ -921,6 +1188,17 @@
             "romantic"
           ]
         }
+      },
+      "garmentStructure": {
+        "region": "torso",
+        "layer": "top",
+        "features": [
+          {
+            "type": "graphic",
+            "location": "front",
+            "text": "one horizontal strip centered on each breast"
+          }
+        ]
       }
     },
     {
@@ -938,6 +1216,27 @@
           "family": "neutral",
           "tags": []
         }
+      },
+      "garmentStructure": {
+        "region": "torso",
+        "layer": "top",
+        "features": [
+          {
+            "type": "placket",
+            "location": "front",
+            "text": "button-up"
+          },
+          {
+            "type": "fastener",
+            "location": "front",
+            "text": "upper buttons open"
+          },
+          {
+            "type": "placket",
+            "location": "front",
+            "text": "taut fastened placket, horizontal chest and waist creases"
+          }
+        ]
       }
     },
     {
@@ -955,6 +1254,27 @@
           "family": "neutral",
           "tags": []
         }
+      },
+      "garmentStructure": {
+        "region": "torso",
+        "layer": "top",
+        "features": [
+          {
+            "type": "placket",
+            "location": "front",
+            "text": "button-up"
+          },
+          {
+            "type": "fastener",
+            "location": "front",
+            "text": "upper buttons open"
+          },
+          {
+            "type": "placket",
+            "location": "front",
+            "text": "taut fastened placket, horizontal chest and waist creases"
+          }
+        ]
       }
     }
   ]

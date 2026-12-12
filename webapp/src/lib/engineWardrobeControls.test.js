@@ -70,6 +70,7 @@ test('bottom rise controls include a slightly unbuttoned and unzipped pants stat
     framingId: optionId('framingId', '全身鏡頭 (Full Body Shot)'),
     pantsId: jeans.id,
     bottomRiseId: unbuttonedRise.id,
+    orbitId: optionId('orbitId', '正面 0 度'),
   });
 
   const promptText = [prompt.grokPrompt, prompt.zImagePrompt, prompt.summary].join('\n');
@@ -262,6 +263,7 @@ test('single garment prompts remove contradictory wearing states and styling pol
 test('the top garment leads, then its fit and styling, in generated wardrobe text', () => {
   const [prompt] = generatePrompts(1, {
     ...createEmptyLocks(),
+    orbitId: optionId('orbitId', '正面 0 度'),
     framingId: optionId('framingId', '全身鏡頭 (Full Body Shot)'),
     topId: optionId('topId', '襯衫'),
     topFitId: optionId('topFitId', '緊身'),
@@ -358,6 +360,7 @@ test('longline outerwear shirt has concise source wording while the top shirt st
 
   const [prompt] = generatePrompts(1, {
     ...createEmptyLocks(),
+    orbitId: optionId('orbitId', '正面 0 度'),
     framingId: optionId('framingId', '全身鏡頭 (Full Body Shot)'),
     outerwearId: outerwearLonglineShirt.id,
     outerwearFitId: optionId('outerwearFitId', '全無'),
@@ -543,6 +546,7 @@ test('single-subject eyewear earrings and neck accessories are bound to the subj
 test('new earring and dog-tag options remain traceable in single-subject outputs', () => {
   const [prompt] = generatePrompts(1, {
     ...createEmptyLocks(),
+    orbitId: optionId('orbitId', '正面 0 度'),
     earringsId: optionId('earringsId', '中型光滑金屬圈耳環'),
     neckAccessoryId: optionId('neckAccessoryId', '金屬狗牌項鍊'),
   });
@@ -556,6 +560,7 @@ test('new earring and dog-tag options remain traceable in single-subject outputs
 test('waist accessory options remain traceable in full-body outputs', () => {
   const [prompt] = generatePrompts(1, {
     ...createEmptyLocks(),
+    outerwearId: optionId('outerwearId', '全無'),
     framingId: optionId('framingId', '全身鏡頭 (Full Body Shot)'),
     topId: optionId('topId', '棉質細肩背心'),
     pantsId: optionId('pantsId', '直筒牛仔褲'),
@@ -571,6 +576,7 @@ test('waist accessory options remain traceable in full-body outputs', () => {
 test('round diamond navel piercing remains traceable as a waist accessory in full-body outputs', () => {
   const [prompt] = generatePrompts(1, {
     ...createEmptyLocks(),
+    outerwearId: optionId('outerwearId', '全無'),
     orbitId: optionId('orbitId', '正面 0 度'),
     framingId: optionId('framingId', '全身鏡頭 (Full Body Shot)'),
     topId: optionId('topId', '棉質細肩背心'),
@@ -607,6 +613,7 @@ test('all leather waist belts use loose decorative styling while retaining their
     const [prompt] = generatePrompts(1, {
       ...createEmptyLocks(),
       orbitId: optionId('orbitId', '正面 0 度'),
+      outerwearId: optionId('outerwearId', '全無'),
       framingId: optionId('framingId', '全身鏡頭 (Full Body Shot)'),
       topId: optionId('topId', '棉質細肩背心'),
       pantsId: optionId('pantsId', '直筒牛仔褲'),
@@ -644,6 +651,8 @@ test('duo waist accessories remain assigned to the selected person in compact ou
   const [prompt] = generatePrompts(1, {
     ...createEmptyLocks(),
     subjectCount: '2',
+    outerwearAId: optionId('outerwearAId', '全無'),
+    outerwearBId: optionId('outerwearBId', '全無'),
     framingId: optionId('framingId', '全身鏡頭 (Full Body Shot)'),
     topAId: optionId('topAId', '棉質細肩背心'),
     topBId: optionId('topBId', '襯衫'),
@@ -701,6 +710,7 @@ test('street gold necklace stays short and spatially anchored at the neck across
 test('duo eyewear earrings and neck accessories stay grouped by person in the subject description', () => {
   const [prompt] = generatePrompts(1, {
     ...createEmptyLocks(),
+    orbitId: optionId('orbitId', '正面 0 度'),
     subjectCount: '2',
     eyewearAId: optionId('eyewearAId', '粗框眼鏡'),
     eyewearAColorId: optionId('eyewearAColorId', '黑色'),

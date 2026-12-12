@@ -993,6 +993,7 @@ for (const hasRoleAIdentity of [true, false]) {
 test('Gpt duo subject role wardrobes materialize role colors and punctuate sentences', () => {
   const [prompt] = generatePrompts(1, {
     ...createEmptyLocks(),
+    orbitId: optionId('orbitId', '正面 0 度'),
     subjectCount: '2',
     outfitPresetAId: optionId('outfitPresetAId', '套裝：豹紋蕾絲抹胸喇叭牛仔'),
     outfitPresetAColorId: optionId('outfitPresetAColorId', '金色'),
@@ -1626,6 +1627,7 @@ test('AI prompt compresses outfit presets and dresses into short wearable phrase
 test('AI prompt keeps the first complete dress phrase without structural dress details', () => {
   const [prompt] = generatePrompts(1, {
     ...createEmptyLocks(),
+    orbitId: optionId('orbitId', '正面 0 度'),
     dressId: optionId('dressId', '連身：短版｜亮面深V掛脖迷你洋裝'),
     dressColorId: optionId('dressColorId', '淡藍色'),
     topId: optionId('topId', '全無'),
@@ -1644,6 +1646,7 @@ test('AI prompt keeps the first complete dress phrase without structural dress d
 test('AI prompt keeps two-piece outfit identities and secondary visual details', () => {
   const [prompt] = generatePrompts(1, {
     ...createEmptyLocks(),
+    orbitId: optionId('orbitId', '正面 0 度'),
     outfitPresetId: optionId('outfitPresetId', '套裝：開扣長袖襯衫包臀裙'),
     outfitPresetPrimaryColorId: optionId('outfitPresetPrimaryColorId', '白色'),
     outfitPresetContrastColorId: optionId('outfitPresetContrastColorId', '黑色'),

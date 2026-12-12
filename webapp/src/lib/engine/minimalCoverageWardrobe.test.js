@@ -220,7 +220,7 @@ test('old bra English imports and historical Saved Cards regenerate the pasties 
   for (const source of [legacyBraSource, pastiesSource]) {
     const { locks } = parseLocksFromStandardPrompt(`Wardrobe: ${source}.`, controls);
     assert.equal(locks.topId, pastiesId);
-    const p = generate(locks);
+    const p = generate({ ...locks, orbitId: option('orbitId', '正面 0 度').id });
     for (const text of [...main(p), ...chest(p), fullBody(p)]) assert.equal(text.split(pastiesSource).length - 1, 1);
   }
   const historical = { ...generate({ topId: pastiesId }), grokPrompt: `Wardrobe: ${legacyBraSource}.` };
@@ -252,7 +252,8 @@ test('old bikini wording imports to the same ID and regenerates the reviewed sou
   const { locks } = parseLocksFromStandardPrompt(`Wardrobe: ${legacyBikiniSource}.`, controls);
   assert.equal(locks.topId, top.id);
   assert.ok(top.meta.legacyPromptAliases.includes(legacyBikiniSource));
-  const p = generate(locks);
+  // The full source includes both front and back. No orbit keeps both.
+  const p = generate({ ...locks, orbitId: option('orbitId', '全無').id });
   for (const text of [...main(p), ...chest(p), fullBody(p)]) {
     assert.ok(text.includes(bikiniSource));
     assert.ok(!text.includes(legacyBikiniSource));
@@ -288,7 +289,8 @@ test('old bikini bottom wording imports to its existing ID and regenerates the f
   const { locks } = parseLocksFromStandardPrompt(`Wardrobe: ${legacyBikiniBottomSource}.`, controls);
   assert.equal(locks.pantsId, bottom.id);
   assert.ok(bottom.meta.legacyPromptAliases.includes(legacyBikiniBottomSource));
-  const p = generate(locks);
+  // The full source includes both front and back. No orbit keeps both.
+  const p = generate({ ...locks, orbitId: option('orbitId', '全無').id });
   const restored = deserializeFavoritePrompt(serializeFavoritePrompt(p));
   assert.equal(restored.selection.pantsId, bottom.id);
   for (const text of [...main(generate(normalizeLocks(restored.selection))), fullBody(p)]) {

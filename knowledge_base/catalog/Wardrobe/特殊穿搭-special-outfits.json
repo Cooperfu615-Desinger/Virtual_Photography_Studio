@@ -34,6 +34,18 @@
             "revealing"
           ]
         }
+      },
+      "garmentStructure": {
+        "region": "body",
+        "layer": "outfit",
+        "features": [
+          {
+            "type": "footwear",
+            "location": "all",
+            "text": "black slouchy knee-high boots",
+            "region": "feet"
+          }
+        ]
       }
     },
     {
@@ -56,6 +68,10 @@
             "heritage"
           ]
         }
+      },
+      "garmentStructure": {
+        "region": "body",
+        "layer": "outfit"
       }
     },
     {
@@ -79,6 +95,18 @@
             "heritage"
           ]
         }
+      },
+      "garmentStructure": {
+        "region": "body",
+        "layer": "outfit",
+        "features": [
+          {
+            "type": "footwear",
+            "location": "all",
+            "text": "black chunky platform boots",
+            "region": "feet"
+          }
+        ]
       }
     },
     {
@@ -99,6 +127,25 @@
             "edgy"
           ]
         }
+      },
+      "garmentStructure": {
+        "region": "body",
+        "layer": "outfit",
+        "features": [
+          {
+            "type": "pendant",
+            "location": "front",
+            "text": "long pendant necklace",
+            "whenHidden": "long necklace",
+            "region": "neck"
+          },
+          {
+            "type": "footwear",
+            "location": "all",
+            "text": "black ankle combat boots",
+            "region": "feet"
+          }
+        ]
       }
     },
     {
@@ -119,6 +166,18 @@
             "heritage"
           ]
         }
+      },
+      "garmentStructure": {
+        "region": "body",
+        "layer": "outfit",
+        "features": [
+          {
+            "type": "footwear",
+            "location": "all",
+            "text": "white low-profile sneakers",
+            "region": "feet"
+          }
+        ]
       }
     },
     {
@@ -137,6 +196,24 @@
             "casual"
           ]
         }
+      },
+      "garmentStructure": {
+        "region": "body",
+        "layer": "outfit",
+        "features": [
+          {
+            "type": "legwear",
+            "location": "all",
+            "text": "black mid-calf socks",
+            "region": "legs"
+          },
+          {
+            "type": "footwear",
+            "location": "all",
+            "text": "black leather slip-on shoes",
+            "region": "feet"
+          }
+        ]
       }
     },
     {
@@ -159,6 +236,30 @@
             "futuristic"
           ]
         }
+      },
+      "garmentStructure": {
+        "region": "body",
+        "layer": "outfit",
+        "features": [
+          {
+            "type": "alternative",
+            "location": "all",
+            "text": "open-knit cardigan or shrug"
+          },
+          {
+            "type": "footwear",
+            "location": "all",
+            "text": "black chunky ankle boots with zipper-ring hardware",
+            "region": "feet"
+          },
+          {
+            "type": "pendant",
+            "location": "front",
+            "text": "layered cross pendant necklaces",
+            "whenHidden": "layered necklaces",
+            "region": "neck"
+          }
+        ]
       }
     },
     {
@@ -178,6 +279,25 @@
             "casual"
           ]
         }
+      },
+      "garmentStructure": {
+        "region": "body",
+        "layer": "outfit",
+        "features": [
+          {
+            "type": "pendant",
+            "location": "front",
+            "text": "silver flower pendant necklace",
+            "whenHidden": "silver necklace",
+            "region": "neck"
+          },
+          {
+            "type": "footwear",
+            "location": "all",
+            "text": "black knee-high leather boots",
+            "region": "feet"
+          }
+        ]
       }
     },
     {
@@ -199,6 +319,25 @@
             "heritage"
           ]
         }
+      },
+      "garmentStructure": {
+        "region": "body",
+        "layer": "outfit",
+        "features": [
+          {
+            "type": "pendant",
+            "location": "front",
+            "text": "small pendant necklace",
+            "whenHidden": "small necklace",
+            "region": "neck"
+          },
+          {
+            "type": "footwear",
+            "location": "all",
+            "text": "pink plaid low-profile sneakers",
+            "region": "feet"
+          }
+        ]
       }
     },
     {
@@ -218,6 +357,30 @@
             "casual"
           ]
         }
+      },
+      "garmentStructure": {
+        "region": "body",
+        "layer": "outfit",
+        "features": [
+          {
+            "type": "fastener",
+            "location": "front",
+            "text": "button-down"
+          },
+          {
+            "type": "pendant",
+            "location": "front",
+            "text": "layered pendant necklaces with turquoise and stone charms",
+            "whenHidden": "layered necklaces",
+            "region": "neck"
+          },
+          {
+            "type": "footwear",
+            "location": "all",
+            "text": "worn off-white low-top sneakers",
+            "region": "feet"
+          }
+        ]
       }
     },
     {
@@ -238,6 +401,24 @@
             "casual"
           ]
         }
+      },
+      "garmentStructure": {
+        "region": "body",
+        "layer": "outfit",
+        "features": [
+          {
+            "type": "pendant",
+            "location": "front",
+            "text": "with pale pink stone pendant",
+            "region": "neck"
+          },
+          {
+            "type": "footwear",
+            "location": "all",
+            "text": "worn off-white low-top sneakers",
+            "region": "feet"
+          }
+        ]
       }
     },
     {
@@ -256,6 +437,18 @@
             "casual"
           ]
         }
+      },
+      "garmentStructure": {
+        "region": "body",
+        "layer": "outfit",
+        "features": [
+          {
+            "type": "footwear",
+            "location": "all",
+            "text": "off-white low-top sneakers",
+            "region": "feet"
+          }
+        ]
       }
     },
     {
@@ -275,6 +468,18 @@
             "futuristic"
           ]
         }
+      },
+      "garmentStructure": {
+        "region": "body",
+        "layer": "outfit",
+        "features": [
+          {
+            "type": "footwear",
+            "location": "all",
+            "text": "brown fluffy fur slide shoes",
+            "region": "feet"
+          }
+        ]
       }
     },
     {
@@ -294,6 +499,18 @@
             "casual"
           ]
         }
+      },
+      "garmentStructure": {
+        "region": "body",
+        "layer": "outfit",
+        "features": [
+          {
+            "type": "footwear",
+            "location": "all",
+            "text": "black platform open-toe shoes",
+            "region": "feet"
+          }
+        ]
       }
     },
     {
@@ -311,6 +528,23 @@
             "elegant"
           ]
         }
+      },
+      "garmentStructure": {
+        "region": "body",
+        "layer": "outfit",
+        "features": [
+          {
+            "type": "fastener",
+            "location": "front",
+            "text": "single-breasted"
+          },
+          {
+            "type": "footwear",
+            "location": "all",
+            "text": "white tabi-style ankle boots",
+            "region": "feet"
+          }
+        ]
       }
     },
     {
@@ -331,6 +565,18 @@
             "casual"
           ]
         }
+      },
+      "garmentStructure": {
+        "region": "body",
+        "layer": "outfit",
+        "features": [
+          {
+            "type": "footwear",
+            "location": "all",
+            "text": "white pointed-toe ankle boots",
+            "region": "feet"
+          }
+        ]
       }
     },
     {
@@ -350,6 +596,28 @@
             "casual"
           ]
         }
+      },
+      "garmentStructure": {
+        "region": "body",
+        "layer": "outfit",
+        "features": [
+          {
+            "type": "fastener",
+            "location": "front",
+            "text": "zip"
+          },
+          {
+            "type": "alternative",
+            "location": "all",
+            "text": "hoodie or track jacket"
+          },
+          {
+            "type": "footwear",
+            "location": "all",
+            "text": "white chunky sneakers",
+            "region": "feet"
+          }
+        ]
       }
     },
     {
@@ -372,6 +640,30 @@
             "casual"
           ]
         }
+      },
+      "garmentStructure": {
+        "region": "body",
+        "layer": "outfit",
+        "features": [
+          {
+            "type": "pendant",
+            "location": "front",
+            "text": "with star and cross pendants",
+            "region": "neck"
+          },
+          {
+            "type": "legwear",
+            "location": "all",
+            "text": "white ribbed crew socks",
+            "region": "legs"
+          },
+          {
+            "type": "footwear",
+            "location": "all",
+            "text": "glossy red Mary Jane shoes",
+            "region": "feet"
+          }
+        ]
       }
     },
     {
@@ -391,6 +683,18 @@
             "casual"
           ]
         }
+      },
+      "garmentStructure": {
+        "region": "body",
+        "layer": "outfit",
+        "features": [
+          {
+            "type": "footwear",
+            "location": "all",
+            "text": "black-and-white shoes with red piping",
+            "region": "feet"
+          }
+        ]
       }
     },
     {
@@ -411,6 +715,24 @@
             "heritage"
           ]
         }
+      },
+      "garmentStructure": {
+        "region": "body",
+        "layer": "outfit",
+        "features": [
+          {
+            "type": "slit",
+            "location": "side",
+            "text": "high side slit",
+            "region": "pelvis"
+          },
+          {
+            "type": "footwear",
+            "location": "all",
+            "text": "black strappy lace-up flat sandals",
+            "region": "feet"
+          }
+        ]
       }
     },
     {
@@ -431,6 +753,23 @@
             "casual"
           ]
         }
+      },
+      "garmentStructure": {
+        "region": "body",
+        "layer": "outfit",
+        "features": [
+          {
+            "type": "alternative",
+            "location": "all",
+            "text": "cargo or painter pants"
+          },
+          {
+            "type": "footwear",
+            "location": "all",
+            "text": "beige and brown low-top sneakers",
+            "region": "feet"
+          }
+        ]
       }
     },
     {
@@ -451,6 +790,18 @@
             "heritage"
           ]
         }
+      },
+      "garmentStructure": {
+        "region": "body",
+        "layer": "outfit",
+        "features": [
+          {
+            "type": "footwear",
+            "location": "all",
+            "text": "white platform slide sandals",
+            "region": "feet"
+          }
+        ]
       }
     },
     {
@@ -470,6 +821,18 @@
             "romantic"
           ]
         }
+      },
+      "garmentStructure": {
+        "region": "body",
+        "layer": "outfit",
+        "features": [
+          {
+            "type": "footwear",
+            "location": "all",
+            "text": "pastel yellow-and-mint platform loafers with gold chain hardware",
+            "region": "feet"
+          }
+        ]
       }
     },
     {
@@ -489,6 +852,24 @@
             "casual"
           ]
         }
+      },
+      "garmentStructure": {
+        "region": "body",
+        "layer": "outfit",
+        "features": [
+          {
+            "type": "pocket",
+            "location": "front",
+            "text": "with giant front cargo pockets",
+            "region": "pelvis"
+          },
+          {
+            "type": "footwear",
+            "location": "all",
+            "text": "red western cowboy boots",
+            "region": "feet"
+          }
+        ]
       }
     },
     {
@@ -507,6 +888,24 @@
             "casual"
           ]
         }
+      },
+      "garmentStructure": {
+        "region": "body",
+        "layer": "outfit",
+        "features": [
+          {
+            "type": "buckle",
+            "location": "unspecified",
+            "text": "with silver buckle",
+            "region": "pelvis"
+          },
+          {
+            "type": "footwear",
+            "location": "all",
+            "text": "tan pointed western boots",
+            "region": "feet"
+          }
+        ]
       }
     },
     {
@@ -525,6 +924,24 @@
             "casual"
           ]
         }
+      },
+      "garmentStructure": {
+        "region": "body",
+        "layer": "outfit",
+        "features": [
+          {
+            "type": "slit",
+            "location": "front",
+            "text": "and high front slit",
+            "region": "pelvis"
+          },
+          {
+            "type": "footwear",
+            "location": "all",
+            "text": "white chunky sporty sneakers",
+            "region": "feet"
+          }
+        ]
       }
     },
     {
@@ -546,6 +963,18 @@
             "edgy"
           ]
         }
+      },
+      "garmentStructure": {
+        "region": "body",
+        "layer": "outfit",
+        "features": [
+          {
+            "type": "footwear",
+            "location": "all",
+            "text": "black-and-tan trail work shoes with orange laces",
+            "region": "feet"
+          }
+        ]
       }
     },
     {
@@ -568,6 +997,34 @@
             "heritage"
           ]
         }
+      },
+      "garmentStructure": {
+        "region": "body",
+        "layer": "outfit",
+        "features": [
+          {
+            "type": "graphic",
+            "location": "front",
+            "text": "and bold block-letter chest graphic"
+          },
+          {
+            "type": "alternative",
+            "location": "all",
+            "text": "black pinstripe mini skirt or micro shorts"
+          },
+          {
+            "type": "legwear",
+            "location": "all",
+            "text": "black floral lace knee-high socks",
+            "region": "legs"
+          },
+          {
+            "type": "footwear",
+            "location": "all",
+            "text": "glossy black platform lace-up boots",
+            "region": "feet"
+          }
+        ]
       }
     },
     {
@@ -588,6 +1045,18 @@
             "casual"
           ]
         }
+      },
+      "garmentStructure": {
+        "region": "body",
+        "layer": "outfit",
+        "features": [
+          {
+            "type": "footwear",
+            "location": "all",
+            "text": "red high-top canvas sneakers",
+            "region": "feet"
+          }
+        ]
       }
     },
     {
@@ -609,6 +1078,30 @@
             "casual"
           ]
         }
+      },
+      "garmentStructure": {
+        "region": "body",
+        "layer": "outfit",
+        "features": [
+          {
+            "type": "buckle",
+            "location": "unspecified",
+            "text": "with oval gold buckle",
+            "region": "pelvis"
+          },
+          {
+            "type": "pendant",
+            "location": "front",
+            "text": "and pendant",
+            "region": "neck"
+          },
+          {
+            "type": "footwear",
+            "location": "all",
+            "text": "chunky dark sneakers",
+            "region": "feet"
+          }
+        ]
       }
     },
     {
@@ -631,6 +1124,31 @@
             "futuristic"
           ]
         }
+      },
+      "garmentStructure": {
+        "region": "body",
+        "layer": "outfit",
+        "features": [
+          {
+            "type": "buckle",
+            "location": "unspecified",
+            "text": "with large ring buckle",
+            "region": "pelvis"
+          },
+          {
+            "type": "pendant",
+            "location": "front",
+            "text": "stacked pendant necklaces",
+            "whenHidden": "stacked necklaces",
+            "region": "neck"
+          },
+          {
+            "type": "footwear",
+            "location": "all",
+            "text": "chunky black boots",
+            "region": "feet"
+          }
+        ]
       }
     },
     {
@@ -650,6 +1168,18 @@
             "edgy"
           ]
         }
+      },
+      "garmentStructure": {
+        "region": "body",
+        "layer": "outfit",
+        "features": [
+          {
+            "type": "footwear",
+            "location": "all",
+            "text": "pale pink platform Mary Jane shoes",
+            "region": "feet"
+          }
+        ]
       }
     },
     {
@@ -671,6 +1201,18 @@
             "casual"
           ]
         }
+      },
+      "garmentStructure": {
+        "region": "body",
+        "layer": "outfit",
+        "features": [
+          {
+            "type": "footwear",
+            "location": "all",
+            "text": "chunky black platform boots with buckle hardware",
+            "region": "feet"
+          }
+        ]
       }
     },
     {
@@ -691,6 +1233,18 @@
             "casual"
           ]
         }
+      },
+      "garmentStructure": {
+        "region": "body",
+        "layer": "outfit",
+        "features": [
+          {
+            "type": "footwear",
+            "location": "all",
+            "text": "chunky black platform shoes with metal hardware",
+            "region": "feet"
+          }
+        ]
       }
     },
     {
@@ -713,6 +1267,25 @@
             "heritage"
           ]
         }
+      },
+      "garmentStructure": {
+        "region": "body",
+        "layer": "outfit",
+        "features": [
+          {
+            "type": "pendant",
+            "location": "front",
+            "text": "long black beaded pendant necklace",
+            "whenHidden": "long black beaded necklace",
+            "region": "neck"
+          },
+          {
+            "type": "footwear",
+            "location": "all",
+            "text": "chunky black lace-up platform boots",
+            "region": "feet"
+          }
+        ]
       }
     },
     {
@@ -733,6 +1306,23 @@
             "casual"
           ]
         }
+      },
+      "garmentStructure": {
+        "region": "body",
+        "layer": "outfit",
+        "features": [
+          {
+            "type": "fastener",
+            "location": "front",
+            "text": "button-down"
+          },
+          {
+            "type": "footwear",
+            "location": "all",
+            "text": "red-and-cream low-top sneakers",
+            "region": "feet"
+          }
+        ]
       }
     },
     {
@@ -751,6 +1341,23 @@
             "elegant"
           ]
         }
+      },
+      "garmentStructure": {
+        "region": "body",
+        "layer": "outfit",
+        "features": [
+          {
+            "type": "fastener",
+            "location": "front",
+            "text": "button"
+          },
+          {
+            "type": "footwear",
+            "location": "all",
+            "text": "glossy black pointed kitten heels",
+            "region": "feet"
+          }
+        ]
       }
     },
     {
@@ -769,6 +1376,34 @@
             "elegant"
           ]
         }
+      },
+      "garmentStructure": {
+        "region": "body",
+        "layer": "outfit",
+        "features": [
+          {
+            "type": "fastener",
+            "location": "front",
+            "text": "double-breasted"
+          },
+          {
+            "type": "collar",
+            "location": "front",
+            "text": "with sharp lapels"
+          },
+          {
+            "type": "legwear",
+            "location": "all",
+            "text": "sheer black tights",
+            "region": "legs"
+          },
+          {
+            "type": "footwear",
+            "location": "all",
+            "text": "glossy black pointed pumps",
+            "region": "feet"
+          }
+        ]
       }
     },
     {
@@ -789,6 +1424,42 @@
             "romantic"
           ]
         }
+      },
+      "garmentStructure": {
+        "region": "body",
+        "layer": "outfit",
+        "features": [
+          {
+            "type": "fastener",
+            "location": "front",
+            "text": "with asymmetrical zipper"
+          },
+          {
+            "type": "buckle",
+            "location": "unspecified",
+            "text": "with silver buckle",
+            "region": "pelvis"
+          },
+          {
+            "type": "legwear",
+            "location": "all",
+            "text": "sheer black tights",
+            "region": "legs"
+          },
+          {
+            "type": "footwear",
+            "location": "all",
+            "text": "black mid-calf leather boots",
+            "region": "feet"
+          },
+          {
+            "type": "pendant",
+            "location": "front",
+            "text": "delicate pendant necklace",
+            "whenHidden": "delicate necklace",
+            "region": "neck"
+          }
+        ]
       }
     },
     {
@@ -806,6 +1477,23 @@
             "revealing"
           ]
         }
+      },
+      "garmentStructure": {
+        "region": "body",
+        "layer": "outfit",
+        "features": [
+          {
+            "type": "fastener",
+            "location": "front",
+            "text": "zip"
+          },
+          {
+            "type": "footwear",
+            "location": "all",
+            "text": "black glossy pointed heels",
+            "region": "feet"
+          }
+        ]
       }
     },
     {
@@ -827,6 +1515,18 @@
             "futuristic"
           ]
         }
+      },
+      "garmentStructure": {
+        "region": "body",
+        "layer": "outfit",
+        "features": [
+          {
+            "type": "footwear",
+            "location": "all",
+            "text": "metallic silver knee-high boots",
+            "region": "feet"
+          }
+        ]
       }
     },
     {
@@ -849,6 +1549,30 @@
             "heritage"
           ]
         }
+      },
+      "garmentStructure": {
+        "region": "body",
+        "layer": "outfit",
+        "features": [
+          {
+            "type": "pendant",
+            "location": "front",
+            "text": "with a Baroque metal cross pendant",
+            "region": "neck"
+          },
+          {
+            "type": "legwear",
+            "location": "all",
+            "text": "ivory crew socks",
+            "region": "legs"
+          },
+          {
+            "type": "footwear",
+            "location": "all",
+            "text": "black knee-high biker boots with four side buckle straps",
+            "region": "feet"
+          }
+        ]
       }
     },
     {
@@ -873,6 +1597,34 @@
             "heritage"
           ]
         }
+      },
+      "garmentStructure": {
+        "region": "body",
+        "layer": "outfit",
+        "features": [
+          {
+            "type": "cut",
+            "location": "front",
+            "text": "with an ultra-low square neckline ending above the navel"
+          },
+          {
+            "type": "graphic",
+            "location": "front",
+            "text": "small cherry tattoo on the right chest"
+          },
+          {
+            "type": "pendant",
+            "location": "front",
+            "text": "with a metal cross pendant",
+            "region": "neck"
+          },
+          {
+            "type": "footwear",
+            "location": "all",
+            "text": "white chunky platform slide sandals",
+            "region": "feet"
+          }
+        ]
       }
     },
     {
@@ -893,6 +1645,29 @@
             "casual"
           ]
         }
+      },
+      "garmentStructure": {
+        "region": "body",
+        "layer": "outfit",
+        "features": [
+          {
+            "type": "trim",
+            "location": "front",
+            "text": "with satin center bow"
+          },
+          {
+            "type": "legwear",
+            "location": "all",
+            "text": "cream slouchy leg warmers",
+            "region": "legs"
+          },
+          {
+            "type": "footwear",
+            "location": "all",
+            "text": "black chunky platform Mary Jane shoes",
+            "region": "feet"
+          }
+        ]
       }
     },
     {
@@ -914,6 +1689,42 @@
             "heritage"
           ]
         }
+      },
+      "garmentStructure": {
+        "region": "body",
+        "layer": "outfit",
+        "features": [
+          {
+            "type": "fastener",
+            "location": "front",
+            "text": "button shirt",
+            "whenHidden": "shirt"
+          },
+          {
+            "type": "fastener",
+            "location": "front",
+            "text": "two chest buttons open revealing a black lace bra and neckline, bottom button open showing a small midriff gap"
+          },
+          {
+            "type": "legwear",
+            "location": "all",
+            "text": "white lace thigh-high stockings with garter straps",
+            "region": "legs"
+          },
+          {
+            "type": "footwear",
+            "location": "all",
+            "text": "white pointed heels",
+            "region": "feet"
+          },
+          {
+            "type": "pendant",
+            "location": "front",
+            "text": "delicate pendant necklace",
+            "whenHidden": "delicate necklace",
+            "region": "neck"
+          }
+        ]
       }
     },
     {
@@ -937,6 +1748,23 @@
             "heritage"
           ]
         }
+      },
+      "garmentStructure": {
+        "region": "body",
+        "layer": "outfit",
+        "features": [
+          {
+            "type": "graphic",
+            "location": "front",
+            "text": "glossy ornamental chest graphic"
+          },
+          {
+            "type": "footwear",
+            "location": "all",
+            "text": "black slouchy knee-high leather boots with rugged soles",
+            "region": "feet"
+          }
+        ]
       }
     },
     {
@@ -960,6 +1788,36 @@
             "casual"
           ]
         }
+      },
+      "garmentStructure": {
+        "region": "body",
+        "layer": "outfit",
+        "features": [
+          {
+            "type": "hardware",
+            "location": "front",
+            "text": "oversized front ring detail"
+          },
+          {
+            "type": "pendant",
+            "location": "front",
+            "text": "black cross pendant necklace",
+            "whenHidden": "black necklace",
+            "region": "neck"
+          },
+          {
+            "type": "legwear",
+            "location": "all",
+            "text": "ivory scrunched leg warmers",
+            "region": "legs"
+          },
+          {
+            "type": "footwear",
+            "location": "all",
+            "text": "black chunky platform sandal boots with studded straps",
+            "region": "feet"
+          }
+        ]
       }
     },
     {
@@ -984,6 +1842,36 @@
             "heritage"
           ]
         }
+      },
+      "garmentStructure": {
+        "region": "body",
+        "layer": "outfit",
+        "features": [
+          {
+            "type": "graphic",
+            "location": "front",
+            "text": "faded ornamental chest print"
+          },
+          {
+            "type": "pendant",
+            "location": "front",
+            "text": "antique heart pendant necklace",
+            "whenHidden": "antique necklace",
+            "region": "neck"
+          },
+          {
+            "type": "legwear",
+            "location": "all",
+            "text": "ivory ribbed lace-up knee socks",
+            "region": "legs"
+          },
+          {
+            "type": "footwear",
+            "location": "all",
+            "text": "cream platform sneakers with studded toe panels and handwritten graphic details",
+            "region": "feet"
+          }
+        ]
       }
     },
     {
@@ -1006,6 +1894,18 @@
             "heritage"
           ]
         }
+      },
+      "garmentStructure": {
+        "region": "body",
+        "layer": "outfit",
+        "features": [
+          {
+            "type": "footwear",
+            "location": "all",
+            "text": "black chunky platform sandal boots with studded straps and open toes",
+            "region": "feet"
+          }
+        ]
       }
     },
     {
@@ -1029,6 +1929,36 @@
             "heritage"
           ]
         }
+      },
+      "garmentStructure": {
+        "region": "body",
+        "layer": "outfit",
+        "features": [
+          {
+            "type": "strap",
+            "location": "front",
+            "text": "and a structured white double-belt chest harness with silver eyelets and black buckle"
+          },
+          {
+            "type": "pendant",
+            "location": "front",
+            "text": "delicate cross pendant necklace",
+            "whenHidden": "delicate necklace",
+            "region": "neck"
+          },
+          {
+            "type": "legwear",
+            "location": "all",
+            "text": "white lace thigh-high socks",
+            "region": "legs"
+          },
+          {
+            "type": "footwear",
+            "location": "all",
+            "text": "black oversized lace-up combat boots with folded collars and heavy soles",
+            "region": "feet"
+          }
+        ]
       }
     },
     {
@@ -1049,6 +1979,40 @@
             "heritage"
           ]
         }
+      },
+      "garmentStructure": {
+        "region": "body",
+        "layer": "outfit",
+        "features": [
+          {
+            "type": "fastener",
+            "location": "front",
+            "text": "button-front"
+          },
+          {
+            "type": "fastener",
+            "location": "front",
+            "text": "and round metal buttons"
+          },
+          {
+            "type": "buckle",
+            "location": "unspecified",
+            "text": "with large buckle",
+            "region": "pelvis"
+          },
+          {
+            "type": "legwear",
+            "location": "all",
+            "text": "white lace-up socks",
+            "region": "legs"
+          },
+          {
+            "type": "footwear",
+            "location": "all",
+            "text": "brown studded slouch boots with black strap hardware",
+            "region": "feet"
+          }
+        ]
       }
     },
     {
@@ -1069,6 +2033,30 @@
             "casual"
           ]
         }
+      },
+      "garmentStructure": {
+        "region": "body",
+        "layer": "outfit",
+        "features": [
+          {
+            "type": "pendant",
+            "location": "front",
+            "text": "with dog-tag pendant",
+            "region": "neck"
+          },
+          {
+            "type": "legwear",
+            "location": "all",
+            "text": "neon green crew socks",
+            "region": "legs"
+          },
+          {
+            "type": "footwear",
+            "location": "all",
+            "text": "black-and-white chunky running sneakers",
+            "region": "feet"
+          }
+        ]
       }
     },
     {
@@ -1089,6 +2077,18 @@
             "casual"
           ]
         }
+      },
+      "garmentStructure": {
+        "region": "body",
+        "layer": "outfit",
+        "features": [
+          {
+            "type": "footwear",
+            "location": "all",
+            "text": "orange low-top canvas sneakers with white toe caps",
+            "region": "feet"
+          }
+        ]
       }
     },
     {
@@ -1108,6 +2108,23 @@
             "futuristic"
           ]
         }
+      },
+      "garmentStructure": {
+        "region": "body",
+        "layer": "outfit",
+        "features": [
+          {
+            "type": "graphic",
+            "location": "front",
+            "text": "and cute stylized poodle applique on the chest"
+          },
+          {
+            "type": "footwear",
+            "location": "all",
+            "text": "red pointed-toe pumps",
+            "region": "feet"
+          }
+        ]
       }
     },
     {
@@ -1127,6 +2144,18 @@
             "edgy"
           ]
         }
+      },
+      "garmentStructure": {
+        "region": "body",
+        "layer": "outfit",
+        "features": [
+          {
+            "type": "footwear",
+            "location": "all",
+            "text": "black pointed ballet flats with crisscross ankle ties",
+            "region": "feet"
+          }
+        ]
       }
     },
     {
@@ -1145,6 +2174,18 @@
             "romantic"
           ]
         }
+      },
+      "garmentStructure": {
+        "region": "body",
+        "layer": "outfit",
+        "features": [
+          {
+            "type": "footwear",
+            "location": "all",
+            "text": "light logo-lettered slide sandals",
+            "region": "feet"
+          }
+        ]
       }
     },
     {
@@ -1163,6 +2204,30 @@
             "casual"
           ]
         }
+      },
+      "garmentStructure": {
+        "region": "body",
+        "layer": "outfit",
+        "features": [
+          {
+            "type": "fastener",
+            "location": "front",
+            "text": "button shirt with bottom three buttons intentionally left undone",
+            "whenHidden": "shirt"
+          },
+          {
+            "type": "legwear",
+            "location": "all",
+            "text": "blue-and-white striped crew socks",
+            "region": "legs"
+          },
+          {
+            "type": "footwear",
+            "location": "all",
+            "text": "black low-top sneakers",
+            "region": "feet"
+          }
+        ]
       }
     },
     {
@@ -1181,6 +2246,35 @@
             "casual"
           ]
         }
+      },
+      "garmentStructure": {
+        "region": "body",
+        "layer": "outfit",
+        "features": [
+          {
+            "type": "fastener",
+            "location": "front",
+            "text": "button-down shirt with bottom three buttons intentionally left undone",
+            "whenHidden": "shirt"
+          },
+          {
+            "type": "alternative",
+            "location": "all",
+            "text": "short ivory mini skirt or shorts"
+          },
+          {
+            "type": "legwear",
+            "location": "all",
+            "text": "white crew socks",
+            "region": "legs"
+          },
+          {
+            "type": "footwear",
+            "location": "all",
+            "text": "white-and-gray chunky running sneakers with layered panels",
+            "region": "feet"
+          }
+        ]
       }
     },
     {
@@ -1201,6 +2295,24 @@
             "casual"
           ]
         }
+      },
+      "garmentStructure": {
+        "region": "body",
+        "layer": "outfit",
+        "features": [
+          {
+            "type": "graphic",
+            "location": "front",
+            "text": "and front logo patch",
+            "region": "head"
+          },
+          {
+            "type": "footwear",
+            "location": "all",
+            "text": "tan suede work boots with rugged soles",
+            "region": "feet"
+          }
+        ]
       }
     },
     {
@@ -1219,6 +2331,24 @@
             "casual"
           ]
         }
+      },
+      "garmentStructure": {
+        "region": "body",
+        "layer": "outfit",
+        "features": [
+          {
+            "type": "graphic",
+            "location": "front",
+            "text": "with white front logo",
+            "region": "head"
+          },
+          {
+            "type": "footwear",
+            "location": "all",
+            "text": "brown rugged sneakers",
+            "region": "feet"
+          }
+        ]
       }
     },
     {
@@ -1239,6 +2369,24 @@
             "casual"
           ]
         }
+      },
+      "garmentStructure": {
+        "region": "body",
+        "layer": "outfit",
+        "features": [
+          {
+            "type": "pendant",
+            "location": "front",
+            "text": "and charm pendants",
+            "region": "neck"
+          },
+          {
+            "type": "footwear",
+            "location": "all",
+            "text": "black split-toe flat shoes",
+            "region": "feet"
+          }
+        ]
       }
     },
     {
@@ -1257,6 +2405,24 @@
             "casual"
           ]
         }
+      },
+      "garmentStructure": {
+        "region": "body",
+        "layer": "outfit",
+        "features": [
+          {
+            "type": "legwear",
+            "location": "all",
+            "text": "white crew socks",
+            "region": "legs"
+          },
+          {
+            "type": "footwear",
+            "location": "all",
+            "text": "black three-stripe sneakers",
+            "region": "feet"
+          }
+        ]
       }
     },
     {
@@ -1277,6 +2443,24 @@
             "casual"
           ]
         }
+      },
+      "garmentStructure": {
+        "region": "body",
+        "layer": "outfit",
+        "features": [
+          {
+            "type": "legwear",
+            "location": "all",
+            "text": "dark gray thigh-high socks",
+            "region": "legs"
+          },
+          {
+            "type": "footwear",
+            "location": "all",
+            "text": "black chunky Mary Jane shoes with yellow welt stitching",
+            "region": "feet"
+          }
+        ]
       }
     },
     {
@@ -1299,6 +2483,29 @@
             "edgy"
           ]
         }
+      },
+      "garmentStructure": {
+        "region": "body",
+        "layer": "outfit",
+        "features": [
+          {
+            "type": "fastener",
+            "location": "front",
+            "text": "button-down"
+          },
+          {
+            "type": "legwear",
+            "location": "all",
+            "text": "black mid-calf socks",
+            "region": "legs"
+          },
+          {
+            "type": "footwear",
+            "location": "all",
+            "text": "chunky black combat boots with yellow lace accents",
+            "region": "feet"
+          }
+        ]
       }
     },
     {
@@ -1318,6 +2525,25 @@
             "casual"
           ]
         }
+      },
+      "garmentStructure": {
+        "region": "body",
+        "layer": "outfit",
+        "features": [
+          {
+            "type": "pendant",
+            "location": "front",
+            "text": "small heart pendant necklace",
+            "whenHidden": "small necklace",
+            "region": "neck"
+          },
+          {
+            "type": "footwear",
+            "location": "all",
+            "text": "dark low-profile sneakers",
+            "region": "feet"
+          }
+        ]
       }
     },
     {
@@ -1337,6 +2563,29 @@
             "futuristic"
           ]
         }
+      },
+      "garmentStructure": {
+        "region": "body",
+        "layer": "outfit",
+        "features": [
+          {
+            "type": "fastener",
+            "location": "front",
+            "text": "button-down"
+          },
+          {
+            "type": "legwear",
+            "location": "all",
+            "text": "navy ankle socks",
+            "region": "legs"
+          },
+          {
+            "type": "footwear",
+            "location": "all",
+            "text": "red pointed flats with striped metallic toe detail",
+            "region": "feet"
+          }
+        ]
       }
     },
     {
@@ -1356,6 +2605,25 @@
             "casual"
           ]
         }
+      },
+      "garmentStructure": {
+        "region": "body",
+        "layer": "outfit",
+        "features": [
+          {
+            "type": "pendant",
+            "location": "front",
+            "text": "small pendant necklace",
+            "whenHidden": "small necklace",
+            "region": "neck"
+          },
+          {
+            "type": "footwear",
+            "location": "all",
+            "text": "black sneakers",
+            "region": "feet"
+          }
+        ]
       }
     },
     {
@@ -1376,6 +2644,25 @@
             "edgy"
           ]
         }
+      },
+      "garmentStructure": {
+        "region": "body",
+        "layer": "outfit",
+        "features": [
+          {
+            "type": "pendant",
+            "location": "front",
+            "text": "black heart pendant necklace",
+            "whenHidden": "black necklace",
+            "region": "neck"
+          },
+          {
+            "type": "footwear",
+            "location": "all",
+            "text": "black platform clogs",
+            "region": "feet"
+          }
+        ]
       }
     },
     {
@@ -1398,6 +2685,36 @@
             "heritage"
           ]
         }
+      },
+      "garmentStructure": {
+        "region": "body",
+        "layer": "outfit",
+        "features": [
+          {
+            "type": "trim",
+            "location": "front",
+            "text": "and front frill panel"
+          },
+          {
+            "type": "pendant",
+            "location": "front",
+            "text": "silver pendant necklace",
+            "whenHidden": "silver necklace",
+            "region": "neck"
+          },
+          {
+            "type": "legwear",
+            "location": "all",
+            "text": "sheer striped socks",
+            "region": "legs"
+          },
+          {
+            "type": "footwear",
+            "location": "all",
+            "text": "black sneakers with white three-stripe detail",
+            "region": "feet"
+          }
+        ]
       }
     },
     {
@@ -1416,6 +2733,23 @@
             "streetwear"
           ]
         }
+      },
+      "garmentStructure": {
+        "region": "body",
+        "layer": "outfit",
+        "features": [
+          {
+            "type": "fastener",
+            "location": "front",
+            "text": "button-up"
+          },
+          {
+            "type": "footwear",
+            "location": "all",
+            "text": "tan mid-calf western boots",
+            "region": "feet"
+          }
+        ]
       }
     },
     {
@@ -1438,6 +2772,24 @@
             "edgy"
           ]
         }
+      },
+      "garmentStructure": {
+        "region": "body",
+        "layer": "outfit",
+        "features": [
+          {
+            "type": "legwear",
+            "location": "all",
+            "text": "white slouch socks",
+            "region": "legs"
+          },
+          {
+            "type": "footwear",
+            "location": "all",
+            "text": "black lace-up combat boots",
+            "region": "feet"
+          }
+        ]
       }
     },
     {
@@ -1460,6 +2812,31 @@
             "casual"
           ]
         }
+      },
+      "garmentStructure": {
+        "region": "body",
+        "layer": "outfit",
+        "features": [
+          {
+            "type": "trim",
+            "location": "front",
+            "text": "front seam panels and",
+            "region": "pelvis"
+          },
+          {
+            "type": "pendant",
+            "location": "front",
+            "text": "layered silver pendant necklaces",
+            "whenHidden": "layered silver necklaces",
+            "region": "neck"
+          },
+          {
+            "type": "footwear",
+            "location": "all",
+            "text": "chunky black-gray sneakers",
+            "region": "feet"
+          }
+        ]
       }
     },
     {
@@ -1480,6 +2857,29 @@
             "casual"
           ]
         }
+      },
+      "garmentStructure": {
+        "region": "body",
+        "layer": "outfit",
+        "features": [
+          {
+            "type": "fastener",
+            "location": "front",
+            "text": "with gold buttons"
+          },
+          {
+            "type": "legwear",
+            "location": "all",
+            "text": "white ankle socks",
+            "region": "legs"
+          },
+          {
+            "type": "footwear",
+            "location": "all",
+            "text": "black tabi-style loafers",
+            "region": "feet"
+          }
+        ]
       }
     },
     {
@@ -1498,6 +2898,24 @@
             "casual"
           ]
         }
+      },
+      "garmentStructure": {
+        "region": "body",
+        "layer": "outfit",
+        "features": [
+          {
+            "type": "buckle",
+            "location": "unspecified",
+            "text": "with large silver buckle",
+            "region": "pelvis"
+          },
+          {
+            "type": "footwear",
+            "location": "all",
+            "text": "cow-print pointed footwear",
+            "region": "feet"
+          }
+        ]
       }
     },
     {
@@ -1519,6 +2937,18 @@
             "heritage"
           ]
         }
+      },
+      "garmentStructure": {
+        "region": "body",
+        "layer": "outfit",
+        "features": [
+          {
+            "type": "footwear",
+            "location": "all",
+            "text": "blue slouchy suede knee boots",
+            "region": "feet"
+          }
+        ]
       }
     },
     {
@@ -1540,6 +2970,24 @@
             "heritage"
           ]
         }
+      },
+      "garmentStructure": {
+        "region": "body",
+        "layer": "outfit",
+        "features": [
+          {
+            "type": "accessory",
+            "location": "front",
+            "text": "belly piercing",
+            "region": "pelvis"
+          },
+          {
+            "type": "footwear",
+            "location": "all",
+            "text": "pointed blue footwear",
+            "region": "feet"
+          }
+        ]
       }
     },
     {
@@ -1557,6 +3005,24 @@
             "casual"
           ]
         }
+      },
+      "garmentStructure": {
+        "region": "body",
+        "layer": "outfit",
+        "features": [
+          {
+            "type": "buckle",
+            "location": "unspecified",
+            "text": "with rhinestone horseshoe-shaped buckle",
+            "region": "pelvis"
+          },
+          {
+            "type": "footwear",
+            "location": "all",
+            "text": "black leather ankle boots",
+            "region": "feet"
+          }
+        ]
       }
     },
     {
@@ -1577,6 +3043,24 @@
             "casual"
           ]
         }
+      },
+      "garmentStructure": {
+        "region": "body",
+        "layer": "outfit",
+        "features": [
+          {
+            "type": "legwear",
+            "location": "all",
+            "text": "white crew socks",
+            "region": "legs"
+          },
+          {
+            "type": "footwear",
+            "location": "all",
+            "text": "gray low-top sneakers with cream laces",
+            "region": "feet"
+          }
+        ]
       }
     },
     {
@@ -1596,6 +3080,24 @@
             "elegant"
           ]
         }
+      },
+      "garmentStructure": {
+        "region": "body",
+        "layer": "outfit",
+        "features": [
+          {
+            "type": "legwear",
+            "location": "all",
+            "text": "sheer black polka-dot tights",
+            "region": "legs"
+          },
+          {
+            "type": "footwear",
+            "location": "all",
+            "text": "tall black leather boots",
+            "region": "feet"
+          }
+        ]
       }
     },
     {
@@ -1614,6 +3116,23 @@
             "casual"
           ]
         }
+      },
+      "garmentStructure": {
+        "region": "body",
+        "layer": "outfit",
+        "features": [
+          {
+            "type": "accessory",
+            "location": "front",
+            "text": "black necktie"
+          },
+          {
+            "type": "footwear",
+            "location": "all",
+            "text": "black leather shoes",
+            "region": "feet"
+          }
+        ]
       }
     },
     {
@@ -1634,6 +3153,30 @@
             "casual"
           ]
         }
+      },
+      "garmentStructure": {
+        "region": "body",
+        "layer": "outfit",
+        "features": [
+          {
+            "type": "buckle",
+            "location": "unspecified",
+            "text": "with silver buckle",
+            "region": "pelvis"
+          },
+          {
+            "type": "legwear",
+            "location": "all",
+            "text": "white knee-high socks",
+            "region": "legs"
+          },
+          {
+            "type": "footwear",
+            "location": "all",
+            "text": "burgundy loafers",
+            "region": "feet"
+          }
+        ]
       }
     },
     {
@@ -1652,6 +3195,18 @@
             "uniform"
           ]
         }
+      },
+      "garmentStructure": {
+        "region": "body",
+        "layer": "outfit",
+        "features": [
+          {
+            "type": "footwear",
+            "location": "all",
+            "text": "pale mint square-toe shoes",
+            "region": "feet"
+          }
+        ]
       }
     },
     {
@@ -1670,6 +3225,29 @@
             "casual"
           ]
         }
+      },
+      "garmentStructure": {
+        "region": "body",
+        "layer": "outfit",
+        "features": [
+          {
+            "type": "graphic",
+            "location": "front",
+            "text": "large arched varsity lettering and number graphic on the front"
+          },
+          {
+            "type": "legwear",
+            "location": "all",
+            "text": "white low ankle socks",
+            "region": "legs"
+          },
+          {
+            "type": "footwear",
+            "location": "all",
+            "text": "chunky white athletic sneakers",
+            "region": "feet"
+          }
+        ]
       }
     },
     {
@@ -1687,6 +3265,34 @@
             "edgy_accessory"
           ]
         }
+      },
+      "garmentStructure": {
+        "region": "body",
+        "layer": "outfit",
+        "features": [
+          {
+            "type": "cut",
+            "location": "front",
+            "text": "deep V"
+          },
+          {
+            "type": "trim",
+            "location": "front",
+            "text": "front knot and long dangling ties"
+          },
+          {
+            "type": "legwear",
+            "location": "all",
+            "text": "beige socks",
+            "region": "legs"
+          },
+          {
+            "type": "footwear",
+            "location": "all",
+            "text": "olive chunky buckle ankle boots",
+            "region": "feet"
+          }
+        ]
       }
     },
     {
@@ -1705,6 +3311,30 @@
             "romantic"
           ]
         }
+      },
+      "garmentStructure": {
+        "region": "body",
+        "layer": "outfit",
+        "features": [
+          {
+            "type": "cut",
+            "location": "front",
+            "text": "with center ring cutout and gathered bust"
+          },
+          {
+            "type": "pendant",
+            "location": "front",
+            "text": "layered pendant necklaces",
+            "whenHidden": "layered necklaces",
+            "region": "neck"
+          },
+          {
+            "type": "footwear",
+            "location": "all",
+            "text": "brown platform wedge sandals",
+            "region": "feet"
+          }
+        ]
       }
     },
     {
@@ -1724,6 +3354,33 @@
             "futuristic"
           ]
         }
+      },
+      "garmentStructure": {
+        "region": "body",
+        "layer": "outfit",
+        "features": [
+          {
+            "type": "fastener",
+            "location": "front",
+            "text": "button-up"
+          },
+          {
+            "type": "fastener",
+            "location": "front",
+            "text": "fastened to the collar"
+          },
+          {
+            "type": "accessory",
+            "location": "front",
+            "text": "slim bolo-style string tie with metal tips"
+          },
+          {
+            "type": "footwear",
+            "location": "all",
+            "text": "polished black leather shoes",
+            "region": "feet"
+          }
+        ]
       }
     },
     {
@@ -1743,6 +3400,47 @@
             "romantic"
           ]
         }
+      },
+      "garmentStructure": {
+        "region": "body",
+        "layer": "outfit",
+        "features": [
+          {
+            "type": "fastener",
+            "location": "front",
+            "text": "front button placket and narrow black band across the bust"
+          },
+          {
+            "type": "buckle",
+            "location": "unspecified",
+            "text": "with gold buckle hardware",
+            "region": "pelvis"
+          },
+          {
+            "type": "buckle",
+            "location": "unspecified",
+            "text": "and large irregular gold buckle",
+            "region": "pelvis"
+          },
+          {
+            "type": "pendant",
+            "location": "front",
+            "text": "with huge stacked pendant charms",
+            "region": "neck"
+          },
+          {
+            "type": "accessory",
+            "location": "left",
+            "text": "chunky gold bracelet on left arm",
+            "region": "arms"
+          },
+          {
+            "type": "footwear",
+            "location": "all",
+            "text": "black thong sandals",
+            "region": "feet"
+          }
+        ]
       }
     },
     {
@@ -1763,6 +3461,41 @@
             "edgy"
           ]
         }
+      },
+      "garmentStructure": {
+        "region": "body",
+        "layer": "outfit",
+        "features": [
+          {
+            "type": "fastener",
+            "location": "front",
+            "text": "button-up"
+          },
+          {
+            "type": "fastener",
+            "location": "front",
+            "text": "with buttoned collar and",
+            "whenHidden": "with"
+          },
+          {
+            "type": "buckle",
+            "location": "unspecified",
+            "text": "with rectangular buckle",
+            "region": "pelvis"
+          },
+          {
+            "type": "legwear",
+            "location": "all",
+            "text": "white socks",
+            "region": "legs"
+          },
+          {
+            "type": "footwear",
+            "location": "all",
+            "text": "black lace-up leather shoes",
+            "region": "feet"
+          }
+        ]
       }
     },
     {
@@ -1782,6 +3515,28 @@
             "romantic"
           ]
         }
+      },
+      "garmentStructure": {
+        "region": "body",
+        "layer": "outfit",
+        "features": [
+          {
+            "type": "fastener",
+            "location": "front",
+            "text": "button-up"
+          },
+          {
+            "type": "accessory",
+            "location": "front",
+            "text": "slim black scarf tie or lanyard hanging straight down the front"
+          },
+          {
+            "type": "footwear",
+            "location": "all",
+            "text": "black lace-up leather shoes",
+            "region": "feet"
+          }
+        ]
       }
     },
     {
@@ -1802,7 +3557,11 @@
       },
       "legacyPromptAliases": [
         "complete outfit: glossy adhesive tape body-wrap look. palette-controlled latex-like tape strips stuck directly onto the skin, crossing over the torso as a halter bralette, multiple horizontal and diagonal shiny bands tightly wrapping the body, strategic coverage over key areas, matching high-cut tape bottom, hip and thigh tape bands, exposed banded cutout structure, tape color follows complete-look palette selection, bold monochrome performance styling."
-      ]
+      ],
+      "garmentStructure": {
+        "region": "body",
+        "layer": "outfit"
+      }
     }
   ]
 }

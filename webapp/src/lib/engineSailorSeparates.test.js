@@ -8,10 +8,11 @@ const option = (key, label) => {
   return found.id;
 };
 
-const render = ({ top, skirt, fit = '正常', bottomFit = '正常', topStyling = '全無', framing = '全身鏡頭 (Full Body Shot)' }) => {
+const render = ({ top, skirt, fit = '正常', bottomFit = '正常', topStyling = '全無', framing = '全身鏡頭 (Full Body Shot)', orbit }) => {
   const result = generatePrompts(1, {
     ...createEmptyLocks(),
     framingId: option('framingId', framing),
+    ...(orbit ? { orbitId: option('orbitId', orbit) } : {}),
     topId: option('topId', top),
     skirtId: option('skirtId', skirt),
     pantsId: option('pantsId', '全無'),
@@ -33,7 +34,7 @@ test('sailor separates retain their own sleeve and hem lengths across main and d
     ['短袖水手服', '水手服短裙', 'short-sleeve', 'above-knee'],
     ['長袖水手服', '水手服長裙', 'long-sleeve', 'near-floor'],
   ]) {
-    const result = render({ top, skirt });
+    const result = render({ top, skirt, orbit: '正面 0 度' });
     for (const key of ['grokPrompt', 'zImagePrompt', 'fullBodyCharacterPrompt']) {
       assert.match(result[key], new RegExp(sleeve), key);
       assert.match(result[key], /near-black navy sailor collar|navy sailor collar/, key);
@@ -44,6 +45,14 @@ test('sailor separates retain their own sleeve and hem lengths across main and d
     }
     assert.match(result.chestUpPortraitPrompt, new RegExp(sleeve));
     assert.match(result.chestUpPortraitPrompt, new RegExp(hem));
+    const rear = render({ top, skirt, orbit: '背面 180 度' });
+    for (const key of ['grokPrompt', 'zImagePrompt', 'chestUpPortraitPrompt']) {
+      assert.match(rear[key], new RegExp(sleeve), key);
+      assert.match(rear[key], /navy sailor collar/, key);
+      assert.match(rear[key], new RegExp(hem), key);
+      assert.doesNotMatch(rear[key], /navy scarf tie|neckline insert/, key);
+    }
+    assert.match(rear.fullBodyCharacterPrompt, /navy scarf tie/);
   }
 });
 

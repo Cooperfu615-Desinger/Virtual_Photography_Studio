@@ -1,4 +1,5 @@
 import naturalAccepted from './midjourneyNaturalAccepted.json' with { type: 'json' };
+import { originalWardrobeDescription } from './wardrobeRevisionTestSupport.js';
 import { restoreOtherBeforeWardrobeRetention } from './framingWardrobeOtherInverse.js';
 import { generateLegacyBodyPrompts } from './bodyTypeLegacyTestSupport.js';
 import { normalizeOuterwearCatalogForLegacy } from './outerwearCatalogTestSupport.js';
@@ -196,7 +197,7 @@ test('Midjourney native structure freezes every accepted AI description', () => 
     const fixture = AI_PROMPT_LENGTH_FIXTURES.find((entry) => entry.id === fixtureId);
     assert.ok(fixture, fixtureId);
     // Frozen hashes predate the 2026-10-14 ethnicity revision; reverse only that rollout.
-    const output = restorePreEthnicityText(historical[index].output, 'midjourneyPrompt');
+    const output = restorePreEthnicityText(originalWardrobeDescription(historical[index].output, fixtureId), 'midjourneyPrompt');
     assert.equal(
       createHash('sha256').update(stripMidjourneyParameterTail(normalizeOuterwearCatalogForLegacy(normalizeTieShirtForFrozenFixture(output, fixtureId), 'midjourneyPrompt'))).digest('hex'),
       expectedHash,

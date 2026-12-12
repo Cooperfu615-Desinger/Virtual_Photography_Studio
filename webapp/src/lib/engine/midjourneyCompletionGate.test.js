@@ -5,6 +5,7 @@ import { assertZImagePoseProjection } from './sceneIntegratedAssemblyTestSupport
 import assert from 'node:assert/strict';
 import { normalizeOnLocationAndFullCameraForLegacy as normalizeFullCameraForLegacy } from './zImageOnLocationTestSupport.js';
 import { createHash } from 'node:crypto';
+import { originalWardrobeDescription } from './wardrobeRevisionTestSupport.js';
 import { test } from 'node:test';
 
 import {
@@ -312,7 +313,7 @@ test('description phase 7 freezes direct syntax, mappings, and downstream consum
     const description = stripMidjourneyParameterTail(prompt.midjourneyPrompt);
     // The accepted hash predates the 2026-10-14 ethnicity revision; reverse only that rollout.
     assert.equal(
-      hashPrompt(restorePreEthnicityText(description, 'midjourneyPrompt')),
+      hashPrompt(restorePreEthnicityText(originalWardrobeDescription(description, parameterFixture.id), 'midjourneyPrompt')),
       target.naturalDescriptionHash,
       `${parameterFixture.id}: accepted description`
     );

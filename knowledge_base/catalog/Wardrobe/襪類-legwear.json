@@ -37,6 +37,10 @@
             "legwear"
           ]
         }
+      },
+      "garmentStructure": {
+        "region": "legs",
+        "layer": "legwear"
       }
     },
     {
@@ -55,6 +59,10 @@
             "legwear"
           ]
         }
+      },
+      "garmentStructure": {
+        "region": "legs",
+        "layer": "legwear"
       }
     },
     {
@@ -76,6 +84,10 @@
             "heritage"
           ]
         }
+      },
+      "garmentStructure": {
+        "region": "legs",
+        "layer": "legwear"
       }
     },
     {
@@ -94,6 +106,10 @@
             "edgy"
           ]
         }
+      },
+      "garmentStructure": {
+        "region": "legs",
+        "layer": "legwear"
       }
     },
     {
@@ -115,6 +131,10 @@
             "heritage"
           ]
         }
+      },
+      "garmentStructure": {
+        "region": "legs",
+        "layer": "legwear"
       }
     },
     {
@@ -132,6 +152,10 @@
             "legwear"
           ]
         }
+      },
+      "garmentStructure": {
+        "region": "legs",
+        "layer": "legwear"
       }
     },
     {
@@ -149,6 +173,10 @@
             "legwear"
           ]
         }
+      },
+      "garmentStructure": {
+        "region": "legs",
+        "layer": "legwear"
       }
     },
     {
@@ -167,6 +195,10 @@
             "casual"
           ]
         }
+      },
+      "garmentStructure": {
+        "region": "legs",
+        "layer": "legwear"
       }
     },
     {
@@ -185,6 +217,10 @@
             "casual"
           ]
         }
+      },
+      "garmentStructure": {
+        "region": "legs",
+        "layer": "legwear"
       }
     },
     {
@@ -202,6 +238,10 @@
             "legwear"
           ]
         }
+      },
+      "garmentStructure": {
+        "region": "legs",
+        "layer": "legwear"
       }
     },
     {
@@ -219,6 +259,10 @@
             "legwear"
           ]
         }
+      },
+      "garmentStructure": {
+        "region": "legs",
+        "layer": "legwear"
       }
     }
   ]

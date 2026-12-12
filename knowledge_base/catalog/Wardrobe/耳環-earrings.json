@@ -36,6 +36,10 @@
             "futuristic"
           ]
         }
+      },
+      "garmentStructure": {
+        "region": "head",
+        "layer": "accessory"
       }
     },
     {
@@ -53,6 +57,10 @@
             "accessory_small"
           ]
         }
+      },
+      "garmentStructure": {
+        "region": "head",
+        "layer": "accessory"
       }
     },
     {
@@ -70,6 +78,10 @@
             "accessory_small"
           ]
         }
+      },
+      "garmentStructure": {
+        "region": "head",
+        "layer": "accessory"
       }
     },
     {
@@ -88,6 +100,10 @@
             "futuristic"
           ]
         }
+      },
+      "garmentStructure": {
+        "region": "head",
+        "layer": "accessory"
       }
     },
     {
@@ -105,6 +121,10 @@
             "accessory_small"
           ]
         }
+      },
+      "garmentStructure": {
+        "region": "head",
+        "layer": "accessory"
       }
     },
     {
@@ -123,6 +143,10 @@
             "futuristic"
           ]
         }
+      },
+      "garmentStructure": {
+        "region": "head",
+        "layer": "accessory"
       }
     },
     {
@@ -140,6 +164,10 @@
             "accessory_small"
           ]
         }
+      },
+      "garmentStructure": {
+        "region": "head",
+        "layer": "accessory"
       }
     },
     {
@@ -158,6 +186,10 @@
             "futuristic"
           ]
         }
+      },
+      "garmentStructure": {
+        "region": "head",
+        "layer": "accessory"
       }
     },
     {
@@ -176,6 +208,10 @@
             "futuristic"
           ]
         }
+      },
+      "garmentStructure": {
+        "region": "head",
+        "layer": "accessory"
       }
     }
   ]

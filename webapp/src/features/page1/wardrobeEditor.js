@@ -1,3 +1,6 @@
+import database from '../../data/database.json' with { type: 'json' };
+import { createGarmentIndex } from '../../lib/engine/garmentStructure.js';
+import { bundledWearables } from '../../lib/engine/outfitLayers.js';
 import { isFullyClosedOpening } from '../../lib/engine/outerwearClosure.js';
 import { isNewOuterwearStyling, outerwearStylingConflict, outerwearStylingControlContext } from '../../lib/engine/outerwearStyling.js';
 
@@ -26,8 +29,25 @@ const GROUPS = {
   ],
 };
 
+// Only a matching, reviewed preset can supply a hint. Custom text with
+// the same ID must not inherit a shoe or hosiery description.
+const presetById = createGarmentIndex(database.Wardrobe['套裝 (Outfit Presets)']);
+
 // Describe the existing policy beside the field without changing its options or locks.
 export function getLayerControlHelp(control, locks, controls) {
+  const wearable = control.key.match(/^(shoes|legwear)([AB]?)Id$/);
+  if (wearable && getCompleteLookOwner(locks, controls, wearable[2]) === 'preset') {
+    const key = `outfitPreset${wearable[2]}Id`;
+    const preset = controls.find(c => c.key === key)?.options.find(item => item.id === locks[key]);
+    const layer = wearable[1] === 'shoes' ? 'footwear' : 'legwear';
+    const original = bundledWearables(preset, presetById).find(part => part.type === layer)?.text;
+    if (original) {
+      const selected = control.options.find(item => item.id === locks[control.key]);
+      return selected && selected.zh !== '全無'
+        ? `套裝內含「${original}」，目前改用「${selected.zh}」。選「全無」可恢復套裝原搭配。`
+        : `套裝內含「${original}」。另選款式即可取代，隨機或全無會保留原搭配。`;
+    }
+  }
   const match = control.key.match(/^outerwear([AB]?)StylingId$/);
   if (!match) return control.helpText;
   const selected = control.options.find(option => option.id === locks[control.key]);

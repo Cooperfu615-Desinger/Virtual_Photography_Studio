@@ -1,6 +1,6 @@
 // This index is local to one catalog. The selection model, stored cards and
 // controls retain their existing data shapes, including legacy aliases.
-function compileGarment({ en: source, garmentStructure: data }) {
+function compileGarment({ en: source, garmentStructure: data, topUnderbust, outerwear }) {
   if (!source || typeof source !== 'string' || !data?.layer || !data.region) return;
   if (data.features !== undefined && !Array.isArray(data.features)) return;
   const structure = { ...data };
@@ -23,7 +23,20 @@ function compileGarment({ en: source, garmentStructure: data }) {
     structure.features = Object.freeze(features);
   }
   if (cursor < source.length) parts.push(Object.freeze({ text: source.slice(cursor) }));
-  return Object.freeze({ source, structure: Object.freeze(structure), parts: Object.freeze(parts) });
+  // A resolved fit can own a different, also authored, English source. Never
+  // apply the byte offsets of the original item to the adjusted description.
+  function variant(base, cropped) {
+    if (!base || base === source || !structure.features) return;
+    const features = structure.features.map(feature => {
+      if (cropped && feature.text === 'taut fastened placket, horizontal chest and waist creases') {
+        return { ...feature, text: 'fastened buttons below the opening' };
+      }
+      return feature;
+    });
+    return compileGarment({ en: base, garmentStructure: { ...structure, features } });
+  }
+  return Object.freeze({ source, structure: Object.freeze(structure), parts: Object.freeze(parts),
+    cropped: variant(topUnderbust?.baseEn, true), coat: variant(outerwear?.baseEn, false) });
 }
 
 export function createGarmentIndex(rows) {
