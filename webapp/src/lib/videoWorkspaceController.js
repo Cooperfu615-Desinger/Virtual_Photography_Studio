@@ -4,7 +4,13 @@ import { changeVideoModel, defaultVideoDraft, getVideoSession, prepareVideoPng, 
 import { videoStorage } from './videoWorkspaceStorage.js';
 
 const initial = () => ({ uid: null, ready: false, open: false, source: null, sources: {}, referenceVideo: null, draft: defaultVideoDraft(), results: [],
-  pending: null, busy: false, status: '', error: '', notice: '', tab: 'source', selected: null });
+  pending: null, incomingGuest: null, busy: false, status: '', error: '', notice: '', tab: 'source', selected: null });
+
+function hasVideoDraft(snapshot) {
+  const defaults = defaultVideoDraft();
+  return Boolean(snapshot?.source || snapshot?.referenceVideo ||
+    Object.entries(snapshot?.draft || {}).some(([key, value]) => value !== defaults[key]));
+}
 
 function interruptedMarker(uid, results) {
   const record = results?.findLast(item => item.requestId && ['submitting', 'queued', 'running', 'canceling', 'uncertain'].includes(item.status));
@@ -26,6 +32,12 @@ export function createVideoController({ storage = videoStorage, session = getVid
     return saving;
   };
   const saveDraft = () => { const stamp = epoch; void persist().catch(error => { if (stamp === epoch) emit({ error: videoMessage(error) }); }); };
+  function importGuest(guest, sources) {
+    let source = guest.source;
+    if (source && Object.hasOwn(sources, source.id)) source = { ...source, id: uuid() };
+    return { source, sources: source ? { ...sources, [source.id]: source } : sources, referenceVideo: guest.referenceVideo,
+      draft: guest.draft, selected: null, tab: 'source', status: '', incomingGuest: null };
+  }
   const check = stamp => { if (stamp !== epoch) throw new Error('登入帳號已變更，已停止查詢'); };
   const updateRecord = (marker, patch) => {
     const previous = state.results.find(item => item.requestId === marker.requestId);
@@ -71,6 +83,10 @@ export function createVideoController({ storage = videoStorage, session = getVid
   }
   async function run(resume) {
     if (state.busy || !state.ready) return;
+    if (!resume && state.incomingGuest) {
+      emit({ notice: '請先選擇保留目前設定或帶入訪客設定。' });
+      return;
+    }
     const stamp = epoch;
     let preparedMarker;
     emit({ busy: true, error: '', notice: '' });
@@ -136,8 +152,11 @@ export function createVideoController({ storage = videoStorage, session = getVid
     subscribe: fn => { listeners.add(fn); return () => listeners.delete(fn); }, getSnapshot: () => state,
     async setUser(uid) {
       const stamp = ++epoch;
-      const anonymous = !state.uid ? { source: state.source, sources: state.sources, referenceVideo: state.referenceVideo, draft: state.draft, open: state.open } : {};
-      emit({ ...initial(), ...anonymous, uid });
+      const guest = !state.uid && hasVideoDraft(state)
+        ? { source: state.source, referenceVideo: state.referenceVideo, draft: state.draft }
+        : state.uid === uid ? state.incomingGuest : null;
+      const opened = !state.uid && state.open;
+      emit({ ...initial(), ...(guest && !uid ? importGuest(guest, {}) : {}), uid, open: opened, incomingGuest: uid ? guest : null });
       if (!uid) { emit({ ready: true }); return; }
       try {
         await saving.catch(() => {}); check(stamp);
@@ -148,9 +167,21 @@ export function createVideoController({ storage = videoStorage, session = getVid
         const sources = { ...(data?.sources || {}) };
         if (data?.source?.id) sources[data.source.id] = data.source;
         const results = (data?.results || []).map(item => ({ ...item, status: item.status || (item.video ? 'succeeded' : 'uncertain') }));
-        emit({ ...(data || {}), results, sources, ...(anonymous.source ? { ...anonymous, sources: { ...sources, ...anonymous.sources } } : {}), uid, pending, ready: true });
+        // Never write the incoming guest draft into an existing account draft
+        // until the user explicitly chooses it. The prompt stays in memory.
+        const takeGuest = guest && !pending && !hasVideoDraft(data);
+        emit({ ...(data || {}), results, sources, ...(takeGuest ? importGuest(guest, sources) : {}), uid, pending, ready: true });
         if (pending) await run(true);
       } catch (error) { if (stamp === epoch) emit({ ready: false, error: videoMessage(error) }); }
+    },
+    resolveGuest(replace) {
+      if (!state.ready || !state.uid || !state.incomingGuest || state.busy || state.pending) return;
+      if (replace !== true) {
+        emit({ incomingGuest: null, notice: '已保留目前設定。' });
+        return;
+      }
+      emit({ ...importGuest(state.incomingGuest, state.sources), notice: '已帶入訪客設定，確認後再生成。', error: '' });
+      saveDraft();
     },
     open(image) {
       if (state.busy || state.pending) { emit({ open: true, notice: '請先完成或查詢目前影片作業，再切換來源圖片' }); return; }

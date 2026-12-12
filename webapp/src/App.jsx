@@ -1,4 +1,5 @@
 import { onAuthStateChanged } from 'firebase/auth';
+import './styles/studioNavigation.css';
 import { firebaseAuth } from './lib/firebase.js';
 import { dllWorkspace } from './lib/dllWorkspaceRuntime.js';
 import { applyWritingVersions, buildDllWritingSources, normalizeWritingVersions } from './lib/promptWritingVersions.js';
@@ -68,19 +69,19 @@ const PAGE_MODE_COPY = {
   dll: { title: 'DLL_PIC Pro', subtitle: '集中生成、比較與整理圖片，保留每次創作的設定與成果。' },
   page1: {
     title: 'Prompt Control Deck',
-    subtitle: '一個為個人創作流程設計的虛擬攝影 Prompt 生成工具，支援快速組合、批次生成與風格探索。',
+    subtitle: '選人物與場景，預覽文字，再複製、收藏或生成圖片。',
   },
   page2: {
     title: 'Character Card Lab',
-    subtitle: '選擇內建角色卡，整理髮型變化、預設服裝 layer 與可複製的角色 reference prompt。',
+    subtitle: '選擇角色卡、髮型與穿搭，確認設定後帶回工作台。',
   },
   page3: {
     title: 'World Street Scene Builder',
-    subtitle: '建立全球經典街景、城市空景與高視角地景 prompt，專注真實地點錨點與攝影語言。',
+    subtitle: '選擇地點與拍攝條件，建立場景文字，或到工作台 D 區預覽。',
   },
   page4: {
     title: 'Saved Cards',
-    subtitle: '集中查看已加入最愛的 Prompt 版本，保留三種輸出內容與一鍵複製流程。',
+    subtitle: '依來源整理收藏，複製文字或將已存選項帶回工作台。',
   },
 };
 
@@ -179,10 +180,18 @@ export default function App() {
     signInFavorites,
     signOutFavorites,
   } = useFavoritesWorkspace({ showToast });
-  const [pageMode, setPageMode] = useState(() => {
+  const [openScene, setOpenScene] = useState(false);
+  const [pageMode, changePage] = useState(() => {
     const stored = loadStringStorage(PAGE_MODE_KEY, 'page1');
     return ['page5', 'actionPose', 'observationCapture'].includes(stored) ? 'page1' : stored;
   });
+  function setPageMode(destination) {
+    setOpenScene(false);
+    changePage(destination);
+  }
+  useLayoutEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  }, [pageMode]);
   const characterCards = useMemo(() => getCharacterCardOptions(lockControls), [lockControls]);
   const characterSceneExpressions = useMemo(() => getCharacterCardSceneExpressions(lockControls), [lockControls]);
   const [page2Profile, setPage2Profile] = useState(() => (
@@ -223,7 +232,7 @@ export default function App() {
     nextPrompt.lineage = createLineage(nextPrompt);
     if (!addFavoritePrompt(nextPrompt)) return;
     showToast(templateId || referenceEnabled || (customEnabled && customText.trim())
-      ? '已在本機收藏原始版本，未含附加' : '已在本機收藏目前 Prompt');
+      ? '原始版本已存到 Saved Cards，未含附加' : '目前 Prompt 已存到 Saved Cards');
   }, [addFavoritePrompt, versionedPreview, showToast, templateId, referenceEnabled, customEnabled, customText]);
 
   const handleRerollPreview = useCallback(() => {
@@ -541,33 +550,33 @@ export default function App() {
           <h1>{pageHeaderCopy.title}</h1>
           <p className="subtitle">{pageHeaderCopy.subtitle}</p>
           <div className="page-header-toolbar">
-            <div className="page-mode-switch" role="tablist" aria-label="Page mode switch">
+            <div className="page-mode-switch" role="group" aria-label="切換工作區">
               <button
                 type="button"
-                className={pageMode === 'page1' ? 'tab-primary-active page-mode-button' : 'secondary page-mode-button'}
+                aria-pressed={pageMode === 'page1'} className={pageMode === 'page1' ? 'tab-primary-active page-mode-button' : 'secondary page-mode-button'}
                 onClick={() => setPageMode('page1')}
               >
                 Prompt 工作台
               </button>
               <button
                 type="button"
-                className={pageMode === 'page2' ? 'tab-primary-active page-mode-button' : 'secondary page-mode-button'}
+                aria-pressed={pageMode === 'page2'} className={pageMode === 'page2' ? 'tab-primary-active page-mode-button' : 'secondary page-mode-button'}
                 onClick={() => setPageMode('page2')}
               >
                 角色建模
               </button>
               <button
                 type="button"
-                className={pageMode === 'page3' ? 'tab-primary-active page-mode-button' : 'secondary page-mode-button'}
+                aria-pressed={pageMode === 'page3'} className={pageMode === 'page3' ? 'tab-primary-active page-mode-button' : 'secondary page-mode-button'}
                 onClick={() => setPageMode('page3')}
               >
                 場景建模
               </button>
-              <button type="button" className={pageMode === 'dll' ? 'tab-primary-active page-mode-button' : 'secondary page-mode-button'} onClick={openDllTab}>DLL_PIC Pro</button>
-              <button type="button" className={pageMode === 'video' ? 'tab-primary-active page-mode-button' : 'secondary page-mode-button'} onClick={() => setPageMode('video')}>DLL_VIDEO Pro</button>
+              <button type="button" aria-pressed={pageMode === 'dll'} className={pageMode === 'dll' ? 'tab-primary-active page-mode-button' : 'secondary page-mode-button'} onClick={openDllTab}>DLL_PIC Pro</button>
+              <button type="button" aria-pressed={pageMode === 'video'} className={pageMode === 'video' ? 'tab-primary-active page-mode-button' : 'secondary page-mode-button'} onClick={() => setPageMode('video')}>DLL_VIDEO Pro</button>
               <button
                 type="button"
-                className={pageMode === 'page4' ? 'tab-primary-active page-mode-button' : 'secondary page-mode-button'}
+                aria-pressed={pageMode === 'page4'} className={pageMode === 'page4' ? 'tab-primary-active page-mode-button' : 'secondary page-mode-button'}
                 onClick={() => setPageMode('page4')}
               >
                 Saved Cards
@@ -578,11 +587,11 @@ export default function App() {
               <button
                 type="button"
                 className="settings-trigger"
-                aria-label="Open settings"
+                aria-label="設定"
                 aria-expanded={isSettingsMenuOpen}
                 onClick={() => { setAccountRequested(false); setIsSettingsMenuOpen(prev => !prev); }}
               >
-                設置
+                設定
               </button>
               {isSettingsMenuOpen ? (
                 <div className="settings-menu" role="group" aria-label="帳號與外觀設定" tabIndex={-1}>
@@ -629,9 +638,9 @@ export default function App() {
       </header>
 
       <Suspense fallback={<WorkspaceFallback />}>
-        {pageMode === 'video' ? null : pageMode === 'dll' ? <DllPicWorkspace workbenchSources={fullWorkspacePromptSources} rawWorkbenchSources={dllPromptSources} incoming={dllIncoming}
+        {pageMode === 'video' ? null : pageMode === 'dll' ? <DllPicWorkspace onReturnVideo={() => setPageMode('video')} workbenchSources={fullWorkspacePromptSources} rawWorkbenchSources={dllPromptSources} incoming={dllIncoming}
           writingVersions={writingVersions} onWritingChange={changeWritingVersion} /> : pageMode === 'page1' ? (
-          <Page1Workspace
+          <Page1Workspace openScene={openScene} previewArchitecture={buildPage1WorldSceneArchitecture(page3Profile)}
             workspace={{
               coreLockControls,
               characterLockControls,
@@ -666,7 +675,7 @@ export default function App() {
             }}
           />
         ) : pageMode === 'page2' ? (
-        <Page2Workspace
+        <Page2Workspace workbenchLocks={locks} workbenchControls={lockControls}
           characterCards={characterCards}
           sceneExpressions={characterSceneExpressions}
           profile={normalizedPage2Profile}
@@ -677,7 +686,8 @@ export default function App() {
           onApplyToPage1={handleApplyPage2CharacterCard}
         />
       ) : pageMode === 'page3' ? (
-        <Page3Workspace
+        <Page3Workspace workbenchLocks={locks} workbenchControls={lockControls}
+          onPreviewInWorkbench={() => { setOpenScene(true); changePage('page1'); }}
           fieldConfig={PAGE3_WORLD_SCENE_FIELD_CONFIG}
           fieldOptions={page3FieldOptions}
           profile={page3Profile}
@@ -708,7 +718,7 @@ export default function App() {
         />
         )}
       </Suspense>
-      <VideoWorkspace active={pageMode === 'video'} onChooseImage={openDllTab} onNavigate={() => setPageMode('video')} />
+      <VideoWorkspace active={pageMode === 'video'} onChooseImage={() => { setDllIncoming({ fromVideo: true }); setPageMode('dll'); }} onNavigate={() => setPageMode('video')} />
 
       {libraryState.warning && pageMode !== 'page4' && (
         <button className="studio-storage-warning" onClick={() => setPageMode('page4')}>收藏未完整保存，前往備份</button>

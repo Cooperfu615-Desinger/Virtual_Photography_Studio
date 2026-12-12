@@ -2,6 +2,10 @@
 .dll-workspace-toolbar, .dll-results-toolbar, .dll-result-heading, .dll-image-viewer header { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
 .dll-workspace-toolbar { margin-bottom: 16px; }
 .dll-workspace-toolbar p { margin: 0; }
+.dll-video-return { padding: 12px; border-radius: 12px; background: var(--surface-selected); color: var(--text-label); font-size: 13px; line-height: 1.5; }
+.dll-video-return button { display: inline-flex; align-items: center; }
+.dll-results:focus-visible { outline: 2px solid var(--text-primary); outline-offset: 2px; }
+.dll-results { scroll-margin-top: 16px; }
 .dll-workspace-toolbar span, .dll-help, .dll-image-meta, .dll-result-heading small { color: var(--text-secondary); font-size: 12px; line-height: 1.6; }
 .dll-workspace-grid { display: grid; grid-template-columns: minmax(320px, 2fr) minmax(0, 3fr); gap: 16px; align-items: start; }
 .dll-workspace-form, .dll-workspace-main { display: grid; min-width: 0; gap: 16px; align-content: start; }

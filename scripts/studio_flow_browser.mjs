@@ -26,6 +26,7 @@ try {
     const capture = async label => {
       await page.evaluate(async () => {
         await document.fonts.ready;
+        await Promise.allSettled(document.getAnimations().filter(item => item instanceof CSSTransition).map(item => item.finished));
         await Promise.all([...document.images].filter(img => img.offsetWidth && img.loading !== 'lazy')
           .map(img => img.decode()));
         await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
@@ -56,6 +57,34 @@ try {
     await button('加入最愛').scrollIntoViewIfNeeded();
     await capture('outputs');
     if (!baseline) {
+      await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+      const start = await page.evaluate(() => performance.now());
+      const jump = button('看預覽');
+      assert.ok((await jump.boundingBox()).y < height - 40);
+      await jump.click();
+      const panel = page.locator('.page1-output-panel');
+      assert.ok(await panel.evaluate(el => el.matches(':focus') && el.getBoundingClientRect().top >= 50));
+      console.log('preview in one activation (ms)', Math.round((await page.evaluate(() => performance.now())) - start));
+      await capture('jump');
+      await button('回到編輯').click();
+      assert.ok(await page.evaluate(() => scrollY < 2));
+      await button('角色建模').click();
+      await page.locator('.character-card-option').nth(1).click();
+      await page.locator('#character-handoff').scrollIntoViewIfNeeded();
+      await capture('handoff');
+      await button('匯回 PAGE1').click();
+      await page.locator('.page1-section-card').filter({ hasText: '場景環境' }).click();
+      const location = page.locator('.scene-location-trigger');
+      await location.click();
+      await page.getByRole('searchbox', { name: '搜尋場景' }).fill('咖啡');
+      await page.locator('.scene-location-results button').filter({ hasText: '咖啡' }).first().click();
+      assert.match(await location.innerText(), /咖啡/);
+      await location.focus();
+      const previousY = await page.evaluate(() => scrollY);
+      await jump.click();
+      await button('回到編輯').click();
+      assert.ok(await location.evaluate(el => el.matches(':focus')));
+      assert.ok(Math.abs(previousY - await page.evaluate(() => scrollY)) < 3);
       const marker = 'studio-flow-測試-147';
       const note = page.locator('#page1-note-text');
       const appendix = page.locator('#page1-custom-appendix textarea');
@@ -94,7 +123,17 @@ try {
       await capture('clear');
       await page.keyboard.press('Escape');
       await button('查看全部收藏').click();
+      await button('展開內容').click();
+      const versions = page.getByRole('group', { name: '切換版本' });
+      await versions.getByRole('button').last().click();
+      await button('複製此版本').click();
+      const stored = await page.evaluate(() => navigator.clipboard.readText());
+      assert.equal(stored, await page.locator('.prompt-text-full').textContent());
+      assert.ok(!stored.includes(marker));
+      await capture('versions');
       await button('套用目前預覽').click();
+      await page.locator('.page1-section-card').filter({ hasText: '場景環境' }).click();
+      assert.match(await location.innerText(), /咖啡/);
       await button('加入最愛').waitFor();
       await page.reload();
       await button('Saved Cards').click();
@@ -124,6 +163,64 @@ try {
       await button(tab).click();
       await button(control).first().waitFor();
       await capture(label);
+      if (label === 'role' && !baseline) {
+        await button('加入 Saved Cards').click();
+        await button('全部來源 (1)').waitFor();
+      }
+      if (label === 'scene' && !baseline) {
+        const select = page.locator('.location-mode-field select');
+        const target = await select.locator('option').filter({ hasText: '迪化街' }).first().getAttribute('value');
+        await select.selectOption(target);
+        await button('到工作台 D 區預覽套用').click();
+        await page.locator('.page1-editor:focus').waitFor();
+        assert.match(await page.locator('.studio-scene-review').innerText(), /迪化街/);
+        assert.match(await page.locator('.scene-editor-source-name').first().innerText(), /咖啡/);
+        await capture('scene-preview');
+        await button('套用 PAGE3 空景架構').click();
+        assert.match(await page.locator('.scene-editor-import-name').innerText(), /迪化街/);
+        await button('場景建模').click();
+        await button('加入 Saved Cards').click();
+        await button('全部來源 (2)').waitFor();
+      }
+      if (label === 'video' && !baseline) {
+        const motion = page.getByRole('textbox', { name: /^動作描述/ });
+        await motion.fill('Motion 242');
+        await button('前往 DLL_PIC Pro').first().click();
+        await button('返回影片設定').click();
+        await motion.waitFor();
+        assert.equal(await motion.inputValue(), 'Motion 242');
+        // A local Vite dev module in this empty test context, no provider calls.
+        await page.evaluate(async () => {
+          const { dllWorkspaceStorage } = await import(new URL('./src/lib/dllWorkspaceStorage.js', location.href));
+          const canvas = document.createElement('canvas');
+          canvas.width = 768;
+          canvas.height = 1024;
+          const paint = canvas.getContext('2d');
+          paint.fillStyle = '#2466ae';
+          paint.fillRect(0, 0, 768, 1024);
+          await dllWorkspaceStorage.saveTask({
+            owner: 'anonymous', id: 'test-blue', createdAt: Date.now(), status: 'succeeded',
+            snapshot: { sourceLabel: '合成測試' },
+            images: [{ src: canvas.toDataURL(), width: 768, height: 1024, mimeType: 'image/png' }],
+          });
+        });
+        await page.reload();
+        // Guest settings live for this page session only.
+        await motion.fill('Motion 242');
+        await button('選擇 DLL 圖片').click();
+        const picker = page.getByRole('dialog');
+        await picker.waitFor();
+        await page.keyboard.press('Escape');
+        await picker.waitFor({ state: 'hidden' });
+        assert.equal(await motion.inputValue(), 'Motion 242');
+        await button('選擇 DLL 圖片').click();
+        await picker.getByRole('button', { name: /合成測試/ }).click();
+        await capture('picker');
+        await button('帶入影片').click();
+        await picker.waitFor({ state: 'hidden' });
+        assert.equal(await motion.inputValue(), 'Motion 242');
+        await capture('video-source');
+      }
       if (label === 'picture' && !baseline) {
         await page.locator('#dll-full-prompt').fill('Queue snapshot 137');
         await button('加入待生成').click();
@@ -133,6 +230,19 @@ try {
         await capture('queue');
         await button('收合任務與歷史').click();
       }
+    }
+    if (!baseline) {
+      await page.locator('.settings-trigger').click();
+      await button('深色').click();
+      await page.keyboard.press('Escape');
+      assert.equal(await page.locator('html').getAttribute('lang'), 'zh-Hant');
+      assert.equal(await page.locator('html').getAttribute('data-theme'), 'dark');
+      await capture('dark-library');
+      await button('Prompt 工作台').click();
+      await page.locator('html').evaluate(el => { el.style.fontSize = '125%'; });
+      await button('看預覽').waitFor();
+      assert.ok(await button('Prompt 工作台').getAttribute('aria-pressed') === 'true');
+      await capture('dark-large');
     }
     await page.close();
   }

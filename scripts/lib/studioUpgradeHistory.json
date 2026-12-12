@@ -4,7 +4,7 @@
     {
       "path": "webapp/src/App.jsx",
       "beforeHash": "f9761f58d976cf25837757d778559f7e1239038040a3919740dbdf62b78f567a",
-      "afterHash": "3462dd5e4259e13eeccb73ac20e4e93a346af155aee5d2c025d97660dfc9411d"
+      "afterHash": "a7e7cd6806cf3fe0c1ecba716b0731d3e4c988c7a3168f18531e81226b18c8ac"
     },
     {
       "path": "webapp/src/components/ComfyQuotaPanel.jsx",
@@ -14,32 +14,47 @@
     {
       "path": "webapp/src/components/DllPicProPanel.jsx",
       "beforeHash": "58470b36217d0adaabe3f959fd6a088e0785faa5648acde725403ef05ae198c5",
-      "afterHash": "c7b6a50385b4a8e8983c825a55ea68bd70b54a0d995a0b93df1babb434c311a7"
+      "afterHash": "ae95cbeb185685f8188c2d86426993e756acceaf7b9eaad56ea358aba42f49e5"
     },
     {
       "path": "webapp/src/components/DllPicWorkspace.jsx",
       "beforeHash": "89eab93d050bae255710437131b6b166714a35892246ffaa5c6ee31108c6a371",
-      "afterHash": "61ef9ee99ef29cc5f395360cd478f97a22f6279f9cdb3bd7c6918329558aafb8"
+      "afterHash": "20f330ac51c9d5478c9268eb0317879ef81ecb2e167af67b02210a10e50d7e48"
     },
     {
       "path": "webapp/src/components/Page1Workspace.jsx",
       "beforeHash": "06916cac964f29b44776200448ca1f506409580d8976bf0be6cf77ab0cfb009d",
-      "afterHash": "4af6dd301e2384f686f9d90b5545f19535ec80cbd425fb2f651437935a1cdd84"
+      "afterHash": "3b7380e6aaeb865634f391742139f0bb0f3e588859d849ad7de8b643e879d9ee"
+    },
+    {
+      "path": "webapp/src/components/Page2Workspace.jsx",
+      "beforeHash": "7b7545feef746e00324f566b5cfa7bad186dec6a7cc25d86aea97386ec745125",
+      "afterHash": "417e039eff9c0c3f2598701e053944fa52008cffbb38143c0d1e2c3f543d3997"
+    },
+    {
+      "path": "webapp/src/components/Page3Workspace.jsx",
+      "beforeHash": "078167d549fa4a987482bf02d2db161437497bbc9151b91946cfc39dcba3ad21",
+      "afterHash": "ef547442a7943170e7edfcc974f677c28d32f0f070f735c6e6d6e3a452f1a764"
     },
     {
       "path": "webapp/src/components/PromptCard.jsx",
       "beforeHash": "2a7b8461fc662ddc19390e297f3c842fdc615cf81cce77a88489f4b58b2f75df",
-      "afterHash": "8c3beff727c4045cbd29a596320d7b03c951a9613c03b3b03a9ff97cfdab7299"
+      "afterHash": "25542dddf4c0e8d4008902804bb753e627d871352d7bbe3f641ff464192124e5"
     },
     {
       "path": "webapp/src/components/SavedCardsWorkspace.jsx",
       "beforeHash": "609c35230a78df268c46ba149075082a381094797fa33fb61fe04c8d14f35f2d",
-      "afterHash": "d8d7866ba9e752c09ba5537e6290b94260fbba417b1f3b42ed5898c51b56e0b1"
+      "afterHash": "5c64886f3f626c973f208f3104fd668bb58a2f9fc064e4325ae570188132dc0f"
+    },
+    {
+      "path": "webapp/src/components/SceneEnvironmentControls.jsx",
+      "beforeHash": "25552d34224e4758bdb9484e135beb34e9c8f9cdfeb06aa6564d945ee0f030c6",
+      "afterHash": "21a60aca5bab3d79eeaf67675302cfb86319f53a9ab48c98ed544be889407a06"
     },
     {
       "path": "webapp/src/components/VideoWorkspace.jsx",
       "beforeHash": "5692f4ae7a1ecfd6c4943476fa8a385c6e8dcccdec4f42c8b1d3a5bc81d74700",
-      "afterHash": "73eb036debef466eb75271432fce964f8c794177a2f95ab830fc37a2e8dbbfe1"
+      "afterHash": "e64cd8a1632d29e2379b574447d7566f5087c6fd82e3e3edc9d351bd00f78fcf"
     },
     {
       "path": "webapp/src/lib/dllWorkspaceController.js",
@@ -59,7 +74,7 @@
     {
       "path": "webapp/src/lib/videoWorkspaceController.js",
       "beforeHash": "cb02b775a593401ec5c88a3f55894d7ceb5884d41a2c3a23c2f46e59158ecfd4",
-      "afterHash": "09e780214a03f64317d02e347d02be2e19ea41f2c869d523e725ea7342740675"
+      "afterHash": "d4ef93275feee5f0650f23515b06c41f851ac599a8503069c498d09066a6af7c"
     },
     {
       "path": "webapp/src/lib/videoWorkspaceStorage.js",
@@ -69,7 +84,7 @@
     {
       "path": "webapp/src/styles/dllWorkspace.css",
       "beforeHash": "57e71a99bbd716745ef5e29b9f4970209daff87a2f1c7fc8cea0d4110e1f48e1",
-      "afterHash": "1def2691070908f54f3aac6b4886c4583db7d922596e33c486cc1b40221fc43b"
+      "afterHash": "1999c2f7e1243dc0c3cd2f200a8b042d08ddf063e3806d5e60d768efccff8c59"
     },
     {
       "path": "webapp/src/styles/generation.css",
@@ -79,7 +94,7 @@
     {
       "path": "webapp/src/styles/videoWorkspace.css",
       "beforeHash": "b4ddcd102dc53a0a824f78632403846003581c08b6979e624bf403a82c5eccfb",
-      "afterHash": "d697b841668b9d67043dcb002831f7d3d6f8892971552cc32bc95d2d6da555e4"
+      "afterHash": "cc054ff0f58960cc5d99cb0ef5dfcd50453fa0bfc3e26c7589cdfdba23501199"
     }
   ]
 }

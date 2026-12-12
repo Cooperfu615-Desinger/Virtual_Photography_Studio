@@ -707,7 +707,43 @@ function WardrobeLayerPanel({ insights }) {
   );
 }
 
-export default function Page1Workspace({ workspace, actions, importDialog }) {
+export default function Page1Workspace({ workspace, actions, importDialog, openScene = false, previewArchitecture }) {
+  const editor = useRef(null);
+  const output = useRef(null);
+  const quick = useRef(null);
+  const sections = useRef(null);
+  const returnPoint = useRef(null);
+  const lastControl = useRef(null);
+  const [away, setAway] = useState(false);
+  function jumpTo(node) {
+    node?.focus({ preventScroll: true });
+    node?.scrollIntoView({ block: 'start', behavior: 'instant' });
+  }
+  function leaveEditor(target) {
+    if (!returnPoint.current) {
+      const control = lastControl.current;
+      const visible = control?.isConnected && control.getBoundingClientRect().bottom > 60
+        && control.getBoundingClientRect().top < window.innerHeight;
+      returnPoint.current = { y: window.scrollY, control: visible ? control : document.activeElement };
+      setAway(true);
+    }
+    jumpTo(target.current);
+  }
+  function goBack() {
+    const point = returnPoint.current;
+    returnPoint.current = null;
+    setAway(false);
+    if (!point) return jumpTo(editor.current);
+    const node = point.control?.isConnected ? point.control : editor.current;
+    node?.focus({ preventScroll: true });
+    window.scrollTo({ top: point.y, behavior: 'instant' });
+    if (node?.getBoundingClientRect().top >= window.innerHeight) jumpTo(node);
+  }
+  useEffect(() => {
+    if (!openScene) return;
+    const frame = requestAnimationFrame(() => jumpTo(editor.current));
+    return () => cancelAnimationFrame(frame);
+  }, [openScene]);
   const {
     coreLockControls,
     characterLockControls,
@@ -750,7 +786,7 @@ export default function Page1Workspace({ workspace, actions, importDialog }) {
   const wardrobePickerTriggerRef = useRef(null);
   const [activeWardrobePickerKey, setActiveWardrobePickerKey] = useState('');
   const [wardrobePickerQuery, setWardrobePickerQuery] = useState('');
-  const [activeSection, setActiveSection] = useState(locks.captureMode === 'observation' ? 'capture' : 'character');
+  const [activeSection, setActiveSection] = useState(openScene ? 'scene' : locks.captureMode === 'observation' ? 'capture' : 'character');
   const captureActive = locks.captureMode === 'observation';
   const importedCaptureActive = captureActive && locks.observationCapture?.personSource === 'full-body';
   const captureResult = useMemo(() => resolveCapture(locks.observationCapture), [locks.observationCapture]);
@@ -762,7 +798,7 @@ export default function Page1Workspace({ workspace, actions, importDialog }) {
     character: 'identity',
     pose: 'single',
     wardrobe: 'overall',
-    scene: getSceneEditorSource(locks, lockControls).id,
+    scene: openScene ? 'imported' : getSceneEditorSource(locks, lockControls).id,
     photography: 'composition',
     midjourney: 'generation',
   });
@@ -1492,6 +1528,7 @@ export default function Page1Workspace({ workspace, actions, importDialog }) {
       onLeanChange={id => updateLocks({ indoorLeanId: id })}
       lyingSurfaceNote={lyingSurfaceNote}
       panelId={panelId}
+      previewArchitecture={previewArchitecture}
       onPanelChange={id => setActiveSubpanels(prev => ({ ...prev, scene: id }))}
       sourceLabel={source.label}
       sourceName={source.name}
@@ -1877,9 +1914,15 @@ export default function Page1Workspace({ workspace, actions, importDialog }) {
 
   return (
     <>
+      <nav className="studio-jumps" aria-label="工作台快速導覽">
+        <button className="secondary" type="button" onClick={() => jumpTo(sections.current)}>選區</button>
+        <button className="secondary" type="button" onClick={goBack}>{away ? '回到編輯' : '編輯本區'}</button>
+        <button type="button" className="tab-primary-active" onClick={() => leaveEditor(output)}>看預覽</button>
+        <button className="secondary" type="button" onClick={() => leaveEditor(quick)}>快速生成</button>
+      </nav>
       <div className="capture-mode-bar lock-panel"><strong>拍攝模式</strong><button type="button" className="secondary" aria-pressed={!captureActive} onClick={() => { updateLocks({ captureMode: 'standard' }); setActiveSection('character'); }}>一般拍攝</button><button type="button" className="secondary" aria-pressed={captureActive} disabled={!captureActive && Boolean(captureEntryReason)} title={captureEntryReason} onClick={() => { updateLocks({ captureMode: 'observation', observationCapture: captureResult.profile }); setActiveSection('capture'); }}>觀察式抓拍</button><span className="capture-mode-hint">{!captureActive && captureEntryReason || '切回一般拍攝後恢復原設定'}</span></div>
       <section className={`page1-workspace-shell ${isDuoMode ? 'page1-workspace-duo' : ''}`}>
-        <aside className="page1-sidebar lock-panel">
+        <aside ref={sections} tabIndex={-1} aria-label="工作台選區" className="page1-sidebar lock-panel">
           <div className="page1-sidebar-header">
             <div className="lock-title">Prompt Workspace</div>
             {captureActive ? <button type="button" className="secondary capture-nav-button" onClick={() => setActiveSection('capture')}>觀察式抓拍啟用中</button> : null}
@@ -1903,9 +1946,15 @@ export default function Page1Workspace({ workspace, actions, importDialog }) {
                 <button
                   key={section.id}
                   type="button"
+                  aria-pressed={activeSection === section.id}
                   className={`page1-section-card ${activeSection === section.id ? 'page1-section-card-active' : ''}`}
                   onClick={() => {
                     setActiveSection(section.id);
+                    returnPoint.current = null;
+                    setAway(false);
+                    if (window.matchMedia('(max-width: 1100px)').matches) {
+                      requestAnimationFrame(() => jumpTo(editor.current));
+                    }
                     setActiveSubpanels((prev) => ({
                       ...prev,
                       [section.id]: section.id === 'scene' && activeSection !== 'scene'
@@ -1932,6 +1981,7 @@ export default function Page1Workspace({ workspace, actions, importDialog }) {
             })}
           </div>
 
+          <p className="studio-hint">以下操作影響整個工作台。只改一組選項時，請使用該組的隨機按鈕。</p>
           <div className="page1-sidebar-actions">
             <button
               className="secondary danger"
@@ -1967,6 +2017,8 @@ export default function Page1Workspace({ workspace, actions, importDialog }) {
 
         <main className="page1-center-column">
           <section
+            ref={editor} tabIndex={-1} aria-label="編輯工作台選項"
+            onFocusCapture={event => { lastControl.current = event.target; }}
             className="page1-editor lock-panel"
             data-active-section={activeSection}
             data-subject-count={locks.subjectCount}
@@ -1986,6 +2038,7 @@ export default function Page1Workspace({ workspace, actions, importDialog }) {
                   <button
                     key={panel.id}
                     type="button"
+                    aria-pressed={isActive}
                     className={`page1-subpanel-tab ${isActive ? 'page1-subpanel-tab-active' : ''} ${disabled ? 'page1-subpanel-tab-disabled' : ''}`}
                     disabled={disabled}
                     onClick={() => setActiveSubpanels((prev) => ({ ...prev, [activeSection]: panel.id }))}
@@ -2002,11 +2055,11 @@ export default function Page1Workspace({ workspace, actions, importDialog }) {
             {captureShowing ? <ObservationCapturePanel locks={locks} controls={lockControls} updateLocks={updateLocks} onWardrobe={() => setActiveSection('wardrobe')} onStandard={() => { updateLocks({ captureMode: 'standard' }); setActiveSection('character'); }} /> : null}
           </section>
 
-          <section className="page1-preview-panel page1-output-panel lock-panel reference-output-panel">
+          <section ref={output} tabIndex={-1} aria-label="預覽與輸出" className="page1-preview-panel page1-output-panel lock-panel reference-output-panel">
             <div className="reference-output-header">
               <div>
                 <div className="control-section-title">Generation Outputs</div>
-                <p className="workspace-panel-copy">集中整理目前工作台可用的主 Prompt 與固定景別輸出。</p>
+                <p className="workspace-panel-copy">隨機生成只重抽未固定的項目。套用目前預覽會把抽選結果填回設定。</p>
               </div>
             </div>
 
@@ -2120,7 +2173,7 @@ export default function Page1Workspace({ workspace, actions, importDialog }) {
           </section>
         </main>
 
-        <aside className="page1-preview-column">
+        <aside ref={quick} tabIndex={-1} aria-label="快速生成設定" className="page1-preview-column">
           <DllPicProPanel
               workspaceId="Prompt 工作台"
             title="DLL_PIC Pro"

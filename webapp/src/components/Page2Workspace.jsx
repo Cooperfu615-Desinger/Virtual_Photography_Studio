@@ -1,6 +1,8 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import '../styles/workspaceLabs.css';
 import '../features/page2/characterCard.css';
+import '../styles/modelNavigation.css';
+import { characterHandoff } from './modelNavigation.js';
 import DllPicProPanel from './DllPicProPanel';
 import {
   CHARACTER_CARD_LAYER_KEYS,
@@ -48,10 +50,16 @@ export default function Page2Workspace({
   promptBundle,
   onSaveCard,
   onApplyToPage1,
+  workbenchLocks,
+  workbenchControls,
 }) {
   const [cardPage, setCardPage] = useState(0);
+  const configHeading = useRef(null);
+  const selectedCard = useRef(null);
   const [copyStatus, setCopyStatus] = useState('');
   const activeCard = resolveCharacterCard(characterCards, profile.characterProfileId);
+  const handoff = useMemo(() => activeCard && characterHandoff(workbenchLocks, workbenchControls, profile, characterCards),
+    [activeCard, workbenchLocks, workbenchControls, profile, characterCards]);
   const hairVariants = useMemo(() => getCompatibleHairVariants(activeCard), [activeCard]);
   const layerEntries = useMemo(
     () => getLayerEntries(activeCard, profile.eyewearMode),
@@ -70,6 +78,19 @@ export default function Page2Workspace({
   );
   const visibleStart = characterCards.length === 0 ? 0 : safeCardPage * CHARACTER_CARDS_PER_PAGE + 1;
   const visibleEnd = safeCardPage * CHARACTER_CARDS_PER_PAGE + visibleCards.length;
+  const focusSettings = () => {
+    configHeading.current?.focus({ preventScroll: true });
+    configHeading.current?.scrollIntoView({ block: 'start' });
+  };
+  const returnToCard = () => {
+    const index = characterCards.findIndex(card => card.id === activeCard.id);
+    if (index < 0) return;
+    setCardPage(Math.floor(index / CHARACTER_CARDS_PER_PAGE));
+    requestAnimationFrame(() => {
+      selectedCard.current?.focus({ preventScroll: true });
+      selectedCard.current?.scrollIntoView({ block: 'center' });
+    });
+  };
 
   const updateProfile = (patch) => {
     setProfile((prev) => normalizeCharacterCardVariant({ ...prev, ...patch }, characterCards));
@@ -168,18 +189,24 @@ export default function Page2Workspace({
             </div>
           </div>
 
+          {activeCard && <div className="model-card-jump">
+            <span role="status">已選擇 <strong>{activeCard.label}</strong></span>
+            <button type="button" className="secondary" aria-controls="model-character-settings" onClick={focusSettings}>前往角色設定</button>
+          </div>}
           <div className="character-card-grid character-card-grid-large">
             {visibleCards.map((card) => (
               <button
                 key={card.id}
                 type="button"
+                ref={profile.characterProfileId === card.id ? selectedCard : null}
+                aria-pressed={profile.characterProfileId === card.id}
                 className={profile.characterProfileId === card.id ? 'character-card-option active' : 'character-card-option'}
                 onClick={() => selectCharacterCard(card)}
               >
                 {card.primaryReferenceImage ? (
                   <img
                     src={`${import.meta.env.BASE_URL}${card.primaryReferenceImage}`}
-                    alt={card.label}
+                    alt=""
                     width="640"
                     height="954"
                     loading="lazy"
@@ -187,6 +214,7 @@ export default function Page2Workspace({
                   />
                 ) : null}
                 <span>{card.label}</span>
+                {profile.characterProfileId === card.id && <span aria-hidden="true" className="model-card-check">✓</span>}
               </button>
             ))}
           </div>
@@ -195,8 +223,15 @@ export default function Page2Workspace({
 
       <div className="character-card-lab-side-column">
         {activeCard ? (
-          <section className="lock-panel page2-panel character-card-config-panel">
-            <div className="control-section-title">角色設定與 PAGE1 匯入</div>
+          <section id="model-character-settings" className="lock-panel page2-panel character-card-config-panel">
+            <div className="model-active-character">
+              {activeCard.primaryReferenceImage && <img src={`${import.meta.env.BASE_URL}${activeCard.primaryReferenceImage}`} width="48" height="60" alt="" />}
+              <div>
+                <h2 ref={configHeading} tabIndex={-1}>{activeCard.label}</h2>
+                <span>角色設定與 PAGE1 匯入</span>
+              </div>
+              <button type="button" className="secondary" onClick={returnToCard}>回到選角</button>
+            </div>
 
             <div className="character-card-control-group">
               <div className="control-section-title">髮型變化</div>
@@ -205,6 +240,7 @@ export default function Page2Workspace({
                   <button
                     key={variant.id}
                     type="button"
+                    aria-pressed={profile.hairVariantId === variant.id}
                     className={profile.hairVariantId === variant.id ? 'character-card-chip active' : 'character-card-chip'}
                     onClick={() => updateProfile({ hairVariantId: variant.id })}
                   >
@@ -221,6 +257,7 @@ export default function Page2Workspace({
                   <button
                     key={option.id}
                     type="button"
+                    aria-pressed={profile.eyewearMode === option.id}
                     className={profile.eyewearMode === option.id ? 'character-card-chip active' : 'character-card-chip'}
                     onClick={() => changeEyewearMode(option.id)}
                   >
@@ -239,6 +276,7 @@ export default function Page2Workspace({
                     <button
                       key={layer.key}
                       type="button"
+                      aria-pressed={includedLayers.has(layer.key)}
                       className={includedLayers.has(layer.key) ? 'character-card-layer active' : 'character-card-layer'}
                       onClick={() => toggleLayer(layer.key)}
                       disabled={lockedByEyewearMode}
@@ -283,9 +321,23 @@ export default function Page2Workspace({
               </label>
             </details>
 
+            {handoff && <section className="model-handoff" id="character-handoff" aria-label="帶回 Prompt 工作台前預覽">
+              <h3>帶回 Prompt 工作台</h3>
+              <dl>
+                <div><dt>人物</dt><dd>{handoff.before.actor} → 單人 · {activeCard.label}</dd></div>
+                {handoff.before.layers.length > 0 && <div><dt>原穿搭</dt><dd>{handoff.before.layers.join('、')}</dd></div>}
+                <div><dt>外觀</dt><dd>{hairVariants.find(variant => variant.id === profile.hairVariantId)?.label} · {EYEWEAR_MODE_OPTIONS.find(option => option.id === profile.eyewearMode)?.label}{profile.promptOverrideText.trim() && ' · 含臨時角色描述'}</dd></div>
+                <div><dt>帶入</dt><dd>{handoff.layers.join('、') || '不帶入角色穿搭'}</dd></div>
+                {handoff.cleared.length > 0 && <div><dt>清除</dt><dd>{handoff.cleared.join('、')}</dd></div>}
+                {handoff.changed.length > 0 && <div><dt>調整</dt><dd>{handoff.changed.join('、')}</dd></div>}
+                {handoff.kept.length > 0 && <div><dt>保留</dt><dd>{handoff.kept.join('、')}</dd></div>}
+              </dl>
+              {handoff.before.imported && <p>抓拍目前沿用已匯入的人物，請回到一般拍攝查看角色卡。</p>}
+              {(profile.scenePoseId || profile.sceneExpressionId) && <p>場景用姿勢與表情僅供場景建模匯入。</p>}
+            </section>}
             <div className="control-actions character-card-import-actions">
               <div className="control-actions-main">
-                <button className="primary-cta" onClick={onApplyToPage1} disabled={!activeCard}>
+                <button type="button" className="primary-cta" aria-describedby={handoff ? 'character-handoff' : undefined} onClick={onApplyToPage1} disabled={!activeCard}>
                   匯回 PAGE1
                 </button>
               </div>

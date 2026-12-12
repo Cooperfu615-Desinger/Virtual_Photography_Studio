@@ -1,0 +1,99 @@
+/* Shared navigation and in-workspace anchors. Keep all editors mounted. */
+.container .saved-cards-hero .lock-subtitle { color: var(--text-label); }
+.container .settings-menu { background: var(--surface-raised); z-index: 42; }
+.container .settings-menu-status { line-height: 1.5; }
+.studio-jumps {
+  position: sticky;
+  top: 0;
+  z-index: 12;
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 8px 0;
+  margin-bottom: 6px;
+  background: var(--bg-color);
+}
+.studio-jumps button { min-height: 40px; font-size: .86rem; padding: 6px 16px; }
+.studio-jumps + .capture-mode-bar { margin-top: 0; }
+.page1-workspace-shell :is([tabindex="-1"], button, input, select, textarea, summary) {
+  scroll-margin-top: 76px;
+}
+.studio-hint, .studio-scene-review {
+  margin: 0;
+  font-size: .86rem;
+  line-height: 1.6;
+  color: var(--text-label);
+}
+.studio-scene-review {
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--surface-selected);
+  overflow-wrap: anywhere;
+}
+.studio-scene-review p { margin: .4em 0; }
+.studio-scene-review summary { cursor: pointer; font-weight: 650; }
+.saved-cards-list .primary-action-row { grid-template-columns: repeat(auto-fit, minmax(min(152px, 100%), 1fr)); }
+.saved-cards-list .primary-copy-btn, .saved-cards-list .prompt-detail-tabs button {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: 1.4;
+  padding: 9px;
+}
+.saved-cards-list .prompt-label .icon-btn { width: auto; padding-inline: 10px; }
+@media (max-width: 1100px) {
+  .studio-jumps { display: grid; grid-template-columns: .7fr 1fr 1fr 1fr; }
+  .studio-jumps button { padding: 6px 2px; min-width: 0; min-height: 44px; }
+}
+@media (max-width: 820px) {
+  #root .container .page-header { margin-bottom: 12px; }
+  #root .container .page-header-content {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 5px 8px;
+    align-items: center;
+  }
+  #root .page-header-content .eyebrow { display: none; }
+  #root .page-header-content h1 { font-size: clamp(1.15rem, 5.2vw, 1.65rem); margin: 0; line-height: 1.22; }
+  #root .page-header-content .subtitle {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    max-width: none;
+    font-size: .84rem;
+    margin: 0;
+  }
+  #root .page-header-toolbar { display: contents; }
+  #root .site-settings { grid-column: 2; grid-row: 1; }
+  #root .settings-trigger { min-width: 52px; height: 42px; }
+  #root .settings-menu { right: 0; left: auto; min-width: 0; width: min(310px, calc(100vw - 48px)); }
+  #root .page-mode-switch {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-row: 3;
+    grid-template-columns: repeat(3, minmax(0,1fr));
+    gap: 5px;
+    margin-top: 4px;
+  }
+  #root .page-mode-button {
+    min-width: 0;
+    width: 100%;
+    height: auto;
+    min-height: 42px;
+    padding: 6px 3px;
+    font-size: .8rem;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    line-height: 1.3;
+  }
+  .page1-workspace-shell .page1-section-nav { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 8px; }
+  .page1-workspace-shell .page1-section-card { padding: 10px; gap: 5px; overflow-wrap: anywhere; }
+  .page1-section-card .page1-section-heading { flex-wrap: wrap; }
+  #root .page-mode-button { text-wrap: balance; }
+  .container .capture-mode-hint { color: var(--text-label); }
+  .container .page-header-toolbar .settings-menu-status { font-size: .875rem; }
+}
+@media (max-width: 374px) {
+  #root .page-mode-switch { grid-template-columns: repeat(2, minmax(0,1fr)); }
+  .studio-jumps { gap: 4px; }
+  .studio-jumps button { font-size: .8rem; }
+}

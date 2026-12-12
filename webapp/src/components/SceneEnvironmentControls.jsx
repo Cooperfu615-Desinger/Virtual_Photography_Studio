@@ -38,6 +38,7 @@ export default function SceneEnvironmentControls({
   importedActive,
   importedEffective = importedActive,
   importedLabel,
+  previewArchitecture,
   onApplyImported,
   onClearImported,
   visibleTextEnabled,
@@ -168,13 +169,15 @@ export default function SceneEnvironmentControls({
             <span className="scene-editor-badge">{importedActive ? importedEffective ? '已套用' : '已匯入・目前未使用' : '未套用'}</span>
           </header>
           {importedActive ? <p className="scene-editor-import-name">{importedLabel || '未命名世界場景'}</p> : null}
-          <p className="scene-editor-card-copy">
-            {importedActive
-              ? '匯入包含場景與拍攝資訊，下方工作台光線仍可調整。'
-              : '將場景建模目前的場景與拍攝資訊套用到工作台；下方光線仍可調整。'}
-          </p>
+          {previewArchitecture?.text ? (
+            <div className="studio-scene-review">
+              <strong>待套用 · {previewArchitecture.label}</strong>
+              <p>會取代原地點與固定構圖。使用工作台人物，請在下方核對光線。</p>
+              <details><summary>查看場景與拍攝資訊</summary><p>{previewArchitecture.text}</p></details>
+            </div>
+          ) : <p>請先在場景建模選擇地點，再回來套用。</p>}
           <div className="scene-editor-import-actions">
-            <button type="button" className="secondary" onClick={onApplyImported}>套用 PAGE3 空景架構</button>
+            <button type="button" className="secondary" disabled={!previewArchitecture?.text} onClick={onApplyImported}>套用 PAGE3 空景架構</button>
             {importedActive ? <button type="button" className="secondary subtle-action" onClick={onClearImported}>清除匯入</button> : null}
           </div>
         </section>

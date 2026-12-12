@@ -54,19 +54,19 @@ export default function SavedCardsWorkspace({
     <section className="saved-cards-shell">
       <section className="saved-cards-hero lock-panel">
         <div>
-          <div className="lock-title">Saved Cards Library</div>
+          <div className="lock-title">Saved Cards 收藏庫</div>
           <p className="lock-subtitle">
-            按來源查看收藏。可複製的版本與可還原的選項依卡片內容而定。
+            下載目前篩選的 ZIP。展開卡片可切換版本，有回填選項的卡片可套用到工作台。
           </p>
         </div>
 
-        <div className="saved-cards-stats" aria-label="Saved card counts">
+        <div className="saved-cards-stats" aria-label="收藏張數">
           <div className="saved-cards-stat">
-            <span>Favorites</span>
+            <span>全部收藏</span>
             <strong>{favoritePrompts.length}</strong>
           </div>
           <div className="saved-cards-stat">
-            <span>Current View</span>
+            <span>目前篩選</span>
             <strong>{filteredPrompts.length}</strong>
           </div>
         </div>
@@ -100,12 +100,13 @@ export default function SavedCardsWorkspace({
           />
         </div>
 
-        <div className="tab-row saved-cards-source-tabs" aria-label="Saved card source filter">
+        <div className="tab-row saved-cards-source-tabs" role="group" aria-label="收藏來源">
           {SOURCE_FILTERS.map((filter) => (
             <button
               key={filter.id}
               type="button"
               className={sourceFilter === filter.id ? 'tab-primary-active' : 'secondary'}
+              aria-pressed={sourceFilter === filter.id}
               onClick={() => setSourceFilter(filter.id)}
             >
               {filter.label} ({sourceCounts[filter.id] || 0})
@@ -115,12 +116,13 @@ export default function SavedCardsWorkspace({
 
         <div className="saved-cards-library-bar">
           <div className="saved-cards-results-meta">
-            Favorites currently showing {visiblePrompts.length} of {filteredPrompts.length} cards.
+            符合 {filteredPrompts.length} 張，已顯示 {visiblePrompts.length} 張
           </div>
-          <div className="segmented-control saved-cards-density-control" role="group" aria-label="Card density">
+          <div className="segmented-control saved-cards-density-control" role="group" aria-label="顯示密度">
             <button
               type="button"
               className={cardDensity === 'compact' ? 'segmented-control-active' : 'secondary'}
+              aria-pressed={cardDensity === 'compact'}
               onClick={() => setCardDensity('compact')}
             >
               Compact
@@ -128,6 +130,7 @@ export default function SavedCardsWorkspace({
             <button
               type="button"
               className={cardDensity === 'detail' ? 'segmented-control-active' : 'secondary'}
+              aria-pressed={cardDensity === 'detail'}
               onClick={() => setCardDensity('detail')}
             >
               Detail

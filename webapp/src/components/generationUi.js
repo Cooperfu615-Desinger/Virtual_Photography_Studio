@@ -30,10 +30,11 @@ export function quotaSessionKey(uid, { modelKey, loraStrength, resolution, aspec
   return JSON.stringify([uid, modelKey, loraStrength, resolution, aspectRatio, customWidth, customHeight, referenceCount]);
 }
 
-export function videoBlocker({ ready, pending, busy, source, draft, referenceVideo }, uploading) {
+export function videoBlocker({ ready, pending, busy, source, draft, referenceVideo, incomingGuest }, uploading) {
   if (!ready) return '正在讀取影片工作區，請稍候。';
   if (pending) return '先查詢原任務，確認結果後再生成。';
   if (busy) return '正在處理影片任務。';
+  if (incomingGuest) return '請先決定是否帶入訪客設定。';
   if (uploading) return '正在讀取素材…';
   if (!source?.src) return '請先選擇或上傳來源圖片。';
   if (draft.modelKey === 'seedance25' && (source.width < 300 || source.height < 300)) return 'Seedance 來源圖片需至少 300 × 300 像素。';

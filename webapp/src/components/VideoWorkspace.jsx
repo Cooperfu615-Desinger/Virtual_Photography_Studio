@@ -1,5 +1,5 @@
 import { prepareReferenceFile, supportsVideoReference } from '../lib/videoReference.js';
-import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { onAuthStateChanged } from 'firebase/auth';
 import { RefreshCw, PlayCircle, Download, Film, LoaderCircle, Upload, Copy, Image as ImageIcon, ArrowRight } from 'lucide-react';
 import { firebaseAuth } from '../lib/firebase.js';
@@ -8,7 +8,19 @@ import { createVideoController } from '../lib/videoWorkspaceController.js';
 import { useGenerationAccess } from '../lib/useGenerationAccess.js';
 import GenerationAccessNotice from './GenerationAccessNotice.jsx';
 import { videoBlocker } from './generationUi.js';
+import { videoImageChoices } from './videoImageSource.js';
+import { dllWorkspace, DLL_LOCAL_ACCEPTANCE } from '../lib/dllWorkspaceRuntime.js';
 import '../styles/videoWorkspace.css';
+
+const VideoImagePicker = lazy(() => import('./VideoImagePicker.jsx'));
+
+function focusPanel(ref) {
+  const heading = ref.current;
+  if (!heading) return;
+  heading.focus({ preventScroll: true });
+  if (window.matchMedia('(max-width: 1100px)').matches) heading.scrollIntoView({ block: 'start' });
+  else heading.scrollIntoView({ block: 'nearest' });
+}
 
 const formatNumber = value => Number.isFinite(value) ? value.toLocaleString('zh-TW', { maximumFractionDigits: 2 }) : '—';
 const loadVideoQuota = async (uid, selection) => {
@@ -63,14 +75,21 @@ function ReferencePreview({ file }) {
   return <video ref={video} className="video-reference-preview" aria-label="參考影片預覽" controls playsInline preload="metadata" />;
 }
 
-export function VideoWorkspaceView({ state, controller, quotaLoader, download = downloadVideo, onChooseImage }) {
+export function VideoWorkspaceView({ state, controller, quotaLoader, download = downloadVideo, onChooseImage, returning, onReturned, handoffError }) {
   const fileInput = useRef(null);
   const referenceInput = useRef(null);
+  const historyHeading = useRef(null);
+  const settingsHeading = useRef(null);
+  const previewHeading = useRef(null);
   const [filter, setFilter] = useState('all');
   const [mobilePanel, setMobilePanel] = useState('settings');
+  const [picking, setPicking] = useState(false);
+  const closePicker = useCallback(() => setPicking(false), []);
+  const imageState = useSyncExternalStore(dllWorkspace.subscribe, dllWorkspace.getSnapshot);
+  const choices = useMemo(() => DLL_LOCAL_ACCEPTANCE ? [] : videoImageChoices(imageState, state.uid), [imageState, state.uid]);
   const [downloading, setDownloading] = useState(false);
   const [uploading, setUploading] = useState(false);
-  const [localError, setLocalError] = useState('');
+  const [localError, setLocalError] = useState(handoffError || '');
   const access = useGenerationAccess({ owner: state.uid || 'anonymous', usesServerProxy: true });
   const blocker = videoBlocker(state, uploading);
   const canSubmit = access.allowed && !blocker;
@@ -79,6 +98,36 @@ export function VideoWorkspaceView({ state, controller, quotaLoader, download = 
   const resultSource = state.sources?.[result?.sourceId];
   const previewSource = state.tab === 'video' && result ? resultSource : state.source;
   const locked = state.busy || Boolean(state.pending) || uploading;
+  const sourceLocked = locked || !state.ready || Boolean(state.incomingGuest);
+  const showPanel = panel => {
+    setMobilePanel(panel);
+    requestAnimationFrame(() => focusPanel(panel === 'settings' ? settingsHeading : historyHeading));
+  };
+  useEffect(() => {
+    if (!returning || !state.ready) return;
+    const frame = requestAnimationFrame(() => { focusPanel(settingsHeading); onReturned(); });
+    return () => cancelAnimationFrame(frame);
+  }, [returning, state.ready, onReturned]);
+  const applyImage = (source, owner) => {
+    const latest = controller.getSnapshot();
+    if (owner !== (latest.uid || 'anonymous') || owner !== (firebaseAuth?.currentUser?.uid || 'anonymous')) {
+      throw new Error('登入帳號已變更，請重新選擇圖片。');
+    }
+    if (!latest.ready || latest.busy || latest.pending || latest.incomingGuest) {
+      throw new Error('請先處理目前的影片作業或草稿，再更換來源圖片。');
+    }
+    controller.open(source);
+    controller.tab('source');
+    setLocalError('');
+    closePicker();
+    showPanel('settings');
+  };
+  const sourceActions = preview => <div className="video-source-buttons">
+    <button type="button" disabled={sourceLocked} onClick={() => fileInput.current?.click()}><Upload size={14} />{preview ? '上傳來源圖' : '上傳圖片'}</button>
+    {choices.length > 0
+      ? <button type="button" disabled={sourceLocked} aria-haspopup="dialog" onClick={() => setPicking(true)}><ImageIcon size={14} />{preview ? `選取現有成果（${choices.length}）` : '選擇 DLL 圖片'}</button>
+      : <button type="button" disabled={sourceLocked || DLL_LOCAL_ACCEPTANCE || !imageState.ready} onClick={onChooseImage}><ImageIcon size={14} />{preview ? '前往生成圖片' : '前往 DLL_PIC Pro'}</button>}
+  </div>;
   const ratio = videoSourceRatio(state.source);
   const quotaDraft = { ...state.draft, ...(model.referenceImage ? { ratio } : {}) };
   const history = [...state.results].sort((a, b) => b.createdAt - a.createdAt).filter(item => filter === 'all'
@@ -95,7 +144,7 @@ export function VideoWorkspaceView({ state, controller, quotaLoader, download = 
     try {
       const png = await prepareVideoPng(url);
       if (controller.getSnapshot().uid !== uid) return;
-      controller.open({ ...png, name: file.name, origin: '本機上傳' });
+      applyImage({ ...png, name: file.name, origin: '本機上傳' }, uid || 'anonymous');
     } catch (error) { if (controller.getSnapshot().uid === uid) setLocalError(videoMessage(error)); }
     finally { URL.revokeObjectURL(url); setUploading(false); }
   };
@@ -119,15 +168,15 @@ export function VideoWorkspaceView({ state, controller, quotaLoader, download = 
   return <section className="video-workspace" aria-label="DLL_VIDEO Pro">
     <div className="video-workspace-intro">
       <p><span>1</span>選擇來源圖片<ArrowRight size={14} /><span>2</span>設定動作與模型<ArrowRight size={14} /><span>3</span>生成、播放與下載</p>
-      <span className="video-help">影片紀錄保存在此瀏覽器，請下載保存成品</span>
+      <span className="video-help">{state.uid ? '影片紀錄保存在此瀏覽器，請下載保存成品' : '訪客設定僅保留在目前分頁，重新整理後會清除。'}</span>
     </div>
     <div className="video-mobile-nav" role="group" aria-label="影片工作區面板">
-      <button type="button" aria-pressed={mobilePanel === 'settings'} onClick={() => setMobilePanel('settings')}>生成設定</button>
-      <button type="button" aria-pressed={mobilePanel === 'history'} onClick={() => setMobilePanel('history')}>影片紀錄（{state.results.length}）</button>
+      <button type="button" aria-pressed={mobilePanel === 'settings'} aria-controls="video-settings" onClick={() => showPanel('settings')}>生成設定</button>
+      <button type="button" aria-pressed={mobilePanel === 'history'} aria-controls="video-history" onClick={() => showPanel('history')}>影片紀錄（{state.results.length}）</button>
     </div>
     <div className="video-workspace-body" data-mobile-panel={mobilePanel}>
-      <aside className="video-history-column">
-        <h2>影片紀錄</h2>
+      <aside className="video-history-column" id="video-history" aria-labelledby="video-history-title">
+        <h2 ref={historyHeading} id="video-history-title" tabIndex={-1}>影片紀錄</h2>
         <div className="video-history-filters" role="group" aria-label="影片篩選">
           {[['all', '全部'], ['pending', '生成中'], ['complete', '已完成'], ['attention', '待處理']].map(([key, label]) =>
             <button type="button" key={key} aria-pressed={filter === key} onClick={() => setFilter(key)}>{label}</button>)}
@@ -137,7 +186,7 @@ export function VideoWorkspaceView({ state, controller, quotaLoader, download = 
             const source = state.sources?.[item.sourceId];
             const settings = item.meta || item.draft;
             return <button className="video-history-card" type="button" key={item.requestId} aria-pressed={item.requestId === state.selected}
-              onClick={() => { setLocalError(''); controller.select(item.requestId); }}>
+              onClick={() => { setLocalError(''); controller.select(item.requestId); requestAnimationFrame(() => focusPanel(previewHeading)); }}>
               {source?.src ? <img src={source.src} alt="" /> : <span className="video-thumb-empty"><Film size={22} /></span>}
               <span><strong>{source?.name || '影片創作'}</strong><small>{VIDEO_MODELS[settings?.modelKey]?.label || '影片'} · {settings?.duration || '—'} 秒 · {settings?.resolution}</small>
                 <span className={'video-record-status ' + (item.status === 'succeeded' ? 'is-complete' : '')}>{VIDEO_STATUS[item.status] || '待查詢'}</span></span>
@@ -147,7 +196,7 @@ export function VideoWorkspaceView({ state, controller, quotaLoader, download = 
         </div>
       </aside>
       <section className="video-preview-column">
-        <div className="video-preview-heading"><h2>影片預覽</h2><div className="video-tabs" role="group" aria-label="預覽內容">
+        <div className="video-preview-heading"><h2 ref={previewHeading} tabIndex={-1}>影片預覽</h2><div className="video-tabs" role="group" aria-label="預覽內容">
           <button type="button" aria-pressed={state.tab === 'source'} onClick={() => controller.tab('source')}>來源圖片</button>
           <button type="button" aria-pressed={state.tab === 'video'} disabled={!result} onClick={() => controller.tab('video')}>影片結果</button>
         </div></div>
@@ -156,7 +205,12 @@ export function VideoWorkspaceView({ state, controller, quotaLoader, download = 
           {state.tab === 'video' && activeResult ? <video key={result.video.src} aria-label="生成影片預覽" controls playsInline preload="metadata" src={result.video.src}
             poster={resultSource?.src} onError={() => setLocalError('影片暫時無法播放，請重新取得影片連結')} onLoadedData={() => setLocalError('')} />
             : previewSource?.src ? <img src={previewSource.src} alt="影片來源圖片" />
-              : <div className="video-empty"><PlayCircle size={48} /><p>影片預覽會顯示在這裡</p><small>從 DLL_PIC Pro 帶入圖片，或在右側上傳圖片。</small></div>}
+              : <div className="video-empty"><PlayCircle size={36} /><p>上傳圖片或從 DLL_PIC Pro 選擇成果</p>
+                {sourceActions(true)}
+                <small>{DLL_LOCAL_ACCEPTANCE ? '圖片模擬驗收模式不提供影片選圖。'
+                  : imageState.error && !imageState.ready ? '暫時無法讀取圖片成果，仍可上傳圖片。'
+                  : !imageState.ready ? '正在讀取圖片成果…' : choices.length ? '帶入圖片會保留影片設定。' : '尚無可用成果。可前往 DLL_PIC Pro 生成圖片後返回。'}</small>
+              </div>}
         </div>
         {state.tab === 'video' && result && <div className="video-result-meta">
           <span>{VIDEO_MODELS[(result.meta || result.draft)?.modelKey]?.label}</span><span>{(result.meta || result.draft)?.duration} 秒</span>
@@ -164,8 +218,8 @@ export function VideoWorkspaceView({ state, controller, quotaLoader, download = 
         </div>}
         {state.tab === 'video' && result && <div className="video-result-actions">
           <button type="button" className="secondary" disabled={!activeResult || downloading} onClick={handleDownload}><Download size={16} />{downloading ? '下載中…' : '下載 MP4'}</button>
-          <button type="button" className="secondary" disabled={locked || !resultSource} onClick={() => { controller.reuse(result.requestId); setMobilePanel('settings'); }}><Copy size={16} />沿用設定</button>
-          <button type="button" className="secondary" disabled={locked || !resultSource} onClick={() => { controller.reuse(result.requestId, true); setMobilePanel('settings'); }}><RefreshCw size={16} />同圖再生成</button>
+          <button type="button" className="secondary" disabled={sourceLocked || !resultSource} onClick={() => { controller.reuse(result.requestId); showPanel('settings'); }}><Copy size={16} />沿用設定</button>
+          <button type="button" className="secondary" disabled={sourceLocked || !resultSource} onClick={() => { controller.reuse(result.requestId, true); showPanel('settings'); }}><RefreshCw size={16} />同圖再生成</button>
         </div>}
         {state.tab === 'video' && result && <div className="video-result-footer">
           <span role="status">{VIDEO_STATUS[result.status] || ''}</span>
@@ -180,18 +234,24 @@ export function VideoWorkspaceView({ state, controller, quotaLoader, download = 
         <p className="video-help">生成期間可切換分頁，回來後繼續查看進度。影片連結有保存期限，請下載保存。</p>
         {localError && <p className="video-error" role="alert">{localError}</p>}
       </section>
-      <form className="video-settings-column" onSubmit={event => { event.preventDefault(); if (canSubmit) void controller.generate(); }}>
-        <h2>生成設定</h2>
-        <fieldset disabled={locked || !state.ready}>
+      <form id="video-settings" aria-labelledby="video-settings-title" className="video-settings-column" onSubmit={event => { event.preventDefault(); if (canSubmit) void controller.generate(); }}>
+        <h2 ref={settingsHeading} id="video-settings-title" tabIndex={-1}>生成設定</h2>
+        {state.ready && state.incomingGuest && <div className="video-guest-choice">
+          <p role="status">已保留帳號草稿。要換成登入前準備的圖片與影片設定嗎？{locked && '請先完成或查詢目前任務。'}</p>
+          <div className="video-source-buttons">
+            <button type="button" disabled={locked} onClick={() => controller.resolveGuest(false)}>保留目前</button>
+            <button type="button" disabled={locked} onClick={() => controller.resolveGuest(true)}>帶入訪客設定</button>
+          </div>
+        </div>}
+        <fieldset disabled={sourceLocked}>
           <legend className="video-sr-only">影片設定</legend>
           <div className="video-field"><span>{model.referenceImage ? '參考圖片' : '來源圖片'}</span>
             <div className="video-source-picker">
               {state.source?.src ? <img src={state.source.src} alt="目前生成來源" /> : <ImageIcon size={32} />}
               <div><strong>{state.source?.name || (state.source ? 'DLL 生成圖片' : '尚未選擇圖片')}</strong>
-                <div className="video-source-buttons"><button type="button" onClick={onChooseImage}><ImageIcon size={14} />選擇 DLL 圖片</button>
-                  <button type="button" onClick={() => fileInput.current?.click()}><Upload size={14} />上傳圖片</button></div></div>
+                {sourceActions(false)}</div>
             </div>
-            <input ref={fileInput} type="file" accept="image/png,image/jpeg,image/webp,image/avif" className="video-sr-only" tabIndex={-1} onChange={upload} />
+            <input ref={fileInput} aria-label="上傳來源圖片檔案" type="file" accept="image/png,image/jpeg,image/webp,image/avif" className="video-sr-only" tabIndex={-1} onChange={upload} />
           </div>
           <label className="video-field">選擇模型<select value={state.draft.modelKey} onChange={event => controller.draft({ modelKey: event.target.value })}>
             {Object.entries(VIDEO_MODELS).map(([key, option]) => <option key={key} value={key}>{option.label}</option>)}
@@ -240,19 +300,38 @@ export function VideoWorkspaceView({ state, controller, quotaLoader, download = 
         </div>
       </form>
     </div>
+    {picking && <Suspense fallback={<p role="status">載入選圖視窗…</p>}>
+      <VideoImagePicker choices={choices} onChoose={applyImage} onCancel={closePicker} />
+    </Suspense>}
   </section>;
 }
 
 export default function VideoWorkspace({ active = false, onChooseImage, onNavigate }) {
   const [controller] = useState(() => createVideoController());
+  const [returning, setReturning] = useState(false);
+  const [handoffError, setHandoffError] = useState('');
+  const onReturned = useCallback(() => { setReturning(false); setHandoffError(''); }, []);
   const state = useSyncExternalStore(controller.subscribe, controller.getSnapshot);
   useEffect(() => {
-    const handler = event => controller.open(event.detail);
+    const handler = event => {
+      const latest = controller.getSnapshot();
+      const { owner, ...image } = event.detail;
+      if (owner && (owner !== (latest.uid || 'anonymous') || owner !== (firebaseAuth?.currentUser?.uid || 'anonymous'))) {
+        setHandoffError('登入帳號已變更，請重新選圖。');
+      } else if (!latest.ready || latest.incomingGuest) {
+        setHandoffError('請先完成影片草稿載入與確認，再選擇圖片。');
+      } else {
+        controller.open(image);
+        if (!latest.busy && !latest.pending) controller.tab('source');
+      }
+      setReturning(true);
+    };
     window.addEventListener('dll-video-open', handler);
     const unsubscribe = firebaseAuth ? onAuthStateChanged(firebaseAuth, user => { void controller.setUser(user?.uid || null); }) : null;
     if (!firebaseAuth) void controller.setUser(null);
     return () => { window.removeEventListener('dll-video-open', handler); unsubscribe?.(); };
   }, [controller]);
   if (!active) return state.pending ? <button className="video-resume-button" type="button" onClick={onNavigate}><Film size={17} />查看影片作業</button> : null;
-  return <VideoWorkspaceView key={state.uid || 'anonymous'} state={state} controller={controller} onChooseImage={onChooseImage} />;
+  return <VideoWorkspaceView key={state.uid || 'anonymous'} state={state} controller={controller} returning={returning} handoffError={handoffError}
+    onReturned={onReturned} onChooseImage={() => { setReturning(true); onChooseImage(); }} />;
 }

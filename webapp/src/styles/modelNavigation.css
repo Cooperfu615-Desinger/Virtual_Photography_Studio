@@ -1,0 +1,89 @@
+.model-card-jump { display: none; }
+.character-card-option { position: relative; }
+.character-card-option .model-card-check {
+  position: absolute;
+  inset: 12px 12px auto auto;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border: 2px solid white;
+  border-radius: 50%;
+  color: white;
+  background: #0759ad;
+  font-size: 15px;
+}
+
+.model-active-character, .model-card-jump, .model-handoff {
+  min-width: 0;
+  color: var(--text-label);
+  font-size: 13px;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+.model-active-character {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: center;
+  background: var(--bg-panel);
+  border-bottom: 1px solid var(--border-muted);
+  padding-bottom: 10px;
+}
+.model-active-character img { border-radius: 8px; object-fit: cover; object-position: top; }
+.model-active-character h2, .model-handoff h3 {
+  margin: 0;
+  font-size: 15px;
+  color: var(--text-primary);
+  scroll-margin-top: 28px;
+}
+.model-active-character span { font-size: 12px; }
+.model-active-character button, .model-card-jump button, .model-handoff button {
+  font-size: 13px;
+  min-height: 40px;
+  padding: 8px 10px;
+  white-space: normal;
+}
+.model-handoff {
+  display: grid;
+  gap: 8px;
+  padding: 14px;
+  border: 1px solid var(--border-muted);
+  border-radius: 12px;
+  background: var(--surface-subtle);
+}
+.model-handoff dl, .model-handoff p, .model-handoff dd { margin: 0; }
+.model-handoff dl + p { margin-top: 8px; }
+.model-handoff dl > div { display: grid; grid-template-columns: 3em minmax(0, 1fr); gap: 10px; }
+.model-handoff dl > div + div { margin-top: 5px; }
+.model-handoff dt { font-weight: 600; }
+.model-handoff dd { color: var(--text-primary); }
+.character-card-lab-shell :is(button, h2):focus-visible, .page3-shell .model-handoff button:focus-visible {
+  outline: 2px solid var(--text-primary);
+  outline-offset: 2px;
+}
+@media (max-width: 1100px) {
+  .character-card-toolbar .character-card-page-controls { flex: 0 1 auto; }
+  .model-card-jump {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px 10px;
+    border-bottom: 1px solid var(--border-muted);
+  }
+  .model-card-jump, .model-active-character {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    padding-block: 8px;
+    background: var(--bg-panel);
+  }
+  .character-card-picker-panel .character-card-option,
+  .character-card-config-panel :is(button, textarea, select, summary) { scroll-margin-top: 92px; }
+}
+@media (max-width: 380px) {
+  .model-active-character { grid-template-columns: auto minmax(0, 1fr); }
+  .model-active-character button { grid-column: 1 / -1; }
+  .character-card-config-panel :is(button, textarea, select, summary) { scroll-margin-top: 144px; }
+}

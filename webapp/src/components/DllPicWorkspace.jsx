@@ -4,6 +4,7 @@ import { Download, Film, History, Images, ArrowUpRight, UserRound, Trash2, Rotat
 import DllPicProPanel from './DllPicProPanel.jsx';
 import GenerationAccessNotice from './GenerationAccessNotice.jsx';
 import { taskSummary } from './generationUi.js';
+import { readVideoImage } from './videoImageSource.js';
 import { useGenerationAccess } from '../lib/useGenerationAccess.js';
 import { resolveGenerationAccess } from '../lib/generationAccess.js';
 import { restoreDllWritingSource } from '../lib/promptWritingVersions.js';
@@ -33,8 +34,18 @@ function queueAccess({ uid, canGenerate }, owner, task) {
   return access.allowed ? access : { ...access, reason: `${label} · ${access.reason}` };
 }
 
-export default function DllPicWorkspace({ workbenchSources, rawWorkbenchSources, incoming, writingVersions, onWritingChange }) {
+export default function DllPicWorkspace(props) {
   const state = useSyncExternalStore(dllWorkspace.subscribe, dllWorkspace.getSnapshot);
+  return <ImageSession key={state.owner} state={state} {...props} />;
+}
+
+function ImageSession({ state, workbenchSources, rawWorkbenchSources, incoming, writingVersions, onWritingChange, onReturnVideo }) {
+  const fromVideo = Boolean(incoming?.fromVideo && onReturnVideo);
+  const returnButton = useRef(null);
+  const results = useRef(null);
+  useEffect(() => {
+    if (fromVideo && state.ready) returnButton.current?.focus();
+  }, [fromVideo, state.ready]);
   const [revision, setRevision] = useState(0);
   const [historyId, setHistoryId] = useState(null);
   const [imageIndex, setImageIndex] = useState(0);
@@ -90,6 +101,7 @@ export default function DllPicWorkspace({ workbenchSources, rawWorkbenchSources,
   const view = images => run(async () => setViewer(await Promise.all(images.map(original))));
   const reuse = (task, seed) => run(async () => {
     const { snapshot } = await dllWorkspace.readTask(task);
+    if (dllWorkspace.getSnapshot().owner !== state.owner) return;
     const source = { id: snapshot.sourceId, label: snapshot.sourceLabel, value: snapshot.prompt, aspectRatio: snapshot.lockAspectRatio ? snapshot.aspectRatio : undefined, lockAspectRatio: snapshot.lockAspectRatio };
     applyDraft({ ...snapshot, sources: seed === undefined ? [source] : draft.sources, selectedSourceId: snapshot.sourceId, custom: true, customPrompt: snapshot.prompt, directInput: snapshot.workspace === '完整版' && snapshot.sourceId === 'custom' && !snapshot.lockAspectRatio, workspaceId: snapshot.workspace, ...(seed === undefined ? {} : { seed, count: 1 }) });
   });
@@ -162,12 +174,29 @@ export default function DllPicWorkspace({ workbenchSources, rawWorkbenchSources,
 
     return () => { active = false; };
   }, [previewTask, displayedIndex]);
-  const showHistory = task => { setHistoryId(task.id); setImageIndex(0); setSidebarOpen(false); setMobile('results'); };
+  const showHistory = task => {
+    setHistoryId(task.id);
+    setImageIndex(0);
+    setSidebarOpen(false);
+    setMobile('results');
+    requestAnimationFrame(() => {
+      results.current?.focus({ preventScroll: true });
+      results.current?.scrollIntoView({ block: 'start' });
+    });
+  };
+  const sendToVideo = image => run(async () => {
+    const source = await readVideoImage(image, dllWorkspace);
+    openVideoWorkspace({ ...source, owner: state.owner }, image.index);
+  });
   const historyButton = <button type="button" className="secondary dll-history-toggle" aria-haspopup="dialog" aria-expanded={sidebarOpen} onClick={() => setSidebarOpen(true)}>
     <History size={16} aria-hidden="true" />任務與歷史{summary && <span>{summary}</span>}
   </button>;
   if (!state.ready) return <p role="status">{state.error || '正在載入此瀏覽器的圖片工作區…'}</p>;
   return <main className="dll-workspace">
+    {fromVideo && <div className="dll-workspace-toolbar dll-video-return">
+      <button ref={returnButton} type="button" className="secondary" onClick={onReturnVideo}><Film size={16} aria-hidden="true" />返回影片設定</button>
+      <p>生成後在「成果」按「帶入影片」。返回 DLL_VIDEO Pro 會保留影片設定。</p>
+    </div>}
     {DLL_LOCAL_ACCEPTANCE && <p className="dll-workspace-error" role="status">本機模擬驗收 · 不呼叫生成服務、不扣額；範例圖片與放大效果均為測試資料，使用獨立儲存空間。</p>}
 
     <div className="dll-mobile-tabs"><button aria-pressed={mobile === 'settings'} className={mobile === 'settings' ? 'tab-primary-active' : 'secondary'} onClick={() => setMobile('settings')}>設定</button><button aria-pressed={mobile === 'results'} className={mobile === 'results' ? 'tab-primary-active' : 'secondary'} onClick={() => setMobile('results')}>成果（{allImages.length}）</button>{historyButton}</div>
@@ -185,7 +214,7 @@ export default function DllPicWorkspace({ workbenchSources, rawWorkbenchSources,
       </aside>
       <div className="dll-workspace-main">
         <section className="dll-generation-bar" aria-label="生成操作" ref={setGenerationRegion} />
-        <section className="dll-results" aria-label="圖片成果">
+        <section className="dll-results" aria-label="圖片成果" ref={results} tabIndex={-1}>
           <div className="dll-results-toolbar"><strong>{historical ? '歷史成果' : '本次成果'}</strong>
             {historical && <button className="dll-text-button" onClick={() => { setHistoryId(null); setImageIndex(0); }}>回到本次成果</button>}
             {displayed?.images.length > 1 && <div className="dll-row"><button className="secondary" disabled={!displayedIndex} onClick={() => setImageIndex(displayedIndex - 1)}>上一張</button><span>{displayedIndex + 1} / {displayed.images.length}</span><button className="secondary" disabled={displayedIndex + 1 >= displayed.images.length} onClick={() => setImageIndex(displayedIndex + 1)}>下一張</button></div>}
@@ -199,7 +228,7 @@ export default function DllPicWorkspace({ workbenchSources, rawWorkbenchSources,
               <label className="dll-image-selection"><input type="checkbox" checked={checked.includes(image.key)} onChange={event => setChecked(list => event.target.checked ? [...list.slice(-1), image.key] : list.filter(id => id !== image.key))} />{image.label}</label>
               <button className="dll-image-open" onClick={() => view([image])}>{preview?.task === task && preview.index === image.index && preview.src ? <img src={preview.src} alt={image.label} /> : <DllHistoryPreview image={image} />}</button>
               <p className="dll-image-meta">{image.width && `${image.width} × ${image.height} · `}{task.snapshot.kind === 'upscale' ? 'SeedVR2' : getDllPicModelConfig(task.snapshot.modelKey).label} {task.snapshot.modelKey !== 'comfyFlux31Image' && image.meta?.seed != null && `· Seed ${image.meta.seed}`}</p>
-              <div className="dll-card-actions"><button className="secondary" onClick={() => run(async () => downloadImageFile({ src: (await original(image)).src, index: image.index, remoteDownload: downloadMagnificImageViaFirebase }))}><Download size={14} />下載</button><button className="secondary" disabled={draft.modelKey !== 'comfySeedream5Pro' || ['image/gif', 'image/svg+xml'].includes(image.mimeType)} title="適用於 Seedream 5.0 Pro" onClick={() => applyFace(image)}><UserRound size={14} />用作臉部參考</button><button className="secondary" disabled={['image/gif', 'image/svg+xml'].includes(image.mimeType)} onClick={() => openImageUpscale(image)}><ArrowUpRight size={14} />提升解析度</button><button className="secondary" disabled={DLL_LOCAL_ACCEPTANCE || ['image/gif', 'image/svg+xml'].includes(image.mimeType)} title={DLL_LOCAL_ACCEPTANCE ? '影片入口請至一般模式驗收' : undefined} onClick={() => run(async () => openVideoWorkspace(await original(image), image.index))}><Film size={14} />製作影片</button></div>
+              <div className="dll-card-actions"><button className="secondary" onClick={() => run(async () => downloadImageFile({ src: (await original(image)).src, index: image.index, remoteDownload: downloadMagnificImageViaFirebase }))}><Download size={14} />下載</button><button className="secondary" disabled={draft.modelKey !== 'comfySeedream5Pro' || ['image/gif', 'image/svg+xml'].includes(image.mimeType)} title="適用於 Seedream 5.0 Pro" onClick={() => applyFace(image)}><UserRound size={14} />用作臉部參考</button><button className="secondary" disabled={['image/gif', 'image/svg+xml'].includes(image.mimeType)} onClick={() => openImageUpscale(image)}><ArrowUpRight size={14} />提升解析度</button><button className="secondary" disabled={DLL_LOCAL_ACCEPTANCE || ['image/gif', 'image/svg+xml'].includes(image.mimeType)} title={DLL_LOCAL_ACCEPTANCE ? '影片入口請至一般模式驗收' : undefined} onClick={() => sendToVideo(image)}><Film size={14} />{fromVideo ? '帶入影片' : '製作影片'}</button></div>
               {task.snapshot.modelKey !== 'comfyFlux31Image' && Number.isSafeInteger(image.meta?.seed) && task.snapshot.kind !== 'upscale' && <button className="dll-text-button" onClick={() => reuse(task, image.meta.seed)}>沿用此張 Seed</button>}
               {(task.snapshot.parentId || task.snapshot.sourceKind === 'upload') && <button className="dll-text-button" onClick={() => compareUpscale(image)}>比較原圖與放大版本</button>}
             </article>)}</div>

@@ -209,7 +209,8 @@ export default function DllPicProPanel({
   const [selectedImageIndex, setSelectedImageIndex] = useState(0);
   const [previewImageIndex, setPreviewImageIndex] = useState(null);
   const [previewImageSize, setPreviewImageSize] = useState(null);
-  const isGenerating = shared.busy;
+  const [submitting, setSubmitting] = useState(false);
+  const isGenerating = shared.busy || submitting;
   const [downloadingImageIndex, setDownloadingImageIndex] = useState(null);
   const [message, setMessage] = useState(() => (loadDevPreviewImages().length ? '已套用本地預覽圖' : ''));
 
@@ -354,11 +355,13 @@ export default function DllPicProPanel({
 
   const handleGenerate = async () => {
     if (!canGenerate) return;
+    setSubmitting(true);
     setMessage('');
     try {
       saveStoredGenerationSettings(modelKey, activeResolution);
       await dllWorkspace.enqueue(snapshot(), true);
     } catch (error) { setMessage(getGenerationErrorMessage(error)); }
+    finally { setSubmitting(false); }
   };
   const handleResumeComfy = async () => {
     try { await dllWorkspace.recoverLegacy(comfyPending); }
@@ -833,7 +836,7 @@ export default function DllPicProPanel({
                 </button>
                 <figcaption>
                   <span>#{index + 1}</span>
-                  <button type="button" className="secondary dll-pic-download-btn" disabled={DLL_LOCAL_ACCEPTANCE} onClick={() => openVideoWorkspace(image, index)}>製作影片</button>
+                  <button type="button" className="secondary dll-pic-download-btn" disabled={DLL_LOCAL_ACCEPTANCE || ['image/gif', 'image/svg+xml'].includes(image.mimeType)} onClick={() => openVideoWorkspace({ ...image, owner: shared.owner }, index)}>製作影片</button>
                   <button
                     type="button"
                     className="secondary dll-pic-download-btn"

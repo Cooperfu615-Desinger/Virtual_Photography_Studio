@@ -1,9 +1,11 @@
-import { useId, useState } from 'react';
+import { useId, useMemo, useState } from 'react';
 import DllPicProPanel from './DllPicProPanel';
 import '../styles/workspaceLabs.css';
+import '../styles/modelNavigation.css';
+import { sceneHandoff } from './modelNavigation.js';
 import PromptPreviewCard from './PromptPreviewCard';
 import { PAGE3_PERSON_OPTIONS } from '../lib/page3Person.js';
-import { resolvePage3ScenePerson } from '../lib/page3WorldScene.js';
+import { buildPage1WorldSceneArchitecture, resolvePage3ScenePerson } from '../lib/page3WorldScene.js';
 import { buildPage3BatchPatch, getPage3ParameterFields, updatePage3Field } from '../features/page3/page3FieldActions.js';
 
 function Page3SceneField({ label, value = '', options, onChange, className = '' }) {
@@ -36,9 +38,15 @@ export default function Page3Workspace({
   onCopyText,
   onSaveCard,
   onPersonChange,
+  onPreviewInWorkbench,
+  workbenchLocks,
+  workbenchControls,
 }) {
   const [locationMode, setLocationMode] = useState(profile.specialLocation ? 'special' : 'world');
   const { person, summary: performanceSummary, notices } = resolvePage3ScenePerson(profile);
+  const architecture = useMemo(() => buildPage1WorldSceneArchitecture(profile), [profile]);
+  const workbench = useMemo(() => sceneHandoff(workbenchLocks, workbenchControls, architecture),
+    [workbenchLocks, workbenchControls, architecture]);
   const hasImportedPerson = Boolean(person && person.source !== 'default');
   const builderFields = getPage3ParameterFields(fieldConfig);
   const nonePatch = buildPage3BatchPatch(fieldConfig, fieldOptions, profile, 'none');
@@ -129,10 +137,11 @@ export default function Page3Workspace({
             </div>
           </div>
           <div className="location-mode-panel">
-            <div className="segmented-control" role="group" aria-label="Location mode">
+            <div className="segmented-control" role="group" aria-label="地點來源">
               <button
                 type="button"
                 className={locationMode === 'world' ? 'segmented-control-active' : 'secondary'}
+                aria-pressed={locationMode === 'world'}
                 onClick={() => handleLocationModeChange('world')}
               >
                 世界地點
@@ -140,6 +149,7 @@ export default function Page3Workspace({
               <button
                 type="button"
                 className={locationMode === 'special' ? 'segmented-control-active' : 'secondary'}
+                aria-pressed={locationMode === 'special'}
                 onClick={() => handleLocationModeChange('special')}
               >
                 特殊地點
@@ -153,6 +163,7 @@ export default function Page3Workspace({
               onChange={(value) => handleFieldChange(activeLocationField.key, value)}
             />
           </div>
+          {!architecture.text && <p className="workspace-panel-copy" role="status">目前使用通用場景。選擇地點後可預覽地標與空間配置。</p>}
           <div className="page3-parameter-toolbar">
             <div className="control-section-title">場景參數</div>
             <div className="page3-field-actions" role="group" aria-label="場景參數批次操作">
@@ -199,6 +210,22 @@ export default function Page3Workspace({
           )}
         </div>
 
+        {onPreviewInWorkbench && <section className="model-handoff" aria-label="場景套用前預覽">
+          <h3>帶回 Prompt 工作台</h3>
+          <div id="scene-handoff">
+            {workbench && <dl>
+              <div><dt>目前</dt><dd>{workbench.scene}</dd></div>
+              <div><dt>改用</dt><dd>{architecture.label || '請先選擇世界地點或特殊地點'}</dd></div>
+              <div><dt>保留</dt><dd>{workbench.actor}{!workbench.changedLight && `、${workbench.lighting}`}</dd></div>
+              {workbench.changedLight && <div><dt>調整</dt><dd>{workbench.lighting} → {workbench.changedLight}</dd></div>}
+            </dl>}
+            {workbench?.sceneNote ? <p>{workbench.sceneNote}</p>
+              : <p>確認套用後才會取代原地點與固定構圖，帶入場景和拍攝資訊。場景建模的人物不會帶回。</p>}
+          </div>
+          <button type="button" className="secondary" onClick={() => onPreviewInWorkbench()} disabled={!architecture.text} aria-describedby="scene-handoff">
+            到工作台 D 區預覽套用
+          </button>
+        </section>}
         <div className="control-actions">
           <div className="control-actions-main">
             <button className="primary-cta" onClick={onSaveCard} disabled={!prompt}>
@@ -212,7 +239,7 @@ export default function Page3Workspace({
         <div className="reference-output-header">
           <div>
             <div className="control-section-title">Reference Outputs</div>
-            <p className="workspace-panel-copy">右側集中整理場景摘要、錨點與三種場景 prompt。</p>
+            <p className="workspace-panel-copy">參考輸出包含場景摘要、錨點與三種場景 Prompt。</p>
           </div>
           <span className="reference-output-count">{promptCards.length} outputs</span>
         </div>

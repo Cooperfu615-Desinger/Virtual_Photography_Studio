@@ -132,7 +132,7 @@ function PromptCard({ data, density = 'compact', onDelete, onApplySelection }) {
           <button className="icon-btn" onClick={handleDownload} title="Download Markdown">
             <Download size={18} />
           </button>
-          <button className="icon-btn icon-btn-danger" disabled={!onDelete} onClick={() => onDelete(data)} title="Delete Card">
+          <button className="icon-btn icon-btn-danger" disabled={!onDelete} onClick={() => onDelete(data)} title="Delete Card" aria-label="刪除這張收藏">
             <Trash2 size={18} />
           </button>
         </div>
@@ -154,12 +154,11 @@ function PromptCard({ data, density = 'compact', onDelete, onApplySelection }) {
       </section>
 
       <section className="primary-action-row">
-        {onApplySelection ? (
+        {onApplySelection && data.selection ? (
           <button
             className="secondary primary-copy-btn"
             onClick={() => onApplySelection(data)}
-            disabled={!data.selection}
-            title={data.selection ? applySelectionTitle : '這張卡片沒有可回填的選項設定'}
+            title={applySelectionTitle}
           >
             {applySelectionLabel}
           </button>
@@ -168,24 +167,29 @@ function PromptCard({ data, density = 'compact', onDelete, onApplySelection }) {
           <button
             key={entry.key}
             className={`primary-copy-btn primary-copy-${entry.key === 'midjourney' ? 'midjourney' : entry.key.toLowerCase()}`}
+            aria-label={`複製 ${entry.label}`} title={`複製 ${entry.label}`}
             onClick={() => handleCopy(`${entry.label} copied`, entry.text)}
           >
-            {entry.label}
+            複製 {entry.label}
           </button>
         ))}
-        <button className="secondary primary-copy-btn" onClick={() => setExpanded((prev) => !prev)}>
-          {expanded ? '收合' : 'Detail'}
-        </button>
+        {promptEntries.length > 0 && (
+          <button className="secondary primary-copy-btn" aria-expanded={expanded} onClick={() => setExpanded(prev => !prev)}>
+            {expanded ? '收合內容' : '展開內容'}
+          </button>
+        )}
       </section>
 
       {expanded ? (
         <div className="card-details">
-          <div className="prompt-detail-tabs" role="tablist" aria-label="Prompt versions">
+          <strong>切換版本</strong>
+          <div className="prompt-detail-tabs" role="group" aria-label="切換版本">
             {promptEntries.map((entry) => (
               <button
                 key={entry.key}
                 type="button"
                 className={activePrompt?.key === entry.key ? 'prompt-detail-tab-active' : 'secondary'}
+                aria-pressed={activePrompt?.key === entry.key}
                 onClick={() => setActivePromptKey(entry.key)}
               >
                 {entry.label}
@@ -197,7 +201,7 @@ function PromptCard({ data, density = 'compact', onDelete, onApplySelection }) {
               <div className="prompt-label">
                 <span>{activePrompt.label}</span>
                 <button className="icon-btn" type="button" onClick={() => handleCopy(`${activePrompt.label} copied`, activePrompt.text)}>
-                  Copy
+                  複製此版本
                 </button>
               </div>
               <div className="prompt-box">
