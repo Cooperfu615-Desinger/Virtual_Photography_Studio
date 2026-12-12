@@ -3401,6 +3401,91 @@
           ]
         }
       ]
+    },
+    {
+      "phase": 8,
+      "base": "fce4713955872bb1a99e128376d7c1a343a0cf00",
+      "files": [
+        {
+          "path": "webapp/src/lib/engineWardrobeTopCleanup.test.js",
+          "beforeHash": "c0dc79cd1cd3b02c9985c90be5bdffcbcc2b404c0e6b251577b9fc238a50e896",
+          "afterHash": "35ed279aea31739a5c7ea4cd6b20f318099da0ea425dfbdd0a20a81b31c95adb",
+          "afterBytes": 7050,
+          "edits": [
+            {
+              "line": 3,
+              "before": [
+                "import { createEmptyLocks, generatePrompts, getLockControls, normalizeLocks } from './engine.js';\n"
+              ],
+              "after": [
+                "import { createEmptyLocks, createSeededRandom, generatePrompts, getLockControls, normalizeLocks } from './engine.js';\n"
+              ]
+            },
+            {
+              "line": 126,
+              "before": [
+                "test('cropped lace camisole matches the LENY-style lace cami construction', () => {\n",
+                "  const top = optionByLabel('topId', '短版蕾絲背心');\n"
+              ],
+              "after": [
+                "function laceCamisoleAt(top, view) {\n",
+                "  const orbitId = optionByLabel('orbitId', view).id;\n"
+              ]
+            },
+            {
+              "line": 131,
+              "before": [],
+              "after": [
+                "    angleId: optionByLabel('angleId', '平視高度鏡頭').id,\n",
+                "    orbitId,\n"
+              ]
+            },
+            {
+              "line": 134,
+              "before": [
+                "  });\n"
+              ],
+              "after": [
+                "  }, [], { random: createSeededRandom('lace-camisole-view') });\n",
+                "  assert.equal(prompt.selection.orbitId, orbitId, view);\n",
+                "  assert.equal(prompt.selection.topId, top.id, view);\n",
+                "  return prompt;\n",
+                "}\n",
+                "\n",
+                "test('cropped lace camisole matches the LENY-style lace cami construction', () => {\n",
+                "  const top = optionByLabel('topId', '短版蕾絲背心');\n",
+                "  const prompt = laceCamisoleAt(top, '正面 0 度');\n"
+              ]
+            },
+            {
+              "line": 158,
+              "before": [],
+              "after": [
+                "test('camisole construction is intact in the reference and only the visible panel faces the camera', () => {\n",
+                "  const top = optionByLabel('topId', '短版蕾絲背心');\n",
+                "  const front = ['正面 0 度', '左前 45 度', '右前 315 度'];\n",
+                "  const sideAndRear = ['左側 90 度', '左後 135 度', '背面 180 度', '右後 225 度', '右側 270 度'];\n",
+                "  for (const view of [...front, ...sideAndRear]) {\n",
+                "    const prompt = laceCamisoleAt(top, view);\n",
+                "    const reference = prompt.extraPrompts.find(item => item.id === 'full-body-character').text;\n",
+                "    assert.match(reference, /triangle cup bust panel/i, view);\n",
+                "    for (const text of [prompt.grokPrompt, prompt.zImagePrompt, reference]) {\n",
+                "      assert.match(text, /sheer floral lace/i, view);\n",
+                "      assert.match(text, /slim adjustable straps/i, view);\n",
+                "      assert.match(text, /scalloped lace hem/i, view);\n",
+                "    }\n",
+                "    for (const text of [prompt.grokPrompt, prompt.zImagePrompt]) {\n",
+                "      if (front.includes(view)) assert.match(text, /triangle cup bust panel/i, view);\n",
+                "      else assert.doesNotMatch(text, /triangle cup/i, view);\n",
+                "    }\n",
+                "  }\n",
+                "});\n",
+                "\n"
+              ]
+            }
+          ]
+        }
+      ]
     }
   ]
 }

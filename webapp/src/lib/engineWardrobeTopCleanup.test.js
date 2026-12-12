@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { createEmptyLocks, generatePrompts, getLockControls, normalizeLocks } from './engine.js';
+import { createEmptyLocks, createSeededRandom, generatePrompts, getLockControls, normalizeLocks } from './engine.js';
 
 const EXPECTED_TOP_LABELS = [
   '全無',
@@ -124,13 +124,23 @@ test('simplified top prompts remain compact and usable in generated wardrobe out
   assert.ok(top.en.split(/\s+/).length <= 24);
 });
 
-test('cropped lace camisole matches the LENY-style lace cami construction', () => {
-  const top = optionByLabel('topId', '短版蕾絲背心');
+function laceCamisoleAt(top, view) {
+  const orbitId = optionByLabel('orbitId', view).id;
   const [prompt] = generatePrompts(1, {
     ...createEmptyLocks(),
     framingId: optionByLabel('framingId', '全身鏡頭 (Full Body Shot)').id,
+    angleId: optionByLabel('angleId', '平視高度鏡頭').id,
+    orbitId,
     topId: top.id,
-  });
+  }, [], { random: createSeededRandom('lace-camisole-view') });
+  assert.equal(prompt.selection.orbitId, orbitId, view);
+  assert.equal(prompt.selection.topId, top.id, view);
+  return prompt;
+}
+
+test('cropped lace camisole matches the LENY-style lace cami construction', () => {
+  const top = optionByLabel('topId', '短版蕾絲背心');
+  const prompt = laceCamisoleAt(top, '正面 0 度');
 
   [
     /sheer floral lace/i,
@@ -144,6 +154,26 @@ test('cropped lace camisole matches the LENY-style lace cami construction', () =
   });
 
   assert.ok(top.en.split(/\s+/).length <= 24);
+});
+
+test('camisole construction is intact in the reference and only the visible panel faces the camera', () => {
+  const top = optionByLabel('topId', '短版蕾絲背心');
+  const front = ['正面 0 度', '左前 45 度', '右前 315 度'];
+  const sideAndRear = ['左側 90 度', '左後 135 度', '背面 180 度', '右後 225 度', '右側 270 度'];
+  for (const view of [...front, ...sideAndRear]) {
+    const prompt = laceCamisoleAt(top, view);
+    const reference = prompt.extraPrompts.find(item => item.id === 'full-body-character').text;
+    assert.match(reference, /triangle cup bust panel/i, view);
+    for (const text of [prompt.grokPrompt, prompt.zImagePrompt, reference]) {
+      assert.match(text, /sheer floral lace/i, view);
+      assert.match(text, /slim adjustable straps/i, view);
+      assert.match(text, /scalloped lace hem/i, view);
+    }
+    for (const text of [prompt.grokPrompt, prompt.zImagePrompt]) {
+      if (front.includes(view)) assert.match(text, /triangle cup bust panel/i, view);
+      else assert.doesNotMatch(text, /triangle cup/i, view);
+    }
+  }
 });
 
 test('regular hoodie stays distinct from the cropped hoodie and uses shared top styling controls', () => {

@@ -46,17 +46,20 @@ function reverseEdits(source, record) {
 export function preWardrobeVisibilitySource(path, source) {
   const versions = records.get(path);
   if (!versions) return source;
-  // Older inverses may revisit this path hundreds of times. Different-sized
-  // blobs cannot be this revision. Matching sizes still require the full hash.
+  // A large UTF-8 string can miss every revision. Measure it once while its
+  // contents are unchanged. Matching sizes still require the full hash.
   let original = source;
+  let bytes;
   for (const record of versions) {
-    if (Buffer.byteLength(original) !== record.afterBytes || hash(original) !== record.afterHash) continue;
+    bytes ??= Buffer.byteLength(original);
+    if (bytes !== record.afterBytes || hash(original) !== record.afterHash) continue;
     if (!cache.has(record)) {
       const before = record.edits ? reverseEdits(original, record) : withoutAnnotations(original, record.previousStructures);
       assert.equal(hash(before), record.beforeHash, 'Unreviewed wardrobe difference at ' + path);
       cache.set(record, before);
     }
     original = cache.get(record);
+    bytes = undefined;
   }
   if (source === original) return source;
   return Buffer.isBuffer(source) ? Buffer.from(original) : original;

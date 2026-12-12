@@ -10,6 +10,7 @@ import { getCompiledCatalogForTesting, getLockControls } from '../engine.js';
 import { createGarmentIndex } from './garmentStructure.js';
 import history from '../../../../scripts/lib/wardrobeVisibilityHistory.json' with { type: 'json' };
 import { preWardrobeVisibilitySource } from '../../../../scripts/lib/wardrobeVisibilityReplay.mjs';
+import { reverseReviewedSource } from '../../../../scripts/lib/reverseReviewedSource.mjs';
 import { renderWardrobe, wardrobeExamples, wardrobeLocks } from '../../../../scripts/wardrobe_visibility_matrix.mjs';
 
 const rows = Object.values(database.Wardrobe).flat();
@@ -66,6 +67,33 @@ test('the source annotations are absent from locks and serialized selections', (
   assert.doesNotMatch(JSON.stringify([getLockControls(), prompt]), /garmentStructure|whenHidden/);
 });
 
+test('adjacent historical reviews distinguish same-size inputs, mutations and different target hashes', () => {
+  const path = 'webapp/src/lib/engine.js';
+  const hash = value => createHash('sha256').update(value).digest('hex');
+  const prefix = '衣'.repeat(70000) + '\n';
+  const entry = value => ({ files: [{
+    path, beforeHash: hash(prefix), afterHash: hash(prefix + value),
+    edits: [{ line: 1, before: [], after: [value] }],
+  }] });
+  const approved = entry('a');
+  const other = entry('b');
+  const input = Buffer.from(prefix + 'b');
+  assert.equal(reverseReviewedSource(approved, path, input), input);
+  const copy = Buffer.from(input);
+  assert.equal(reverseReviewedSource(approved, path, copy), copy);
+  assert.deepEqual(reverseReviewedSource(other, path, input), Buffer.from(prefix));
+  input[input.length - 1] = 97;
+  assert.deepEqual(reverseReviewedSource(approved, path, input), Buffer.from(prefix));
+  assert.equal(reverseReviewedSource(approved, path, copy), copy);
+  assert.equal(reverseReviewedSource(approved, path, prefix + 'b'), prefix + 'b');
+  assert.equal(reverseReviewedSource(other, path, prefix + 'b'), prefix);
+  assert.equal(reverseReviewedSource(other, path, prefix + 'a'), prefix + 'a');
+  assert.equal(reverseReviewedSource(approved, path, prefix + 'a'), prefix);
+  const bad = entry('a');
+  bad.files[0].beforeHash = hash(prefix + 'x');
+  assert.throws(() => reverseReviewedSource(bad, path, input), assert.AssertionError);
+});
+
 test('reviewed wardrobe inverse matches each original Git blob and passes through unrecognized inputs', () => {
   const root = fileURLToPath(new URL('../../../../', import.meta.url));
   const latest = new Map();
@@ -74,6 +102,19 @@ test('reviewed wardrobe inverse matches each original Git blob and passes throug
     for (const file of step.files) {
       const original = git(step.base, file.path);
       assert.equal(createHash('sha256').update(original).digest('hex'), file.beforeHash, file.path);
+      // A caller can enter the chain at an intermediate revision, including
+      // one with multibyte text. A preceding cache hit cannot bless a mutation.
+      if (latest.has(file.path)) {
+        const base = git(history.base, file.path);
+        for (const value of [original, original.toString()]) {
+          const restored = preWardrobeVisibilitySource(file.path, value);
+          assert.deepEqual(restored, Buffer.isBuffer(value) ? base : base.toString());
+        }
+        const changed = original.toString().replace(/\n$/, ' ');
+        assert.notEqual(changed, original.toString());
+        assert.equal(Buffer.byteLength(changed), original.length);
+        assert.equal(preWardrobeVisibilitySource(file.path, changed), changed, file.path);
+      }
       latest.set(file.path, file);
     }
   }
