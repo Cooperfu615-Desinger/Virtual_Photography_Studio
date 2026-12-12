@@ -40,7 +40,7 @@
 2. [圖像面板](../../webapp/src/components/DllPicProPanel.jsx) 建立本次輸入。[核對畫面](../../webapp/src/components/DllGenerationReview.jsx) 顯示來源、輸入方式、圖片數量、請求模型與長度。`reviewGeneration` 只回報問題和注意事項。`generationSnapshot` 供舊序列化路徑使用，不能用它判斷是否可正式排入。
 3. [排程控制](../../webapp/src/lib/dllWorkspaceController.js) 在儲存新任務前呼叫 [snapshotForQueue](../../webapp/src/lib/dllGenerationReview.js)。寫入獨立副本，保留 `promptContext` 與 `requestInfo`。實際提交前呼叫 `validateWaitingSnapshot`，重新核對設定。新任務的服務、模型、品質、輸入方式、參考圖數量或長度與原紀錄不合時停止，不把工作轉送到另一個模型。舊任務仍使用原介面。已送出任務的復原只走既有查詢路徑。
 4. 經代理的長度依 [前端正規化](../../webapp/src/lib/providerContract.js) 及 [共用請求契約](../../functions/shared/imageProviderContract.json) 檢查。以去除首尾空白後的 UTF-16 單位計，包含 Seedream 用途。有些字元會占兩個單位。不得與位元組、英文單字或 token 混用。Ideogram 4.5 的 10,001、Seedream 5.5 的 30,001 與 Z-Image 的 2 個單位均會被擋下。OpenAI 代理目前為 3 至 30,000。Google 與 xAI 直連不套用代理的最小長度。
-5. [GPT Image 2.6 設定](../../webapp/src/lib/openAIImage26.js) 在非 SVG 時支援 1、2、4 張，其他現行生成路徑按既有選單為 1、2 張。Comfy 依流程逐張處理。`Seed + 張數 − 1` 必須小於工作流上限，合作夥伴圖像節點與自有工作流分開判斷。FLUX 3.1 不使用輸入 Seed。MOSS 自動觸發詞與臉部參考前置指令會另外提示，不寫回手稿。
+5. [GPT Image 2.6 設定](../../webapp/src/lib/openaiImage26.js) 在非 SVG 時支援 1、2、4 張，其他現行生成路徑按既有選單為 1、2 張。Comfy 依流程逐張處理。`Seed + 張數 − 1` 必須小於工作流上限，合作夥伴圖像節點與自有工作流分開判斷。FLUX 3.1 不使用輸入 Seed。MOSS 自動觸發詞與臉部參考前置指令會另外提示，不寫回手稿。
 
 ## 供應商資料與本專案接入範圍
 
