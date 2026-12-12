@@ -1,5 +1,7 @@
 # Saved Cards ZIP Unicode 原文保護 v1
 
+> **2026-12-12　新舊格式**　保留 ZIP 的 UTF-8 分段原文保護與既有 backup-only 讀取限制。逐卡模式的 `vps-saved-cards-recovery` 是另一種含校驗碼的核對格式。驗收分開測試 150 張 ZIP 重新匯入、歷史 Unicode 回歸及隔離 JSON 回復。 詳見[整合規格](studio-integrated-upgrade-v1.md)。
+
 2026-11-01，基準 main 70129ef836d46a7cadd1be3d511c5476c2ecd909。本批修復已獲使用者驗收並授權限定提交／推送；CI 與部署於交付後確認。不進入 Saved Cards 持久化 B。
 
 ## 問題與範圍

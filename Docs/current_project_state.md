@@ -1,5 +1,17 @@
 # Virtual Photography Studio Current Project State
 
+## 2026-12-12　目前整合版本
+
+產品基準 `f0ee1fff`。先看 [工作台、生成與收藏整合規格](specs/studio-integrated-upgrade-v1.md) 和 [實測結果與界線](reports/studio-upgrade-2026-12-12/acceptance.md)。每次開工仍需核對實際 checkout、main、HEAD、worktree 與未提交內容。
+
+- 保留六區及七組輸出。預覽、複製及明確帶入圖像完整版含附加，收藏與快速生成取原始版本。角色匯入及場景導回 D 區提供套用前預告。影片可直接選擇圖片成果。
+- 預設收藏拒絕裁切寫入，清空前核對範圍。逐卡 IndexedDB 與依 UID 同步已在主線實作，`VITE_SAVED_CARDS_V1` 預設關閉。沒有切換真實收藏，不可刪除既有切換標記或重放舊快照。
+- 圖像及影片儲存採 v2，與收藏開關分開。代管權限預查及合作夥伴餘額快取修正在 `comfyCloudQuota` 原始碼，這一輪未部署 Firebase，Firestore 規則未變。先前的部署紀錄不能證明新功能已在線上。
+
+### 既有專題及歷次更新
+
+下列日期與工作目錄狀態依原紀錄保留。涉及本輪行為時以上方整合版本為準。
+
 This is the short current-state briefing for new sessions. Read this first. Use `Docs/conversation_handoff.md` only when deeper history or rationale is needed.
 
 Last updated: 2026-11-09

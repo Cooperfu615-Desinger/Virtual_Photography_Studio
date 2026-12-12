@@ -6,6 +6,10 @@ Personal prompt operations tool for generating stable, high-volume prompts for M
 
 Before work, verify the actual checkout, branch, HEAD and dirty state. Read [AGENTS](AGENTS.md), [current project state](Docs/current_project_state.md), and [session / content authoring entry](Docs/session_onboarding.md), then the task-specific guide. The entry distinguishes catalog JSON from specified actions, character sources and fixed scenes. An older worktree does not automatically receive main's documents.
 
+## Integrated studio release · 2026-12-12
+
+Use the [workflow and storage specification](Docs/specs/studio-integrated-upgrade-v1.md) and [acceptance report](Docs/reports/studio-upgrade-2026-12-12/acceptance.md) for the six workspaces. The workbench links editing and preview, character and scene imports show what will change, and the video workspace can reuse a selected image result. Saving to Favorites and quick generation use the original text. Preview, copy and explicit import into the full image workspace include active appendices.
+
 ## Current Scope
 
 - Constraint-based prompt generation instead of pure random mixing
@@ -30,7 +34,7 @@ Before work, verify the actual checkout, branch, HEAD and dirty state. Read [AGE
 - `webapp/src/styles/`: Shared generation and multi-workspace CSS loaded by feature chunks
 - `webapp/src/lib/engine.js`: Prompt-engine integration and compatibility boundary
 - `webapp/src/lib/engine/`: Focused engine data, runtime, prompt-model, and selection-schema modules
-- `webapp/src/lib/engine/promptOutputContracts.js`: Machine-readable contracts and validator for the four PAGE1 prompt outputs
+- `webapp/src/lib/engine/promptOutputContracts.js`: Machine-readable contracts and validator for the four historical PAGE1 outputs. Check every additional active output in the affected flow
 - `webapp/src/lib/engine/representativePromptFixtures.js`: Deterministic representative scenarios for prompt regression evaluation
 - `Docs/specs/frontend-visual-validation.md`: Required render-and-inspect workflow for browser-visible changes
 - `Docs/specs/character-card-facial-identity.md`: Formal Character Card facial identity schema, difference matrix, compatibility contract, and maintenance workflow
@@ -81,7 +85,11 @@ Wardrobe reference images are mapped through `knowledge_base/wardrobe_reference_
 
 The browser receives AVIF previews from `webapp/public`; original images remain under `source-assets` and are not copied into the GitHub Pages artifact. CI runs the sync tests, `--check`, and the public asset budget check before the frontend quality gates.
 
-Saved Cards has one Favorites collection. Existing `vps.prompts` Feed records are migrated once into Favorites, de-duplicated by ID, and the legacy storage keys are removed only after the merged Favorites payload is written successfully.
+Saved Cards shares one local collection per origin. The default writer checks the existing snapshot, refuses partial saves, reads back the entire `vps.favorites` payload before retiring a merged `vps.prompts` feed and reports unsaved changes. A filtered ZIP and a diagnostic backup serve different purposes.
+
+Per-card persistence is off by default. `VITE_SAVED_CARDS_V1=true` enrolls a build in the isolated pilot. Existing markers or a discoverable `vps_saved_cards` database keep compatible readers active. Never roll back by deleting the marker or replaying the legacy snapshot. See [Saved Cards persistence](Docs/specs/saved-cards-persistence-v1.md) before testing migration.
+
+Image and video IndexedDB stores use version 2 independently of the Favorites pilot. Task history loads summaries before media. Keep a compatible reader available when rolling back. The `comfyCloudQuota` authorization probe and updated partner estimates require a separate Functions release. A Pages deployment only publishes the webapp.
 
 The app shell lazy-loads each workspace. Saved Cards archive dependencies and workspace CSS are split from the initial bundle; PAGE1 state, selectors, transitions, and Saved Cards persistence/cloud sync live outside `App.jsx`. Firebase proxy requests for Magnific and BytePlus are normalized against `functions/shared/imageProviderContract.json` on both the browser and Functions sides.
 

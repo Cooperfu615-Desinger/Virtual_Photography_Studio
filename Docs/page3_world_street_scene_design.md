@@ -1,5 +1,9 @@
 # PAGE3 World Street Scene Design
 
+## 2026-12-12 handoff to the workbench
+
+The [current workflow](specs/studio-integrated-upgrade-v1.md) previews the scene, workbench subject and effective lighting. Choosing 「到工作台 D 區預覽套用」 navigates to the import panel. Only 「套用 PAGE3 空景架構」 replaces the location and fixed composition. It keeps the workbench subject and excludes PAGE3 people. Observation Capture and surface-led supine poses retain their existing scene ownership. The original PAGE3-only design below describes the initial phase.
+
 ## Purpose
 
 PAGE3 will be refocused into a world street-scene photography builder. The first implementation phase is PAGE3-only: it will not change PAGE1 portrait generation, wardrobe/location compatibility, or person-scene prompt behavior.

@@ -2,7 +2,7 @@
 
 Status: required completion workflow for user-visible frontend changes
 
-Last updated: 2026-11-01 (workspace inventory and current pose entry aligned; historical reports unchanged)
+Last updated: 2026-12-12 (integrated flow and storage modes)
 
 ## Outcome
 
@@ -129,7 +129,7 @@ Run the scenarios affected by the change. For shell/global changes, run at least
 
 - **Open each PAGE1 section and confirm sidebar, editor, output actions, and preview column remain usable.**
 - Exercise the changed control, section random/clear behavior, or subject mode.
-- Verify all four output choices remain present where expected and DLL PIC Pro uses the selected source.
+- Verify the applicable outputs, including all seven on the standard single-subject path. Compare preview, copy, Favorites, quick generation and explicit DLL_PIC Pro import with a recognizable appendix marker.
 - When crop, wardrobe, character, duo, Pose Composer, or import behavior changed, inspect that exact state rather than relying on the default prompt.
 
 ### 角色建模
@@ -168,6 +168,16 @@ Run the scenarios affected by the change. For shell/global changes, run at least
 - **Open Saved Cards, change a source filter, and inspect the card list at each supported density.**
 - Cover both an empty result and a populated result when filter, storage, or migration behavior changed.
 - Exercise the affected copy, restore/apply, export/import, pagination/load-more, or cloud/auth state.
+
+## Integrated workflow checks
+
+Use [the studio acceptance report](../reports/studio-upgrade-2026-12-12/acceptance.md) for commands, representative viewport sizes and test boundaries. Use a new browser context with synthetic records. Keep the default build and the opt-in storage build on separate test origins.
+
+- Check the workbench shortcuts on the first screen. Verify focus, selected section and scroll position when returning from preview. Test the paste dialog and settings dismissal with the keyboard.
+- Compare the character handoff with the fields actually replaced. Navigate from PAGE3 to section D and verify the old location before applying the architecture. Check the subject and effective light afterwards.
+- Compare a waiting task with a submitted task. Test empty picture results, selection, cancellation, return to video and preservation of motion. Use fixtures for recovery and avoid paid requests.
+- Exercise filtered zero, full-library zero, corrupt data, unsaved drafts, scope confirmation, stale confirmation and version switching. For the opt-in path also test offline operations, account changes and a conflict.
+- Include narrow touch widths, both sides of responsive breakpoints, dark theme, enlarged text, current-workspace semantics and short viewports. Record actual device or screen reader coverage separately from viewport and accessibility-tree simulations.
 
 ## Evidence and Acceptance
 

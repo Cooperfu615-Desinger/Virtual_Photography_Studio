@@ -31,10 +31,16 @@ service cloud.firestore {
 Current app data path:
 
 ```txt
-users/{uid}/favorites/{promptId}
+users/{uid}/favorites/{encodedId}
 ```
 
-Only Favorites are synced to Firestore. Feed still uses browser local storage.
+Only Favorites are synced to this collection. Legacy Feed data remains a migration input in browser storage. The document ID uses the encoded card ID. The stored card keeps its original ID.
+
+## 2026-12-12 client behavior
+
+The default client requires explicit confirmation before recreating a missing local card on the server. Bulk clearing is unavailable while legacy cloud Favorites are active. In the [per-card pilot](specs/studio-integrated-upgrade-v1.md), the [transaction gateway](../webapp/src/lib/favoriteTransactions.js) loads server-confirmed snapshots, checks account and document identity, and compares the expected content inside each transaction. Conflicting revisions require review. Local pending operations, deletion records and backups remain on the device.
+
+These checks run in the new client. The existing rules do not invalidate old writers. Close older clients before a migration trial. [Emulator results](reports/studio-upgrade-2026-12-12/acceptance.md) cover the repository rules only. No rules were changed or deployed in this release.
 
 Favorites authorization does not end the shared Firebase login session. Accounts
 outside the Favorites allowlist stay signed in and use local Favorites; cloud

@@ -1,6 +1,10 @@
 # Saved Cards 持久化 v1：B 隔離實作
 
-2026-11-02；基準 main bd69cdbbe6709ea32b04046c65c229f1ac60bb63。使用者授權 B 隔離實作及演練；本機候選待驗收，尚未 commit／push。此文件承接 [v1 主規格](saved-cards-persistence-v1.md)，A 基準、ZIP 與其他歷史報告不重錄。
+2026-11-02；基準 main bd69cdbbe6709ea32b04046c65c229f1ac60bb63。使用者授權 B 隔離實作及演練；本文記錄當時的隔離候選。此文件承接 [v1 主規格](saved-cards-persistence-v1.md)，A 基準、ZIP 與其他歷史報告不重錄。
+
+## 2026-12-12　版本對照
+
+B 已於 `07dd705e` 納入主線，仍是隔離測試用途。`f0ee1fff` 的 [受控逐卡流程](studio-integrated-upgrade-v1.md) 使用獨立入口與正式名稱的 DB，在隔離來源演練。不可把 B 測試資料庫改名或直接接入工作台。下方模組限制仍適用於 B。
 
 ## 隔離與入口
 

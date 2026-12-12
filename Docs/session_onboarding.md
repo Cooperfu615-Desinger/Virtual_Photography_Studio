@@ -1,5 +1,17 @@
 # 新 session 入口與新增內容導引
 
+## 2026-12-12　六區功能與儲存入口
+
+[整合規格](specs/studio-integrated-upgrade-v1.md) 列出預設與試行路徑，[驗收紀錄](reports/studio-upgrade-2026-12-12/acceptance.md) 提供隔離測試命令。下表位置從 `webapp/src/` 起算，另註根目錄者除外。
+
+| 修改目的 | 先讀的實作 | 邊界 |
+| --- | --- | --- |
+| 工作區切換、預覽與匯入 | `App.jsx`、`components/Page1Workspace.jsx`、`components/modelNavigation.js`、`components/StudioDialog.jsx` | 預告沿用實際鎖定轉換，按明確套用才更新。不要用資料目錄更改介面行為 |
+| 生成與影片 | `components/generationUi.js`、`components/VideoImagePicker.jsx`、`lib/useGenerationAccess.js`、`lib/dllWorkspaceStorage.js`、`lib/videoWorkspaceStorage.js` | 配合根目錄 `functions/index.js` 及 `functions/src/comfyQuota.js`。分開查核 Firebase 部署與前端版本 |
+| 收藏與同步 | `features/saved-cards/storageMode.js`、`safeLocalLibrary.js` 與 `useFavoritesWorkspace.js`（同目錄）、`useDurableFavorites.js` 與 `durable*.js`（同目錄）、`lib/favoriteTransactions.js`、`components/LibraryStatus.jsx` | 舊清單為預設。新版需保留原始快照、世代、帳號與未送操作。B 測試庫不作正式來源 |
+
+既有日期、工作目錄與舊階段授權僅對應當時紀錄。請確認現況後再採用。
+
 更新：2026-11-01。對照 main `eef77871e840459efce50b51e198c90108bcfad4`。本文件整理現行入口，不新增產品行為、內容或遷移授權。
 
 ## 1. 先確認實際工作目錄
