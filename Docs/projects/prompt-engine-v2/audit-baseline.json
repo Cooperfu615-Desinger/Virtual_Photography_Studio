@@ -1,0 +1,44 @@
+{
+  "shots": 200,
+  "outputs": 1374,
+  "selections": "f8b8c8bcf7a6011e0039268b7cb1c33c68800280307cf481de5cbe5e5a574137",
+  "diagnostics": {
+    "twoShoes": [
+      [
+        171,
+        [
+          "gpt",
+          "grok",
+          "ai",
+          "nano-banana-2.1",
+          "chest-up-portrait",
+          "full-body-character",
+          "grok-imagine"
+        ]
+      ],
+      [
+        198,
+        [
+          "gpt",
+          "grok",
+          "ai",
+          "nano-banana-2.1",
+          "chest-up-portrait",
+          "full-body-character",
+          "grok-imagine"
+        ]
+      ]
+    ],
+    "alternatives": [
+      93,
+      107,
+      126,
+      143,
+      179,
+      199
+    ],
+    "peplum": [
+      68
+    ]
+  }
+}

@@ -1,0 +1,81 @@
+// Isolated browser exercise. Use only the local Vite server with synthetic locks.
+import assert from 'node:assert/strict';
+import { mkdir, writeFile } from 'node:fs/promises';
+import { join } from 'node:path';
+import { wardrobeAngles, wardrobeExamples, wardrobeLocks } from './wardrobe_visibility_matrix.mjs';
+import { getNewMidjourneyParameterSettings } from '../webapp/src/lib/engine/midjourneyParameterContract.js';
+
+const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || 'playwright');
+const origin = new URL('http://127.0.0.1:' + Number(process.env.STUDIO_PORT || 5175));
+const out = process.env.STUDIO_EVIDENCE;
+const locksFor = angle => wardrobeLocks({ ...wardrobeExamples.punk, orbitId: wardrobeAngles[angle / 45] },
+  getNewMidjourneyParameterSettings());
+const errors = [];
+if (out) await mkdir(out, { recursive: true });
+const browser = await chromium.launch();
+try {
+  for (const width of [1440, 390]) {
+    const context = await browser.newContext({
+      viewport: { width, height: width === 390 ? 900 : 1000 },
+      permissions: ['clipboard-read', 'clipboard-write'], serviceWorkers: 'block',
+    });
+    await context.route('**/*', route => new URL(route.request().url()).origin === origin.origin
+      && route.request().method() === 'GET' ? route.continue() : route.abort());
+    await context.addInitScript(locks => {
+      if (localStorage.getItem('vps.locks') === null) localStorage.setItem('vps.locks', JSON.stringify(locks));
+    }, locksFor(0));
+    const page = await context.newPage();
+    page.setDefaultTimeout(10000);
+    page.on('pageerror', error => errors.push(error.message));
+    page.on('console', message => { if (message.type() === 'error') errors.push(message.text()); });
+    const button = name => page.getByRole('button', { name, exact: typeof name === 'string' });
+    const current = () => page.evaluate(() => JSON.parse(localStorage.getItem('vps.locks')));
+    const preview = button('Copy Gpt').locator('xpath=ancestor::article').locator('textarea');
+    async function inspect(label) {
+      await page.evaluate(async () => {
+        await document.fonts.ready;
+        await Promise.allSettled(document.getAnimations().filter(a => a instanceof CSSTransition).map(a => a.finished));
+      });
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1
+        && ![...document.images].some(img => img.offsetWidth && img.complete && !img.naturalWidth)), label);
+      assert.deepEqual(errors, []);
+      if (out) await page.screenshot({ path: join(out, width + '-' + label + '.png') });
+    }
+    await page.goto(new URL('/Virtual_Photography_Studio/', origin).href);
+    await preview.waitFor();
+    const views = {};
+    await page.locator('.page1-section-card').filter({ hasText: '攝影成像' }).click();
+    const orbit = page.getByRole('combobox', { name: '環繞角度' });
+    for (const degrees of [0, 90, 135, 180, 225, 270, 315, 45, 0, 180]) {
+      const expected = locksFor(degrees);
+      await orbit.selectOption(expected.orbitId);
+      await page.waitForFunction(id => JSON.parse(localStorage.getItem('vps.locks')).orbitId === id, expected.orbitId);
+      const active = await current();
+      for (const key of Object.keys(wardrobeExamples.punk)) assert.equal(active[key], expected[key], key);
+      const value = await preview.inputValue();
+      assert.match(value, /punk leather jacket/i);
+      const wardrobe = value.split('Wardrobe:\n')[1].split('\n\n')[0];
+      if (views[degrees]) assert.equal(views[degrees], wardrobe);
+      views[degrees] = wardrobe;
+    }
+    if (out) await writeFile(join(out, width + '-views.json'), JSON.stringify(views, null, 2));
+    await button('看預覽').click();
+    await button('Copy Gpt').click();
+    assert.equal(await page.evaluate(() => navigator.clipboard.readText()), await preview.inputValue());
+    await inspect('rear');
+    await button('加入最愛').click();
+    await button('Saved Cards').click();
+    await button('全部來源 (1)').waitFor();
+    await inspect('saved');
+    await button('套用目前預覽').click();
+    await preview.waitFor();
+    assert.equal((await current()).orbitId, locksFor(180).orbitId);
+    assert.ok((await preview.inputValue()).includes(views[180]));
+    await inspect('restored');
+    console.log(width, 'eight orbits, wardrobe locks, preview, clipboard and saved restore passed');
+    await context.close();
+  }
+  assert.deepEqual(errors, []);
+} finally {
+  await browser.close();
+}
