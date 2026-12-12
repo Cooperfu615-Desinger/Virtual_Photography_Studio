@@ -40,6 +40,7 @@ test('Z-Image describes outfit presets with natural wardrobe language', () => {
 test('Z-Image keeps outerwear secondary when layered over an outfit preset', () => {
   const [prompt] = generatePrompts(1, {
     ...createEmptyLocks(),
+    orbitId: optionId('orbitId', '正面 0 度'),
     framingId: optionId('framingId', '全身鏡頭 (Full Body Shot)'),
     outfitPresetId: optionId('outfitPresetId', '套裝：春日巴黎亞麻長褲'),
     outfitPresetPrimaryColorId: optionId('outfitPresetPrimaryColorId', '粉紅色'),

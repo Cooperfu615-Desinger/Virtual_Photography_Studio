@@ -5,7 +5,14 @@ import assert from 'node:assert/strict';
 import history from './wardrobeVisibilityHistory.json' with { type: 'json' };
 
 const hash = value => createHash('sha256').update(value).digest('hex');
-const records = new Map(history.files.map(record => [record.path, record]));
+const records = new Map();
+for (const revision of [history, ...history.revisions]) {
+  for (const record of revision.files) {
+    const previous = records.get(record.path) ?? [];
+    if (previous.length) assert.equal(record.beforeHash, previous[0].afterHash, record.path);
+    records.set(record.path, [record, ...previous]);
+  }
+}
 export const wardrobeVisibilityHistoricalPaths = [...records.keys()];
 const cache = new Map();
 
@@ -33,14 +40,20 @@ function reverseEdits(source, record) {
 }
 
 export function preWardrobeVisibilitySource(path, source) {
-  const record = records.get(path);
+  const versions = records.get(path);
+  if (!versions) return source;
   // Older inverses may revisit this path hundreds of times. Different-sized
   // blobs cannot be this revision. Matching sizes still require the full hash.
-  if (!record || Buffer.byteLength(source) !== record.afterBytes || hash(source) !== record.afterHash) return source;
-  if (!cache.has(path)) {
-    const original = record.edits ? reverseEdits(source, record) : withoutAnnotations(source);
-    assert.equal(hash(original), record.beforeHash, 'Unreviewed wardrobe difference at ' + path);
-    cache.set(path, original);
+  let original = source;
+  for (const record of versions) {
+    if (Buffer.byteLength(original) !== record.afterBytes || hash(original) !== record.afterHash) continue;
+    if (!cache.has(record)) {
+      const before = record.edits ? reverseEdits(original, record) : withoutAnnotations(original);
+      assert.equal(hash(before), record.beforeHash, 'Unreviewed wardrobe difference at ' + path);
+      cache.set(record, before);
+    }
+    original = cache.get(record);
   }
-  return Buffer.isBuffer(source) ? Buffer.from(cache.get(path)) : cache.get(path);
+  if (source === original) return source;
+  return Buffer.isBuffer(source) ? Buffer.from(original) : original;
 }

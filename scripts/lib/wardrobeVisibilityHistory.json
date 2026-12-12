@@ -150,5 +150,193 @@
       ],
       "afterBytes": 957245
     }
+  ],
+  "revisions": [
+    {
+      "phase": 3,
+      "base": "5611572d615015672517fa65f4b8ede015491f62",
+      "files": [
+        {
+          "path": "webapp/src/lib/engine.js",
+          "beforeHash": "e3a013383075e702484661b0798d4990723bce3322c79ba7b9c9170891c2f8a6",
+          "afterHash": "65af6c2dd2ea983b789a5ba17dd554e8e2d271126d0e55a3c42d0b8c15b6b6c0",
+          "afterBytes": 957739,
+          "edits": [
+            {
+              "line": 2,
+              "before": [],
+              "after": [
+                "import { resolveWardrobeView } from './engine/wardrobeView.js';\n",
+                "import { projectWardrobeForView, projectedItemName, projectedClosureText } from './engine/wardrobeProjection.js';\n"
+              ]
+            },
+            {
+              "line": 28,
+              "before": [
+                "import { extractMidjourneyItemNames, midjourneyItemName, naturalIdentity, naturalSentence, naturalWardrobeSentence, renderNaturalMidjourney, uniqueNames } from './engine/midjourneyNaturalPrompt.js';\n"
+              ],
+              "after": [
+                "import { extractMidjourneyItemNames, naturalIdentity, naturalSentence, naturalWardrobeSentence, renderNaturalMidjourney, uniqueNames } from './engine/midjourneyNaturalPrompt.js';\n"
+              ]
+            },
+            {
+              "line": 46,
+              "before": [
+                "import { isFullyClosedOpening, closedInnerLayerIsVisible, fullyClosedOuterwearText, PULL_OPEN_HAND_ID } from './engine/outerwearClosure.js';\n"
+              ],
+              "after": [
+                "import { isFullyClosedOpening, closedInnerLayerIsVisible, PULL_OPEN_HAND_ID } from './engine/outerwearClosure.js';\n"
+              ]
+            },
+            {
+              "line": 3903,
+              "before": [
+                "  const openingText = isFullyClosedOpening(opening) ? fullyClosedOuterwearText(outerwearItem)\n"
+              ],
+              "after": [
+                "  const openingText = isFullyClosedOpening(opening) ? projectedClosureText(outerwearItem, opening)\n"
+              ]
+            },
+            {
+              "line": 13246,
+              "before": [],
+              "after": [
+                "  if (preset.id === 'chest-up-portrait') wardrobe = projectWardrobeForView(wardrobe, sourceContext);\n"
+              ]
+            },
+            {
+              "line": 15386,
+              "before": [
+                "    isFullyClosedOpening(wardrobeSlots?.outerwearOpening) ? fullyClosedOuterwearText(wardrobeSlots.outerwear)\n"
+              ],
+              "after": [
+                "    isFullyClosedOpening(wardrobeSlots?.outerwearOpening) ? projectedClosureText(wardrobeSlots.outerwear, wardrobeSlots.outerwearOpening)\n"
+              ]
+            },
+            {
+              "line": 16099,
+              "before": [
+                "    const base = midjourneyItemName(item);\n"
+              ],
+              "after": [
+                "    const base = projectedItemName(item);\n"
+              ]
+            },
+            {
+              "line": 16149,
+              "before": [
+                "        const name = tagged ? taggedName(item, color, wardrobeRole, colorSuffix) : midjourneyItemName(item);\n"
+              ],
+              "after": [
+                "        const name = tagged ? taggedName(item, color, wardrobeRole, colorSuffix) : projectedItemName(item);\n"
+              ]
+            },
+            {
+              "line": 16154,
+              "before": [
+                "        names.push(tagged ? taggedName(layer, color) : midjourneyItemName(layer));\n"
+              ],
+              "after": [
+                "        names.push(tagged ? taggedName(layer, color) : projectedItemName(layer));\n"
+              ]
+            },
+            {
+              "line": 16440,
+              "before": [],
+              "after": [
+                "  prototypeWardrobe = projectWardrobeForView(prototypeWardrobe, context);\n"
+              ]
+            },
+            {
+              "line": 16655,
+              "before": [
+                "  const rendererWardrobe = projectTightFitTension(visibleWardrobe, mainContext);\n"
+              ],
+              "after": [
+                "  const rendererWardrobe = projectWardrobeForView(projectTightFitTension(visibleWardrobe, mainContext), mainContext);\n"
+              ]
+            },
+            {
+              "line": 17584,
+              "before": [],
+              "after": [
+                "  context.garmentById = runtime.garmentById;\n",
+                "  context.wardrobeView = resolveWardrobeView(context, resolvedPose?.meta);\n"
+              ]
+            }
+          ]
+        },
+        {
+          "path": "webapp/src/lib/engine/framingWardrobeSceneInverse.js",
+          "beforeHash": "b0d1b59b9f0a7ae70f3bc65dbc1cd4d7cf4394c38b3d087718b8c27b753cf828",
+          "afterHash": "2666c4c335dea541fee6f2a889ed97477cf9ba74c32d766fd86fb0db610f54b1",
+          "afterBytes": 1719,
+          "edits": [
+            {
+              "line": 8,
+              "before": [],
+              "after": [
+                "  // These three sealed profile/rear cases originally named the front buckle.\n",
+                "  // Verify the exact new phrase *before* reconstructing the old one. Front,\n",
+                "  // complete reference, MJ, other cases and all existing hashes stay intact.\n",
+                "  if (['R09-orbit-left', 'R09-orbit-right', 'R09-orbit-rear'].includes(fixtureId)) {\n",
+                "    for (const key of ['grokPrompt', 'zImagePrompt', 'chestUpPortraitPrompt']) {\n",
+                "      if (fields && !fields.includes(key)) continue;\n",
+                "      const belt = 'wide leather waist belt worn loosely around hips';\n",
+                "      assert.equal(restored[key].split(belt + '.').length - 1, 1, fixtureId + '/' + key);\n",
+                "      assert.doesNotMatch(restored[key], /off-center buckle/i);\n",
+                "      restored[key] = restored[key].replace(belt + '.', belt + ' with a structured off-center buckle.');\n",
+                "    }\n",
+                "  }\n"
+              ]
+            }
+          ]
+        },
+        {
+          "path": "webapp/src/lib/engineWardrobeControls.test.js",
+          "beforeHash": "97d61cb4694480aae7fd626cc07b3d83e89efc8c26b3ea59209f5a1baf4fd3b8",
+          "afterHash": "bf30b69de813710bb361d0c702e299e7af2f184dd9babb32ddf5f4021738a1c0",
+          "afterBytes": 67548,
+          "edits": [
+            {
+              "line": 282,
+              "before": [],
+              "after": [
+                "    orbitId: optionId('orbitId', '正面 0 度'),\n"
+              ]
+            },
+            {
+              "line": 436,
+              "before": [],
+              "after": [
+                "    orbitId: optionId('orbitId', '正面 0 度'),\n"
+              ]
+            },
+            {
+              "line": 607,
+              "before": [],
+              "after": [
+                "      orbitId: optionId('orbitId', '正面 0 度'),\n"
+              ]
+            }
+          ]
+        },
+        {
+          "path": "webapp/src/lib/engineZImageWardrobeLanguage.test.js",
+          "beforeHash": "00918b239a0997eaea93520463b1f30fa4b6ce0db49ea524f430f6b97a32db06",
+          "afterHash": "83c18136ea188a7f4a16c1b576d7b096d4b51a0e8110c4f66e59e90c7dbe4386",
+          "afterBytes": 6785,
+          "edits": [
+            {
+              "line": 42,
+              "before": [],
+              "after": [
+                "    orbitId: optionId('orbitId', '正面 0 度'),\n"
+              ]
+            }
+          ]
+        }
+      ]
+    }
   ]
 }

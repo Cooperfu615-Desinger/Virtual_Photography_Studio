@@ -55,6 +55,14 @@ try {
       const value = await preview.inputValue();
       assert.match(value, /punk leather jacket/i);
       const wardrobe = value.split('Wardrobe:\n')[1].split('\n\n')[0];
+      assert.match(wardrobe, /punk leather jacket with metal studs/i);
+      if ([0, 45, 315].includes(degrees)) {
+        assert.match(wardrobe, /prominent zipper hardware/i);
+        assert.match(wardrobe, /zipped halfway up/i);
+        assert.match(wardrobe, /cartoon doodle chest graphic/i);
+      } else {
+        assert.doesNotMatch(wardrobe, /zipper|zipped|cartoon doodle|front print|centered on the chest/i);
+      }
       if (views[degrees]) assert.equal(views[degrees], wardrobe);
       views[degrees] = wardrobe;
     }

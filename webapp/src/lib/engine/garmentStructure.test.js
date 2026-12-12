@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { Buffer } from 'node:buffer';
 import { execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
@@ -67,9 +68,18 @@ test('the source annotations are absent from locks and serialized selections', (
 
 test('reviewed wardrobe inverse matches each original Git blob and passes through unrecognized inputs', () => {
   const root = fileURLToPath(new URL('../../../../', import.meta.url));
-  for (const { path, afterBytes } of history.files) {
+  const latest = new Map();
+  const git = (base, path) => execFileSync('git', ['-C', root, 'show', base + ':' + path], { maxBuffer: 4 * 1024 * 1024 });
+  for (const step of [history, ...history.revisions]) {
+    for (const file of step.files) {
+      const original = git(step.base, file.path);
+      assert.equal(createHash('sha256').update(original).digest('hex'), file.beforeHash, file.path);
+      latest.set(file.path, file);
+    }
+  }
+  for (const { path, afterBytes } of latest.values()) {
     const current = readFileSync(root + path);
-    const original = execFileSync('git', ['-C', root, 'show', history.base + ':' + path], { maxBuffer: 4 * 1024 * 1024 });
+    const original = git(history.base, path);
     assert.equal(current.length, afterBytes, path);
     assert.notDeepEqual(current, original);
     assert.deepEqual(preWardrobeVisibilitySource(path, current), original, path);

@@ -1,5 +1,7 @@
 import { isPhoneProp, phoneCaptureStatus, migratePhoneCaptureLocks, COMPANION_ORBIT_ID } from './engine/phoneCapture.js';
 import { createGarmentIndex } from './engine/garmentStructure.js';
+import { resolveWardrobeView } from './engine/wardrobeView.js';
+import { projectWardrobeForView, projectedItemName, projectedClosureText } from './engine/wardrobeProjection.js';
 import { applyIndoorSeat, indoorSeatingModel, indoorSeatLockId, isIndoorSeatId, projectIndoorSeatUpperBody } from './engine/indoorSeating.js';
 import { applyIndoorLean, indoorLeaningModel, isIndoorLeanId } from './engine/indoorLeaning.js';
 import { isSkirtLiftGesture } from './engine/skirtUnderlayers.js';
@@ -24,7 +26,7 @@ import { MIDJOURNEY_CARD_ITEM_NAMES } from './engine/midjourneyCardItemNames.js'
 import { bottomRiseConflict, resolveBottomRiseCompatibility } from './engine/bottomRiseCompatibility.js';
 import { isDistressedDenimOveralls, isLowSlungDenimOveralls, OVERALLS_STRAPS, LOW_SLUNG_OVERALLS_WEARING } from './engine/denimOveralls.js';
 import { splitNaturalWardrobeItems } from './engine/midjourneyNaturalPrompt.js';
-import { extractMidjourneyItemNames, midjourneyItemName, naturalIdentity, naturalSentence, naturalWardrobeSentence, renderNaturalMidjourney, uniqueNames } from './engine/midjourneyNaturalPrompt.js';
+import { extractMidjourneyItemNames, naturalIdentity, naturalSentence, naturalWardrobeSentence, renderNaturalMidjourney, uniqueNames } from './engine/midjourneyNaturalPrompt.js';
 import { midjourneyBodyDescription } from './engine/midjourneyBodyDescriptions.js';
 import { SPECIFIED_ACTION_OPTIONS, getSpecifiedAction, getSpecifiedActionEffectiveLocks, resolveRandomSpecifiedAction, specifiedActionSupportsCamera } from './engine/specifiedActions.js';
 import { LYING_CAMERA_OPTIONS, isLyingAction, lyingSurfaceFor, resolveLyingCamera, withLyingSurface } from './engine/lyingSurface.js';
@@ -42,7 +44,7 @@ import { isMinimalCoverageGarmentSource, isMinimalCoverageTop } from './engine/m
 import { isUnderbustTopFit, resolveUnderbustTopFit, projectUnderbustTopFit } from './engine/underbustTopFit.js';
 import { isRetiredOuterwear, resolveOuterwearBase, outerwearFasteners } from './engine/outerwearModel.js';
 import { isNewOuterwearStyling, outerwearStylingKind, outerwearStylingAllowsClosed, outerwearStylingConflict, resolveOuterwearStylingSource, projectOuterwearStyling } from './engine/outerwearStyling.js';
-import { isFullyClosedOpening, closedInnerLayerIsVisible, fullyClosedOuterwearText, PULL_OPEN_HAND_ID } from './engine/outerwearClosure.js';
+import { isFullyClosedOpening, closedInnerLayerIsVisible, PULL_OPEN_HAND_ID } from './engine/outerwearClosure.js';
 import { getActionPoseCardById } from '../data/actionPoseCards.js';
 import {
   CHARACTER_CARD_LAYER_KEYS,
@@ -3899,7 +3901,7 @@ function buildOuterwearColoredPrompt(outerwearItem, color = null, { fit = null, 
     : '';
   const stylingText = isFullyClosedOpening(opening) && !outerwearStylingAllowsClosed(styling) ? '' : buildOuterwearStylingLeadText(styling, { minimal: minimalStyling });
   const patternText = pattern && !isNoneLikeItem(pattern) ? normalizeWardrobePromptText(pattern.en) : '';
-  const openingText = isFullyClosedOpening(opening) ? fullyClosedOuterwearText(outerwearItem)
+  const openingText = isFullyClosedOpening(opening) ? projectedClosureText(outerwearItem, opening)
     : opening && !isNoneLikeItem(opening) ? normalizeWardrobePromptText(opening.en) : '';
   const coloredBase = outerwearItem.meta?.outerwear?.colorTargetsBody && color && !isNoneLikeItem(color)
     ? `${base}, body panels in ${color.en}`
@@ -13242,6 +13244,7 @@ function buildFixedFramingDerivedPromptModel({
   wardrobe = projectTightFitTension(wardrobe, baseDerivedContext, {
     recoverCloseup: sourceContext.framing?.meta?.visibility === 'close',
   });
+  if (preset.id === 'chest-up-portrait') wardrobe = projectWardrobeForView(wardrobe, sourceContext);
 
   if (!preset.projectResolvedSources) {
     const projectedCharacter = projectBodyTypeCharacter(character, baseDerivedContext, wardrobe);
@@ -15381,7 +15384,7 @@ function buildAiNormalWardrobeText(
     }).find(Boolean) || '';
   const shoulderWear = wardrobeSlots?.outerwearStyling;
   const outerwearWearSources = [
-    isFullyClosedOpening(wardrobeSlots?.outerwearOpening) ? fullyClosedOuterwearText(wardrobeSlots.outerwear)
+    isFullyClosedOpening(wardrobeSlots?.outerwearOpening) ? projectedClosureText(wardrobeSlots.outerwear, wardrobeSlots.outerwearOpening)
       : !isNoneLikeItem(wardrobeSlots?.outerwearOpening) ? normalizeWardrobePromptText(wardrobeSlots?.outerwearOpening?.en || '') : '',
     buildOuterwearStylingLeadText(shoulderWear),
   ];
@@ -16094,7 +16097,7 @@ function buildNaturalMjWardrobe(promptModel, role = '', tagged = false) {
   // Only the compact tagged version adds color and a distinguishing garment detail.
   // Keep the MJ projection and role ownership that admitted the item.
   const taggedName = (item, color, wardrobeRole, suffix = '') => {
-    const base = midjourneyItemName(item);
+    const base = projectedItemName(item);
     if (!base || base === 'bare feet') return base;
     if (wardrobeRole === 'headAccessory' && color) return compactPromptClauses(buildHeadAccessoryPrompt(item, color), 2);
     if (wardrobeRole === 'eyewear' && item === slots[`eyewear${suffix}`]) {
@@ -16144,12 +16147,12 @@ function buildNaturalMjWardrobe(promptModel, role = '', tagged = false) {
         names.push(`${composeWearableColorPrompt(item.en.replace(` ${LOW_SLUNG_OVERALLS_WEARING}`, ''), wardrobeColors[`bottom${colorSuffix}Color`]).replace(/,\s*/g, ' ')} ${LOW_SLUNG_OVERALLS_WEARING}`);
       } else {
         const color = wardrobeColors[`${wardrobeRole}${colorSuffix}Color`];
-        const name = tagged ? taggedName(item, color, wardrobeRole, colorSuffix) : midjourneyItemName(item);
+        const name = tagged ? taggedName(item, color, wardrobeRole, colorSuffix) : projectedItemName(item);
         names.push(name);
       }
       if (item.meta?.underlayer) {
         const { item: layer, color } = item.meta.underlayer;
-        names.push(tagged ? taggedName(layer, color) : midjourneyItemName(layer));
+        names.push(tagged ? taggedName(layer, color) : projectedItemName(layer));
       }
       if (wardrobeRole === 'legwear' && /lace garter belt/i.test(item.en)) names.push('lace garter belt');
     }
@@ -16435,6 +16438,7 @@ function buildGrokImaginePrototype(context, character, wardrobe, wardrobeColors)
   prototypeContext.projectedScene = buildProjectedScene(prototypeContext);
   prototypeWardrobe = projectGestureWardrobe(prototypeWardrobe, prototypeContext);
   prototypeWardrobe = projectTightFitTension(prototypeWardrobe, context);
+  prototypeWardrobe = projectWardrobeForView(prototypeWardrobe, context);
   const sections = buildStructuredPromptSections(prototypeContext, character, prototypeWardrobe, prototypeColors, context.lightDirection, context.film);
   const source = buildGptPromptSectionSources(sections.valuesByLabel, prototypeContext, { includeBodyType: true });
   const slots = extractCharacterSlots(character);
@@ -16649,7 +16653,7 @@ function buildPrompts(context, character, wardrobe, wardrobeColors, lightDirecti
   const projectedCharacter = projectBodyTypeCharacter(character, mainContext);
   const wardrobeSource = fixedCompositionPromptProjection?.wardrobe.items || projectGestureWardrobe(wardrobe, mainContext);
   const visibleWardrobe = projectUnderbustTopFit(projectClosedOuterwearWardrobe(projectOuterwearStyling(projectTopHemOverlap(compositionVisibility.wardrobe.retainResolved ? wardrobeSource : projectAudioForFraming(wardrobeSource, mainContext), mainContext), getCompositionVisibilityProjection(mainContext))), getCompositionVisibilityProjection(mainContext));
-  const rendererWardrobe = projectTightFitTension(visibleWardrobe, mainContext);
+  const rendererWardrobe = projectWardrobeForView(projectTightFitTension(visibleWardrobe, mainContext), mainContext);
   const rendererWardrobeColors = fixedCompositionPromptProjection?.wardrobe.colors
     || projectGestureTopColor(wardrobeColors, mainContext);
   const promptModel = {
@@ -17578,6 +17582,8 @@ function generateSinglePrompt(index, inputLocks, runtime, runtimeOptions = {}) {
     context.coverReference = { wardrobe: sourceWardrobe, locks: outfitLocks };
   }
   context.wardrobe = wardrobe;
+  context.garmentById = runtime.garmentById;
+  context.wardrobeView = resolveWardrobeView(context, resolvedPose?.meta);
   if (context.poseResolution.applyWardrobeGesture) {
     context.poseResolution.applyWardrobeGesture(extractWardrobeSlots(wardrobe));
   }

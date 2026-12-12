@@ -280,6 +280,7 @@ test('the top garment leads, then its fit and styling, in generated wardrobe tex
 test('outerwear styling appears after the outerwear garment while avoiding legacy normal-wear wording', () => {
   const [prompt] = generatePrompts(1, {
     ...createEmptyLocks(),
+    orbitId: optionId('orbitId', '正面 0 度'),
     framingId: optionId('framingId', '全身鏡頭 (Full Body Shot)'),
     outerwearId: optionId('outerwearId', '連帽外套'),
     outerwearStylingId: optionId('outerwearStylingId', '正常穿著'),
@@ -433,6 +434,7 @@ test('outerwear garment and pattern prompts avoid redundant structure and jacket
 test('outerwear fit and opening compose before pattern and shoulder styling', () => {
   const [prompt] = generatePrompts(1, {
     ...createEmptyLocks(),
+    orbitId: optionId('orbitId', '正面 0 度'),
     framingId: optionId('framingId', '全身鏡頭 (Full Body Shot)'),
     outerwearId: optionId('outerwearId', '丹寧外套'),
     outerwearFitId: optionId('outerwearFitId', '短版 Oversize'),
@@ -603,6 +605,7 @@ test('all leather waist belts use loose decorative styling while retaining their
   for (const { label, expected } of cases) {
     const [prompt] = generatePrompts(1, {
       ...createEmptyLocks(),
+      orbitId: optionId('orbitId', '正面 0 度'),
       framingId: optionId('framingId', '全身鏡頭 (Full Body Shot)'),
       topId: optionId('topId', '棉質細肩背心'),
       pantsId: optionId('pantsId', '直筒牛仔褲'),
