@@ -5548,6 +5548,11 @@
             "tags": []
           }
         },
+        "garmentStructure": {
+          "region": "torso",
+          "layer": "pattern",
+          "location": "all"
+        },
         "stableId": "wardrobe:上身圖案-top-surface-design:粗橫條紋:1",
         "legacyIds": [
           "wardrobe:上身圖案-top-surface-design:粗橫條紋:1"
@@ -5562,6 +5567,11 @@
             "family": "neutral",
             "tags": []
           }
+        },
+        "garmentStructure": {
+          "region": "torso",
+          "layer": "pattern",
+          "location": "all"
         },
         "stableId": "wardrobe:上身圖案-top-surface-design:細橫條紋:2",
         "legacyIds": [
@@ -5578,6 +5588,11 @@
             "tags": []
           }
         },
+        "garmentStructure": {
+          "region": "torso",
+          "layer": "pattern",
+          "location": "all"
+        },
         "stableId": "wardrobe:上身圖案-top-surface-design:細直條紋:3",
         "legacyIds": [
           "wardrobe:上身圖案-top-surface-design:細直條紋:3"
@@ -5592,6 +5607,11 @@
             "family": "neutral",
             "tags": []
           }
+        },
+        "garmentStructure": {
+          "region": "torso",
+          "layer": "pattern",
+          "location": "all"
         },
         "stableId": "wardrobe:上身圖案-top-surface-design:粗直條紋:4",
         "legacyIds": [
@@ -5632,6 +5652,11 @@
             ]
           }
         },
+        "garmentStructure": {
+          "region": "torso",
+          "layer": "pattern",
+          "location": "front"
+        },
         "stableId": "wardrobe:上身圖案-top-surface-design:胸前黑白龐克標語塗鴉:6",
         "legacyIds": [
           "wardrobe:上身圖案-top-surface-design:胸前黑白龐克標語塗鴉:6"
@@ -5648,6 +5673,11 @@
               "edgy"
             ]
           }
+        },
+        "garmentStructure": {
+          "region": "torso",
+          "layer": "pattern",
+          "location": "front"
         },
         "stableId": "wardrobe:上身圖案-top-surface-design:胸前紅黑龐克海報塗鴉:7",
         "legacyIds": [
@@ -5666,6 +5696,11 @@
             ]
           }
         },
+        "garmentStructure": {
+          "region": "torso",
+          "layer": "pattern",
+          "location": "front"
+        },
         "stableId": "wardrobe:上身圖案-top-surface-design:胸前龐克貼紙拼貼塗鴉:8",
         "legacyIds": [
           "wardrobe:上身圖案-top-surface-design:胸前龐克貼紙拼貼塗鴉:8"
@@ -5682,6 +5717,11 @@
               "edgy"
             ]
           }
+        },
+        "garmentStructure": {
+          "region": "torso",
+          "layer": "pattern",
+          "location": "front"
         },
         "stableId": "wardrobe:上身圖案-top-surface-design:胸前骷髏龐克塗鴉:9",
         "legacyIds": [
@@ -5701,6 +5741,11 @@
             ]
           }
         },
+        "garmentStructure": {
+          "region": "torso",
+          "layer": "pattern",
+          "location": "all"
+        },
         "stableId": "wardrobe:上身圖案-top-surface-design:滿版龐克塗鴉印花:10",
         "legacyIds": [
           "wardrobe:上身圖案-top-surface-design:滿版龐克塗鴉印花:10"
@@ -5717,6 +5762,11 @@
               "edgy"
             ]
           }
+        },
+        "garmentStructure": {
+          "region": "torso",
+          "layer": "pattern",
+          "location": "all"
         },
         "stableId": "wardrobe:上身圖案-top-surface-design:滿版黑白龐克標語塗鴉:11",
         "legacyIds": [
@@ -5735,6 +5785,11 @@
             ]
           }
         },
+        "garmentStructure": {
+          "region": "torso",
+          "layer": "pattern",
+          "location": "all"
+        },
         "stableId": "wardrobe:上身圖案-top-surface-design:滿版紅黑龐克海報塗鴉:12",
         "legacyIds": [
           "wardrobe:上身圖案-top-surface-design:滿版紅黑龐克海報塗鴉:12"
@@ -5751,6 +5806,11 @@
               "edgy"
             ]
           }
+        },
+        "garmentStructure": {
+          "region": "torso",
+          "layer": "pattern",
+          "location": "all"
         },
         "stableId": "wardrobe:上身圖案-top-surface-design:滿版噴漆標籤龐克塗鴉:13",
         "legacyIds": [
@@ -5769,6 +5829,11 @@
               "edgy"
             ]
           }
+        },
+        "garmentStructure": {
+          "region": "torso",
+          "layer": "pattern",
+          "location": "all"
         },
         "stableId": "wardrobe:上身圖案-top-surface-design:滿版龐克貼紙炸彈印花:14",
         "legacyIds": [
@@ -5805,6 +5870,11 @@
             "tags": []
           }
         },
+        "garmentStructure": {
+          "region": "torso",
+          "layer": "pattern",
+          "location": "front"
+        },
         "stableId": "wardrobe:上身圖案-top-surface-design:胸前可愛角色塗鴉印花:16",
         "legacyIds": [
           "wardrobe:上身圖案-top-surface-design:胸前可愛角色塗鴉印花:16"
@@ -5819,6 +5889,11 @@
             "family": "neutral",
             "tags": []
           }
+        },
+        "garmentStructure": {
+          "region": "torso",
+          "layer": "pattern",
+          "location": "front"
         },
         "stableId": "wardrobe:上身圖案-top-surface-design:胸前怪奇小怪物塗鴉:17",
         "legacyIds": [
@@ -5835,6 +5910,11 @@
             "tags": []
           }
         },
+        "garmentStructure": {
+          "region": "torso",
+          "layer": "pattern",
+          "location": "front"
+        },
         "stableId": "wardrobe:上身圖案-top-surface-design:胸前漫畫泡泡塗鴉:18",
         "legacyIds": [
           "wardrobe:上身圖案-top-surface-design:胸前漫畫泡泡塗鴉:18"
@@ -5849,6 +5929,11 @@
             "family": "neutral",
             "tags": []
           }
+        },
+        "garmentStructure": {
+          "region": "torso",
+          "layer": "pattern",
+          "location": "all"
         },
         "stableId": "wardrobe:上身圖案-top-surface-design:滿版卡通塗鴉印花:19",
         "legacyIds": [
@@ -5865,6 +5950,11 @@
             "tags": []
           }
         },
+        "garmentStructure": {
+          "region": "torso",
+          "layer": "pattern",
+          "location": "all"
+        },
         "stableId": "wardrobe:上身圖案-top-surface-design:滿版可愛角色塗鴉印花:20",
         "legacyIds": [
           "wardrobe:上身圖案-top-surface-design:滿版可愛角色塗鴉印花:20"
@@ -5879,6 +5969,11 @@
             "family": "neutral",
             "tags": []
           }
+        },
+        "garmentStructure": {
+          "region": "torso",
+          "layer": "pattern",
+          "location": "all"
         },
         "stableId": "wardrobe:上身圖案-top-surface-design:滿版怪奇小怪物塗鴉:21",
         "legacyIds": [
@@ -5895,6 +5990,11 @@
             "tags": []
           }
         },
+        "garmentStructure": {
+          "region": "torso",
+          "layer": "pattern",
+          "location": "all"
+        },
         "stableId": "wardrobe:上身圖案-top-surface-design:滿版漫畫符號塗鴉:22",
         "legacyIds": [
           "wardrobe:上身圖案-top-surface-design:滿版漫畫符號塗鴉:22"
@@ -5910,6 +6010,11 @@
             "tags": []
           }
         },
+        "garmentStructure": {
+          "region": "torso",
+          "layer": "pattern",
+          "location": "all"
+        },
         "stableId": "wardrobe:上身圖案-top-surface-design:滿版粉彩手帳塗鴉:23",
         "legacyIds": [
           "wardrobe:上身圖案-top-surface-design:滿版粉彩手帳塗鴉:23"
@@ -5924,6 +6029,11 @@
             "family": "neutral",
             "tags": []
           }
+        },
+        "garmentStructure": {
+          "region": "torso",
+          "layer": "pattern",
+          "location": "all"
         },
         "stableId": "wardrobe:上身圖案-top-surface-design:滿版卡通貼紙拼貼印花:24",
         "legacyIds": [
@@ -5941,6 +6051,11 @@
               "casual"
             ]
           }
+        },
+        "garmentStructure": {
+          "region": "torso",
+          "layer": "pattern",
+          "location": "front"
         },
         "stableId": "wardrobe:上身圖案-top-surface-design:胸前復古標語印花:25",
         "legacyIds": [
@@ -9379,6 +9494,11 @@
         "legacyPromptAliases": [
           "bold horizontal stripes across the outerwear, strong graphic layering"
         ],
+        "garmentStructure": {
+          "region": "torso",
+          "layer": "pattern",
+          "location": "all"
+        },
         "stableId": "wardrobe:外套圖案-outerwear-surface-design:粗橫條紋:1",
         "legacyIds": [
           "wardrobe:外套圖案-outerwear-surface-design:粗橫條紋:1"
@@ -9397,6 +9517,11 @@
         "legacyPromptAliases": [
           "clear vertical stripe outerwear, narrow repeated stripe lines, tailored linear rhythm across the jacket"
         ],
+        "garmentStructure": {
+          "region": "torso",
+          "layer": "pattern",
+          "location": "all"
+        },
         "stableId": "wardrobe:外套圖案-outerwear-surface-design:細直條紋:2",
         "legacyIds": [
           "wardrobe:外套圖案-outerwear-surface-design:細直條紋:2"
@@ -9442,6 +9567,11 @@
         "legacyPromptAliases": [
           "all-over punk graffiti print across the outerwear, rebellious hand-drawn markings, dense graphic streetwear shell"
         ],
+        "garmentStructure": {
+          "region": "torso",
+          "layer": "pattern",
+          "location": "all"
+        },
         "stableId": "wardrobe:外套圖案-outerwear-surface-design:滿版龐克塗鴉印花:4",
         "legacyIds": [
           "wardrobe:外套圖案-outerwear-surface-design:滿版龐克塗鴉印花:4"
@@ -9483,6 +9613,11 @@
         "legacyPromptAliases": [
           "all-over cartoon doodle print across the outerwear, playful illustrated motifs, colorful youthful outer layer surface"
         ],
+        "garmentStructure": {
+          "region": "torso",
+          "layer": "pattern",
+          "location": "all"
+        },
         "stableId": "wardrobe:外套圖案-outerwear-surface-design:滿版卡通塗鴉印花:6",
         "legacyIds": [
           "wardrobe:外套圖案-outerwear-surface-design:滿版卡通塗鴉印花:6"
@@ -9501,6 +9636,11 @@
         "legacyPromptAliases": [
           "large vintage slogan graphic on the front of the outerwear, centered typographic statement, retro casual streetwear styling"
         ],
+        "garmentStructure": {
+          "region": "torso",
+          "layer": "pattern",
+          "location": "front"
+        },
         "stableId": "wardrobe:外套圖案-outerwear-surface-design:胸前復古標語印花:7",
         "legacyIds": [
           "wardrobe:外套圖案-outerwear-surface-design:胸前復古標語印花:7"
@@ -11926,6 +12066,11 @@
         "legacyPromptAliases": [
           "two-layer silver waist chain, two delicate fine-link strands at slightly different heights, irregular pale blue translucent stone accents along one strand, layered jewelry around the waist and upper hips"
         ],
+        "garmentStructure": {
+          "region": "pelvis",
+          "layer": "accessory",
+          "location": "wrap"
+        },
         "stableId": "wardrobe:腰部配件-waist-accessories:雙層銀鏈水晶腰鍊:3",
         "legacyIds": [
           "wardrobe:腰部配件-waist-accessories:雙層銀鏈水晶腰鍊:3"
@@ -11944,6 +12089,11 @@
         "legacyPromptAliases": [
           "delicate gold waist chain, fine linked chain with evenly spaced tiny clear diamond-like gemstone accents, subtle sparkling jewelry worn around the waist and upper hips"
         ],
+        "garmentStructure": {
+          "region": "pelvis",
+          "layer": "accessory",
+          "location": "wrap"
+        },
         "stableId": "wardrobe:腰部配件-waist-accessories:金色細鏈鑽石腰鍊:4",
         "legacyIds": [
           "wardrobe:腰部配件-waist-accessories:金色細鏈鑽石腰鍊:4"
@@ -11958,6 +12108,17 @@
             "family": "neutral",
             "tags": []
           }
+        },
+        "garmentStructure": {
+          "region": "pelvis",
+          "layer": "accessory",
+          "features": [
+            {
+              "type": "pendant",
+              "location": "front",
+              "text": "a small centered heart charm at the front"
+            }
+          ]
         },
         "stableId": "wardrobe:腰部配件-waist-accessories:雙層銀鏈愛心腰鍊:5",
         "legacyIds": [
@@ -11974,6 +12135,22 @@
             "tags": []
           }
         },
+        "garmentStructure": {
+          "region": "pelvis",
+          "layer": "accessory",
+          "features": [
+            {
+              "type": "pendant",
+              "location": "front",
+              "text": "heart-charm"
+            },
+            {
+              "type": "pendant",
+              "location": "front",
+              "text": "multiple open heart motifs spaced across the front, a short vertical chain hanging from the center heart and ending in a smaller heart pendant"
+            }
+          ]
+        },
         "stableId": "wardrobe:腰部配件-waist-accessories:愛心垂墜銀腰鍊:6",
         "legacyIds": [
           "wardrobe:腰部配件-waist-accessories:愛心垂墜銀腰鍊:6"
@@ -11988,6 +12165,11 @@
             "family": "neutral",
             "tags": []
           }
+        },
+        "garmentStructure": {
+          "region": "pelvis",
+          "layer": "accessory",
+          "location": "wrap"
         },
         "stableId": "wardrobe:腰部配件-waist-accessories:銀色水鑽蝴蝶腰鏈:7",
         "legacyIds": [
@@ -12037,6 +12219,11 @@
             ]
           }
         },
+        "garmentStructure": {
+          "region": "pelvis",
+          "layer": "accessory",
+          "location": "front"
+        },
         "stableId": "wardrobe:腰部配件-waist-accessories:肚臍環:9",
         "legacyIds": [
           "wardrobe:腰部配件-waist-accessories:肚臍環:9"
@@ -12054,6 +12241,22 @@
               "romantic"
             ]
           }
+        },
+        "garmentStructure": {
+          "region": "pelvis",
+          "layer": "accessory",
+          "features": [
+            {
+              "type": "fastener",
+              "location": "front",
+              "text": "front lace-up panel"
+            },
+            {
+              "type": "buckle",
+              "location": "unspecified",
+              "text": "silver buckle hardware"
+            }
+          ]
         },
         "stableId": "wardrobe:腰部配件-waist-accessories:馬甲束腰:10",
         "legacyIds": [

@@ -59,3 +59,13 @@ class GarmentStructureTests(unittest.TestCase):
             record = {**self.row, **patch}
             with self.subTest(patch=patch), self.assertRaisesRegex(sync.SyncValidationError, 'garmentStructure'):
                 sync.validate_garment_structure(self.category, record, 'test')
+
+    def test_accessory_with_one_surface_has_no_nested_spans(self):
+        structure = {'region': 'pelvis', 'layer': 'accessory', 'location': 'front'}
+        data = json.loads((ROOT / 'Wardrobe/腰部配件-waist-accessories.json').read_text(encoding='utf-8'))
+        row = next(x for x in data['entries'] if x['zh'] == '肚臍環')
+        self.assertEqual(row['garmentStructure'], structure)
+        sync.validate_catalog_records(self.schema, 'Wardrobe', data['category'], [row])
+        row['garmentStructure']['features'] = [dict(self.detail, text='clear circular gemstone')]
+        with self.assertRaisesRegex(sync.SyncValidationError, 'garmentStructure.location'):
+            sync.validate_catalog_records(self.schema, 'Wardrobe', data['category'], [row])

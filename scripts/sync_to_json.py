@@ -396,10 +396,10 @@ def validate_garment_structure(category, row, file):
         reject('', 'active garment or modifier', category)
     if role != (structure['region'], structure['layer']):
         reject('', str(role), structure)
-    # Only modifiers may disappear as a whole. A garment needs a surviving
-    # identity even when all of its surface features are occluded.
-    if 'location' in structure and (role[1] not in ('pattern', 'opening') or 'features' in structure):
-        reject('.location', 'a whole pattern or opening without nested details', structure)
+    # A garment needs a surviving identity. A standalone accessory (e.g. a
+    # piercing) can be confined to one surface, just like a print or opening.
+    if 'location' in structure and (role[1] not in ('pattern', 'opening', 'accessory') or 'features' in structure):
+        reject('.location', 'a whole pattern, opening or accessory without nested details', structure)
     if 'features' not in structure:
         return
     if not structure['features']:

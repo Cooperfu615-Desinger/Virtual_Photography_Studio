@@ -35,6 +35,11 @@
           "family": "neutral",
           "tags": []
         }
+      },
+      "garmentStructure": {
+        "region": "torso",
+        "layer": "pattern",
+        "location": "all"
       }
     },
     {
@@ -53,6 +58,11 @@
           "family": "neutral",
           "tags": []
         }
+      },
+      "garmentStructure": {
+        "region": "torso",
+        "layer": "pattern",
+        "location": "all"
       }
     },
     {
@@ -98,6 +108,11 @@
             "edgy"
           ]
         }
+      },
+      "garmentStructure": {
+        "region": "torso",
+        "layer": "pattern",
+        "location": "all"
       }
     },
     {
@@ -139,6 +154,11 @@
           "family": "neutral",
           "tags": []
         }
+      },
+      "garmentStructure": {
+        "region": "torso",
+        "layer": "pattern",
+        "location": "all"
       }
     },
     {
@@ -157,6 +177,11 @@
           "family": "retro",
           "tags": []
         }
+      },
+      "garmentStructure": {
+        "region": "torso",
+        "layer": "pattern",
+        "location": "front"
       }
     }
   ]

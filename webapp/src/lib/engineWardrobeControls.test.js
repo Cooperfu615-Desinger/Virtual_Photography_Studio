@@ -571,6 +571,7 @@ test('waist accessory options remain traceable in full-body outputs', () => {
 test('round diamond navel piercing remains traceable as a waist accessory in full-body outputs', () => {
   const [prompt] = generatePrompts(1, {
     ...createEmptyLocks(),
+    orbitId: optionId('orbitId', '正面 0 度'),
     framingId: optionId('framingId', '全身鏡頭 (Full Body Shot)'),
     topId: optionId('topId', '棉質細肩背心'),
     pantsId: optionId('pantsId', '直筒牛仔褲'),
@@ -623,6 +624,7 @@ test('all leather waist belts use loose decorative styling while retaining their
 test('gothic waist cincher remains a waist-only accessory in full-body outputs', () => {
   const [prompt] = generatePrompts(1, {
     ...createEmptyLocks(),
+    orbitId: optionId('orbitId', '正面 0 度'),
     framingId: optionId('framingId', '全身鏡頭 (Full Body Shot)'),
     topId: optionId('topId', '棉質細肩背心'),
     pantsId: optionId('pantsId', '直筒牛仔褲'),

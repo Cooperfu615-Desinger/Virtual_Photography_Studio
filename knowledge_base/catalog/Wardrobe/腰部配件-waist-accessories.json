@@ -87,7 +87,12 @@
       },
       "legacyPromptAliases": [
         "two-layer silver waist chain, two delicate fine-link strands at slightly different heights, irregular pale blue translucent stone accents along one strand, layered jewelry around the waist and upper hips"
-      ]
+      ],
+      "garmentStructure": {
+        "region": "pelvis",
+        "layer": "accessory",
+        "location": "wrap"
+      }
     },
     {
       "id": "wardrobe:腰部配件-waist-accessories:金色細鏈鑽石腰鍊:4",
@@ -105,7 +110,12 @@
       },
       "legacyPromptAliases": [
         "delicate gold waist chain, fine linked chain with evenly spaced tiny clear diamond-like gemstone accents, subtle sparkling jewelry worn around the waist and upper hips"
-      ]
+      ],
+      "garmentStructure": {
+        "region": "pelvis",
+        "layer": "accessory",
+        "location": "wrap"
+      }
     },
     {
       "id": "wardrobe:腰部配件-waist-accessories:雙層銀鏈愛心腰鍊:5",
@@ -120,6 +130,17 @@
           "family": "neutral",
           "tags": []
         }
+      },
+      "garmentStructure": {
+        "region": "pelvis",
+        "layer": "accessory",
+        "features": [
+          {
+            "type": "pendant",
+            "location": "front",
+            "text": "a small centered heart charm at the front"
+          }
+        ]
       }
     },
     {
@@ -135,6 +156,22 @@
           "family": "neutral",
           "tags": []
         }
+      },
+      "garmentStructure": {
+        "region": "pelvis",
+        "layer": "accessory",
+        "features": [
+          {
+            "type": "pendant",
+            "location": "front",
+            "text": "heart-charm"
+          },
+          {
+            "type": "pendant",
+            "location": "front",
+            "text": "multiple open heart motifs spaced across the front, a short vertical chain hanging from the center heart and ending in a smaller heart pendant"
+          }
+        ]
       }
     },
     {
@@ -150,6 +187,11 @@
           "family": "neutral",
           "tags": []
         }
+      },
+      "garmentStructure": {
+        "region": "pelvis",
+        "layer": "accessory",
+        "location": "wrap"
       }
     },
     {
@@ -198,6 +240,11 @@
             "futuristic"
           ]
         }
+      },
+      "garmentStructure": {
+        "region": "pelvis",
+        "layer": "accessory",
+        "location": "front"
       }
     },
     {
@@ -216,6 +263,22 @@
             "romantic"
           ]
         }
+      },
+      "garmentStructure": {
+        "region": "pelvis",
+        "layer": "accessory",
+        "features": [
+          {
+            "type": "fastener",
+            "location": "front",
+            "text": "front lace-up panel"
+          },
+          {
+            "type": "buckle",
+            "location": "unspecified",
+            "text": "silver buckle hardware"
+          }
+        ]
       }
     }
   ]

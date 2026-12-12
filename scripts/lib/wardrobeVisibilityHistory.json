@@ -337,6 +337,380 @@
           ]
         }
       ]
+    },
+    {
+      "phase": 4,
+      "base": "4006ea7dad83fe632b097632181ca3cdb2fd7e0a",
+      "files": [
+        {
+          "path": "knowledge_base/catalog/Wardrobe/上身圖案-top-surface-design.json",
+          "beforeHash": "be17c0dfce4b38e710949b55332386d829206ad706840b24de360833e0a095c8",
+          "afterHash": "8da52b7cc5889390414c26dcd20430b4a93c7b718ceefc46490777831a1d6fdb",
+          "afterBytes": 19538,
+          "previousStructures": {
+            "wardrobe:上身圖案-top-surface-design:胸前龐克塗鴉印花:5": {
+              "region": "torso",
+              "layer": "pattern",
+              "location": "front"
+            },
+            "wardrobe:上身圖案-top-surface-design:胸前卡通塗鴉印花:15": {
+              "region": "torso",
+              "layer": "pattern",
+              "location": "front"
+            }
+          }
+        },
+        {
+          "path": "knowledge_base/catalog/Wardrobe/外套圖案-outerwear-surface-design.json",
+          "beforeHash": "2cf7ac9fd42220de2d1220b226a279eda0f04c634fc6546db27a85d8cb37227f",
+          "afterHash": "0909c34f7480df4ec92a697a4f5f3db37167b6b5a6a4fc1b8c0eb2c87b4baa4c",
+          "afterBytes": 6314,
+          "previousStructures": {
+            "wardrobe:外套圖案-outerwear-surface-design:胸前龐克塗鴉印花:3": {
+              "region": "torso",
+              "layer": "pattern",
+              "location": "front"
+            },
+            "wardrobe:外套圖案-outerwear-surface-design:胸前卡通塗鴉印花:5": {
+              "region": "torso",
+              "layer": "pattern",
+              "location": "front"
+            }
+          }
+        },
+        {
+          "path": "knowledge_base/catalog/Wardrobe/腰部配件-waist-accessories.json",
+          "beforeHash": "780ad57477d0297111356d30ab2ef18daef094ad7449e9b8a18bb12ec1999ff7",
+          "afterHash": "954a582d6c92106af3a06a9b2cfe26b2746aac2870b9d328faff731e60174de8",
+          "afterBytes": 10212,
+          "previousStructures": {
+            "wardrobe:腰部配件-waist-accessories:細版皮革腰帶:1": {
+              "region": "pelvis",
+              "layer": "accessory",
+              "features": [
+                {
+                  "type": "buckle",
+                  "location": "unspecified",
+                  "text": "with a simple off-center buckle"
+                }
+              ]
+            },
+            "wardrobe:腰部配件-waist-accessories:寬版皮革腰帶:2": {
+              "region": "pelvis",
+              "layer": "accessory",
+              "features": [
+                {
+                  "type": "buckle",
+                  "location": "unspecified",
+                  "text": "with a structured off-center buckle"
+                }
+              ]
+            },
+            "wardrobe:腰部配件-waist-accessories:鉚釘皮革腰帶:8": {
+              "region": "pelvis",
+              "layer": "accessory",
+              "features": [
+                {
+                  "type": "hardware",
+                  "location": "wrap",
+                  "text": "with metal studs"
+                },
+                {
+                  "type": "buckle",
+                  "location": "unspecified",
+                  "text": "and compact off-center buckle"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "path": "webapp/src/data/database.json",
+          "beforeHash": "e53c9cf8f4299bfeb1d11225f9e3607b9c09905a18779fe5a9320b2b154a9fdd",
+          "afterHash": "68ba1582cc70f256403ccac27bc3c73329186c3af588d4928e6ff1f029676cdb",
+          "afterBytes": 904636,
+          "previousStructures": {
+            "wardrobe:上身-tops:襯衫:1": {
+              "region": "torso",
+              "layer": "top",
+              "features": [
+                {
+                  "type": "placket",
+                  "location": "front",
+                  "text": "clean placket construction"
+                },
+                {
+                  "type": "collar",
+                  "location": "neckline",
+                  "text": "balanced collar line"
+                }
+              ]
+            },
+            "wardrobe:上身-tops:短袖上衣:4": {
+              "region": "torso",
+              "layer": "top"
+            },
+            "wardrobe:上身圖案-top-surface-design:胸前龐克塗鴉印花:5": {
+              "region": "torso",
+              "layer": "pattern",
+              "location": "front"
+            },
+            "wardrobe:上身圖案-top-surface-design:胸前卡通塗鴉印花:15": {
+              "region": "torso",
+              "layer": "pattern",
+              "location": "front"
+            },
+            "wardrobe:褲裝-pants:直筒牛仔褲:1": {
+              "region": "pelvis",
+              "layer": "bottom",
+              "features": [
+                {
+                  "type": "pocket",
+                  "location": "wrap",
+                  "text": "classic five-pocket construction"
+                }
+              ]
+            },
+            "wardrobe:外套-outerwear:西裝外套:1": {
+              "region": "torso",
+              "layer": "outerwear"
+            },
+            "wardrobe:外套-outerwear:連帽外套:2": {
+              "region": "torso",
+              "layer": "outerwear",
+              "features": [
+                {
+                  "type": "fastener",
+                  "location": "front",
+                  "text": "zip-up"
+                }
+              ]
+            },
+            "wardrobe:外套-outerwear:龐克皮衣:3": {
+              "region": "torso",
+              "layer": "outerwear",
+              "features": [
+                {
+                  "type": "hardware",
+                  "location": "unspecified",
+                  "text": "metal studs"
+                },
+                {
+                  "type": "fastener",
+                  "location": "front",
+                  "text": "and prominent zipper hardware"
+                }
+              ]
+            },
+            "wardrobe:外套-outerwear:丹寧外套:8": {
+              "region": "torso",
+              "layer": "outerwear"
+            },
+            "wardrobe:外套開合-outerwear-opening:正常:0": {
+              "region": "torso",
+              "layer": "opening",
+              "location": "front"
+            },
+            "wardrobe:外套開合-outerwear-opening:扣子扣一半:1": {
+              "region": "torso",
+              "layer": "opening",
+              "location": "front"
+            },
+            "wardrobe:外套開合-outerwear-opening:拉鏈拉一半:2": {
+              "region": "torso",
+              "layer": "opening",
+              "location": "front"
+            },
+            "wardrobe:外套開合-outerwear-opening:敞開穿:3": {
+              "region": "torso",
+              "layer": "opening",
+              "location": "front"
+            },
+            "wardrobe:外套開合-outerwear-opening:fully-closed:5": {
+              "region": "torso",
+              "layer": "opening",
+              "location": "front"
+            },
+            "wardrobe:外套圖案-outerwear-surface-design:胸前龐克塗鴉印花:3": {
+              "region": "torso",
+              "layer": "pattern",
+              "location": "front"
+            },
+            "wardrobe:外套圖案-outerwear-surface-design:胸前卡通塗鴉印花:5": {
+              "region": "torso",
+              "layer": "pattern",
+              "location": "front"
+            },
+            "wardrobe:腰部配件-waist-accessories:細版皮革腰帶:1": {
+              "region": "pelvis",
+              "layer": "accessory",
+              "features": [
+                {
+                  "type": "buckle",
+                  "location": "unspecified",
+                  "text": "with a simple off-center buckle"
+                }
+              ]
+            },
+            "wardrobe:腰部配件-waist-accessories:寬版皮革腰帶:2": {
+              "region": "pelvis",
+              "layer": "accessory",
+              "features": [
+                {
+                  "type": "buckle",
+                  "location": "unspecified",
+                  "text": "with a structured off-center buckle"
+                }
+              ]
+            },
+            "wardrobe:腰部配件-waist-accessories:鉚釘皮革腰帶:8": {
+              "region": "pelvis",
+              "layer": "accessory",
+              "features": [
+                {
+                  "type": "hardware",
+                  "location": "wrap",
+                  "text": "with metal studs"
+                },
+                {
+                  "type": "buckle",
+                  "location": "unspecified",
+                  "text": "and compact off-center buckle"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "path": "webapp/src/lib/engine.js",
+          "beforeHash": "65af6c2dd2ea983b789a5ba17dd554e8e2d271126d0e55a3c42d0b8c15b6b6c0",
+          "afterHash": "5b0340b62ec3858caced28308dd85df1efa1203ff3dd761c71d68fee911eca48",
+          "afterBytes": 957883,
+          "edits": [
+            {
+              "line": 3941,
+              "before": [
+                "    pattern: wardrobeSlots[`top${suffix}Pattern`],\n"
+              ],
+              "after": [
+                "    pattern: wardrobeSlots[`topPattern${suffix}`],\n"
+              ]
+            },
+            {
+              "line": 3991,
+              "before": [
+                "    pattern: wardrobeSlots[`bottom${suffix}Pattern`],\n"
+              ],
+              "after": [
+                "    pattern: wardrobeSlots[`bottomPattern${suffix}`],\n"
+              ]
+            },
+            {
+              "line": 9137,
+              "before": [],
+              "after": [
+                "function projectShootingWardrobe(wardrobe, context) {\n",
+                "  return projectWardrobeForView(wardrobe, context, extractWardrobeSlots(wardrobe));\n",
+                "}\n",
+                "\n"
+              ]
+            },
+            {
+              "line": 13250,
+              "before": [
+                "  if (preset.id === 'chest-up-portrait') wardrobe = projectWardrobeForView(wardrobe, sourceContext);\n"
+              ],
+              "after": [
+                "  if (preset.id === 'chest-up-portrait') wardrobe = projectShootingWardrobe(wardrobe, sourceContext);\n"
+              ]
+            },
+            {
+              "line": 16444,
+              "before": [
+                "  prototypeWardrobe = projectWardrobeForView(prototypeWardrobe, context);\n"
+              ],
+              "after": [
+                "  prototypeWardrobe = projectShootingWardrobe(prototypeWardrobe, context);\n"
+              ]
+            },
+            {
+              "line": 16659,
+              "before": [
+                "  const rendererWardrobe = projectWardrobeForView(projectTightFitTension(visibleWardrobe, mainContext), mainContext);\n"
+              ],
+              "after": [
+                "  const rendererWardrobe = projectShootingWardrobe(projectTightFitTension(visibleWardrobe, mainContext), mainContext);\n"
+              ]
+            }
+          ]
+        },
+        {
+          "path": "webapp/src/lib/engineOutfitPresetDressCleanup.test.js",
+          "beforeHash": "5c7baa8a23ca175ecb8d293d94b469ae4df132bc21636e4d6d518be45875ee06",
+          "afterHash": "3352df1b30d92b2c762174a9da462d62b1445a429e595fc7458fddfeb3d1ff1b",
+          "afterBytes": 41626,
+          "edits": [
+            {
+              "line": 654,
+              "before": [
+                "  const [prompt] = generatePrompts(1, {\n"
+              ],
+              "after": [
+                "  const locks = {\n"
+              ]
+            },
+            {
+              "line": 659,
+              "before": [
+                "  }, [], { random: createSeededRandom('zippered-latex-dress-navel-visible-v1') });\n"
+              ],
+              "after": [
+                "  };\n",
+                "  const render = overrides => generatePrompts(1, { ...locks, ...overrides }, [],\n",
+                "    { random: createSeededRandom('zippered-latex-dress-navel-visible-v1') })[0];\n",
+                "  const prompt = render({ orbitId: optionByLabel('orbitId', '正面 0 度').id });\n"
+              ]
+            },
+            {
+              "line": 669,
+              "before": [],
+              "after": [
+                "\n",
+                "  // The original seed selects the right profile. Keep the selected item and\n",
+                "  // complete reference while omitting a front-only detail from that shot.\n",
+                "  const profile = render({});\n",
+                "  assert.equal(profile.selection.orbitId, optionByLabel('orbitId', '右側 270 度').id);\n",
+                "  assert.equal(profile.selection.waistAccessoryId, navelPiercing.id);\n",
+                "  assert.doesNotMatch(allPromptOutputs(profile), /navel piercing/i);\n",
+                "  assert.match(profile.extraPrompts.find(p => p.id === 'full-body-character').text,\n",
+                "    /round-cut diamond navel piercing at the belly button/i);\n"
+              ]
+            }
+          ]
+        },
+        {
+          "path": "webapp/src/lib/engineWardrobeControls.test.js",
+          "beforeHash": "bf30b69de813710bb361d0c702e299e7af2f184dd9babb32ddf5f4021738a1c0",
+          "afterHash": "c6c711f3e13a2e03bf6666dd076d84fad5450effd2d91cbb94f019cf03d30502",
+          "afterBytes": 67648,
+          "edits": [
+            {
+              "line": 573,
+              "before": [],
+              "after": [
+                "    orbitId: optionId('orbitId', '正面 0 度'),\n"
+              ]
+            },
+            {
+              "line": 626,
+              "before": [],
+              "after": [
+                "    orbitId: optionId('orbitId', '正面 0 度'),\n"
+              ]
+            }
+          ]
+        }
+      ]
     }
   ]
 }

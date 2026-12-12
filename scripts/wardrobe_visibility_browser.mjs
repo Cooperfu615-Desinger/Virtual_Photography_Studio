@@ -81,6 +81,29 @@ try {
     assert.ok((await preview.inputValue()).includes(views[180]));
     await inspect('restored');
     console.log(width, 'eight orbits, wardrobe locks, preview, clipboard and saved restore passed');
+    const layers = wardrobeLocks({
+      orbitId: wardrobeAngles[4], outerwearId: '毛呢大衣', outerwearOpeningId: '敞開穿',
+      topPatternId: '滿版卡通塗鴉印花', outerwearPatternId: '滿版龐克塗鴉印花', waistAccessoryId: '雙層銀鏈愛心腰鍊',
+    }, getNewMidjourneyParameterSettings());
+    await page.evaluate(state => localStorage.setItem('vps.locks', JSON.stringify(state)), layers);
+    await page.reload();
+    await preview.waitFor();
+    await page.locator('.page1-section-card').filter({ hasText: '攝影成像' }).click();
+    for (const degrees of [180, 0, 180]) {
+      await orbit.selectOption(locksFor(degrees).orbitId);
+      await page.waitForFunction(id => JSON.parse(localStorage.getItem('vps.locks')).orbitId === id, locksFor(degrees).orbitId);
+      const text = await preview.inputValue();
+      assert.match(text, /wool coat, all-over punk graffiti print/i);
+      assert.equal(/cartoon doodle/i.test(text), degrees === 0);
+      assert.equal(/silver waist chain/i.test(text), degrees === 0);
+      const active = await current();
+      for (const key of ['topPatternId', 'outerwearPatternId', 'waistAccessoryId']) assert.equal(active[key], layers[key]);
+    }
+    await button('看預覽').click();
+    await button('Copy Gpt').click();
+    assert.equal(await page.evaluate(() => navigator.clipboard.readText()), await preview.inputValue());
+    await inspect('layers');
+    console.log(width, 'coat, inner print and waist jewelry are reversible');
     await context.close();
   }
   assert.deepEqual(errors, []);

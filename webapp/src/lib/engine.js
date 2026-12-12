@@ -3939,7 +3939,7 @@ function buildOuterwearWardrobePrompt(wardrobeSlots, wardrobeColors) {
 function buildRoleTopWardrobePrompt(wardrobeSlots, wardrobeColors, role) {
   const suffix = role === 'a' ? 'A' : 'B';
   return buildTopColoredPrompt(wardrobeSlots[`top${suffix}`], wardrobeColors[`top${suffix}Color`], {
-    pattern: wardrobeSlots[`top${suffix}Pattern`],
+    pattern: wardrobeSlots[`topPattern${suffix}`],
     fit: wardrobeSlots[`topFit${suffix}`],
     styling: wardrobeSlots[`topStyling${suffix}`],
   });
@@ -3989,7 +3989,7 @@ function buildBottomWardrobePrompt(bottomItem, wardrobeSlots, wardrobeColors) {
 function buildRoleBottomWardrobePrompt(bottomItem, wardrobeSlots, wardrobeColors, role) {
   const suffix = role === 'a' ? 'A' : 'B';
   return buildBottomColoredPrompt(bottomItem, wardrobeColors[`bottom${suffix}Color`], {
-    pattern: wardrobeSlots[`bottom${suffix}Pattern`],
+    pattern: wardrobeSlots[`bottomPattern${suffix}`],
     fit: wardrobeSlots[`bottomFit${suffix}`],
     rise: wardrobeSlots[`bottomRise${suffix}`],
   });
@@ -9135,6 +9135,10 @@ function buildSpecialOutfitPrompt(item, palette = null) {
 
 // Project already-resolved sources only. The source wardrobe, colors and saved
 // selection remain intact; complete looks retain their lower pieces/accessories.
+function projectShootingWardrobe(wardrobe, context) {
+  return projectWardrobeForView(wardrobe, context, extractWardrobeSlots(wardrobe));
+}
+
 function projectClosedOuterwearWardrobe(wardrobe) {
   const slots = extractWardrobeSlots(wardrobe);
   const hidden = new Set();
@@ -13244,7 +13248,7 @@ function buildFixedFramingDerivedPromptModel({
   wardrobe = projectTightFitTension(wardrobe, baseDerivedContext, {
     recoverCloseup: sourceContext.framing?.meta?.visibility === 'close',
   });
-  if (preset.id === 'chest-up-portrait') wardrobe = projectWardrobeForView(wardrobe, sourceContext);
+  if (preset.id === 'chest-up-portrait') wardrobe = projectShootingWardrobe(wardrobe, sourceContext);
 
   if (!preset.projectResolvedSources) {
     const projectedCharacter = projectBodyTypeCharacter(character, baseDerivedContext, wardrobe);
@@ -16438,7 +16442,7 @@ function buildGrokImaginePrototype(context, character, wardrobe, wardrobeColors)
   prototypeContext.projectedScene = buildProjectedScene(prototypeContext);
   prototypeWardrobe = projectGestureWardrobe(prototypeWardrobe, prototypeContext);
   prototypeWardrobe = projectTightFitTension(prototypeWardrobe, context);
-  prototypeWardrobe = projectWardrobeForView(prototypeWardrobe, context);
+  prototypeWardrobe = projectShootingWardrobe(prototypeWardrobe, context);
   const sections = buildStructuredPromptSections(prototypeContext, character, prototypeWardrobe, prototypeColors, context.lightDirection, context.film);
   const source = buildGptPromptSectionSources(sections.valuesByLabel, prototypeContext, { includeBodyType: true });
   const slots = extractCharacterSlots(character);
@@ -16653,7 +16657,7 @@ function buildPrompts(context, character, wardrobe, wardrobeColors, lightDirecti
   const projectedCharacter = projectBodyTypeCharacter(character, mainContext);
   const wardrobeSource = fixedCompositionPromptProjection?.wardrobe.items || projectGestureWardrobe(wardrobe, mainContext);
   const visibleWardrobe = projectUnderbustTopFit(projectClosedOuterwearWardrobe(projectOuterwearStyling(projectTopHemOverlap(compositionVisibility.wardrobe.retainResolved ? wardrobeSource : projectAudioForFraming(wardrobeSource, mainContext), mainContext), getCompositionVisibilityProjection(mainContext))), getCompositionVisibilityProjection(mainContext));
-  const rendererWardrobe = projectWardrobeForView(projectTightFitTension(visibleWardrobe, mainContext), mainContext);
+  const rendererWardrobe = projectShootingWardrobe(projectTightFitTension(visibleWardrobe, mainContext), mainContext);
   const rendererWardrobeColors = fixedCompositionPromptProjection?.wardrobe.colors
     || projectGestureTopColor(wardrobeColors, mainContext);
   const promptModel = {

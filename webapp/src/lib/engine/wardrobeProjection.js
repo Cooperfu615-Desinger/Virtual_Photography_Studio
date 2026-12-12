@@ -1,5 +1,6 @@
 import { detailVisibility } from './wardrobeView.js';
 import { isFullyClosedOpening, fullyClosedOuterwearText, closedInnerLayerIsVisible } from './outerwearClosure.js';
+import { outerwearStylingKind } from './outerwearStyling.js';
 import { midjourneyItemName } from './midjourneyNaturalPrompt.js';
 
 function omitSurface(view, feature, region) {
@@ -25,7 +26,7 @@ function projectItem(item, record, view) {
   if (!record || item.en !== record.source) return item;
   const { structure, parts } = record;
   if (structure.location && omitSurface(view, structure, structure.region)) {
-    if (structure.layer === 'pattern') return null;
+    if (structure.layer === 'pattern' || structure.layer === 'accessory') return null;
     if (structure.layer === 'opening') {
       if (!isFullyClosedOpening(item)) return null;
       // Keep the ID for opaque/transparent inner-layer ownership and for the
@@ -60,9 +61,45 @@ export function projectedClosureText(outerwear, opening) {
     ? 'inner layer visible through the closed translucent fabric' : opening.en;
 }
 
+const offShoulder = new Set([
+  'wardrobe:外套穿法-outerwear-styling:單肩露出:2',
+  'wardrobe:外套穿法-outerwear-styling:雙肩露出:3',
+]);
+const overClothing = 'wardrobe:腰部配件-waist-accessories:馬甲束腰:10';
+const baseId = item => item?.id?.replace(/:[ab]$/, '');
+const fromBehindOrSide = part => ['rear', 'rear-quarter', 'profile'].includes(part.aspect);
+
+// Work with the selected wearer's resolved layers. Partial overlap is not
+// enough to remove an entire accessory or a print from an exposed shoulder.
+function coveredItems(slots, view, garmentById) {
+  const covered = new Set();
+  for (const role of ['', 'A', 'B']) {
+    const coat = slots[`outerwear${role}`];
+    const model = coat?.meta?.outerwear;
+    if (!model || model.retired || closedInnerLayerIsVisible(coat)) continue;
+    const styling = slots[`outerwear${role}Styling`];
+    if (offShoulder.has(baseId(styling)) || outerwearStylingKind(styling) === 'drape-one') continue;
+    const length = slots[`outerwear${role}Fit`]?.meta?.outerwearFit?.length || model.defaultLength;
+    if (length === 'underbust-cropped' || length === 'cropped') continue;
+    const pattern = slots[`topPattern${role}`];
+    if (pattern && fromBehindOrSide(view.torso) && garmentById(pattern.id)?.source === pattern.en) {
+      covered.add(pattern);
+    }
+    if (length !== 'long' && length !== 'longline') continue;
+    const waist = slots[`waistAccessory${role}`];
+    if (!waist || baseId(waist) === overClothing || garmentById(waist.id)?.source !== waist.en) continue;
+    if (fromBehindOrSide(view.pelvis) || isFullyClosedOpening(slots[`outerwear${role}Opening`])) {
+      covered.add(waist);
+    }
+  }
+  return covered;
+}
+
 // Called after the physical closure and crop rules. Only renderer-owned copies
 // change. A neutral full-body reference and the persisted model use the source.
-export function projectWardrobeForView(wardrobe, { wardrobeView, garmentById }) {
+export function projectWardrobeForView(wardrobe, { wardrobeView, garmentById }, slots) {
   if (!wardrobeView || !garmentById) return wardrobe;
-  return wardrobe.map(item => projectItem(item, garmentById(item.id), wardrobeView)).filter(Boolean);
+  const covered = coveredItems(slots, wardrobeView, garmentById);
+  return wardrobe.map(item => covered.has(item) ? null
+    : projectItem(item, garmentById(item.id), wardrobeView)).filter(Boolean);
 }

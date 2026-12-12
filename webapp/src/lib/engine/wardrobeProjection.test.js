@@ -141,3 +141,108 @@ test('the three belts, shoulder styling and hoodie over a coordinated outfit cov
     }
   }
 });
+
+const winterLook = {
+  outerwearId: '毛呢大衣', outerwearOpeningId: '敞開穿', topPatternId: '滿版卡通塗鴉印花',
+  outerwearPatternId: '滿版龐克塗鴉印花', waistAccessoryId: '雙層銀鏈愛心腰鍊',
+};
+
+test('an opaque long coat covers inner graphics and hip jewelry by wearer and camera surface', () => {
+  for (const angle of [0, 45, 90, 135, 180, 225, 270, 315]) {
+    const { texts, prompt, locks } = render(winterLook, angle);
+    const covered = ![0, 45, 315].includes(angle);
+    for (const [key, text] of Object.entries(texts)) {
+      assert.match(text, /wool coat/i);
+      if (covered && key !== reference) {
+        assert.doesNotMatch(text, /cartoon doodle|silver waist chain|heart charm|round bead/i, key);
+      }
+    }
+    for (const key of ['gpt', 'grok', 'nano-banana-2.1', 'chest-up-portrait', 'grok-imagine', reference]) {
+      const value = texts[key];
+      assert.match(value, /all-over punk graffiti print/i);
+      assert.match(value, /short-sleeve top/i);
+      assert.equal(/cartoon doodle/i.test(value), !covered || key === reference, key);
+      assert.equal(/small centered heart charm/i.test(value), !covered || key === reference, key);
+    }
+    assert.ok(prompt.structured.Wardrobe.some(w => w.en.includes('centered heart charm')));
+    for (const key of Object.keys(winterLook)) assert.equal(prompt.selection[key], locks[key]);
+  }
+});
+
+test('closure, material, exposed shoulders, hem length and over-clothing styling determine coverage', () => {
+  const closed = { ...winterLook, outerwearOpeningId: '全扣上／全拉上' };
+  for (const angle of [0, 180]) {
+    const { texts } = render(closed, angle);
+    for (const [key, text] of Object.entries(texts)) {
+      if (key !== reference) assert.doesNotMatch(text, /silver waist chain|cartoon doodle|short-sleeve top/i);
+    }
+    assert.match(texts[reference], /silver waist chain/i);
+    const lace = render({ ...closed, outerwearId: '蕾絲罩衫' }, angle);
+    assert.match(lace.texts.gpt, /through the closed translucent fabric/i);
+    assert.match(lace.texts.gpt, /cartoon doodle/i);
+    assert.match(lace.texts.gpt, /silver waist chain/i);
+    const short = render({ ...closed, outerwearFitId: '短版合身' }, angle);
+    assert.match(short.texts.gpt, /underbust-cropped fitted wool coat/i);
+    assert.match(short.texts.gpt, /silver waist chain/i);
+  }
+  for (const outerwearStylingId of ['單肩露出', '雙肩露出', '披在單肩（不穿袖）']) {
+    const { texts } = render({ ...winterLook, outerwearStylingId }, 180);
+    assert.match(texts.gpt, /cartoon doodle/i);
+    assert.match(texts.gpt, /silver waist chain/i);
+    assert.doesNotMatch(texts.gpt, /small centered heart charm/i);
+  }
+  const partial = render({ ...winterLook, outerwearFitId: '長版合身', outerwearStylingId: '衣襬遮住部分下身' }, 180);
+  assert.match(partial.texts.gpt, /partially concealing/i);
+  assert.match(partial.texts.gpt, /silver waist chain/i);
+  const over = render({ ...closed, waistAccessoryId: '馬甲束腰' }, 180);
+  assert.match(over.texts.gpt, /waist cincher, structured boning, worn over clothing/i);
+  assert.doesNotMatch(over.texts.gpt, /front lace-up|silver buckle/i);
+});
+
+test('centered jewelry and all remaining chest graphics stay on the wearer’s front', () => {
+  for (const [waistAccessoryId, hidden] of [
+    ['肚臍環', /navel piercing|belly button/i],
+    ['愛心垂墜銀腰鍊', /heart-charm|open heart motifs|heart pendant/i],
+    ['雙層銀鏈愛心腰鍊', /centered heart charm/i],
+  ]) {
+    const fields = { waistAccessoryId, topPatternId: '胸前黑白龐克標語塗鴉',
+      outerwearId: '西裝外套', outerwearPatternId: '胸前復古標語印花', outerwearOpeningId: '敞開穿' };
+    const { texts } = render(fields, 180);
+    for (const [key, value] of Object.entries(texts)) {
+      if (key === reference) continue;
+      assert.doesNotMatch(value, hidden, key);
+      assert.doesNotMatch(value, /slogan|chest graphic/i, key);
+    }
+    if (waistAccessoryId !== '肚臍環') assert.match(texts.gpt, /silver waist chain/i);
+    const front = render(fields, 0).texts.gpt;
+    for (const value of [front, texts[reference]]) {
+      assert.match(value, hidden);
+      assert.match(value, /punk slogan chest graphic/i);
+      assert.match(value, /vintage slogan graphic/i);
+    }
+  }
+});
+
+test('duo projections retain the other wearer’s prints and belt on either side', () => {
+  for (const [coat, open] of [['A', 'B'], ['B', 'A']]) {
+    const fields = {
+      orbitId: '背面 180 度', topAId: '短袖上衣', topBId: '襯衫', pantsAId: '直筒牛仔褲', pantsBId: '直筒牛仔褲',
+      ['outerwear' + coat + 'Id']: '毛呢大衣', ['outerwear' + coat + 'OpeningId']: '敞開穿',
+      ['top' + coat + 'PatternId']: '滿版卡通塗鴉印花', ['outerwear' + coat + 'PatternId']: '滿版龐克塗鴉印花',
+      ['waistAccessory' + coat + 'Id']: '雙層銀鏈愛心腰鍊', ['waistAccessory' + open + 'Id']: '寬版皮革腰帶',
+      ['top' + open + 'PatternId']: '粗橫條紋', ['bottom' + open + 'PatternId']: '細直條紋',
+    };
+    const locks = wardrobeLocks(fields, { subjectCount: '2' });
+    const { prompt, outputs } = renderWardrobe(locks, 'v2-wardrobe-surfaces');
+    for (const key of Object.keys(fields)) assert.equal(prompt.selection[key], locks[key], key);
+    for (const [key, text] of Object.entries(outputs)) {
+      assert.doesNotMatch(text, /cartoon doodle|silver waist chain|off-center buckle|placket/i);
+      assert.match(text, coat === 'A' ? /wool coat[\s\S]*wide leather waist belt/i
+        : /wide leather waist belt[\s\S]*wool coat/i);
+      if (key === 'ai') continue;
+      assert.match(text, /all-over punk graffiti print/i);
+      assert.match(text, /bold horizontal stripe top/i);
+      assert.match(text, /vertical stripe pattern running through the lower garment/i);
+    }
+  }
+});

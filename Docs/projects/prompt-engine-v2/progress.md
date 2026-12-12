@@ -16,8 +16,8 @@
 | 0 | 固定種子、輸出、瀏覽器與現況基準 | [3edf6155](https://github.com/Cooperfu615-Desinger/Virtual_Photography_Studio/commit/3edf6155e1c7d6a6a2566beb49a24435c054b3c3) · [CI 通過](https://github.com/Cooperfu615-Desinger/Virtual_Photography_Studio/actions/runs/48951044075) |
 | 1 | 服裝資料模型、來源驗證及試行資料 | [e34ac0d6](https://github.com/Cooperfu615-Desinger/Virtual_Photography_Studio/commit/e34ac0d66451877e9b37421383f88ef5a356df7b) · [CI 通過](https://github.com/Cooperfu615-Desinger/Virtual_Photography_Studio/actions/runs/48954830721) |
 | 2 | 有效鏡位與頭部、軀幹、骨盆朝向 | [5611572d](https://github.com/Cooperfu615-Desinger/Virtual_Photography_Studio/commit/5611572d615015672517fa65f4b8ede015491f62) · [CI 通過](https://github.com/Cooperfu615-Desinger/Virtual_Photography_Studio/actions/runs/48959231142) |
-| 3 | 代表衣物的依視角描述 | 見下方 |
-| 4 | 內外層、穿法、腰帶與配件遮擋 | 待執行 |
+| 3 | 代表衣物的依視角描述 | [4006ea7d](https://github.com/Cooperfu615-Desinger/Virtual_Photography_Studio/commit/4006ea7dad83fe632b097632181ca3cdb2fd7e0a) · [CI 通過](https://github.com/Cooperfu615-Desinger/Virtual_Photography_Studio/actions/runs/48963153584) |
+| 4 | 內外層、穿法、腰帶與配件遮擋 | 見下方 |
 | 5 | 全目錄審閱、特殊造型與套裝的結構及相容性 | 待執行 |
 | 6 | 模型寫法、輸入條件及工作台銜接 | 待執行 |
 | 7 | 特殊情境、下游及收藏往返 | 待執行 |
@@ -77,3 +77,11 @@ node scripts/studio_flow_browser.mjs
 - 64 組中 35 組共 180 份文字改變，為七種情境的左右側、左右後側和正後方。擴大比對是 4,584 組中 260 組、59,592 份中 2,100 份改變。所有正面與前側、選值、亂數和全身參考照均未變。嚴格稽核 200 組另有 19 組文字改變，仍為 0 阻擋、24 組 26 筆原有診斷。逐一檢視有效文字差異，未見新增控制詞或斷句錯誤。
 - 首輪前端 9 項失敗。六項來自三個 R09 側背面案例，先斷言精確的新皮帶句且無偏心扣，再還原該句供原封存檢查使用。三項將隨機鏡位與必須顯示正面硬體並用。完整保留正面斷言，固定正面角度，並追加三款腰帶、露肩丹寧外套及連帽外套疊穿套裝的八方位檢查。測試歷史用追加版本銜接，原始資料及雜湊未改。
 - 本機通過焦點 226 項、相容性複驗 187 項、擴充投影 6 項、Python 150 項、目錄工具 33 項、同步、資產、strict integrity、前端 2,626 項、Prompt 品質 1,008 項、lint、build、產物載入和 strict audit。桌機與手機六區、鎖定、預覽複製與收藏還原通過。瀏覽器新增切換前後可見細節的實際文字斷言。沒有呼叫模型，無法以此推論成圖失敗率。
+
+## Phase 4　疊穿、穿法與腰部飾品
+
+補齊上身及外套圖案與腰飾 35 筆位置資料。正面限定圖案與吊飾只取可見部分。正常穿著的不透明外套從側後方遮住內搭圖案，長大衣及長版襯衫另遮住被覆蓋的腰飾。全閉合、薄紗或蕾絲、短版、披肩、露肩、部分衣襬遮蓋及明示穿在衣服外的束腰各依穿法判斷。遮擋不改動衣物選項及角色參考照。雙人測試也發現既有上、下身圖案讀取的 A/B 欄位順序顛倒，已按實際欄位修正並驗證兩人互換外套。
+
+- 六款外套、三種長度設定、不同開合與穿法的 864 組八方位情境共 6,048 份輸出通過。對照 Phase 3，64 組固定範例相同，4,584 組擴大比對有 560 份文字改變，均在側面與後方。稽核 200 組另有 44 份文字改變。服裝選值、亂數、完整參考照不變，無新增語法及內部詞命中。桌機與手機六區、預覽複製、收藏往返通過。瀏覽器另來回切換長大衣正背面，內搭圖案、腰鍊與外套圖案按預期顯示。
+- 首輪投影新增 3 項失敗，修正後通過。原先要求肚臍環及束腰正面五金的測項固定正面並保留斷言。首輪前端 2,629/2,630，原洋裝測試的種子選到右側面。保留種子及原始正面斷言，新增右側面不露出、選值與全身參考照完整的檢查。
+- 通過焦點 87 項、配件複驗 87 項、同步與 1,067 筆歷史 ID、Python 151 項、目錄工具 33 項、資產、strict integrity、前端 2,630 項、Prompt 品質 1,008 項、lint、build 及產物載入。strict audit 仍為 0 阻擋、24 組 26 筆既有診斷。既有歷史基準未改。

@@ -16,7 +16,7 @@ for (const revision of [history, ...history.revisions]) {
 export const wardrobeVisibilityHistoricalPaths = [...records.keys()];
 const cache = new Map();
 
-function withoutAnnotations(source) {
+function withoutAnnotations(source, previous = {}) {
   const data = JSON.parse(source.toString());
   if (data.sections) delete data.sections.Wardrobe.properties.garmentStructure;
   else if (data.fields) {
@@ -25,7 +25,11 @@ function withoutAnnotations(source) {
       if (key === 'garmentStructure' || key.startsWith('garmentStructure.')) delete data.paths[key];
     }
   } else {
-    for (const row of data.entries ?? Object.values(data.Wardrobe).flat()) delete row.garmentStructure;
+    for (const row of data.entries ?? Object.values(data.Wardrobe).flat()) {
+      const id = row.stableId ?? row.id;
+      if (Object.hasOwn(previous, id)) row.garmentStructure = previous[id];
+      else delete row.garmentStructure;
+    }
   }
   return JSON.stringify(data, null, 2) + '\n';
 }
@@ -48,7 +52,7 @@ export function preWardrobeVisibilitySource(path, source) {
   for (const record of versions) {
     if (Buffer.byteLength(original) !== record.afterBytes || hash(original) !== record.afterHash) continue;
     if (!cache.has(record)) {
-      const before = record.edits ? reverseEdits(original, record) : withoutAnnotations(original);
+      const before = record.edits ? reverseEdits(original, record) : withoutAnnotations(original, record.previousStructures);
       assert.equal(hash(before), record.beforeHash, 'Unreviewed wardrobe difference at ' + path);
       cache.set(record, before);
     }

@@ -32,6 +32,11 @@
           "family": "neutral",
           "tags": []
         }
+      },
+      "garmentStructure": {
+        "region": "torso",
+        "layer": "pattern",
+        "location": "all"
       }
     },
     {
@@ -47,6 +52,11 @@
           "family": "neutral",
           "tags": []
         }
+      },
+      "garmentStructure": {
+        "region": "torso",
+        "layer": "pattern",
+        "location": "all"
       }
     },
     {
@@ -62,6 +72,11 @@
           "family": "neutral",
           "tags": []
         }
+      },
+      "garmentStructure": {
+        "region": "torso",
+        "layer": "pattern",
+        "location": "all"
       }
     },
     {
@@ -77,6 +92,11 @@
           "family": "neutral",
           "tags": []
         }
+      },
+      "garmentStructure": {
+        "region": "torso",
+        "layer": "pattern",
+        "location": "all"
       }
     },
     {
@@ -116,6 +136,11 @@
             "edgy"
           ]
         }
+      },
+      "garmentStructure": {
+        "region": "torso",
+        "layer": "pattern",
+        "location": "front"
       }
     },
     {
@@ -133,6 +158,11 @@
             "edgy"
           ]
         }
+      },
+      "garmentStructure": {
+        "region": "torso",
+        "layer": "pattern",
+        "location": "front"
       }
     },
     {
@@ -150,6 +180,11 @@
             "edgy"
           ]
         }
+      },
+      "garmentStructure": {
+        "region": "torso",
+        "layer": "pattern",
+        "location": "front"
       }
     },
     {
@@ -167,6 +202,11 @@
             "edgy"
           ]
         }
+      },
+      "garmentStructure": {
+        "region": "torso",
+        "layer": "pattern",
+        "location": "front"
       }
     },
     {
@@ -185,6 +225,11 @@
             "edgy"
           ]
         }
+      },
+      "garmentStructure": {
+        "region": "torso",
+        "layer": "pattern",
+        "location": "all"
       }
     },
     {
@@ -202,6 +247,11 @@
             "edgy"
           ]
         }
+      },
+      "garmentStructure": {
+        "region": "torso",
+        "layer": "pattern",
+        "location": "all"
       }
     },
     {
@@ -219,6 +269,11 @@
             "edgy"
           ]
         }
+      },
+      "garmentStructure": {
+        "region": "torso",
+        "layer": "pattern",
+        "location": "all"
       }
     },
     {
@@ -236,6 +291,11 @@
             "edgy"
           ]
         }
+      },
+      "garmentStructure": {
+        "region": "torso",
+        "layer": "pattern",
+        "location": "all"
       }
     },
     {
@@ -254,6 +314,11 @@
             "edgy"
           ]
         }
+      },
+      "garmentStructure": {
+        "region": "torso",
+        "layer": "pattern",
+        "location": "all"
       }
     },
     {
@@ -289,6 +354,11 @@
           "family": "neutral",
           "tags": []
         }
+      },
+      "garmentStructure": {
+        "region": "torso",
+        "layer": "pattern",
+        "location": "front"
       }
     },
     {
@@ -304,6 +374,11 @@
           "family": "neutral",
           "tags": []
         }
+      },
+      "garmentStructure": {
+        "region": "torso",
+        "layer": "pattern",
+        "location": "front"
       }
     },
     {
@@ -319,6 +394,11 @@
           "family": "neutral",
           "tags": []
         }
+      },
+      "garmentStructure": {
+        "region": "torso",
+        "layer": "pattern",
+        "location": "front"
       }
     },
     {
@@ -334,6 +414,11 @@
           "family": "neutral",
           "tags": []
         }
+      },
+      "garmentStructure": {
+        "region": "torso",
+        "layer": "pattern",
+        "location": "all"
       }
     },
     {
@@ -349,6 +434,11 @@
           "family": "neutral",
           "tags": []
         }
+      },
+      "garmentStructure": {
+        "region": "torso",
+        "layer": "pattern",
+        "location": "all"
       }
     },
     {
@@ -364,6 +454,11 @@
           "family": "neutral",
           "tags": []
         }
+      },
+      "garmentStructure": {
+        "region": "torso",
+        "layer": "pattern",
+        "location": "all"
       }
     },
     {
@@ -379,6 +474,11 @@
           "family": "neutral",
           "tags": []
         }
+      },
+      "garmentStructure": {
+        "region": "torso",
+        "layer": "pattern",
+        "location": "all"
       }
     },
     {
@@ -394,6 +494,11 @@
           "family": "neutral",
           "tags": []
         }
+      },
+      "garmentStructure": {
+        "region": "torso",
+        "layer": "pattern",
+        "location": "all"
       }
     },
     {
@@ -409,6 +514,11 @@
           "family": "neutral",
           "tags": []
         }
+      },
+      "garmentStructure": {
+        "region": "torso",
+        "layer": "pattern",
+        "location": "all"
       }
     },
     {
@@ -426,6 +536,11 @@
             "casual"
           ]
         }
+      },
+      "garmentStructure": {
+        "region": "torso",
+        "layer": "pattern",
+        "location": "front"
       }
     }
   ]

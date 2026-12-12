@@ -652,18 +652,30 @@ test('zippered latex mini dress uses the shared dress color and single-dress war
 test('zippered latex mini dress retains an explicitly selected navel piercing', () => {
   const dress = optionByLabel('dressId', '連身：短版｜亮面乳膠拉鏈洋裝');
   const navelPiercing = optionByLabel('waistAccessoryId', '肚臍環');
-  const [prompt] = generatePrompts(1, {
+  const locks = {
     ...createEmptyLocks(),
     framingId: optionByLabel('framingId', '全身鏡頭 (Full Body Shot)').id,
     dressId: dress.id,
     waistAccessoryId: navelPiercing.id,
-  }, [], { random: createSeededRandom('zippered-latex-dress-navel-visible-v1') });
+  };
+  const render = overrides => generatePrompts(1, { ...locks, ...overrides }, [],
+    { random: createSeededRandom('zippered-latex-dress-navel-visible-v1') })[0];
+  const prompt = render({ orbitId: optionByLabel('orbitId', '正面 0 度').id });
   const text = allPromptOutputs(prompt);
 
   assert.match(text, /a single continuous front opening from the collar down to the navel/i);
   assert.doesNotMatch(text, /navel area left visible for a navel piercing/i);
   assert.match(text, /round-cut diamond navel piercing at the belly button/i);
   assert.equal(prompt.selection.waistAccessoryId, navelPiercing.id);
+
+  // The original seed selects the right profile. Keep the selected item and
+  // complete reference while omitting a front-only detail from that shot.
+  const profile = render({});
+  assert.equal(profile.selection.orbitId, optionByLabel('orbitId', '右側 270 度').id);
+  assert.equal(profile.selection.waistAccessoryId, navelPiercing.id);
+  assert.doesNotMatch(allPromptOutputs(profile), /navel piercing/i);
+  assert.match(profile.extraPrompts.find(p => p.id === 'full-body-character').text,
+    /round-cut diamond navel piercing at the belly button/i);
 });
 
 test('zippered latex dress has no built-in piercing across all six outputs and preserves legacy import', () => {
