@@ -34,7 +34,9 @@ function reverseEdits(source, record) {
 
 export function preWardrobeVisibilitySource(path, source) {
   const record = records.get(path);
-  if (!record || hash(source) !== record.afterHash) return source;
+  // Older inverses may revisit this path hundreds of times. Different-sized
+  // blobs cannot be this revision. Matching sizes still require the full hash.
+  if (!record || Buffer.byteLength(source) !== record.afterBytes || hash(source) !== record.afterHash) return source;
   if (!cache.has(path)) {
     const original = record.edits ? reverseEdits(source, record) : withoutAnnotations(source);
     assert.equal(hash(original), record.beforeHash, 'Unreviewed wardrobe difference at ' + path);

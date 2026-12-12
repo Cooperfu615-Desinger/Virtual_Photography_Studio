@@ -67,14 +67,22 @@ test('the source annotations are absent from locks and serialized selections', (
 
 test('reviewed wardrobe inverse matches each original Git blob and passes through unrecognized inputs', () => {
   const root = fileURLToPath(new URL('../../../../', import.meta.url));
-  for (const { path } of history.files) {
+  for (const { path, afterBytes } of history.files) {
     const current = readFileSync(root + path);
     const original = execFileSync('git', ['-C', root, 'show', history.base + ':' + path], { maxBuffer: 4 * 1024 * 1024 });
+    assert.equal(current.length, afterBytes, path);
     assert.notDeepEqual(current, original);
     assert.deepEqual(preWardrobeVisibilitySource(path, current), original, path);
     assert.equal(preWardrobeVisibilitySource(path, current.toString()), original.toString(), path);
     const mutation = Buffer.concat([current, Buffer.from(' ')]);
     assert.equal(preWardrobeVisibilitySource(path, mutation), mutation);
+    const sameLength = Buffer.from(current);
+    sameLength[Math.floor(sameLength.length / 2)] ^= 1;
+    assert.equal(preWardrobeVisibilitySource(path, sameLength), sameLength);
+    const text = current.toString().replace(/\n$/, ' ');
+    assert.equal(Buffer.byteLength(text), afterBytes);
+    assert.notEqual(text, current.toString());
+    assert.equal(preWardrobeVisibilitySource(path, text), text);
     assert.equal(preWardrobeVisibilitySource('unknown/' + path, current), current);
   }
 });

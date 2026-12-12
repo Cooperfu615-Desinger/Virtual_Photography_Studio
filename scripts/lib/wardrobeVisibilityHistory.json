@@ -4,47 +4,56 @@
     {
       "path": "knowledge_base/catalog/Wardrobe/上身-tops.json",
       "beforeHash": "260d164fafe27bfa04a55595c4394806b047e6c783d05b82e2b3f569fd9d5795",
-      "afterHash": "7e5bbcfba75c3f1637c4dcd568f089de0ca05617a249f0a1552bb840ff15eea1"
+      "afterHash": "7e5bbcfba75c3f1637c4dcd568f089de0ca05617a249f0a1552bb840ff15eea1",
+      "afterBytes": 37129
     },
     {
       "path": "knowledge_base/catalog/Wardrobe/上身圖案-top-surface-design.json",
       "beforeHash": "11077ebb937f8751d44ec30f725fd77af5e947b54c0181cdd7e560abce22fe6b",
-      "afterHash": "be17c0dfce4b38e710949b55332386d829206ad706840b24de360833e0a095c8"
+      "afterHash": "be17c0dfce4b38e710949b55332386d829206ad706840b24de360833e0a095c8",
+      "afterBytes": 16808
     },
     {
       "path": "knowledge_base/catalog/Wardrobe/外套-outerwear.json",
       "beforeHash": "7f8e2f3a25082c2faf8f6ac70e0391c17ba5168ccf59e953d9ac127b4404cfbc",
-      "afterHash": "48877932fe0914d4e95d9cbab435871e9c7adf72960c55210953c545f9d90de9"
+      "afterHash": "48877932fe0914d4e95d9cbab435871e9c7adf72960c55210953c545f9d90de9",
+      "afterBytes": 18712
     },
     {
       "path": "knowledge_base/catalog/Wardrobe/外套圖案-outerwear-surface-design.json",
       "beforeHash": "005b2e5772775e68423e20ead3dafc7518a2029a519898ff4bc19dc4ae06b0f7",
-      "afterHash": "2cf7ac9fd42220de2d1220b226a279eda0f04c634fc6546db27a85d8cb37227f"
+      "afterHash": "2cf7ac9fd42220de2d1220b226a279eda0f04c634fc6546db27a85d8cb37227f",
+      "afterBytes": 5722
     },
     {
       "path": "knowledge_base/catalog/Wardrobe/外套開合-outerwear-opening.json",
       "beforeHash": "bcd058c346292cf3209a32dcb94c85b55d88c24c5764b1582d47857d678d7acb",
-      "afterHash": "f454b9d4f13477fe2efdf92fcbfb42f8d9d220bb1efcf1c9317f7e5722e3bfea"
+      "afterHash": "f454b9d4f13477fe2efdf92fcbfb42f8d9d220bb1efcf1c9317f7e5722e3bfea",
+      "afterBytes": 4544
     },
     {
       "path": "knowledge_base/catalog/Wardrobe/腰部配件-waist-accessories.json",
       "beforeHash": "182f38567249ce4c53b0831470aed8844443a7068638a87df11989fa249878f4",
-      "afterHash": "780ad57477d0297111356d30ab2ef18daef094ad7449e9b8a18bb12ec1999ff7"
+      "afterHash": "780ad57477d0297111356d30ab2ef18daef094ad7449e9b8a18bb12ec1999ff7",
+      "afterBytes": 8544
     },
     {
       "path": "knowledge_base/catalog/Wardrobe/褲裝-pants.json",
       "beforeHash": "ff9676831b49b48a8aa0beb542266788496a1f8062a087f1b9e5d3c56e234726",
-      "afterHash": "53e00ff12e693e7f89c08f48e3e9fafe030b6d863377c25ad90081417359d1f7"
+      "afterHash": "53e00ff12e693e7f89c08f48e3e9fafe030b6d863377c25ad90081417359d1f7",
+      "afterBytes": 22303
     },
     {
       "path": "knowledge_base/catalog/field_mapping.json",
       "beforeHash": "a5e01db774d8bae7154af081d4be2d781d41baacd88666f140f46fc0a557bac0",
-      "afterHash": "e446844a6bc914e35e57864b5a147da40bd2dcba74603006804f6322ba5e3692"
+      "afterHash": "e446844a6bc914e35e57864b5a147da40bd2dcba74603006804f6322ba5e3692",
+      "afterBytes": 107604
     },
     {
       "path": "knowledge_base/catalog/schema.json",
       "beforeHash": "cff13c5c0c9e38e0c4be4b779631e74b8cf910ef831111ae848386f06472c3e7",
-      "afterHash": "0fb9a105ee4d86ebef12d88b7f8ef56042a199e5a9e684815bc5010e2fe3b52e"
+      "afterHash": "0fb9a105ee4d86ebef12d88b7f8ef56042a199e5a9e684815bc5010e2fe3b52e",
+      "afterBytes": 171038
     },
     {
       "path": "scripts/lib/catalogIntegrity.mjs",
@@ -77,12 +86,14 @@
             "        }\n"
           ]
         }
-      ]
+      ],
+      "afterBytes": 20339
     },
     {
       "path": "webapp/src/data/database.json",
       "beforeHash": "567d39539c5f7818e04dbcab73e00e2b291b665e5487150ec22dd01f96cc813c",
-      "afterHash": "e53c9cf8f4299bfeb1d11225f9e3607b9c09905a18779fe5a9320b2b154a9fdd"
+      "afterHash": "e53c9cf8f4299bfeb1d11225f9e3607b9c09905a18779fe5a9320b2b154a9fdd",
+      "afterBytes": 899240
     },
     {
       "path": "webapp/src/lib/engine.js",
@@ -136,7 +147,8 @@
             "    garmentById: createGarmentIndex(garmentSources),\n"
           ]
         }
-      ]
+      ],
+      "afterBytes": 957245
     }
   ]
 }
