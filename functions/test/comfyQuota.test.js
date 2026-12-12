@@ -75,3 +75,44 @@ test('cache coalesces, expires and isolates users, settings and rotated keys', a
 test('unsupported input fails before network or datastore reads', async () => {
   await assert.rejects(readComfyQuota({ apiKey: 'key', payload: {}, records: [], fetchImpl: () => { throw Error('network should not run'); } }), /不支援/);
 });
+
+const seedream = (side, referenceCount) => ({
+  modelKey: 'seedream55', resolution: 'custom', aspectRatio: '1:1', customWidth: side, customHeight: side, referenceCount,
+});
+test('Seedream recomputes every estimate against the original 211-credit balance until expiry', async () => {
+  let ms = 0;
+  const read = createQuotaReader({ now: () => ms });
+  const options = { uid: 'owner', apiKey: 'mock', ...fake() };
+  const results = [];
+  for (const [time, side, refs] of [[0, 1024, 0], [1000, 1024, 2], [1500, 2048, 2], [31000, 2048, 2]]) {
+    ms = time;
+    results.push(await read({ ...options, payload: seedream(side, refs) }));
+  }
+  assert.deepEqual(results.map(r => r.estimatedImages), [34, 19, 13, 13]);
+  assert.deepEqual(results.map(r => r.checkedAt), [0, 0, 0, 31000]);
+  assert.ok(results.every(r => r.credits === 211));
+  assert.equal(options.calls.length, 2);
+  assert.ok(options.calls.every(c => c.options.method === 'GET' && c.url.includes('/billing/')));
+  await assert.rejects(read({ ...options, payload: seedream(1024, 11) }), /參考圖/);
+});
+
+test('parallel estimates share only the balance, isolate users and keys and discard late failures', async () => {
+  let ms = 0;
+  const read = createQuotaReader({ now: () => ms });
+  const options = { uid: 'owner', apiKey: 'mock', ...fake() };
+  let rejectFirst;
+  const stale = read({ ...options, payload: seedream(1024, 0),
+    fetchImpl: () => new Promise((_, reject) => { rejectFirst = reject; }) });
+  await new Promise(resolve => setImmediate(resolve));
+  ms = 30000;
+  const batch = () => Promise.all([seedream(1024, 0), seedream(1024, 2), seedream(2048, 2)]
+    .map(payload => read({ ...options, payload })));
+  assert.deepEqual((await batch()).map(r => r.estimatedImages), [34, 19, 13]);
+  rejectFirst(new Error('timeout'));
+  await assert.rejects(stale, /timeout/);
+  await batch();
+  assert.equal(options.calls.length, 1);
+  await read({ ...options, payload: seedream(1024, 2), uid: 'another' });
+  await read({ ...options, payload: seedream(1024, 2), apiKey: 'rotated' });
+  assert.equal(options.calls.length, 3);
+});

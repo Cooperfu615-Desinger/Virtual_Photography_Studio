@@ -45,18 +45,21 @@ export function createDllWorkspaceController({ storage, execute, resume, cancel,
     check(stamp);
     return original;
   }
-  async function save(task, stamp) {
+  async function save(task, stamp, progressOnly = false) {
     check(stamp);
-    await storage.saveTask(task);
+    if (progressOnly && storage.saveProgress) await storage.saveProgress(task);
+    else await storage.saveTask(task);
     check(stamp);
     update(storage.summarizeTask?.(task) ?? task);
   }
   async function one(task, recovery, stamp) {
     const onProgress = async job => {
       check(stamp);
-      task = { ...task, status: job.status === 'succeeded' ? 'running' : job.status,
+      const next = { status: job.status === 'succeeded' ? 'running' : job.status,
         progress: job.progress, queuePosition: job.queuePosition, sequenceIndex: job.sequenceIndex, requestId: job.requestId || task.requestId };
-      await save(task, stamp);
+      if (Object.keys(next).every(key => Object.is(task[key], next[key]))) return;
+      task = { ...task, ...next };
+      await save(task, stamp, true);
     };
     const onImages = async images => {
       check(stamp);
@@ -81,7 +84,8 @@ export function createDllWorkspaceController({ storage, execute, resume, cancel,
       const result = await (recovery ? resume : execute)(task, { onProgress, onImages });
       check(stamp);
       if (!task.images?.length && result.images?.length) await onImages(result.images);
-      task = { ...task, status: result.status === 'canceled' ? 'canceled' : result.errors?.length || result.meta?.partial ? 'partial' : 'succeeded',
+      task = { ...task, status: pending()?.requestId === task.id ? 'uncertain'
+        : result.status === 'canceled' ? 'canceled' : result.errors?.length || result.meta?.partial ? 'partial' : 'succeeded',
         meta: result.meta, message: (result.errors || []).join('\n') };
       await save(task, stamp);
       if (task.status !== 'succeeded') emit({ paused: true });
@@ -108,6 +112,7 @@ export function createDllWorkspaceController({ storage, execute, resume, cancel,
         if (!recovery && (state.tasks.some(taskNeedsAttention) || pending())) throw new Error('請先查詢待確認的任務，再開始新的生成');
         let task = state.tasks.find(t => t.id === id) || (all ? state.tasks.find(t => t.status === 'waiting') : null);
         if (recovery && !task) throw new Error('找不到待查詢任務');
+        if (recovery && !taskNeedsAttention(task)) throw new Error('任務狀態已更新，不需重新查詢');
         while (task) {
           if (!recovery && task.status !== 'waiting') throw new Error('這筆任務已提交，請使用查詢或沿用設定');
           emit({ selected: task.id });

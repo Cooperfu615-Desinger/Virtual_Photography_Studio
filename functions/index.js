@@ -38,7 +38,7 @@ function assertAllowedUser(request, serviceLabel = 'image generation proxy') {
   }
 
   const allowedEmails = getAllowedEmails();
-  if (allowedEmails.length > 0 && !allowedEmails.includes(String(email).toLowerCase())) {
+  if (!allowedEmails.includes(String(email).toLowerCase())) {
     throw new HttpsError('permission-denied', `此帳號沒有使用 ${serviceLabel} 的權限`);
   }
 }
@@ -116,6 +116,11 @@ exports.comfyCloudQuota = onCall({
   memory: '256MiB', maxInstances: 2,
 }, async (request) => {
   assertAllowedUser(request, 'Comfy Cloud');
+  if (request.data?.expectedUid !== undefined && request.data.expectedUid !== request.auth.uid) {
+    throw new HttpsError('permission-denied', '登入帳號已變更，請重新操作');
+  }
+  // The UI may check managed-generation access without a provider or Firestore read.
+  if (request.data?.action === 'access') return { canGenerate: true };
   if (!comfyCloudApiKey.value()) throw new HttpsError('failed-precondition', 'Comfy Cloud API Key 尚未設定');
   try {
     return await readQuota({ uid: request.auth.uid, apiKey: comfyCloudApiKey.value(),

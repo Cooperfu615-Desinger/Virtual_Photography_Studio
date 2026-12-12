@@ -2023,6 +2023,9 @@ export default function Page1Workspace({ workspace, actions, importDialog }) {
               </button>
             </div>
 
+            {appendixStatus.length > 0 && (
+              <p className="studio-source-hint">預覽與複製包含已套用的附加。加入最愛及快速生成使用原始版本。</p>
+            )}
             <div className="prompt-preview-grid page1-generation-grid">
               <PromptPreviewCard
                 title="生成摘要"

@@ -18,12 +18,12 @@ export default function PromptNotes({ customText, canApply, onApply, onCopy }) {
   return (
     <section className="page1-notes" aria-label="筆記">
       <div className="page1-appendix-heading">
-        <strong>筆記</strong>
+        <strong>筆記 {notes.length}/{MAX_PROMPT_NOTES}</strong>
         {saveFailed ? (
           <span className="page1-notes-error" role="alert">儲存失敗，請先複製備份</span>
         ) : (
           <span className="page1-notes-saved" role="status">
-            <Check size={14} aria-hidden="true" />已自動儲存
+            <Check size={14} aria-hidden="true" />本機自動儲存
           </span>
         )}
       </div>

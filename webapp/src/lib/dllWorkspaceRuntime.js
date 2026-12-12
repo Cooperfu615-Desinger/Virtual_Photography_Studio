@@ -35,8 +35,9 @@ async function submissionSession(task) {
     return session;
   } catch (error) { error.terminal = true; throw error; }
 }
-async function workspaceCall(payload) {
+async function workspaceCall(payload, owner) {
   const session = await getComfySession();
+  if (session.uid !== owner) throw new Error('登入帳號已變更');
   return session.call('comfyCloudImageWorkspace', payload).catch(error => {
     if (error.code === 'functions/not-found') error.message = '圖片放大與取消服務尚未部署；請先使用本機模擬模式驗收。';
     throw error;
@@ -122,12 +123,17 @@ const runtimeOptions = {
     if (task.snapshot.kind === 'upscale') return trackUpscale(task, observers, true);
     const marker = readComfyPending();
     if (marker && marker.requestId !== task.id) throw new Error('待查詢標記屬於另一筆任務，請先查詢該任務');
-    if (marker) return generateComfyViaFirebase({}, { resume: true, ...observers });
-    // A crash can occur after server completion/local persistence but before task finalization.
     const session = await getComfySession();
     if (session.uid !== task.owner) throw new Error('登入帳號已變更');
+    if (marker) return generateComfyViaFirebase({}, { resume: true, session, ...observers });
+    // A crash can occur after server completion/local persistence but before task finalization.
     const job = await session.call('comfyCloudStatus', { requestId: task.requestId || task.id });
-    if (job.status !== 'succeeded') throw new Error('任務仍待確認，請稍後再查詢');
+    if (['failed', 'canceled', 'expired', 'rejected'].includes(job.status)) {
+      throw Object.assign(new Error(job.errors?.[0] || '雲端任務已結束，未取得新圖片'), {
+        terminal: true, canceled: job.status === 'canceled',
+      });
+    }
+    if (job.status !== 'succeeded' || !job.images?.length) throw new Error('任務仍待確認，請稍後再查詢');
     const combined = [...(task.images || [])];
     for (const image of job.images || []) {
       if (!combined.some(existing => image.assetId && existing.assetId === image.assetId)) combined.push(image);
@@ -137,7 +143,7 @@ const runtimeOptions = {
   },
   async cancel(task) {
     if (!isComfy(task)) throw new Error('此服務不支援取消已送出的任務');
-    return workspaceCall({ action: 'cancel', kind: task.snapshot.kind, requestId: task.requestId || task.id });
+    return workspaceCall({ action: 'cancel', kind: task.snapshot.kind, requestId: task.requestId || task.id }, task.owner);
   },
 };
 export const DLL_LOCAL_ACCEPTANCE = import.meta.env.DEV && new URLSearchParams(window.location.search).get('dllAcceptance') === '1';

@@ -10,6 +10,10 @@ import '../styles/generation.css';
 import OpenAI26Controls from './OpenAI26Controls.jsx';
 import { gifSizeLabel, imageCountOptions, isOpenAI26, openAI26Settings, OPENAI_26_DEFAULTS } from '../lib/openaiImage26.js';
 import ComfyQuotaPanel from './ComfyQuotaPanel.jsx';
+import GenerationAccessNotice from './GenerationAccessNotice.jsx';
+import { draftSourceLabel } from './generationUi.js';
+import { useGenerationAccess } from '../lib/useGenerationAccess.js';
+import { taskNeedsAttention, DLL_TASK_LABELS } from '../lib/dllWorkspaceController.js';
 import { openVideoWorkspace, prepareVideoPng } from '../lib/comfyVideoClient.js';
 import {
   DLL_PIC_ASPECT_RATIOS,
@@ -63,18 +67,17 @@ function loadStoredApiKey(modelKey) {
 }
 
 function saveStoredApiKey(modelKey, apiKey) {
-  if (typeof window === 'undefined') return;
+  if (typeof window === 'undefined') return false;
   const normalizedApiKey = apiKey.trim();
-  getDllPicApiKeyStorageKeys(modelKey).forEach((key) => {
+  return getDllPicApiKeyStorageKeys(modelKey).every((key) => {
     try {
       if (normalizedApiKey) {
         window.localStorage.setItem(key, normalizedApiKey);
       } else {
         window.localStorage.removeItem(key);
       }
-    } catch {
-      // Ignore unavailable storage; generation still uses in-memory keys.
-    }
+      return (window.localStorage.getItem(key) || '') === normalizedApiKey;
+    } catch { return false; }
   });
 }
 
@@ -137,6 +140,7 @@ export default function DllPicProPanel({
   description = '用目前 prompt 直接生成圖像並預覽結果。',
   promptSources = [],
   fullWorkspacePromptSources,
+  rawWorkbenchSources,
   writingVersions,
   onWritingChange,
   defaultSourceId = '',
@@ -148,6 +152,8 @@ export default function DllPicProPanel({
   initialSettings = {},
   onBringSources,
   sourceWorkspace,
+  onShowTasks,
+  apiKeysButtonRef,
 }) {
   const availableSources = promptSources.filter((source) => source?.value?.trim());
   const initialSourceId = defaultSourceId || availableSources[0]?.id || promptSources[0]?.id || '';
@@ -171,6 +177,7 @@ export default function DllPicProPanel({
   const [apiKeys, setApiKeys] = useState(loadStoredProviderApiKeys);
   const [apiKeyDrafts, setApiKeyDrafts] = useState(loadStoredProviderApiKeys);
   const [isApiKeyModalOpen, setIsApiKeyModalOpen] = useState(false);
+  const [keyError, setKeyError] = useState('');
   const [selectedSourceId, setSelectedSourceId] = useState(initialSettings.selectedSourceId || initialSourceId);
   const [requestedAspectRatio, setAspectRatio] = useState(initialSettings.aspectRatio || (modelKey === 'comfyMinimaxH3Image' ? '1:1' : '9:16'));
   const aspectRatio = requestedAspectRatio;
@@ -249,6 +256,8 @@ export default function DllPicProPanel({
   const writingVersion = writingTexts?.[preferredVersion] ? preferredVersion : storedVersion || '';
   const sourceText = selectedSource?.writingTexts?.[writingVersion] ?? selectedSource?.value ?? '';
   const selectedPrompt = full && custom ? customPrompt : sourceText;
+  const draftLabel = full && draftSourceLabel({ mode: promptMode, workspace: workspaceId, sourceId: selectedSource?.id,
+    text: selectedPrompt, version: writingVersion, rawSources: rawWorkbenchSources, previewSources: fullWorkspacePromptSources });
   const sourceAspectRatio = directInput ? undefined : selectedSource?.aspectRatio;
   const isAspectRatioLocked = Boolean(sourceAspectRatio && selectedSource?.lockAspectRatio);
   const editPrompt = value => {
@@ -274,9 +283,14 @@ export default function DllPicProPanel({
   const isAspectRatioSupported = isDllPicAspectRatioSupported(modelKey, aspectRatio);
   const invalidLockedSize = (is55 && isAspectRatioLocked && activeResolution === 'custom') || is26 && isAspectRatioLocked && (['auto', 'custom'].includes(activeResolution) || openaiSettings.outputFormat === 'gif');
   const activeApiKey = getDllPicApiKeyForModel(modelKey, apiKeys);
-  const canGenerate = Boolean(
-    (DLL_LOCAL_ACCEPTANCE || activeModel.usesServerProxy || activeApiKey)
-    && selectedPrompt.trim()
+  const access = useGenerationAccess({ owner: shared.owner, usesServerProxy: Boolean(activeModel.usesServerProxy),
+    hasApiKey: Boolean(activeApiKey), localAcceptance: DLL_LOCAL_ACCEPTANCE });
+  const needsReview = Boolean(comfyPending || shared.tasks.some(taskNeedsAttention));
+  const otherOwner = Boolean(comfyPending?.uid && comfyPending.uid !== shared.owner);
+  const activeTask = shared.tasks.find(task => taskNeedsAttention(task) && task.status !== 'uncertain');
+  const generateLabel = isGenerating ? DLL_TASK_LABELS[activeTask?.status] || '正在處理' : '生成圖像';
+  const canQueue = Boolean(
+    selectedPrompt.trim()
     && activeModel.generationModel
     && isAspectRatioSupported
     && !loraError
@@ -284,9 +298,8 @@ export default function DllPicProPanel({
     && !openaiError && !seedreamError && !referenceBusy
     && !invalidLockedSize
     && shared.ready
-    && !isGenerating
-    && !(activeModel.provider === 'comfyCloud' && comfyPending)
   );
+  const canGenerate = canQueue && access.allowed && !isGenerating && !needsReview;
   const baseRatioOptions = activeModel.comfyModel === 'minimaxH3Image' || isFlux31
     ? [...new Set([...activeModel.aspectRatios, aspectRatio])].map(value => ({ value, label: value === 'auto' ? '自動' : value }))
     : [...DLL_PIC_ASPECT_RATIOS, ...(is55 || activeModel.comfyModel === 'krea3' || KREA3_EXTRA_ASPECT_RATIOS.some(option => option.value === aspectRatio) ? KREA3_EXTRA_ASPECT_RATIOS : [])];
@@ -305,6 +318,7 @@ export default function DllPicProPanel({
   }, [sourceAspectRatio, selectedSource?.id]);
 
   const openApiKeyModal = () => {
+    setKeyError('');
     setApiKeyDrafts(apiKeys);
     setIsApiKeyModalOpen(true);
   };
@@ -315,16 +329,13 @@ export default function DllPicProPanel({
   };
 
   const saveApiKeys = () => {
-    const nextApiKeys = DLL_PIC_API_KEY_FIELDS.reduce((keys, field) => {
-      const normalizedApiKey = (apiKeyDrafts[field.provider] || '').trim();
-      saveStoredApiKey(field.modelKey, normalizedApiKey);
-      return {
-        ...keys,
-        [field.provider]: normalizedApiKey,
-      };
-    }, {});
-
+    const saved = DLL_PIC_API_KEY_FIELDS.every(field => saveStoredApiKey(field.modelKey, apiKeyDrafts[field.provider] || ''));
+    const nextApiKeys = loadStoredProviderApiKeys();
     setApiKeys(nextApiKeys);
+    if (!saved) {
+      setKeyError('部分金鑰未能保存。請檢查瀏覽器儲存權限後重試。');
+      return;
+    }
     setApiKeyDrafts(nextApiKeys);
     setIsApiKeyModalOpen(false);
     setMessage('DLL_PIC Pro API Keys 已保存');
@@ -342,6 +353,7 @@ export default function DllPicProPanel({
   };
 
   const handleGenerate = async () => {
+    if (!canGenerate) return;
     setMessage('');
     try {
       saveStoredGenerationSettings(modelKey, activeResolution);
@@ -443,24 +455,39 @@ export default function DllPicProPanel({
     {(shared.error || sharedTask?.message) && <p role="status" className="dll-pic-message">{shared.error || sharedTask.message}</p>}
     {message && <div className="dll-pic-message" role="status">{message}</div>}
   </>;
-  const generationNotice = (retiredOmni && 'Omni LoRA 已移除，請在進階設定切換模型。')
+  const generationNotice = (!shared.ready && !shared.error && '正在載入圖片工作區…')
+    || (retiredOmni && 'Omni LoRA 已移除，請在進階設定切換模型。')
     || modelCompatibilityNote || loraError || openaiError || seedreamError
     || (invalidLockedSize && '來源已固定比例，請選擇 1K 或 2K 靜態圖片。')
-    || (!selectedPrompt.trim() && '請先輸入 Prompt。')
+    || (!selectedPrompt.trim() && (full ? '請先輸入 Prompt 或帶入工作區來源。' : '請先選擇有文字的 Prompt 來源。'))
     || (referenceBusy && '正在處理參考圖片…')
-    || (comfyPending && '請先查詢上次 Comfy 任務，再開始生成。')
-    || (!DLL_LOCAL_ACCEPTANCE && !activeModel.usesServerProxy && !activeApiKey && '請先在 API Keys 設定此模型的金鑰。');
+    || (!activeModel.generationModel && '此模型暫時無法生成，請切換模型。');
+  const readiness = <>
+    {generationNotice && <p className="dll-generation-notice" role="status">{generationNotice}</p>}
+    <GenerationAccessNotice access={access} onKeys={openApiKeyModal} />
+    {!isGenerating && needsReview && <p className="dll-generation-notice" role="status">
+      {otherOwner ? '請切回原帳號核對上次任務。' : '有任務尚待核對，請先查詢結果。'}
+      <button type="button" className="secondary" onClick={otherOwner
+        ? () => window.dispatchEvent(new Event('dll-account-open'))
+        : onShowTasks || (() => openDllWorkspace({ taskId: sharedTask?.id, showTasks: true }))}>{otherOwner ? '帳號設定' : '查看任務與歷史'}</button>
+    </p>}
+  </>;
+  const quota = activeModel.provider === 'comfyCloud' && !DLL_LOCAL_ACCEPTANCE && !loraError && !seedreamError
+    && (access.allowed || access.action === 'login') && <ComfyQuotaPanel compact={full} modelKey={activeModel.comfyModel} {...loraSettings}
+      {...(is55 ? { customWidth: seedreamSettings.customWidth, customHeight: seedreamSettings.customHeight, referenceCount: seedreamSettings.referenceImages.length } : {})}
+      resolution={activeResolution} aspectRatio={aspectRatio} refreshToken={`${sharedTask?.id}:${sharedTask?.images.length || 0}`} />;
   const generationBar = generationRegion && createPortal(
     <>
       <div className="dll-generation-buttons">
-        <button className="primary-copy-btn dll-pic-generate-btn" type="button" onClick={handleGenerate} disabled={!canGenerate}><ImagePlus size={18} />{isGenerating ? '生成中...' : '生成圖像'}</button>
-        <button type="button" className="secondary" disabled={retiredOmni || !selectedPrompt.trim() || !shared.ready || !isAspectRatioSupported || Boolean(loraError) || Boolean(openaiError) || Boolean(seedreamError) || referenceBusy || invalidLockedSize} onClick={async () => { try { await dllWorkspace.enqueue(snapshot()); setMessage('已加入待生成清單'); } catch (error) { setMessage(error.message); } }}><ListPlus size={18} />加入待生成</button>
+        <button className="primary-copy-btn dll-pic-generate-btn" type="button" onClick={handleGenerate} disabled={!canGenerate}><ImagePlus size={18} />{generateLabel}</button>
+        <button type="button" className="secondary" disabled={!canQueue} onClick={async () => { try { await dllWorkspace.enqueue(snapshot()); setMessage('已加入待生成清單，保留排入時的文字與設定。'); } catch (error) { setMessage(error.message); } }}><ListPlus size={18} />加入待生成</button>
       </div>
       <p className="dll-generation-summary"><strong>所選資訊</strong> {activeModel.label} · {is55 && activeResolution === 'custom' ? `${seedreamSettings.customWidth} × ${seedreamSettings.customHeight}` : is26 && openaiSettings.outputFormat === 'gif' ? `${gifSizeLabel(openaiSettings.gifSize)}（GIF）` : is26 && activeResolution === 'auto' ? '自動尺寸' : is26 && activeResolution === 'custom' ? `${openaiSettings.customWidth} × ${openaiSettings.customHeight}` : `${aspectRatio} · ${activeModel.resolutionLabels?.[activeResolution] || activeResolution.toUpperCase()}`} · {count} 張{activeModel.provider === 'openai' && ` · 畫質：${{ auto: '自動', low: '低', medium: '中', high: '高', xhigh: '超高', max: '最高' }[quality]}`}</p>
       {faceReference && <p className="dll-face-summary"><img src={faceReference} alt="" />{hasFaceSupport ? '已套用臉部參考' : '此模型不會使用臉部參考'}</p>}
       <p className="dll-generation-context">{custom ? '自訂 Prompt' : selectedSource?.label || '尚未帶入來源'}{activeModel.provider === 'comfyCloud' && !isFlux31 && ` · Seed：${seed === '' ? '隨機' : seed}`}{loraSelection.enabled && ` · ${loraLabel} ${loraSelection.adjustable ? loraStrength : loraSelection.strength}`}</p>
-      {generationNotice && <p className="dll-generation-notice" role="status">{generationNotice}</p>}
-      {activeModel.provider === 'comfyCloud' && !DLL_LOCAL_ACCEPTANCE && !loraError && <ComfyQuotaPanel compact modelKey={activeModel.comfyModel} {...loraSettings} {...(is55 ? { customWidth: seedreamSettings.customWidth, customHeight: seedreamSettings.customHeight, referenceCount: seedreamSettings.referenceImages.length } : {})} resolution={activeResolution} aspectRatio={aspectRatio} refreshToken={images} />}
+      <p className="dll-generation-context">生成與排入清單使用本次草稿（{draftLabel}）。{access.action === 'login' && '訪客清單不會轉入登入帳號。'}</p>
+      {readiness}
+      {quota}
       {feedback}
     </>,
     generationRegion,
@@ -513,6 +540,7 @@ export default function DllPicProPanel({
                 {writingField}
               </div>
               {onBringSources && <button type="button" className="dll-text-button" onClick={onBringSources}>帶入{sourceWorkspace || 'Prompt 工作台'}來源</button>}
+              {onBringSources && (!sourceWorkspace || sourceWorkspace === 'Prompt 工作台') && <p className="dll-pic-model-note">重新帶入會使用工作台當前預覽，包含生效中的附加。</p>}
               {promptMode === 'edited' && selectedSource?.value && <button type="button" className="dll-text-button" onClick={() => setPromptMode('source')}>還原來源文字</button>}
             </div>
           </details>
@@ -530,7 +558,7 @@ export default function DllPicProPanel({
         <div className="control-section-title">{title}</div>
         <div className="dll-pic-header-actions">
           {!full && <button type="button" className="secondary" onClick={() => openDllWorkspace({ sources: fullWorkspacePromptSources ?? promptSources, settings: { modelKey, loraStrength, selectedSourceId, aspectRatio, resolution: activeResolution, count, thinkingMode, ...(isFlux31 ? { flux31Mode } : {}), ...openaiSettings, ...(is55 ? seedreamSettings : {}), seed: isFlux31 ? '' : seed, quality }, workspaceId, taskId: sharedTask?.id })}>開啟完整版</button>}
-          <button className="secondary dll-pic-api-settings-btn" type="button" onClick={openApiKeyModal}>API Keys</button>
+          <button ref={apiKeysButtonRef} className="secondary dll-pic-api-settings-btn" type="button" onClick={openApiKeyModal}>API Keys</button>
         </div>
       </div>
       <div className="dll-pic-settings-grid">
@@ -692,27 +720,27 @@ export default function DllPicProPanel({
       {activeModel.provider === 'openai' && <div className="dll-pic-model-note">使用 OpenAI API 額度。<a href="https://platform.openai.com/settings/organization/billing/credit-grants" target="_blank" rel="noreferrer">查看額度</a></div>}
       {activeModel.provider === 'comfyCloud' ? <div className="dll-pic-model-note">{full ? `依序取得每張圖片後才送下一張。成果保存於此瀏覽器，請下載重要圖片。${activeModel.comfyModel === 'krea3' ? ' Krea 3 可能改寫 Prompt，同一 Seed 不保證重現相同圖像。' : ''}${isFlux31 ? ' FLUX 3.1 無法使用 Seed 重現圖片，聯網參考為自動；合作夥伴節點另計耗額。' : ''}` : getComfyGenerationNote(activeModel, loraStrength)}</div> : null}
       {comfyPending ? <div className="dll-pic-actions">
-        <button type="button" className="secondary" disabled={isGenerating} onClick={handleResumeComfy}>查詢上次任務</button>
-        <button type="button" className="secondary" disabled={isGenerating} onClick={async () => {
+        <button type="button" className="secondary" disabled={isGenerating || otherOwner} onClick={handleResumeComfy}>查詢上次任務</button>
+        <button type="button" className="secondary" disabled={isGenerating || otherOwner} onClick={async () => {
           if (!window.confirm('結束追蹤不會取消雲端任務，也不會退還額度。請先確認 Comfy Cloud 作業佇列，避免重複生成。確定結束追蹤？')) return;
           try {
             await clearComfyPending(undefined, { expectedRequestId: comfyPending?.requestId || null });
             setMessage('已結束追蹤；雲端任務可能仍在執行');
           } catch (error) {
             setMessage(getGenerationErrorMessage(error));
-          } finally {
-            setMessage('已更新追蹤狀態');
           }
         }}>結束追蹤</button>
       </div> : null}
 
       {!full && <div className="dll-pic-actions dll-pic-generate-actions">
         <span className="dll-pic-model-note">
-          {modelCompatibilityNote || (!full && (activeModelNote || '此 provider 尚未接入生圖'))}
+          {activeModelNote}
         </span>
-        {activeModel.provider === 'comfyCloud' && !DLL_LOCAL_ACCEPTANCE && !loraError && <ComfyQuotaPanel modelKey={activeModel.comfyModel} {...loraSettings} {...(is55 ? { customWidth: seedreamSettings.customWidth, customHeight: seedreamSettings.customHeight, referenceCount: seedreamSettings.referenceImages.length } : {})} resolution={activeResolution} aspectRatio={aspectRatio} refreshToken={images} />}
+        {fullWorkspacePromptSources && <span className="dll-pic-model-note">快速生成使用原文，不含自訂附加。完整版可帶入含附加的預覽，已有草稿時請按「帶入Prompt 工作台來源」。</span>}
+        {readiness}
+        {quota}
         <button className="primary-copy-btn dll-pic-generate-btn" type="button" onClick={handleGenerate} disabled={!canGenerate}>
-          {isGenerating ? '生成中...' : '生成圖像'}
+          {generateLabel}
         </button>
       </div>}
       {!full && feedback}
@@ -735,6 +763,7 @@ export default function DllPicProPanel({
               </button>
             </div>
 
+            {keyError && <p role="alert">{keyError}</p>}
             <div className="dll-pic-api-key-list">
               {DLL_PIC_API_KEY_FIELDS.map((field) => (
                 <label className="field dll-pic-api-key-field" key={field.provider}>

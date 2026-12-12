@@ -2317,3 +2317,11 @@ dialog.studio-dialog::backdrop { background: rgb(0 0 0 / 55%); }
   overflow: visible;
   padding-inline: 10px;
 }
+
+.studio-source-hint, .settings-menu-status div {
+  margin: 6px 0 0;
+  color: var(--text-label);
+  font-size: .875rem;
+  line-height: 1.55;
+}
+.settings-menu { max-height: min(72dvh, 540px); overflow-y: auto; overflow-wrap: anywhere; }

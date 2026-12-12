@@ -107,6 +107,8 @@ export default function App() {
   const [copiedLabel, setCopiedLabel] = useState('');
   const [isImportPromptOpen, setIsImportPromptOpen] = useState(false);
   const [importPromptText, setImportPromptText] = useState('');
+  const settingsRef = useRef(null);
+  const [accountRequested, setAccountRequested] = useState(false);
   const [isSettingsMenuOpen, setIsSettingsMenuOpen] = useState(false);
   const [appearance, setAppearance] = useState(readAppearancePreference);
 
@@ -220,8 +222,9 @@ export default function App() {
     };
     nextPrompt.lineage = createLineage(nextPrompt);
     if (!addFavoritePrompt(nextPrompt)) return;
-    showToast('目前 Prompt 已加入我的最愛');
-  }, [addFavoritePrompt, versionedPreview, showToast]);
+    showToast(templateId || referenceEnabled || (customEnabled && customText.trim())
+      ? '已在本機收藏原始版本，未含附加' : '已在本機收藏目前 Prompt');
+  }, [addFavoritePrompt, versionedPreview, showToast, templateId, referenceEnabled, customEnabled, customText]);
 
   const handleRerollPreview = useCallback(() => {
     rerollPreview();
@@ -487,6 +490,41 @@ export default function App() {
     return () => window.removeEventListener('dll-workspace-open', open);
   }, []);
 
+  useEffect(() => {
+    const openAccount = () => {
+      setAccountRequested(true);
+      setIsSettingsMenuOpen(true);
+    };
+    window.addEventListener('dll-account-open', openAccount);
+    return () => window.removeEventListener('dll-account-open', openAccount);
+  }, []);
+  useLayoutEffect(() => {
+    if (!isSettingsMenuOpen || !accountRequested) return;
+    const panel = settingsRef.current?.querySelector('.settings-menu');
+    const target = panel?.querySelector('button.account-action:enabled') || panel;
+    target?.focus({ preventScroll: true });
+    target?.scrollIntoView({ block: 'center', behavior: 'instant' });
+  }, [accountRequested, isSettingsMenuOpen]);
+  useEffect(() => {
+    if (!isSettingsMenuOpen) return;
+    function close(event) {
+      if (event.type === 'keydown') {
+        if (event.key !== 'Escape') return;
+        settingsRef.current?.querySelector('.settings-trigger')?.focus();
+      } else if (settingsRef.current?.contains(event.target)) return;
+      setAccountRequested(false);
+      setIsSettingsMenuOpen(false);
+    }
+    document.addEventListener('keydown', close);
+    document.addEventListener('pointerdown', close);
+    document.addEventListener('focusin', close);
+    return () => {
+      document.removeEventListener('keydown', close);
+      document.removeEventListener('pointerdown', close);
+      document.removeEventListener('focusin', close);
+    };
+  }, [isSettingsMenuOpen]);
+
   const pageHeaderCopy = PAGE_MODE_COPY[pageMode] || PAGE_MODE_COPY.page1;
 
   useEffect(() => {
@@ -536,19 +574,19 @@ export default function App() {
               </button>
             </div>
 
-            <div className="site-settings">
+            <div ref={settingsRef} className="site-settings">
               <button
                 type="button"
                 className="settings-trigger"
                 aria-label="Open settings"
                 aria-expanded={isSettingsMenuOpen}
-                onClick={() => setIsSettingsMenuOpen((prev) => !prev)}
+                onClick={() => { setAccountRequested(false); setIsSettingsMenuOpen(prev => !prev); }}
               >
                 設置
               </button>
               {isSettingsMenuOpen ? (
-                <div className="settings-menu">
-                  <div className="settings-menu-title">Settings</div>
+                <div className="settings-menu" role="group" aria-label="帳號與外觀設定" tabIndex={-1}>
+                  <div className="settings-menu-title">帳號與外觀</div>
                   <div className="settings-appearance" role="group" aria-label="外觀">
                     <span className="settings-appearance-label">外觀</span>
                     <div className="settings-appearance-options">
@@ -572,13 +610,14 @@ export default function App() {
                   </div>
                   <div className={`settings-menu-status sync-status-${favoriteCloudSyncStatus}`}>
                     {favoriteCloudLabel}
+                    <div>帳號登入後，收藏同步與代管生成會分別確認權限。自備金鑰請在生成面板設定。</div>
                   </div>
                   {favoriteCloudAuth?.user ? (
-                    <button className="secondary" onClick={handleSignOutFavorites}>
+                    <button className="secondary account-action" onClick={handleSignOutFavorites}>
                       Sign Out Firebase
                     </button>
                   ) : (
-                    <button className="secondary" onClick={handleSignInFavorites} disabled={favoriteCloudAuth?.status === 'disabled'}>
+                    <button className="secondary account-action" onClick={handleSignInFavorites} disabled={favoriteCloudAuth?.status === 'disabled'}>
                       Sign In Firebase
                     </button>
                   )}

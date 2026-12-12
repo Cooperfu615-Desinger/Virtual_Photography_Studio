@@ -3,6 +3,7 @@ import { onAuthStateChanged } from 'firebase/auth';
 import { firebaseAuth } from '../lib/firebase.js';
 import { readComfyQuotaViaFirebase } from '../lib/comfyCloudProxyClient.js';
 import { formatComfyQuota } from '../lib/comfyQuotaDisplay.js';
+import { quotaSessionKey } from './generationUi.js';
 
 export function ComfyQuotaView({ data, loading, error, signedIn, onRefresh, compact = false }) {
   const display = formatComfyQuota(data);
@@ -42,6 +43,7 @@ export function ComfyQuotaSession({ modelKey, loraStrength, resolution, aspectRa
       } catch (error) {
         const message = error?.code === 'functions/not-found'
           ? '額度服務尚未啟用'
+          : error?.code === 'functions/permission-denied' ? '此帳號無法查詢額度，請確認生成權限。'
           : '更新失敗，請稍後重新整理';
         if (active) setState(previous => ({ ...previous, loading: false, error: message }));
       }
@@ -55,6 +57,6 @@ export default function ComfyQuotaPanel(props) {
   const [user, setUser] = useState(() => firebaseAuth?.currentUser || null);
   useEffect(() => firebaseAuth ? onAuthStateChanged(firebaseAuth, setUser) : undefined, []);
   return user
-    ? <ComfyQuotaSession key={`${user.uid}:${props.modelKey}:${props.loraStrength ?? ''}:${props.resolution}:${props.aspectRatio}`} {...props} />
+    ? <ComfyQuotaSession key={quotaSessionKey(user.uid, props)} {...props} />
     : <ComfyQuotaView compact={props.compact} signedIn={false} loading={false} />;
 }

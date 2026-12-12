@@ -6,6 +6,12 @@ import { videoStorage } from './videoWorkspaceStorage.js';
 const initial = () => ({ uid: null, ready: false, open: false, source: null, sources: {}, referenceVideo: null, draft: defaultVideoDraft(), results: [],
   pending: null, busy: false, status: '', error: '', notice: '', tab: 'source', selected: null });
 
+function interruptedMarker(uid, results) {
+  const record = results?.findLast(item => item.requestId && ['submitting', 'queued', 'running', 'canceling', 'uncertain'].includes(item.status));
+  if (!record) return null;
+  return { uid, requestId: record.requestId, sourceId: record.sourceId, createdAt: record.createdAt };
+}
+
 export function createVideoController({ storage = videoStorage, session = getVideoSession, prepare = prepareVideoPng,
   locks = globalThis.navigator?.locks, sleep = ms => new Promise(resolve => setTimeout(resolve, ms)), maxPolls = 360,
   encodeReference = referenceBase64, uuid = () => crypto.randomUUID() } = {}) {
@@ -14,7 +20,7 @@ export function createVideoController({ storage = videoStorage, session = getVid
   const emit = patch => { state = { ...state, ...patch }; listeners.forEach(fn => fn()); };
   const saved = () => ({ source: state.source, sources: state.sources, referenceVideo: state.referenceVideo, draft: state.draft, results: state.results, selected: state.selected });
   const persist = () => {
-    if (!state.uid) return Promise.resolve();
+    if (!state.uid || !state.ready) return Promise.resolve();
     const uid = state.uid; const snapshot = saved();
     saving = saving.catch(() => {}).then(() => storage.save(uid, snapshot));
     return saving;
@@ -36,19 +42,27 @@ export function createVideoController({ storage = videoStorage, session = getVid
   }
   async function track(current, marker, stamp, firstJob) {
     let job = firstJob || await current.call({ action: 'status', requestId: marker.requestId });
+    let last;
     for (let attempt = 0; attempt <= maxPolls; attempt += 1) {
       check(stamp);
-      emit({ status: job.status });
-      updateRecord(marker, job);
+      if (job.requestId && job.requestId !== marker.requestId) throw new Error('影片作業識別碼不符，請重新查詢');
+      const changed = !last || last.status !== job.status || last.queuePosition !== job.queuePosition;
+      if (changed) {
+        emit({ status: job.status });
+        updateRecord(marker, job);
+        last = { status: job.status, queuePosition: job.queuePosition };
+      }
       if (videoIsTerminal(job.status)) {
         if (job.status === 'succeeded' && (!job.video?.src || job.video.mimeType !== 'video/mp4')) throw new Error('影片尚未取得，請重新查詢；不會重新生成');
         emit({ selected: marker.requestId, tab: 'video' });
         await persist(); check(stamp);
-        storage.setPending(current.uid, null);
+        const active = storage.pending(current.uid);
+        if (active && active.requestId !== marker.requestId) throw new Error('待查詢影片已變更，請重新載入');
+        if (active) storage.setPending(current.uid, null);
         emit({ pending: null, error: job.status === 'succeeded' ? '' : (job.error || '影片未完成，設定已保留，可調整後再生成') });
         return;
       }
-      await persist(); check(stamp);
+      if (changed) { await persist(); check(stamp); }
       if (job.status === 'uncertain') throw new Error('提交結果尚未確認，請稍後重新查詢或至 Comfy Cloud 確認；不會自動重送');
       if (attempt === maxPolls) throw new Error('等待較久，可稍後重新查詢；雲端作業不會因此取消');
       await sleep(5000); check(stamp);
@@ -64,10 +78,10 @@ export function createVideoController({ storage = videoStorage, session = getVid
       await locked(async () => {
         const current = await session(); check(stamp);
         if (current.uid !== state.uid) throw new Error('登入帳號已變更');
-        const pending = storage.pending(current.uid);
+        const pending = storage.pending(current.uid) || state.pending;
         if (pending) { emit({ pending }); return track(current, pending, stamp); }
         if (resume) throw new Error('沒有待查詢影片');
-        if (!state.source) throw new Error('請先選擇生成圖片');
+        if (!state.source?.src || state.source.summaryOnly) throw new Error('請先選擇生成圖片');
         if (!state.draft.motion.trim()) throw new Error('請填寫動作描述');
         const draft = { ...state.draft }; const source = { ...state.source };
         const reference = draft.referenceVideo;
@@ -128,7 +142,9 @@ export function createVideoController({ storage = videoStorage, session = getVid
       try {
         await saving.catch(() => {}); check(stamp);
         const data = await storage.load(uid); check(stamp);
-        const pending = storage.pending(uid);
+        // An interrupted submit can outlive the localStorage marker. Query the
+        // original ID only; never retry the paid request or prepare new media.
+        const pending = storage.pending(uid) || interruptedMarker(uid, data?.results);
         const sources = { ...(data?.sources || {}) };
         if (data?.source?.id) sources[data.source.id] = data.source;
         const results = (data?.results || []).map(item => ({ ...item, status: item.status || (item.video ? 'succeeded' : 'uncertain') }));
@@ -164,12 +180,24 @@ export function createVideoController({ storage = videoStorage, session = getVid
     },
     tab: tab => emit({ tab }),
     select: requestId => { emit({ selected: requestId, tab: 'video' }); saveDraft(); },
-    reuse(requestId, sameImageOnly = false) {
+    async reuse(requestId, sameImageOnly = false) {
       if (state.busy || state.pending) return;
       const item = state.results.find(result => result.requestId === requestId);
-      const source = state.sources[item?.sourceId];
+      let source = state.sources[item?.sourceId];
       if (!source) { emit({ error: '此紀錄的來源圖片已無法取得，請重新上傳圖片' }); return; }
-      emit({ source, draft: sameImageOnly ? state.draft : { ...defaultVideoDraft(), ...item.draft }, tab: 'source',
+      if (source.summaryOnly) {
+        const stamp = epoch;
+        const { selected, source: previous, draft } = state;
+        try {
+          source = await storage.readSource(state.uid, source);
+          if (stamp !== epoch || selected !== state.selected || previous !== state.source || draft !== state.draft || state.busy || state.pending) return;
+        } catch (error) {
+          if (stamp === epoch) emit({ error: videoMessage(error) });
+          return;
+        }
+      }
+      emit({ source, sources: { ...state.sources, [source.id]: source },
+        draft: sameImageOnly ? state.draft : { ...defaultVideoDraft(), ...item.draft }, tab: 'source',
         notice: '已帶入設定，確認後按「生成影片」才會送出新任務', error: '' }); saveDraft();
     },
     generate: () => run(false), resume: () => run(true),

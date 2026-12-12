@@ -2,13 +2,17 @@ import { gifSizeLabel } from '../lib/openaiImage26.js';
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { Download, Film, History, Images, ArrowUpRight, UserRound, Trash2, RotateCcw, Play, Pause, Upload, X } from 'lucide-react';
 import DllPicProPanel from './DllPicProPanel.jsx';
+import GenerationAccessNotice from './GenerationAccessNotice.jsx';
+import { taskSummary } from './generationUi.js';
+import { useGenerationAccess } from '../lib/useGenerationAccess.js';
+import { resolveGenerationAccess } from '../lib/generationAccess.js';
 import { restoreDllWritingSource } from '../lib/promptWritingVersions.js';
 import DllHistoryPreview from './DllHistoryPreview.jsx';
 import DllDialog from './DllDialog.jsx';
 import DllImageViewer from './DllImageViewer.jsx';
 import { dllWorkspace, DLL_LOCAL_ACCEPTANCE } from '../lib/dllWorkspaceRuntime.js';
 import { DLL_TASK_LABELS, taskNeedsAttention } from '../lib/dllWorkspaceController.js';
-import { getDllPicModelConfig, getDllPicLoraSelection } from '../lib/dllPicProClient.js';
+import { getDllPicModelConfig, getDllPicLoraSelection, getDllPicApiKeyStorageKeys } from '../lib/dllPicProClient.js';
 import { openVideoWorkspace, prepareVideoPng } from '../lib/comfyVideoClient.js';
 import { downloadImageFile } from '../lib/imageDownload.js';
 import { downloadMagnificImageViaFirebase } from '../lib/magnificProxyClient.js';
@@ -16,13 +20,27 @@ import { readComfyPending } from '../lib/comfyCloudProxyClient.js';
 import { prepareUpscaleUpload } from '../lib/dllUpscaleUpload.js';
 import '../styles/dllWorkspace.css';
 
+function queueAccess({ uid, canGenerate }, owner, task) {
+  const { kind, modelKey } = task.snapshot;
+  const usesServerProxy = kind === 'upscale' || getDllPicModelConfig(modelKey).usesServerProxy;
+  let hasApiKey = false;
+  if (!usesServerProxy && !DLL_LOCAL_ACCEPTANCE) {
+    try { hasApiKey = getDllPicApiKeyStorageKeys(modelKey).some(key => localStorage.getItem(key)?.trim()); }
+    catch { /* The runner also requires a readable key. */ }
+  }
+  const access = resolveGenerationAccess({ uid, owner, canGenerate, usesServerProxy, hasApiKey, localAcceptance: DLL_LOCAL_ACCEPTANCE });
+  const label = kind === 'upscale' ? 'SeedVR2' : getDllPicModelConfig(modelKey).label;
+  return access.allowed ? access : { ...access, reason: `${label} · ${access.reason}` };
+}
+
 export default function DllPicWorkspace({ workbenchSources, rawWorkbenchSources, incoming, writingVersions, onWritingChange }) {
   const state = useSyncExternalStore(dllWorkspace.subscribe, dllWorkspace.getSnapshot);
   const [revision, setRevision] = useState(0);
   const [historyId, setHistoryId] = useState(null);
   const [imageIndex, setImageIndex] = useState(0);
   const [pickerPage, setPickerPage] = useState(0);
-  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [sidebarOpen, setSidebarOpen] = useState(Boolean(incoming?.showTasks));
+  const apiKeysButton = useRef(null);
   const closeSidebar = useCallback(() => setSidebarOpen(false), []);
   const [picking, setPicking] = useState(false);
   const closePicker = useCallback(() => setPicking(false), []);
@@ -43,9 +61,19 @@ export default function DllPicWorkspace({ workbenchSources, rawWorkbenchSources,
   const closeViewer = useCallback(() => setViewer(null), []);
   const upscaleTooLarge = Boolean(upscale?.width && (upscale.width * scale > 8192 || upscale.height * scale > 8192 || upscale.width * upscale.height * scale * scale > 32 * 1024 * 1024));
   const pending = DLL_LOCAL_ACCEPTANCE ? null : readComfyPending();
+  const access = useGenerationAccess({ owner: state.owner, usesServerProxy: Boolean(upscale || sidebarOpen), localAcceptance: DLL_LOCAL_ACCEPTANCE });
   const tasks = [...state.tasks].reverse();
   const current = tasks.find(t => t.id === state.selected) || tasks[0];
   const activeTasks = tasks.filter(task => task.status === 'waiting' || taskNeedsAttention(task));
+  const summary = taskSummary(activeTasks);
+  const waiting = state.tasks.filter(task => task.status === 'waiting');
+  const blocked = sidebarOpen && waiting.map(task => queueAccess(access, state.owner, task)).find(item => !item.allowed);
+  const needsReview = Boolean(pending || activeTasks.some(taskNeedsAttention));
+  const openKeys = () => {
+    closeSidebar();
+    setMobile('settings');
+    requestAnimationFrame(() => apiKeysButton.current?.click());
+  };
   const history = tasks.filter(task => task.status !== 'waiting' && !taskNeedsAttention(task));
   const historical = tasks.find(task => task.id === historyId);
   const displayed = historical || (current && !current.images.length && activeTasks.includes(current) ? tasks.find(task => task.images.length) || current : current);
@@ -136,7 +164,7 @@ export default function DllPicWorkspace({ workbenchSources, rawWorkbenchSources,
   }, [previewTask, displayedIndex]);
   const showHistory = task => { setHistoryId(task.id); setImageIndex(0); setSidebarOpen(false); setMobile('results'); };
   const historyButton = <button type="button" className="secondary dll-history-toggle" aria-haspopup="dialog" aria-expanded={sidebarOpen} onClick={() => setSidebarOpen(true)}>
-    <History size={16} aria-hidden="true" />任務與歷史{activeTasks.length > 0 && <span aria-label={`${activeTasks.length} 筆進行中`}>{activeTasks.length}</span>}
+    <History size={16} aria-hidden="true" />任務與歷史{summary && <span>{summary}</span>}
   </button>;
   if (!state.ready) return <p role="status">{state.error || '正在載入此瀏覽器的圖片工作區…'}</p>;
   return <main className="dll-workspace">
@@ -147,6 +175,8 @@ export default function DllPicWorkspace({ workbenchSources, rawWorkbenchSources,
     <div className={`dll-workspace-grid mobile-${mobile}`}>
       <aside className="dll-workspace-form">
         <DllPicProPanel key={`${state.owner}:${revision}`} full generationRegion={generationRegion}
+          onShowTasks={() => setSidebarOpen(true)} apiKeysButtonRef={apiKeysButton}
+          rawWorkbenchSources={rawWorkbenchSources} fullWorkspacePromptSources={workbenchSources}
           onPickFace={() => { setPickerPage(0); setPicking(true); }} title="生成設定"
           onBringSources={bringSources} sourceWorkspace={incoming?.workspaceId} workspaceId={draft.workspaceId || '完整版'}
           promptSources={draft.workspaceId === 'Prompt 工作台' && draft.sources
@@ -182,11 +212,13 @@ export default function DllPicWorkspace({ workbenchSources, rawWorkbenchSources,
         <section className="dll-tasks" aria-label="任務清單">
           <div className="dll-drawer-heading"><h2>任務與歷史</h2><button type="button" className="secondary dll-drawer-close" aria-label="收合任務與歷史" onClick={closeSidebar}><X size={18} /></button></div>
           {(error || state.error) && <p role="alert" className="dll-workspace-error">{error || state.error}</p>}
-          <div className="dll-results-toolbar"><strong>待執行 {tasks.filter(t => t.status === 'waiting').length} 筆</strong>
-          <div className="dll-row"><button className="secondary" disabled={!tasks.some(t => t.status === 'waiting') || state.busy} onClick={() => run(dllWorkspace.start)}><Play size={14} />開始清單</button><button className="secondary" disabled={!state.busy || state.paused} onClick={dllWorkspace.pause}><Pause size={14} />暫停清單</button></div></div>
+          <div className="dll-results-toolbar"><strong role="status">{summary || '目前沒有待辦任務'}</strong>
+          <div className="dll-row"><button className="secondary" disabled={!waiting.length || state.busy || Boolean(blocked) || needsReview} onClick={() => run(dllWorkspace.start)}><Play size={14} />開始清單</button><button className="secondary" disabled={!state.busy || state.paused} onClick={dllWorkspace.pause}><Pause size={14} />暫停清單</button></div></div>
+          {blocked && <GenerationAccessNotice access={blocked} onKeys={openKeys} onBeforeAccount={closeSidebar} />}
+          {needsReview && !state.busy && <p className="dll-help">請先查詢待確認的任務，再開始清單。</p>}
           <p className="dll-help">依序執行；暫停只停止下一筆。重新開啟後，待生成清單需手動開始。</p>
-          {pending && <button className="secondary" disabled={state.busy} onClick={() => run(() => dllWorkspace.recoverLegacy(pending))}>查詢上次 Comfy 任務</button>}
-          {!activeTasks.length && <p className="dll-help">目前沒有執行中的任務。</p>}
+          {!activeTasks.length && <p className="dll-help">回到設定，按「加入待生成」保留草稿與設定，按「開始清單」才會送出。</p>}
+          {pending && <button className="secondary" disabled={state.busy || Boolean(pending.uid && pending.uid !== state.owner)} onClick={() => run(() => dllWorkspace.recoverLegacy(pending))}>查詢上次 Comfy 任務</button>}
           {activeTasks.slice(0, taskLimit).map(task => <div className="dll-task-row" key={task.id}><button className="dll-text-button" onClick={() => { showHistory(task); }}>{task.snapshot.kind === 'upscale' ? '圖片提升解析度' : task.snapshot.sourceLabel || '自訂 Prompt'}</button><span>{DLL_TASK_LABELS[task.status] || task.status}{task.sequenceIndex ? ` · 第 ${task.sequenceIndex} 張` : ''}{task.queuePosition != null ? ` · 排隊 ${task.queuePosition}` : ''}</span><div className="dll-row">
             {taskNeedsAttention(task) && <button className="secondary" disabled={state.busy} onClick={() => run(() => dllWorkspace.resume(task.id))}>查詢</button>}
             {task.status === 'uncertain' && !state.busy && !pending && <button className="secondary" onClick={() => { if (window.confirm('請先在供應商確認這筆任務已結束。結束本機追蹤不會取消雲端作業，也不會重新提交。確定已核對？')) run(() => dllWorkspace.acknowledge(task.id)); }}>已核對並結束追蹤</button>}
@@ -221,7 +253,8 @@ export default function DllPicWorkspace({ workbenchSources, rawWorkbenchSources,
       <label className="field">倍率<select value={scale} onChange={event => setScale(Number(event.target.value))}><option value={2}>2 倍</option><option value={4}>4 倍</option></select></label>
       <p className="dll-help">SeedVR2 · 費用暫無法估算。輸出最多 8192 邊長／32 MP；實際 Cloud 畫質尚待驗收。</p>
       {upscaleTooLarge && <p role="alert" className="dll-workspace-error">放大後超過尺寸上限，請選擇較低倍率或較小圖片。</p>}
-      <div className="dll-row"><button className="secondary" disabled={addingUpscale} onClick={closeUpscale}>關閉</button><button className="primary-copy-btn" disabled={!upscale.src || uploading || addingUpscale || upscaleTooLarge || (state.owner === 'anonymous' && !DLL_LOCAL_ACCEPTANCE)} onClick={async () => {
+      <GenerationAccessNotice access={access} onBeforeAccount={closeUpscale} />
+      <div className="dll-row"><button className="secondary" disabled={addingUpscale} onClick={closeUpscale}>關閉</button><button className="primary-copy-btn" disabled={!upscale.src || uploading || addingUpscale || upscaleTooLarge || !access.allowed} onClick={async () => {
         const sequence = uploadSequence.current;
         setAddingUpscale(true); setUploadError('');
         try {
@@ -231,7 +264,7 @@ export default function DllPicWorkspace({ workbenchSources, rawWorkbenchSources,
           if (sequence === uploadSequence.current) closeUpscale();
         } catch (e) { if (sequence === uploadSequence.current) setUploadError(e.message); }
         finally { if (sequence === uploadSequence.current) setAddingUpscale(false); }
-      }}>加入放大任務</button></div>{state.owner === 'anonymous' && !DLL_LOCAL_ACCEPTANCE && <p>請先登入 Firebase。</p>}</DllDialog>}
+      }}>加入放大任務</button></div></DllDialog>}
     {viewer && <DllImageViewer images={viewer} onClose={closeViewer} />}
   </main>;
 }

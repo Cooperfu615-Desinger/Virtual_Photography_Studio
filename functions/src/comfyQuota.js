@@ -44,9 +44,9 @@ function balanceCredits(body) {
   return balance.amount_micros / 100 * CREDITS_PER_USD;
 }
 
-async function readComfyQuota({ apiKey, payload, records, fetchImpl = fetch, now = Date.now }) {
+async function readComfyQuota({ apiKey, payload, records, fetchImpl = fetch, now = Date.now, readBalance = load => load() }) {
   const { workflow, meta } = quotaSelection(payload);
-  const reference = normalizeWorkflow(workflow, meta.modelKey);
+  const partnerPrice = meta.modelKey === 'seedream55' ? seedream55Price(payload, payload.referenceCount ?? 0) : null;
   async function get(path, v2 = false) {
     const response = await fetchImpl(`https://cloud.comfy.org${path}`, {
       method: 'GET', redirect: 'error', signal: AbortSignal.timeout(6000),
@@ -55,18 +55,22 @@ async function readComfyQuota({ apiKey, payload, records, fetchImpl = fetch, now
     if (!response.ok) throw new Error(`Comfy Cloud 查詢失敗（HTTP ${response.status}）`);
     return response.json();
   }
-  const credits = balanceCredits(await get('/api/billing/usage/timeseries?months=1&group_by=product&granularity=month'));
-  if (payload.modelKey === 'seedream55') {
-    const creditsPerImage = seedream55Price(payload, payload.referenceCount ?? 0) * CREDITS_PER_USD;
-    return { credits, creditsPerImage, estimatedImages: credits === null ? null : Math.floor(Math.max(0, credits) / creditsPerImage), sampleCount: 0, checkedAt: now(), estimateSource: 'partnerPrice', rateDate: '2026-11-20' };
+  const { credits, checkedAt } = await readBalance(async () => ({
+    credits: balanceCredits(await get('/api/billing/usage/timeseries?months=1&group_by=product&granularity=month')),
+    checkedAt: now(),
+  }));
+  if (partnerPrice !== null) {
+    const creditsPerImage = partnerPrice * CREDITS_PER_USD;
+    return { credits, creditsPerImage, estimatedImages: credits === null ? null : Math.floor(Math.max(0, credits) / creditsPerImage), sampleCount: 0, checkedAt, estimateSource: 'partnerPrice', rateDate: '2026-11-20' };
   }
   // Partner calls have per-image fees; execution time is not their billed cost.
   if (getComfyModel(meta.modelKey).partnerPricing) return {
     selection: { modelKey: meta.modelKey, resolution: meta.resolution, aspectRatio: meta.aspectRatio },
     credits, estimatedImages: null, creditsPerImage: null, sampleCount: 0,
     minimumSamples: MIN_SAMPLES, sampleReadFailed: false,
-    estimateUnavailableReason: 'partnerPricing', checkedAt: now(), rateDate: '2026-10-05',
+    estimateUnavailableReason: 'partnerPricing', checkedAt, rateDate: '2026-10-05',
   };
+  const reference = normalizeWorkflow(workflow, meta.modelKey);
   const seen = new Set();
   const candidates = records.filter((r) => {
     if (!uuid.test(r.jobId) || seen.has(r.jobId) || r.meta?.modelKey !== meta.modelKey
@@ -102,26 +106,35 @@ async function readComfyQuota({ apiKey, payload, records, fetchImpl = fetch, now
   return { selection: { modelKey: meta.modelKey, resolution: meta.resolution, aspectRatio: meta.aspectRatio,
     ...(meta.loraStrength !== undefined ? { loraStrength: meta.loraStrength } : {}) },
     credits, estimatedImages, sampleCount: times.length, minimumSamples: MIN_SAMPLES,
-    creditsPerImage, sampleReadFailed, checkedAt: now(), rateDate: '2026-10-05' };
+    creditsPerImage, sampleReadFailed, checkedAt, rateDate: '2026-10-05' };
 }
 
 // In-memory, bounded, per-user cache also coalesces simultaneous panel requests.
 function createQuotaReader({ now = Date.now } = {}) {
   const cache = new Map();
-  return async (options) => {
-    const { meta } = quotaSelection(options.payload);
-    const key = JSON.stringify([options.uid, createHash('sha256').update(options.apiKey).digest('hex'), meta.modelKey, meta.resolution, meta.aspectRatio, meta.loraStrength]);
+  async function cached(key, load) {
     const previous = cache.get(key);
     if (previous && now() - previous.at < 30000) return previous.promise;
     if (cache.size >= 64) cache.delete(cache.keys().next().value);
     const entry = { at: now() };
-    entry.promise = Promise.resolve().then(async () => readComfyQuota({ ...options, now,
-      records: getComfyModel(meta.modelKey).partnerPricing ? [] : await options.listRecords() }));
+    entry.promise = Promise.resolve().then(load);
     cache.set(key, entry);
     try { return await entry.promise; } catch (error) {
       if (cache.get(key) === entry) cache.delete(key);
       throw error;
     }
+  }
+  return async options => {
+    const { meta } = quotaSelection(options.payload);
+    const account = [options.uid, createHash('sha256').update(options.apiKey).digest('hex')];
+    // Partner prices depend on the current dimensions and references. Only the
+    // balance and its original timestamp may be shared between requests.
+    if (getComfyModel(meta.modelKey).partnerPricing) {
+      return readComfyQuota({ ...options, now, readBalance: load => cached(JSON.stringify(account), load) });
+    }
+    // GPU estimates depend on matching recent workflows, including LoRA settings.
+    return cached(JSON.stringify([...account, meta]), async () =>
+      readComfyQuota({ ...options, now, records: await options.listRecords() }));
   };
 }
 

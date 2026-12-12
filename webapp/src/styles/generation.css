@@ -237,6 +237,24 @@
   align-items: flex-start;
 }
 
+.generation-access-notice, .dll-generation-notice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  margin: 6px 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--text-label);
+  overflow-wrap: anywhere;
+}
+
+.generation-access-notice button, .dll-generation-notice button {
+  font-size: inherit;
+  padding: 6px 10px;
+  min-height: 36px;
+}
+
 .dll-pic-generate-btn {
   flex: 0 0 auto;
   min-height: 42px;

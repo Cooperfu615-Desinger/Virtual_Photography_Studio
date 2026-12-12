@@ -59,3 +59,24 @@ test('an explicitly configured allowlist continues to override the default', asy
     await assert.rejects(handler.run(request('nailai7981.ai@gmail.com')), { code: 'permission-denied' });
   }
 });
+
+test('read-only generation access checks both account identity and allowlist without a provider key', async () => {
+  process.env.ALLOWED_FIREBASE_EMAILS = 'generation@example.com, full@example.com';
+  const probe = email => ({ ...request(email), data: { action: 'access', expectedUid: 'authorization-test-user' } });
+  const key = process.env.COMFY_CLOUD_API_KEY;
+  try {
+    delete process.env.COMFY_CLOUD_API_KEY;
+    for (const email of ['generation@example.com', 'full@example.com']) {
+      assert.deepEqual(await comfyCloudQuota.run(probe(email)), { canGenerate: true });
+    }
+    await assert.rejects(comfyCloudQuota.run({ data: probe('').data }), { code: 'unauthenticated' });
+    await assert.rejects(comfyCloudQuota.run(probe('unlisted@example.com')), { code: 'permission-denied' });
+    const stale = probe('generation@example.com');
+    stale.data.expectedUid = 'different';
+    await assert.rejects(comfyCloudQuota.run(stale), { code: 'permission-denied' });
+    delete stale.data.action;
+    await assert.rejects(comfyCloudQuota.run(stale), { code: 'permission-denied' });
+    process.env.ALLOWED_FIREBASE_EMAILS = ' , ';
+    await assert.rejects(comfyCloudQuota.run(probe('unlisted@example.com')), { code: 'permission-denied' });
+  } finally { process.env.COMFY_CLOUD_API_KEY = key; }
+});

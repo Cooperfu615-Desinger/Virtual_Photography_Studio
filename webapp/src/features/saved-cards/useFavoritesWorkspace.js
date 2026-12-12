@@ -254,7 +254,7 @@ export function useFavoritesWorkspace({ showToast }) {
       if (cloudSyncStatus === 'loading') return 'Firebase 載入中';
       if (cloudSyncStatus === 'saving') return 'Firebase 同步中';
       if (cloudSyncStatus === 'error') return 'Firebase 同步失敗';
-      return `Firebase 已同步：${cloudAuth.user.email}`;
+      return `收藏雲端已連線 · ${cloudAuth.user.email}`;
     }
     if (cloudAuth?.status === 'unauthorized') return cloudAuth.error || 'Firebase 權限不足';
     if (cloudAuth?.status === 'disabled') return 'Firebase 尚未設定';

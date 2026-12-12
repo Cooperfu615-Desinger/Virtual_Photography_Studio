@@ -45,7 +45,20 @@
 .dll-task-details summary { cursor: pointer; }
 .dll-task-details pre { white-space: pre-wrap; overflow-wrap: anywhere; max-height: 220px; overflow: auto; font: inherit; }
 .dll-task-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(100px, 1fr) auto; align-items: center; gap: 10px; padding: 10px 0; border-top: 1px solid var(--border); font-size: 12px; }
-.dll-task-row > button { justify-content: start; text-align: left; }
+.dll-task-row > button { justify-content: start; text-align: left; overflow-wrap: anywhere; }
+.dll-tasks .dll-task-row > .dll-text-button { color: var(--text-primary); text-decoration: underline; text-underline-offset: 3px; }
+.dll-task-drawer .dll-task-row > button:is(:hover, :focus-visible),
+.dll-task-drawer .dll-history-item:is(:hover, :focus-visible),
+.dll-workspace .dll-text-button:is(:hover, :focus-visible) {
+  color: var(--text-primary);
+  background: var(--surface-hover);
+  transform: none;
+}
+.dll-task-drawer .dll-history-item:is(:hover, :focus-visible) small { color: var(--text-label); }
+.dll-task-drawer button:focus-visible, .dll-workspace button:focus-visible {
+  outline: 2px solid var(--text-primary);
+  outline-offset: 2px;
+}
 .dll-task-row span { overflow-wrap: anywhere; }
 .dll-workspace-error { color: var(--text-primary); border-left: 3px solid #c66b00; padding: 12px; background: var(--card-bg); overflow-wrap: anywhere; }
 .dll-mobile-tabs { display: none; }
@@ -201,8 +214,8 @@
 .dll-face-choices img { display: block; width: 100%; height: 96px; object-fit: contain; }
 .dll-results button.dll-image-open { background: var(--surface-control); }
 .dll-face-field .dll-file-button { background: var(--surface-control); border: 1px solid var(--border); border-radius: 8px; padding: 8px; }
-.dll-history-toggle { display: inline-flex; align-items: center; gap: 6px; }
-.dll-history-toggle span { border-radius: 12px; padding: 1px 7px; background: var(--accent); color: white; font-variant-numeric: tabular-nums; }
+.dll-history-toggle { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; flex-wrap: wrap; }
+.dll-history-toggle span { border-radius: 12px; padding: 1px 7px; background: var(--surface-selected); color: var(--text-primary); font-variant-numeric: tabular-nums; white-space: normal; }
 .dll-drawer-backdrop { justify-content: flex-end; padding: 0; }
 .dll-task-drawer { box-sizing: border-box; width: min(420px, 100%); height: 100%; max-height: 100dvh; overflow-y: auto; overscroll-behavior: contain; background: var(--bg-panel); color: var(--text-primary); border-left: 1px solid var(--border); }
 .dll-task-drawer .dll-tasks { border: 0; border-radius: 0; }

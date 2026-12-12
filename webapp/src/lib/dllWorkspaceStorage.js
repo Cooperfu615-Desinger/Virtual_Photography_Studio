@@ -59,9 +59,31 @@ export const dllWorkspaceStorage = {
     return { tasks, draft: await read('drafts', owner) };
   },
   async readTask(owner, id) {
-    const task = await read('tasks', [owner, id]);
+    const { original, latest } = await transact(['tasks', 'summaries'], 'readonly', tx => ({
+      result: {
+        original: tx.objectStore('tasks').get([owner, id]),
+        latest: tx.objectStore('summaries').get([owner, id]),
+      },
+    }));
+    const task = original.result;
     if (!task) throw new Error('找不到原始任務，請重新開啟工作區');
+    // Polls update only the lightweight record. Keep the original inputs and
+    // materialized image bytes from the same transaction, never from a summary.
+    if (latest.result) {
+      for (const key of ['status', 'progress', 'queuePosition', 'sequenceIndex', 'requestId']) task[key] = latest.result[key];
+    }
     return task;
+  },
+  saveProgress(task) {
+    const summary = summarizeTask(task);
+    return transact('summaries', 'readwrite', tx => {
+      const store = tx.objectStore('summaries');
+      const exists = store.getKey([task.owner, task.id]);
+      exists.onsuccess = () => {
+        if (exists.result === undefined) { tx.abort(); return; }
+        store.put(summary);
+      };
+    });
   },
   saveTask(task) {
     if (task.summaryOnly) throw new Error('缺少任務原始資料');

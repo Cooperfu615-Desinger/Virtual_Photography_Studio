@@ -56,6 +56,23 @@ try {
     await button('加入最愛').scrollIntoViewIfNeeded();
     await capture('outputs');
     if (!baseline) {
+      const marker = 'studio-flow-測試-147';
+      const note = page.locator('#page1-note-text');
+      const appendix = page.locator('#page1-custom-appendix textarea');
+      await note.fill(marker);
+      await button('帶入附加').click();
+      assert.equal(await appendix.inputValue(), marker);
+      await note.fill('new note');
+      page.once('dialog', dialog => dialog.dismiss());
+      await button('帶入附加').click();
+      assert.equal(await appendix.inputValue(), marker);
+      const preview = button('Copy Gpt').locator('xpath=ancestor::article').locator('textarea');
+      assert.ok((await preview.inputValue()).includes(marker));
+      await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
+      await button('Copy Gpt').click();
+      assert.ok((await page.evaluate(() => navigator.clipboard.readText())).includes(marker));
+      await button('帶入附加').scrollIntoViewIfNeeded();
+      await capture('note');
       await button('回填 Prompt').click();
       const modal = page.getByRole('dialog', { name: '標準格式回填' });
       assert.ok(await modal.locator('textarea').evaluate(el => el.matches(':focus')));
@@ -66,6 +83,8 @@ try {
       assert.ok(await button('回填 Prompt').evaluate(el => el.matches(':focus')));
       await button('加入最愛').click();
       await button('Saved Cards').click();
+      await button('全部來源 (1)').waitFor();
+      assert.ok(!(await page.evaluate(() => localStorage.getItem('vps.favorites') || '')).includes(marker));
       await button('角色建模 (0)').click();
       await button('查看全部收藏').waitFor();
       await button(/^清空全部收藏/).click();
@@ -84,6 +103,18 @@ try {
       await button('確認清空全部').click();
       await button('全部來源 (0)').waitFor();
       await button('Prompt 工作台').click();
+      assert.equal(await note.inputValue(), 'new note');
+      await button('清除附加').click();
+      assert.equal(await note.inputValue(), 'new note');
+      assert.ok(!(await preview.inputValue()).includes(marker));
+      await page.evaluate(() => window.dispatchEvent(new Event('dll-account-open')));
+      await page.locator('.settings-menu').waitFor();
+      assert.ok(await page.locator('.settings-menu').evaluate(el => el.contains(document.activeElement)
+        && el.getBoundingClientRect().top >= 0 && el.getBoundingClientRect().bottom <= innerHeight));
+      await capture('settings');
+      await page.keyboard.press('Escape');
+      await page.locator('.settings-menu').waitFor({ state: 'hidden' });
+      assert.ok(await page.locator('.settings-trigger').evaluate(el => el.matches(':focus')));
     }
     for (const [tab, control, label] of [
       ['角色建模', '匯回 PAGE1', 'role'], ['場景建模', 'Copy Scene Prompt', 'scene'],
@@ -93,6 +124,15 @@ try {
       await button(tab).click();
       await button(control).first().waitFor();
       await capture(label);
+      if (label === 'picture' && !baseline) {
+        await page.locator('#dll-full-prompt').fill('Queue snapshot 137');
+        await button('加入待生成').click();
+        await button(/任務與歷史.*待執行 1 筆/).click();
+        await button('開始清單').waitFor();
+        assert.ok(await button('開始清單').isDisabled());
+        await capture('queue');
+        await button('收合任務與歷史').click();
+      }
     }
     await page.close();
   }

@@ -5,6 +5,9 @@ import { RefreshCw, PlayCircle, Download, Film, LoaderCircle, Upload, Copy, Imag
 import { firebaseAuth } from '../lib/firebase.js';
 import { VIDEO_MODELS, VIDEO_CAMERA_PRESETS, VIDEO_STATUS, getVideoSession, downloadVideo, videoMessage, prepareVideoPng, videoSourceRatio } from '../lib/comfyVideoClient.js';
 import { createVideoController } from '../lib/videoWorkspaceController.js';
+import { useGenerationAccess } from '../lib/useGenerationAccess.js';
+import GenerationAccessNotice from './GenerationAccessNotice.jsx';
+import { videoBlocker } from './generationUi.js';
 import '../styles/videoWorkspace.css';
 
 const formatNumber = value => Number.isFinite(value) ? value.toLocaleString('zh-TW', { maximumFractionDigits: 2 }) : '—';
@@ -33,14 +36,15 @@ function VideoQuota({ uid, draft, refreshToken, loadQuota = loadVideoQuota }) {
     });
     return () => { active = false; };
   }, [uid, modelKey, resolution, duration, audio, ratio, referenceVideo, revision, refreshToken, loadQuota]);
+  const fetching = state.loading && !state.data;
   return <section className="video-quota" aria-label="影片額度" aria-busy={state.loading}>
     <div className="video-quota-heading"><strong>Comfy Cloud 額度</strong>
       <button className="video-text-button" type="button" disabled={!uid || state.loading} onClick={() => setRevision(value => value + 1)}>
         <RefreshCw size={14} className={state.loading ? 'video-spin' : ''} />重新整理
       </button></div>
-    <dl><div><dt>剩餘額度</dt><dd>{!uid ? '請先登入' : state.data?.credits == null ? '暫無法取得' : `${formatNumber(state.data.credits)} Credits`}</dd></div>
-      <div><dt>本次預估</dt><dd>{state.data?.estimatedCredits == null ? '暫無法估算' : `約 ${formatNumber(state.data.estimatedCredits)} Credits`}</dd></div>
-      <div><dt>預估可生成</dt><dd>{state.data?.estimatedVideos == null ? '暫無法估算' : `約 ${formatNumber(state.data.estimatedVideos)} 支`}</dd></div></dl>
+    <dl aria-live="polite"><div><dt>剩餘額度</dt><dd>{!uid ? '請先登入' : fetching ? '查詢中…' : state.data?.credits == null ? '暫無法取得' : `${formatNumber(state.data.credits)} Credits`}</dd></div>
+      <div><dt>本次預估</dt><dd>{!uid ? '—' : fetching ? '查詢中…' : state.data?.estimatedCredits == null ? '暫無法估算' : `約 ${formatNumber(state.data.estimatedCredits)} Credits`}</dd></div>
+      <div><dt>預估可生成</dt><dd>{!uid ? '—' : fetching ? '查詢中…' : state.data?.estimatedVideos == null ? '暫無法估算' : `約 ${formatNumber(state.data.estimatedVideos)} 支`}</dd></div></dl>
     <p className="video-help">{referenceVideo ? `包含參考影片 ${formatNumber(referenceVideo.duration)} 秒，實際扣額以 Comfy Cloud 為準。` : VIDEO_MODELS[modelKey]?.unpriced ? '此模型尚無可靠費用估算，實際扣額依 Comfy Cloud 為準。' : '依模型公開費率估算，不含可能的工作流執行費，實際扣額可能不同。'}</p>
     {state.data && <p className="video-help">更新於 {new Date(state.data.checkedAt).toLocaleTimeString('zh-TW')}{state.data.rateDate && (' · 費率 ' + state.data.rateDate)}</p>}
     {state.error && <p className="video-error" role="status">{state.error}</p>}
@@ -67,6 +71,9 @@ export function VideoWorkspaceView({ state, controller, quotaLoader, download = 
   const [downloading, setDownloading] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [localError, setLocalError] = useState('');
+  const access = useGenerationAccess({ owner: state.uid || 'anonymous', usesServerProxy: true });
+  const blocker = videoBlocker(state, uploading);
+  const canSubmit = access.allowed && !blocker;
   const model = VIDEO_MODELS[state.draft.modelKey] || VIDEO_MODELS.wan3;
   const result = state.results.find(item => item.requestId === state.selected);
   const resultSource = state.sources?.[result?.sourceId];
@@ -173,7 +180,7 @@ export function VideoWorkspaceView({ state, controller, quotaLoader, download = 
         <p className="video-help">生成期間可切換分頁，回來後繼續查看進度。影片連結有保存期限，請下載保存。</p>
         {localError && <p className="video-error" role="alert">{localError}</p>}
       </section>
-      <form className="video-settings-column" onSubmit={event => { event.preventDefault(); void controller.generate(); }}>
+      <form className="video-settings-column" onSubmit={event => { event.preventDefault(); if (canSubmit) void controller.generate(); }}>
         <h2>生成設定</h2>
         <fieldset disabled={locked || !state.ready}>
           <legend className="video-sr-only">影片設定</legend>
@@ -219,16 +226,17 @@ export function VideoWorkspaceView({ state, controller, quotaLoader, download = 
             : <p className="video-help">{model.label} 會生成音訊，此模型不提供關閉選項。</p>}
         </fieldset>
         <div className="video-submit-area">
-          <VideoQuota key={[state.uid, state.draft.modelKey, state.draft.resolution, state.draft.duration, state.draft.audio, ratio, state.draft.referenceVideo?.id].join(':')} uid={state.uid}
-            draft={quotaDraft} refreshToken={state.results.filter(item => item.status === 'succeeded').length} loadQuota={quotaLoader} />
+          {(access.allowed || access.action === 'login') && <VideoQuota key={[state.uid, state.draft.modelKey, state.draft.resolution, state.draft.duration, state.draft.audio, ratio, state.draft.referenceVideo?.id].join(':')} uid={state.uid}
+            draft={quotaDraft} refreshToken={state.results.filter(item => item.status === 'succeeded').length} loadQuota={quotaLoader} />}
           {state.notice && <p className="video-help" role="status">{state.notice}</p>}
           {state.error && <p className="video-error" role="alert">{state.error}</p>}
-          {state.pending ? <button className="video-primary" type="button" disabled={state.busy || !state.uid} onClick={() => controller.resume()}>
+          <GenerationAccessNotice access={access} />
+          {state.pending ? <button className="video-primary" type="button" disabled={state.busy || !access.allowed || !state.ready} onClick={() => controller.resume()}>
             {state.busy && <LoaderCircle size={18} className="video-spin" />}{state.busy ? VIDEO_STATUS[state.status] || '正在查詢' : '重新查詢影片'}
-          </button> : <button className="video-primary" type="submit" disabled={!state.uid || !state.ready || !state.source || !state.draft.motion.trim() || locked}>
+          </button> : <button className="video-primary" type="submit" disabled={!canSubmit}>
             {state.busy ? <LoaderCircle size={18} className="video-spin" /> : <Film size={18} />}{state.busy ? VIDEO_STATUS[state.status] || '正在處理' : '生成影片'}
           </button>}
-          <p className="video-submit-note">{!state.uid ? '請至右上角「設定」登入 Firebase' : uploading ? '正在讀取素材…' : '按下生成才會提交付費任務'}</p>
+          {(state.ready || !state.error) && <p role="status" className="video-submit-note">{blocker || '按下生成才會提交付費任務'}</p>}
         </div>
       </form>
     </div>
