@@ -1,5 +1,7 @@
 # 胸上衍生輸出：同一拍攝狀態 v1
 
+**2026-12-13　胸上畫面的衣物**　胸上重新使用同次生效鏡位和姿勢，按 [表面細節與遮擋](prompt-engine-wardrobe-v2.md) 取得穿搭，不使用全身參考照的中立方位。傳送至 DLL 時仍固定 `4:5`。附加文字與模型不合時依 [生成前核對](model-generation-preflight-v2.md) 提醒或阻擋。
+
 > **2026-10-14 更新：** `chest-up-mj-portrait`（MJ 胸上特寫照）已依 Cooper 決定完全移除，引擎不再產生、畫面與 DLL 來源不再顯示，F 區參數只作用於主 MJ；既有 Saved Cards 資料保留不改寫。見 [官方規範修正 v1](prompt-official-fixes-v1.md)。本文中關於 MJ 胸上的段落僅供歷史參考。
 
 Last updated: 2026-09-22

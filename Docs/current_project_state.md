@@ -1,5 +1,14 @@
 # Virtual Photography Studio Current Project State
 
+## 2026-12-13　Prompt Engine & Wardrobe Optimization v2.0
+
+先看 [服裝、鏡位與回填規格](specs/prompt-engine-wardrobe-v2.md)、[模型輸入與送出前核對](specs/model-generation-preflight-v2.md) 及 [開發與驗收紀錄](projects/prompt-engine-v2/progress.md)。本輪整體驗收對應修正版本 `df73e44c`。後續規範同步只校正體態契約文字和測試。實際版本仍需核對目前分支、HEAD 與遠端。
+
+- 「C 穿搭設定」與「E 攝影成像」依實際機位和各人的頭部、軀幹、骨盆判斷可見細節。側背面不強調正面拉鍊、門襟和扣環。近景不刪衣物。套裝自帶鞋襪時不再疊加自動抽選，手選只替換相應部位。獨立全身角色照保留完整有效造型。
+- 既有 1,067 個目錄 ID、別名、歷史基準、七組輸出、收藏原文與儲存開關保留。純文字可回填有證據的鏡位和單品，畫面看不到的細節可能無法推回。需要完整選值請用結構化收藏或匯出檔。
+- DLL_PIC Pro 顯示文字來源、模型、輸入方式及差異。參考人物須使用可帶圖的流程或改用工作台原文。排入及提交前都會核對。既有任務不自動換模型或重送。
+- 版本已完成本機自動化、六區桌機／手機、模擬生成與收藏驗收。沒有付費推論、資料遷移或額外服務部署。文字一致性不代表實際圖像正確率。下方整合版本的工作區與儲存規則繼續適用。
+
 ## 2026-12-12　目前整合版本
 
 產品基準 `f0ee1fff`。先看 [工作台、生成與收藏整合規格](specs/studio-integrated-upgrade-v1.md) 和 [實測結果與界線](reports/studio-upgrade-2026-12-12/acceptance.md)。每次開工仍需核對實際 checkout、main、HEAD、worktree 與未提交內容。

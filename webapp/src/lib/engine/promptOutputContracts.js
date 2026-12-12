@@ -195,7 +195,9 @@ export const MINIMAL_COVERAGE_WARDROBE_CONTRACT = deepFreeze({
  * This object intentionally contains data only, so audits and future tooling can
  * inspect or serialize it without importing renderer implementation details.
  * Required labels describe the stable skeleton. Optional labels are conditional
- * on visibility and selected content (for example Wardrobe in face close-ups).
+ * on effective selections. A crop alone does not discard wardrobe. The v2
+ * visibility pass projects reviewed surface details and layer coverage before
+ * rendering. The independent character reference keeps the effective outfit.
  * GPT Composition begins with the resolved aspect-ratio/orientation cue when a
  * normal PAGE1 ratio is available; fixed-composition output keeps its own set
  * wording and does not repeat that cue.
@@ -204,11 +206,11 @@ export const MINIMAL_COVERAGE_WARDROBE_CONTRACT = deepFreeze({
 export const STANDALONE_BODY_TYPE_CONTRACT = deepFreeze({
   version: '2.2.0',
   source: 'resolved selected catalog Body Type English description',
-  fidelity: 'verbatim in Z-Image, MJ chest-up and the full-body character reference; main GPT and GPT chest-up omit standalone catalog Body Type; main MJ omits all physique descriptions',
+  fidelity: 'Z-Image and the full-body character reference keep the complete standalone source. Both main GPT and GPT chest-up omit standalone catalog Body Type.',
   gpt: 'omit standalone single and A/B body sources in main GPT and GPT chest-up; the full-body character reference keeps the single body source at its original Subject position (approved 2026-10-14); retain adult identity and existing pose',
   excludes: 'Character Card profile.body, permanent identity, legacy identityAndBody, dedicated subjects and authored wardrobe details',
   projection: 'independent of crop, camera direction and effective hem overlap',
-  compression: 'Z-Image and MJ chest-up retain cup range, height and bust-waist-hip measurements; main MJ maps effective standalone body to six reviewed sentences without measurements or stored-data changes',
+  compression: 'Z-Image retains the authored measurements. The main MJ renderer maps each effective standalone selection to one of six reviewed sentences without measurements. Preserve role ownership and stored selections.',
   empty: 'none stays silent',
   compatibility: 'existing IDs and structured selections preserved; legacy body text remains importable; omitted GPT text cannot infer body selection',
 });

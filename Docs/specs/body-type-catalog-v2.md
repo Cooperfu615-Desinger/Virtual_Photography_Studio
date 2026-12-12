@@ -1,5 +1,11 @@
 # 體態目錄 v2
 
+## 2026-12-13　現行輸出
+
+沿用 [六種獨立體態來源](../../knowledge_base/catalog/Character/體態-body-type.json)。主 GPT、胸上與雙人主 GPT 的每個人都省略獨立來源。全身角色照保留原位置及完整描述。Z 保留完整描述，主 MJ 使用 [六種已審閱簡述](midjourney-natural-main-v1.md)。Nano Banana 2.1 和 Grok Imagine 沿用各自的有效體態。MJ 胸上已移除。見 [現行輸出對照表](gpt-standalone-body-omission-v1.md)。
+
+體態與 [衣物表面、穿法及遮擋](prompt-engine-wardrobe-v2.md) 分開判斷。景別、轉身、衣襬與套裝替換不可清除體態選值。下方原批次的表格及六組輸出契約保留當時內容，現行判讀以本節及 2026-11-19 調整為準。
+
 ## 2026-11-19 體態與衣料張力
 
 「豐胸纖腰沙漏身形」的英文與中文說明移除衣料張力及邊緣壓迫片語。身形、數值、ID、原別名順序及 `meta.semantic` 保持原值，因人物語意與可見性未變。前一版完整英文追加到 `legacyPromptAliases`，供既有文字匯入。
@@ -27,7 +33,7 @@ Status: implemented and validated locally, 2026-10-03; commit/push authorized; n
 
 數值是使用者核准的生成描述，不在程式內換算罩杯或推導額外外觀。運動型以使用者參考圖左側人物為方向：手臂肌肉量少，線條緊實，不另補厚實肩臂或健美式肌肉體積。
 
-## 六組輸出來源契約
+## 歷史六組輸出來源契約（2026-10-11）
 
 獨立 Body Type 從同一 resolved catalog item 取得完整英文。自 2026-10-11 核准的 GPT 例外起，`grokPrompt`、`chest-up-portrait`、`full-body-character` 省略此獨立來源；`zImagePrompt`、`midjourneyPrompt`、`chest-up-mj-portrait` 逐字保留。保留來源的渲染器可加段落、連接語及句尾標點，但不得刪除、改寫、補充或重新排列來源內的片語。省略只作用於 GPT 呈現，不移除共用結構化來源或選值。
 

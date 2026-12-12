@@ -1,5 +1,9 @@
 # D 攝影與成像新增與維護規格
 
+## 2026-12-13　鏡位與穿搭連動
+
+畫面入口為「E 攝影成像」。環繞角以人物為左右基準，先套用機位修正與姿勢接管，再區分頭部、軀幹及骨盆方位。相機俯仰與景別不會自行旋轉衣物。確定新機位時核對 [朝向與遮擋規則](prompt-engine-wardrobe-v2.md) 及 [特殊拍攝案例](../../webapp/src/lib/engine/wardrobeCapture.test.js)，同測躺姿、回眸、自拍、抓拍、站台與車廂。新增或修改攝影文字也需測試八方位純文字匯入，避免再生成時遺失方位。
+
 ## 現行入口：攝影與成像（2026-11-01）
 
 先讀 [新 session 導引](../session_onboarding.md)與 [Catalog 操作](../../knowledge_base/catalog/README.md)，確認實際 main／未提交內容，再讀本領域專屬規格。Regional／CameraLighting 的一般目錄由 JSON 維護；舊相機 profile 為相容來源，不重新公開。C2 長度規則與 C7 人工／隨機配對契約分開；相容政策審閱表不是另一份可自由修改的正式內容來源。

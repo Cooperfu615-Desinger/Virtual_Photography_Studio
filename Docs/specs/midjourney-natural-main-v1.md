@@ -1,5 +1,7 @@
 # 主 Midjourney 自然精簡輸出 v1
 
+**2026-12-13　現行主 MJ**　有效獨立體態依 [六種簡述](../../webapp/src/lib/engine/midjourneyBodyDescriptions.js) 逐人取用，不加量測值。無對應項時不猜。服裝短名沿用 [拍攝面與套裝規則](prompt-engine-wardrobe-v2.md)，保留替代款式的「或」，隱藏正面拉鍊時短名也要一致。主 MJ 複製保留 F 區尾段。跨模型帶入才提供 [本次只取描述](model-generation-preflight-v2.md)。舊文中的 MJ 胸上只供歷史追溯。
+
 2026-10-20 核准例外：兩套開扣襯衫的熱褲／包臀迷你裙固定黑色，套裝主色及完整造型配色只作用於襯衫。主 MJ 保留可見上衣主色與黑色下身名稱，其他套裝維持原規則；詳見 [開扣襯衫套裝固定黑色下身 v1](shirt-outfit-black-bottom-v1.md)。
 
 > **2026-10-14 更新：** `chest-up-mj-portrait`（MJ 胸上特寫照）已依 Cooper 決定完全移除，引擎不再產生、畫面與 DLL 來源不再顯示，F 區參數只作用於主 MJ；既有 Saved Cards 資料保留不改寫。見 [官方規範修正 v1](prompt-official-fixes-v1.md)。本文中關於 MJ 胸上的段落僅供歷史參考。

@@ -1,5 +1,7 @@
 # 工作台、生成與收藏整合規格 v1
 
+**2026-12-13　整合後續**　[服裝與鏡位](prompt-engine-wardrobe-v2.md) 新增單雙人方向、分層、套裝替換及純文字回填。[圖像送出前核對](model-generation-preflight-v2.md) 補上寫法、模板、模型、圖片用途與排入限制。六區導覽、收藏切換設定及舊資料保護依下方規則。新驗收紀錄另見 [逐階段報告](../projects/prompt-engine-v2/progress.md)。
+
 2026-12-12 · 產品提交 `f0ee1fff` · [改版前基準](../reports/studio-upgrade-2026-12-12/baseline.md) · [整合驗收](../reports/studio-upgrade-2026-12-12/acceptance.md)
 
 本規格記錄本輪實際交付行為。日常使用走受保護的舊收藏來源。逐卡資料庫只在隔離測試中開啟。額度與生成權限的後端程式已納入版本管理，部署及線上查核分開記錄。各專題文件中較早的日期與當時驗收結果保留。

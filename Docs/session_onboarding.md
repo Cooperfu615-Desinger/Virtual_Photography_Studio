@@ -1,5 +1,18 @@
 # 新 session 入口與新增內容導引
 
+## 2026-12-13　服裝、鏡位與模型來源
+
+先讀 [服裝 v2](specs/prompt-engine-wardrobe-v2.md)、[圖像生成前核對](specs/model-generation-preflight-v2.md) 及 [開發與測試紀錄](projects/prompt-engine-v2/progress.md)。開工前核對實際分支、遠端提交與其他 Session 修改。下列路徑自專案根目錄起算。
+
+| 修改目的 | 來源與檢查 |
+| --- | --- |
+| 服裝定位與套裝 | 依 [目錄指南](../knowledge_base/catalog/README.md) 編輯分類的 `garmentStructure`。查 `scripts/sync_to_json.py`、`webapp/src/lib/engine/garmentStructure.js` 與同目錄的 `outfitLayers.js`。保留發行 ID、順序、別名及亂數順序 |
+| 機位、角色及有效穿搭 | `webapp/src/lib/engine.js` 解析後交由 `engine/wardrobeView.js`、`wardrobeProjection.js` 和 `characterWardrobeView.js`。檢查每個人的八方位、遮擋、短名、配色、胸上及全身角色照 |
+| 收藏及純文字 | `webapp/src/features/saved-cards/cardCodec.js`、`wardrobeProseRecovery.js`。保持選值優先與舊卡原文。用 `scripts/wardrobe_acceptance.mjs` 和 `scripts/wardrobe_restore_browser.mjs` 驗證 |
+| 寫法與圖片任務 | `webapp/src/lib/promptWritingVersions.js`、`dllPromptReview.js`、`dllReferenceRoles.js`、`dllGenerationReview.js`、`dllWorkspaceController.js` 及 `dllPicProClient.js`。檢查輸入、模板、傳圖順序與排入快照。先跑 `scripts/model_preflight_matrix.mjs` 及本機瀏覽器模擬 |
+
+工作台分區依 [現行介面](../webapp/src/features/page1/page1Schema.js)。穿搭在 C 區，攝影在 E 區。作者指南保留舊檔名。歷史比對要能讀取 Phase 0 的提交，勿從本次候選輸出重錄。
+
 ## 2026-12-12　六區功能與儲存入口
 
 [整合規格](specs/studio-integrated-upgrade-v1.md) 列出預設與試行路徑，[驗收紀錄](reports/studio-upgrade-2026-12-12/acceptance.md) 提供隔離測試命令。下表位置從 `webapp/src/` 起算，另註根目錄者除外。

@@ -1,5 +1,9 @@
 # A 人物設定新增與維護規格
 
+## 2026-12-13　人物、轉頭與服裝
+
+角色卡的服裝文字由 [B3](b3-maintenance-ownership-v1.md) 維護。回眸可使鼻唇飾重新可見，衣領、前襟與腰帶仍各依原本身體部位判斷。檢查 [對應表](../../webapp/src/lib/engine/characterWardrobeView.js) 與 [服裝案例](prompt-engine-wardrobe-v2.md)，不得把角色穿搭的短句寫回永久身分或修改使用者覆寫。獨立體態依 [現行輸出表](gpt-standalone-body-omission-v1.md) 辨別主 GPT、胸上、全身、Z 與主 MJ。
+
 ## 現行入口：人物／指定動作／角色卡（2026-11-01）
 
 先讀 [新 session 導引](../session_onboarding.md)與 [Catalog 操作](../../knowledge_base/catalog/README.md)，確認實際 main／未提交內容，再讀本領域專屬規格。一般人物目錄維護 catalog/Character；現行完整動作維護 specifiedActions.js，手勢／視線／拍攝方式查 gazeGesture.js，頭部查 headPosture.js。角色身份與專屬穿搭依 [B3 責任表](b3-maintenance-ownership-v1.md) 分工。新姿勢先讀 [神情姿態 v2](expression-pose-v2.md)、[現行 UI](pose-ui-v2.md)及 [C3 護欄](c3-pose-description-visibility-v1.md)，不以舊 Pose Composer 矩陣作公開新增入口。

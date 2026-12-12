@@ -6,6 +6,12 @@ Personal prompt operations tool for generating stable, high-volume prompts for M
 
 Before work, verify the actual checkout, branch, HEAD and dirty state. Read [AGENTS](AGENTS.md), [current project state](Docs/current_project_state.md), and [session / content authoring entry](Docs/session_onboarding.md), then the task-specific guide. The entry distinguishes catalog JSON from specified actions, character sources and fixed scenes. An older worktree does not automatically receive main's documents.
 
+## Prompt Engine & Wardrobe Optimization v2.0 · 2026-12-13
+
+Lock a garment in **C 穿搭設定** and change the viewing direction in **E 攝影成像**. A rear shot keeps the jacket material and cut while hiding front-only hardware. The independent full-body reference keeps the complete effective outfit. Save a card with selections to preserve details that are absent from a pasted prompt.
+
+See [wardrobe, camera and restore rules](Docs/specs/prompt-engine-wardrobe-v2.md), [model inputs and reference images](Docs/specs/model-generation-preflight-v2.md) and the [version and validation record](Docs/projects/prompt-engine-v2/progress.md). The local checks compare text, selections and request settings without sending images for generation.
+
 ## Integrated studio release · 2026-12-12
 
 Use the [workflow and storage specification](Docs/specs/studio-integrated-upgrade-v1.md) and [acceptance report](Docs/reports/studio-upgrade-2026-12-12/acceptance.md) for the six workspaces. The workbench links editing and preview, character and scene imports show what will change, and the video workspace can reuse a selected image result. Saving to Favorites and quick generation use the original text. Preview, copy and explicit import into the full image workspace include active appendices.

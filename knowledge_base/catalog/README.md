@@ -2,6 +2,14 @@
 
 2026-10-25：由 main `64870460e8a153a07baf953df0d6cf784ce2aca4` 切換。正式目錄為 `index.json` 指定順序的 56 份分類 JSON，共 1,050 筆。`schema.json`、`field_mapping.json`、`id_registry.json`、`legacy_mappings.json` 是管理文件，不是分類。manifest 繼續負責參考圖；不把圖片衍生鍵寫回來源。
 
+## 服裝結構與可見細節（2026-12-13）
+
+依 [穿搭維護指南](../../Docs/specs/wardrobe-section-b-authoring-guide.md) 與 [服裝 v2 的欄位範例](../../Docs/specs/prompt-engine-wardrobe-v2.md) 維護 `index.json` 中的穿搭分類。`garmentStructure` 與 `en` 同層。類別決定 `region` 和 `layer`。沒有方向性細節的衣物也要保留其身體部位及層次。整個圖案、開合或配件可使用單一 `location`。衣物的局部 `features` 使用原文中唯一、依序且不重疊的片段，移除後仍可辨識該件衣物。
+
+1. 新增或修改時先核對局部五金、領線、圖案、開衩、套裝鞋襪與替代詞。`whenHidden` 只保留該段已有的詞，順序不變。版型、眼鏡配戴方式和配色沿用專用規則。角色服裝另讀 [B3](../../Docs/specs/b3-maintenance-ownership-v1.md)。
+2. 編輯 `en` 須同步檢查 `topUnderbust.baseEn`、`outerwear.baseEn`、顏色目標與短名稱。位置標註與既有 `meta.semantic` 各自驗證。可見性字句不加入歷史別名。舊版完整原文與別名仍依原流程維護。
+3. 修改結構或投影行為走完整驗證。先做下方歷史、同步與完整性檢查，再檢查八方位、現行寫法、套裝、全身參考照與收藏回填。2026-12-13 本批 1,067 個既有 ID 全部保留，未變更排列及退役狀態。
+
 ## 現行維護入口（2026-11-01）
 
 先依 [session 導引](../../Docs/session_onboarding.md) 確認工作目錄與來源責任。本文件管一般 catalog 與舊映射；指定動作、角色身份／共用穿搭、固定場景及 PAGE3 各有獨立來源。開頭 2026-10-25 筆數與下方 D／E、A5、A2 批次 SHA 為歷史切換／驗收紀錄，不是新任務固定套用值。

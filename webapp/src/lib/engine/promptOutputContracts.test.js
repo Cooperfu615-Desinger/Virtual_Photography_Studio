@@ -15,6 +15,7 @@ import {
   validatePromptOutputContract,
 } from './promptOutputContracts.js';
 import { REPRESENTATIVE_PROMPT_FIXTURES } from './representativePromptFixtures.js';
+import { MIDJOURNEY_BODY_DESCRIPTIONS } from './midjourneyBodyDescriptions.js';
 
 
 const controls = getLockControls();
@@ -142,6 +143,24 @@ test('prompt output contracts are frozen serializable data with stable public fi
   );
   assert.equal(PROMPT_OUTPUT_CONTRACTS.chestUpPortraitPrompt.source.id, 'chest-up-portrait');
   assert.deepEqual(PROMPT_OUTPUT_CONTRACTS.fullBodyCharacterPrompt.applicability.supportedModes, ['single']);
+});
+
+test('standalone body guidance matches the six live main MJ descriptions and the current GPT derivatives', () => {
+  const { fidelity, compression } = STANDALONE_BODY_TYPE_CONTRACT;
+  assert.doesNotMatch([fidelity, compression].join(' '), /MJ chest-up|omits all physique/i);
+  assert.match(fidelity, /Z-Image and the full-body character reference/);
+  assert.match(fidelity, /main GPT and GPT chest-up omit/);
+  assert.match(compression, /main MJ.*six reviewed sentences.*without measurements/);
+  assert.equal(Object.keys(MIDJOURNEY_BODY_DESCRIPTIONS).length, 6);
+  for (const [bodyTypeId, sentence] of Object.entries(MIDJOURNEY_BODY_DESCRIPTIONS)) {
+    const prompt = generateFixture({
+      id: bodyTypeId, seed: 'body-contract-v2',
+      locks: { subjectCount: '1', framingId: { byZh: '全身鏡頭 (Full Body Shot)' }, bodyTypeId },
+    });
+    assert.equal(prompt.selection.bodyTypeId, bodyTypeId);
+    assert.equal(prompt.midjourneyPrompt.split(sentence).length, 2, bodyTypeId);
+    assert.ok(!prompt.extraPrompts.some(entry => entry.id === 'chest-up-mj-portrait'));
+  }
 });
 
 test('mirror selfie prop contract preserves the source and compatibility boundaries', () => {

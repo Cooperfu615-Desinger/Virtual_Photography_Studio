@@ -1,5 +1,7 @@
 # Grok Imagine 第七組 Prompt 輸出規則 v1
 
+**2026-12-13　穿搭與 xAI**　三種寫法均沿用 [同次解析的有效穿搭](prompt-engine-wardrobe-v2.md)，不按景別刪除整件衣物。文字來源與實際模型分開。新 xAI Quality 請求使用 `grok-imagine-image-2.0` 的 `low`，一般版、舊任務與原文相容性見 [生成前核對](model-generation-preflight-v2.md)。
+
 Last updated: 2026-11-04
 
 Status: 輸出原則與介面配置已由使用者確認；已實作並進行本機回歸。尚未進行 Grok 外部生圖驗收。

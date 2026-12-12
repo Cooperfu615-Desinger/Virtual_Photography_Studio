@@ -1,5 +1,7 @@
 # 官方規範修正 v1
 
+**2026-12-13　現行邊界**　全身角色照保留體態、停用 MJ 胸上及既有歷史欄位的決定繼續適用。主 MJ 體態採 [六種簡述](midjourney-natural-main-v1.md)。後續供應商版本、Google 寫法與模型區分、xAI Quality 及參考素材規則統一記錄於 [模型輸入核對](model-generation-preflight-v2.md)。
+
 - 狀態：第 1–5 組已完成並驗證（分支 `claude/prompt-official-fixes`，基於 `main` @ `468edac`）
 - 依據：[七種 Prompt 輸出 × 官方規範檢視報告](../reports/prompt-official-review-2026-10-13/README.md)
 - Cooper 核准（2026-10-14）：

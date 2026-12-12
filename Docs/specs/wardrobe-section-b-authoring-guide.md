@@ -1,5 +1,11 @@
 # B 穿搭設定新增與維護規格
 
+## 2026-12-13　為同一件衣物標示部位
+
+畫面入口為「C 穿搭設定」。依 [服裝與鏡位規則](prompt-engine-wardrobe-v2.md) 在分類 JSON 的 `garmentStructure` 記錄穿著層與部位。先區分款式本身和局部細節，再標示前襟、圖案、扣件、領線或側面開衩。以襯衫為例，後方仍能看到衣領，不能為了隱藏前襟而整段刪除。在目錄找不到左右證據時不指定方位。
+
+調整 `en` 後要重查每個定位片段、短版變體、外套基本字句、顏色目標與 MJ 品名。套裝要分清鞋襪、替代款式及造型下襬。驗收包含正面與兩個前側、兩側、兩個後側及背面、前後切換、雙人交換、全身角色照與貼回。角色卡專屬字句另走 [B3](b3-character-wardrobe-source-v1.md)。
+
 ## 現行入口：一般單品與角色穿搭（2026-11-01）
 
 先讀 [新 session 導引](../session_onboarding.md)與 [Catalog 操作](../../knowledge_base/catalog/README.md)，確認實際 main／未提交內容，再讀本領域專屬規格。一般單品維護 catalog/Wardrobe；角色專屬穿搭走 [B3 共用來源](b3-maintenance-ownership-v1.md)，不是同一資料表。英文、固定色與配色目標分工依現行 A2 規格；長度診斷依 [C2 政策](c2-authoring-length-policy-v1.md)，不能為字數自動刪除必要細節。

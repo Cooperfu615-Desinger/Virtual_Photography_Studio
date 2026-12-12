@@ -21,8 +21,8 @@
 | 5 | 全目錄審閱、特殊造型與套裝的結構及相容性 | [036836c9](https://github.com/Cooperfu615-Desinger/Virtual_Photography_Studio/commit/036836c96d93dca9d1ddb4cb743b47eeedb5ee95) · [CI 通過](https://github.com/Cooperfu615-Desinger/Virtual_Photography_Studio/actions/runs/48974494553) |
 | 6 | 模型寫法、輸入條件及工作台銜接 | [8aae1dd8](https://github.com/Cooperfu615-Desinger/Virtual_Photography_Studio/commit/8aae1dd8806f77d9a4cb1e5a120162ec2cf276b3) · [CI 通過](https://github.com/Cooperfu615-Desinger/Virtual_Photography_Studio/actions/runs/48978145166) |
 | 7 | 特殊情境、下游及收藏往返 | [5e086056](https://github.com/Cooperfu615-Desinger/Virtual_Photography_Studio/commit/5e086056297362ed71710edb9bdb3a09f81d80c2) · [CI 通過](https://github.com/Cooperfu615-Desinger/Virtual_Photography_Studio/actions/runs/48983980726) |
-| 8 | 整體自動化與桌機、手機驗收 | 見下方 |
-| 9 | 更新維護文件與交接 | 待執行 |
+| 8 | 整體自動化與桌機、手機驗收 | [df73e44c](https://github.com/Cooperfu615-Desinger/Virtual_Photography_Studio/commit/df73e44c5daf4492923bb1076f0cc922c2e63a97) · [CI 通過](https://github.com/Cooperfu615-Desinger/Virtual_Photography_Studio/actions/runs/48999988749) |
+| 9 | 更新維護文件與交接 | 見下方 |
 
 ## Phase 0　可重現的比較
 
@@ -125,3 +125,12 @@ node scripts/studio_flow_browser.mjs
 - [初次提交 fce47139](https://github.com/Cooperfu615-Desinger/Virtual_Photography_Studio/commit/fce4713955872bb1a99e128376d7c1a343a0cf00) 的 [CI 48989509555](https://github.com/Cooperfu615-Desinger/Virtual_Photography_Studio/actions/runs/48989509555) 在短版蕾絲背心案例選到背面，卻要求正面胸片出現。該次建置與部署跳過。以相同版本在本機重現右側面失敗。保留原正面斷言，固定鏡位與種子，新增八方位 GPT、Z、全身角色照、單品與實際鏡位檢查。該檔重複 20 次每次 6 項通過。含該檔在內的 23 個相關檔案各輪 380 項，連續 6 輪通過。
 - 本機大套件的場景歷史回播多次超過 15 秒，單獨執行該項 8.54 秒。減少相同字串的 UTF-8 長度重算後，以兩個並行程序跑原完整清單 2,669 項通過，預設並行仍逾時。進一步量測後，僅對引擎與資料庫兩個大型測試輸入，逐位元組比對私有副本後重用已知不匹配的判斷。所有可能匹配的版本仍驗證兩端 SHA-256 及反向差異。新增中間版本、等長變造、可變緩衝區、切換比對雜湊和錯誤基準測項。歷史基準、案例數下限、測試命令和 15 秒限制皆未更動。
 - 最後使用預設並行與原 `npm test`，2,670 項全數通過，該回播 9.79 秒。聚焦 244、Prompt 品質 1,008、Functions 168、Python 152、目錄工具 33、資產、同步、strict integrity、雙端 lint、build、產物和 strict audit 全部通過。此修正只影響測試與歷史核對。同種子歷史比對、八方位、攝影與鞋襪矩陣、模型核對及嚴格稽核結果與上次本機結果逐位元組一致。桌機與手機六區、文字、模型模擬及收藏流程複驗通過。
+
+## Phase 9　規範、交接與輸出契約（2026-12-13）
+
+- Phase 8 的修正版本 `df73e44c` 經遠端六個工作全部通過後，才整併 [服裝、鏡位與收藏回填](../../specs/prompt-engine-wardrobe-v2.md) 及 [模型輸入與送出前核對](../../specs/model-generation-preflight-v2.md)。共更新或新增 40 份文件，涵蓋開發入口、分類維護、角色、拍攝、穿法、模型寫法、匯入與任務。核對相對路徑、命令和範例 JSON。原有 Pages 發布的首頁與八份 JS、CSS 均回應 HTTP 200。目錄和 Prompt 引擎內容與本機建置逐位元組一致。此項僅讀取公開檔案。
+- [獨立體態契約](../../../webapp/src/lib/engine/promptOutputContracts.js) 仍提到已移除的 MJ 胸上輸出，且同時稱主 MJ 省略體態及使用六種簡述。先加 [六項實際選值的回歸檢查](../../../webapp/src/lib/engine/promptOutputContracts.test.js)，確認舊說明會失敗，校正後通過。只改資料中的說明、註解和測試，保留版本號、欄位及原渲染。歷史檢查加入精確反向差異，沒有重錄原始雜湊。
+- 以開工提交逐筆比對 6 區 56 類 1,067 筆，僅剔除新欄位後，分類、順序、ID、別名、語意與生成資料均相同。Phase 9 的八方位、4,584 組擴大抽測、200 組同種子輸出與診斷、歷史驗收、攝影與鞋襪、17,472 組模型核對及兩份嚴格稽核共九份輸出，SHA-256 與 Phase 8 對應結果一致。
+- 補查 186 個 ID 的 246 處前後面定位。245 處在可見方向能找到精確的原文字串，對應的 11,095 次不可見方向檢查均無該字串。另 1 處全閉合依款式產生拉鍊描述，8 種適用寫法各驗 5 個側背面，40 次均保留 `worn closed`，全身角色照保留原句。此檢查只認精確字串，無法代替實際成像驗收。
+- 前兩次預設並行各有 1 項歷史回播超過 15 秒，其餘 2,670 項通過。交錯獨跑三輪，開工版本該子程序 6.93 至 7.63 秒，本版 6.08 至 6.65 秒。相同全清單以兩個程序執行通過，該項 8.52 秒。最後隔離暫存目錄，以原 `npm test` 預設並行跑完 2,671 項，該項 14.76 秒。機器負載高時仍有逾時風險。未刪減測項、放寬時限或更改既有歷史基準。
+- 另通過聚焦 246 項、Python 152 項、目錄工具 33 項、Prompt 品質 1,009 項、Functions 168 項、同步、資產、嚴格完整性、雙端 lint、build、產物載入及同種子 strict audit。0 阻擋，保留既有 24 組 25 筆提醒、兩筆別名例外及建置大小警告。1440×1000、390×900 重驗六工作區、八方位、預覽與剪貼簿、套裝、單雙人貼回、收藏重開及模型模擬，另核對 320 至 1440 的 12 種寬度。既有未提交工作均與本次提交分離。未執行付費推論、資料遷移或額外部署。

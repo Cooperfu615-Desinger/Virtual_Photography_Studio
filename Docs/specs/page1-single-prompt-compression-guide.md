@@ -1,5 +1,11 @@
 # PAGE1 單人 Prompt 輸出撰寫規範
 
+## 2026-12-13　有效穿搭與七組輸出
+
+先讀 [服裝與鏡位規則](prompt-engine-wardrobe-v2.md)。單人與雙人各從同次選值解析。主 GPT 的完整保留適用於方向、遮擋、套裝鞋襪與穿法判斷後的有效來源。只可省略有明確位置或遮擋證據的局部描述，不能按景別刪掉整套穿搭、用負向口令取代來源或改寫姿勢。獨立全身角色照使用完整有效造型。Z、主 MJ、Nano Banana 2.1、Grok Imagine、胸上與各寫法需一併比對。
+
+[獨立體態](gpt-standalone-body-omission-v1.md) 的現行例外與 [主 MJ 六種簡述](midjourney-natural-main-v1.md) 優先於下方歷次記錄。MJ 胸上已移除。模型選擇、跨模型 MJ 尾段、參考圖及附加的去向另見 [生成前核對](model-generation-preflight-v2.md)。
+
 2026-10-28 Phase 4 A7：PAGE1 角色卡攝影方向採經審查的公開投影，移除卡片建議地點、時段與光源，保留攝影表現、身份及材質。33 張中 21 張投影、12 張保留；`characterProfiles.js` 的 en／profile／相容原件不改。綁定 ID＋完整來源，未知或已編輯原句保持；舊卡原文及凍結全身來源不改寫。實際使用該段的 GPT／胸上／Nano 更新，Z／MJ／全身原本省略該段的契約保持。詳見 [A7 規格](phase4-a7-character-direction-v1.md)。
 
 2026-10-27 A2 runtime 配色：共用 builder 只更新完整色系、主／次色、連身上下三種句型，保留配色責任與裁切。GPT 不套 deprecated 全文 compactor；Z／AI 舊精簡政策支援新舊句型。舊公開原文與抓拍來源保持，正式資料不變。見 [runtime 規格](wardrobe-runtime-color-a2-v1.md)。

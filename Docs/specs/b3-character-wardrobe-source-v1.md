@@ -1,5 +1,7 @@
 # B3 角色穿搭共用來源 v1
 
+**2026-12-13　鏡位差異**　B3 仍擁有完整服裝字句與組裝方式。[角色穿搭可見性](../../webapp/src/lib/engine/characterWardrobeView.js) 另按角色、層名及原文核對，只在相應拍攝面投影。維護層次時要同查 profile 組合、各層、角色自訂原文、MJ 短名及全身參考照。驗證方式見 [服裝規格](prompt-engine-wardrobe-v2.md)。
+
 2026-10-28；已授權實作，本機驗收通過，不 stage／commit／push。固定 main：`887b149a42047bbc3bc1adbb45aa0f68c9e5487e`。
 
 ## 範圍與契約
