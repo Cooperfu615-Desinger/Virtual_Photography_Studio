@@ -73,7 +73,8 @@ export function openLocalLibrary({ storage, budget = FAVORITES_STORAGE_BUDGET } 
     try { return read().every((item, i) => item === expected[i]); }
     catch { return false; }
   }
-  return { cards, error: '', save, isCurrent };
+  const payloadFor = card => records.get(card) ?? serializeFavoriteCollection([card])[0];
+  return { cards, error: '', save, isCurrent, payloadFor };
 }
 
 export const storageWarnings = {

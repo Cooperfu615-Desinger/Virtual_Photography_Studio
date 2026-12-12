@@ -42,6 +42,7 @@ import {
   createLineage,
   parseLocksFromStandardPrompt,
 } from './features/saved-cards/cardCodec.js';
+import { chooseLibraryMode } from './features/saved-cards/storageMode.js';
 import { useFavoritesWorkspace } from './features/saved-cards/useFavoritesWorkspace.js';
 import { usePromptWorkspace } from './features/page1/usePromptWorkspace.js';
 import {
@@ -101,7 +102,30 @@ function readAppearancePreference() {
   }
 }
 
+async function loadLibrary() {
+  const mode = await chooseLibraryMode({ enrolled: import.meta.env.VITE_SAVED_CARDS_V1 === 'true' });
+  if (mode === 'durable') {
+    try {
+      const { useDurableFavorites } = await import('./features/saved-cards/useDurableFavorites.js');
+      return { useLibrary: useDurableFavorites, storageBlocked: false };
+    } catch {
+      // Keep the workspaces available without starting a stale writer.
+    }
+  }
+  return { useLibrary: useFavoritesWorkspace, storageBlocked: mode !== 'legacy' };
+}
+
 export default function App() {
+  const [library, setLibrary] = useState(null);
+  useEffect(() => {
+    let active = true;
+    void loadLibrary().then(value => { if (active) setLibrary(value); });
+    return () => { active = false; };
+  }, []);
+  return library ? <Studio {...library} /> : <WorkspaceFallback />;
+}
+
+function Studio({ useLibrary, storageBlocked }) {
   const downloadInProgressRef = useRef(false);
   const [isDownloadingCards, setIsDownloadingCards] = useState(false);
   const importSavedCardsInputRef = useRef(null);
@@ -179,7 +203,7 @@ export default function App() {
     clearFavoritePrompts,
     signInFavorites,
     signOutFavorites,
-  } = useFavoritesWorkspace({ showToast });
+  } = useLibrary({ showToast, storageBlocked });
   const [openScene, setOpenScene] = useState(false);
   const [pageMode, changePage] = useState(() => {
     const stored = loadStringStorage(PAGE_MODE_KEY, 'page1');
@@ -202,7 +226,8 @@ export default function App() {
   const [page3Profile, setPage3Profile] = useState(() => loadJsonStorage(PAGE3_PROFILE_KEY, createEmptyPage3Profile()));
 
   useEffect(() => {
-    window.localStorage.setItem(PAGE_MODE_KEY, pageMode);
+    try { window.localStorage.setItem(PAGE_MODE_KEY, pageMode); }
+    catch { /* Navigation remains available when storage is full or disabled. */ }
   }, [pageMode]);
 
   useEffect(() => {
@@ -222,7 +247,7 @@ export default function App() {
   const page3CinematicPrompt = useMemo(() => buildPage3WorldSceneCinematicPrompt(page3Profile), [page3Profile]);
   const page3WorldPrompt = useMemo(() => buildPage3WorldSceneWorldPrompt(page3Profile), [page3Profile]);
 
-  const handleGenerate = useCallback(() => {
+  const handleGenerate = useCallback(async () => {
     if (!versionedPreview) return;
     const nextPrompt = {
       ...versionedPreview,
@@ -230,7 +255,7 @@ export default function App() {
       date: new Date().toISOString(),
     };
     nextPrompt.lineage = createLineage(nextPrompt);
-    if (!addFavoritePrompt(nextPrompt)) return;
+    if (!await addFavoritePrompt(nextPrompt)) return;
     showToast(templateId || referenceEnabled || (customEnabled && customText.trim())
       ? '原始版本已存到 Saved Cards，未含附加' : '目前 Prompt 已存到 Saved Cards');
   }, [addFavoritePrompt, versionedPreview, showToast, templateId, referenceEnabled, customEnabled, customText]);
@@ -357,7 +382,7 @@ export default function App() {
     try {
       const { parseSavedCardsArchive } = await import('./features/saved-cards/savedCardArchive.js');
       const importedPrompts = await parseSavedCardsArchive(file, lockControls);
-      if (!addFavoritePrompts(importedPrompts)) return;
+      if (!await addFavoritePrompts(importedPrompts)) return;
       showToast(`已匯入 ${importedPrompts.length} 張最愛卡片`);
     } catch {
       showToast('ZIP 格式錯誤，無法匯入 Favorites');
@@ -420,14 +445,14 @@ export default function App() {
     showToast('角色卡設定已匯回 PAGE1');
   }, [characterCards, normalizedPage2Profile, showToast, updateLocks]);
 
-  const handleSavePage2Card = useCallback(() => {
+  const handleSavePage2Card = useCallback(async () => {
     if (!page2PromptBundle.outputs.length) {
       showToast('請先選擇角色卡再加入 Saved Cards');
       return;
     }
 
     const nextCard = buildCharacterCardSavedCard(characterCards, normalizedPage2Profile, page2PromptBundle);
-    if (!addFavoritePrompt(nextCard)) return;
+    if (!await addFavoritePrompt(nextCard)) return;
     setPageMode('page4');
     showToast('角色卡 Prompt 已加入 Saved Cards');
   }, [addFavoritePrompt, characterCards, normalizedPage2Profile, page2PromptBundle, showToast]);
@@ -459,7 +484,7 @@ export default function App() {
     if (person?.text) showToast(`已匯入人物：${person.label}`);
   }, [characterSceneExpressions, page2PromptBundle, previewPrompt, showToast]);
 
-  const handleSavePage3Card = useCallback(() => {
+  const handleSavePage3Card = useCallback(async () => {
     if (!page3Prompt) {
       showToast('請先完成場景設定再加入 Saved Cards');
       return;
@@ -473,7 +498,7 @@ export default function App() {
       page3CinematicPrompt,
       page3WorldPrompt
     );
-    if (!addFavoritePrompt(nextCard)) return;
+    if (!await addFavoritePrompt(nextCard)) return;
     setPageMode('page4');
     showToast('場景建模 Prompt 已加入 Saved Cards');
   }, [addFavoritePrompt, page3Anchor, page3CinematicPrompt, page3Profile, page3Prompt, page3Summary, page3WorldPrompt, showToast]);
@@ -705,6 +730,8 @@ export default function App() {
       ) : (
         <SavedCardsWorkspace
           libraryState={libraryState}
+          cloudLabel={favoriteCloudLabel}
+          cloudStatus={favoriteCloudSyncStatus}
           favoritePrompts={favoritePrompts}
           displayPrompts={displayPrompts}
           handleDownloadAll={handleDownloadAll}
@@ -720,8 +747,10 @@ export default function App() {
       </Suspense>
       <VideoWorkspace active={pageMode === 'video'} onChooseImage={() => { setDllIncoming({ fromVideo: true }); setPageMode('dll'); }} onNavigate={() => setPageMode('video')} />
 
-      {libraryState.warning && pageMode !== 'page4' && (
-        <button className="studio-storage-warning" onClick={() => setPageMode('page4')}>收藏未完整保存，前往備份</button>
+      {(libraryState.warning || libraryState.conflicts?.length > 0 || favoriteCloudSyncStatus === 'error') && pageMode !== 'page4' && (
+        <button className="studio-storage-warning" onClick={() => setPageMode('page4')}>
+          {libraryState.warning ? '收藏未完整保存，前往備份' : '收藏同步需要核對，前往查看'}
+        </button>
       )}
       {copiedLabel ? (
         <div className="toast" role="status" aria-live="polite" aria-atomic="true">

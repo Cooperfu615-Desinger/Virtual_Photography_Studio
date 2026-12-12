@@ -29,3 +29,16 @@ test('saveJsonStorage writes serialized values and reports failures', () => {
   const failingStorage = { setItem: () => { throw new Error('quota'); } };
   assert.equal(saveJsonStorage('profile', {}, failingStorage), false);
 });
+
+test('private browsing can reject access to the storage object itself', () => {
+  const original = Object.getOwnPropertyDescriptor(globalThis, 'window');
+  try {
+    globalThis.window = { get localStorage() { throw new Error('denied'); } };
+    assert.equal(loadJsonStorage('profile', 42), 42);
+    assert.equal(loadStringStorage('mode', 'page1'), 'page1');
+    assert.equal(saveJsonStorage('profile', {}), false);
+  } finally {
+    if (original) Object.defineProperty(globalThis, 'window', original);
+    else delete globalThis.window;
+  }
+});

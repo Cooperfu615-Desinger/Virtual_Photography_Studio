@@ -4,7 +4,7 @@
     {
       "path": "webapp/src/App.jsx",
       "beforeHash": "f9761f58d976cf25837757d778559f7e1239038040a3919740dbdf62b78f567a",
-      "afterHash": "a7e7cd6806cf3fe0c1ecba716b0731d3e4c988c7a3168f18531e81226b18c8ac"
+      "afterHash": "7509003ebcc9437766284568fcbe69b1def8370a397216fa9840dffa458d8ea2"
     },
     {
       "path": "webapp/src/components/ComfyQuotaPanel.jsx",
@@ -44,7 +44,7 @@
     {
       "path": "webapp/src/components/SavedCardsWorkspace.jsx",
       "beforeHash": "609c35230a78df268c46ba149075082a381094797fa33fb61fe04c8d14f35f2d",
-      "afterHash": "5c64886f3f626c973f208f3104fd668bb58a2f9fc064e4325ae570188132dc0f"
+      "afterHash": "4e0988562f5816da703dbba664de7e8d78c485264b01cb09fe91787c5ae624bf"
     },
     {
       "path": "webapp/src/components/SceneEnvironmentControls.jsx",
@@ -55,6 +55,11 @@
       "path": "webapp/src/components/VideoWorkspace.jsx",
       "beforeHash": "5692f4ae7a1ecfd6c4943476fa8a385c6e8dcccdec4f42c8b1d3a5bc81d74700",
       "afterHash": "e64cd8a1632d29e2379b574447d7566f5087c6fd82e3e3edc9d351bd00f78fcf"
+    },
+    {
+      "path": "webapp/src/features/storage/browserStorage.js",
+      "beforeHash": "03599e6f66b30830f0cee62c1d478e19e2942be9ef646160915667b0355e2943",
+      "afterHash": "68b6310bc23310dd00d285f9c6d02d849eb7d4b31852a6c0a4e24dacca7cdf39"
     },
     {
       "path": "webapp/src/lib/dllWorkspaceController.js",

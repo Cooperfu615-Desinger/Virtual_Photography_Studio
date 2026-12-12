@@ -1,4 +1,9 @@
-export function loadJsonStorage(key, fallback, storage = globalThis.window?.localStorage) {
+function currentStorage() {
+  try { return globalThis.window?.localStorage; }
+  catch { return null; }
+}
+
+export function loadJsonStorage(key, fallback, storage = currentStorage()) {
   if (!storage) return fallback;
 
   try {
@@ -9,7 +14,7 @@ export function loadJsonStorage(key, fallback, storage = globalThis.window?.loca
   }
 }
 
-export function loadStringStorage(key, fallback, storage = globalThis.window?.localStorage) {
+export function loadStringStorage(key, fallback, storage = currentStorage()) {
   if (!storage) return fallback;
 
   try {
@@ -19,7 +24,7 @@ export function loadStringStorage(key, fallback, storage = globalThis.window?.lo
   }
 }
 
-export function saveJsonStorage(key, value, storage = globalThis.window?.localStorage) {
+export function saveJsonStorage(key, value, storage = currentStorage()) {
   if (!storage) return false;
 
   try {
