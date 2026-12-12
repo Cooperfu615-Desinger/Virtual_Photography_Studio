@@ -30,6 +30,7 @@ import SelectControlField from './SelectControlField';
 import LightingReferenceModal from './LightingReferenceModal';
 import MidjourneyParameterControls from './MidjourneyParameterControls';
 import PromptPreviewCard from './PromptPreviewCard';
+import PromptNotes from './PromptNotes';
 import { PROMPT_APPENDICES } from '../lib/promptAppendices.js';
 import { CLEARED_APPENDIX_FIELDS } from '../features/page1/promptAppendixPreferences.js';
 import ZImageVisibleTextControls from './ZImageVisibleTextControls';
@@ -739,6 +740,7 @@ export default function Page1Workspace({ workspace, actions, importDialog }) {
   } = importDialog;
   const [isLightingReferenceOpen, setIsLightingReferenceOpen] = useState(false);
   const customNoteRef = useRef(null);
+  const focusCustomAppendix = () => requestAnimationFrame(() => customNoteRef.current?.focus());
   const { templateId: appendixId, customEnabled, customText, referenceRequested } = appendixPreferences;
   const referenceEnabled = Boolean(referencePrompt);
   const referenceStatus = referenceRequested ? (referenceAvailable ? '參考圖已啟用' : '參考圖暫停（目前模式不支援）') : '';
@@ -1850,6 +1852,11 @@ export default function Page1Workspace({ workspace, actions, importDialog }) {
   );
   const hasPromptOutput = originalPromptCards.some((card) => card.value.trim());
   const activeAppendix = PROMPT_APPENDICES.find(({ id }) => id === appendixId);
+  const appendixStatus = [
+    referenceStatus,
+    activeAppendix && `已附加：${activeAppendix.label}`,
+    customEnabled && (customText.trim() ? '自訂附加已啟用' : '請輸入攝影備註'),
+  ].filter(Boolean);
 
   const handleClearSelected = () => {
     updateLocks((previousLocks) => ({
@@ -2023,64 +2030,77 @@ export default function Page1Workspace({ workspace, actions, importDialog }) {
                 variant="summary"
                 description=""
               />
-              <div className="page1-appendix-toolbar" role="group" aria-label="附加指令">
-                <div className="page1-appendix-heading">
-                  <strong>附加指令</strong>
-                  <span role="status">{[referenceStatus, activeAppendix ? `已附加：${activeAppendix.label}` : '', customEnabled ? customText.trim() ? '自訂附加已啟用' : '請輸入攝影備註' : ''].filter(Boolean).join(' · ') || '尚未附加'}</span>
-                </div>
-                <div className="page1-appendix-actions">
-                  <button
-                    type="button"
-                    className="secondary"
-                    aria-pressed={referenceEnabled}
-                    disabled={!hasPromptOutput || !referenceAvailable}
-                    onClick={() => changeAppendixPreferences({ referenceRequested: !referenceRequested })}
-                  >參考圖人物與穿搭</button>
-                  {PROMPT_APPENDICES.map((template) => (
+              <div className="page1-appendix-and-notes">
+                <div className="page1-appendix-toolbar" role="group" aria-label="附加指令">
+                  <div className="page1-appendix-heading">
+                    <strong>附加指令</strong>
+                    <span role="status" className={appendixStatus.length > 1 ? 'page1-appendix-status-row' : undefined}>
+                      {appendixStatus.join(' · ') || '尚未附加'}
+                    </span>
                     <button
-                      key={template.id}
+                      type="button"
+                      className="secondary danger page1-appendix-clear"
+                      disabled={!appendixId && !customEnabled && !customText}
+                      onClick={() => changeAppendixPreferences(CLEARED_APPENDIX_FIELDS)}
+                    >清除附加</button>
+                  </div>
+                  <div className="page1-appendix-actions">
+                    <button
                       type="button"
                       className="secondary"
-                      aria-pressed={appendixId === template.id}
-                      title={template.description}
+                      aria-pressed={referenceEnabled}
+                      disabled={!hasPromptOutput || !referenceAvailable}
+                      onClick={() => changeAppendixPreferences({ referenceRequested: !referenceRequested })}
+                    >參考圖人物與穿搭</button>
+                    {PROMPT_APPENDICES.map((template) => (
+                      <button
+                        key={template.id}
+                        type="button"
+                        className="secondary"
+                        aria-pressed={appendixId === template.id}
+                        title={template.description}
+                        disabled={!hasPromptOutput}
+                        onClick={() => changeAppendixPreferences({ templateId: template.id })}
+                      >
+                        {template.label}
+                      </button>
+                    ))}
+                    <button
+                      type="button"
+                      className="secondary"
+                      aria-pressed={customEnabled}
+                      aria-expanded={customEnabled}
+                      aria-controls="page1-custom-appendix"
                       disabled={!hasPromptOutput}
-                      onClick={() => changeAppendixPreferences({ templateId: template.id })}
-                    >
-                      {template.label}
-                    </button>
-                  ))}
-                  <button
-                    type="button"
-                    className="secondary"
-                    aria-pressed={customEnabled}
-                    aria-expanded={customEnabled}
-                    aria-controls="page1-custom-appendix"
-                    disabled={!hasPromptOutput}
-                    onClick={() => {
-                      changeAppendixPreferences({ customEnabled: !customEnabled });
-                      if (!customEnabled) requestAnimationFrame(() => customNoteRef.current?.focus());
-                    }}
-                  >自訂附加</button>
-                  <button
-                    type="button"
-                    className="secondary page1-appendix-clear"
-                    disabled={!appendixId && !customEnabled && !customText}
-                    onClick={() => changeAppendixPreferences(CLEARED_APPENDIX_FIELDS)}
-                  >清除附加</button>
+                      onClick={() => {
+                        changeAppendixPreferences({ customEnabled: !customEnabled });
+                        if (!customEnabled) focusCustomAppendix();
+                      }}
+                    >自訂附加</button>
+                  </div>
+                  {customEnabled && (
+                    <label className="field page1-custom-appendix" id="page1-custom-appendix">
+                      <span>自訂攝影備註</span>
+                      <textarea
+                        className="text-input"
+                        rows={4}
+                        value={customText}
+                        ref={customNoteRef}
+                        placeholder="補充構圖、光線、色調或背景，例如：柔和側光，背景保持簡潔。"
+                        onChange={event => changeAppendixPreferences({ customText: event.target.value })}
+                      />
+                    </label>
+                  )}
                 </div>
-                {customEnabled && (
-                  <label className="field page1-custom-appendix" id="page1-custom-appendix">
-                    <span>自訂攝影備註</span>
-                    <textarea
-                      className="text-input"
-                      rows={4}
-                      value={customText}
-                      ref={customNoteRef}
-                      placeholder="補充構圖、光線、色調或背景，例如：柔和側光，背景保持簡潔。"
-                      onChange={event => changeAppendixPreferences({ customText: event.target.value })}
-                    />
-                  </label>
-                )}
+                <PromptNotes
+                  customText={customText}
+                  canApply={hasPromptOutput}
+                  onCopy={handleCopyText}
+                  onApply={patch => {
+                    changeAppendixPreferences(patch);
+                    focusCustomAppendix();
+                  }}
+                />
               </div>
               {generationPromptCards.map((card) => (
                 <PromptPreviewCard

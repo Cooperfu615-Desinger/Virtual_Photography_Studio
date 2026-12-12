@@ -665,9 +665,20 @@ button.secondary.mj-parameter-option-active:hover {
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
-.page1-appendix-toolbar {
+.page1-appendix-and-notes {
   grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  container-type: inline-size;
+}
+
+.page1-appendix-toolbar,
+.page1-notes {
+  display: flex;
+  flex-direction: column;
   min-width: 0;
+  gap: 10px;
   padding: 14px;
   border: 1px solid var(--border-muted);
   border-radius: 12px;
@@ -675,33 +686,154 @@ button.secondary.mj-parameter-option-active:hover {
 }
 
 .page1-appendix-heading,
-.page1-appendix-actions {
+.page1-notes-actions,
+.page1-notes-saved,
+.page1-appendix-and-notes button {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: 10px;
-  margin-bottom: 10px;
+  gap: 6px;
 }
 
-.page1-appendix-heading span,
-.page1-appendix-toolbar p {
-  font-size: 0.82rem;
-  line-height: 1.6;
-  color: var(--text-muted);
+.page1-appendix-heading {
+  min-height: 32px;
+  flex-wrap: wrap;
+  gap: 4px 10px;
 }
 
-.page1-appendix-toolbar p { margin: 4px 0 0; }
-.page1-appendix-actions button { min-height: 44px; }
-.page1-appendix-actions button[aria-pressed="true"] {
+.page1-appendix-heading strong,
+.page1-appendix-heading button {
+  flex-shrink: 0;
+}
+
+.page1-appendix-heading span {
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--text-secondary);
+  text-wrap: balance;
+}
+
+.page1-appendix-toolbar .page1-appendix-heading {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+}
+
+.page1-appendix-heading .page1-appendix-status-row {
+  grid-column: 1 / -1;
+  grid-row: 2;
+}
+
+.page1-appendix-heading .page1-notes-error { color: var(--warning); }
+.page1-notes-saved svg { color: var(--success); }
+
+.page1-appendix-and-notes button {
+  min-width: 0;
+  min-height: 36px;
+  padding: 6px 8px;
+  gap: 4px;
+  border-radius: 9px;
+  font-size: 13px;
+  line-height: 1.35;
+}
+
+.page1-appendix-actions,
+.page1-notes-switcher {
+  display: grid;
+  gap: 8px;
+}
+
+.page1-appendix-actions {
+  flex: 1;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.page1-appendix-actions button {
+  min-height: 40px;
+  text-wrap: balance;
+}
+
+.page1-appendix-and-notes button[aria-pressed="true"] {
   border-color: var(--accent);
   background: var(--surface-selected);
   color: var(--accent);
 }
-.page1-appendix-actions .page1-appendix-clear {
+
+.page1-appendix-heading .page1-appendix-clear {
+  grid-column: 3;
+  grid-row: 1;
+  min-height: 32px;
+  margin-left: auto;
+  color: color-mix(in srgb, var(--danger) 72%, var(--text-primary));
+  border-color: color-mix(in srgb, var(--danger) 35%, transparent);
+  background: var(--danger-soft);
+  font-size: 12px;
+}
+
+.page1-appendix-heading .page1-appendix-clear:hover:not(:disabled) {
+  border-color: var(--danger);
+  background: color-mix(in srgb, var(--danger) 19%, var(--surface-subtle));
+}
+
+.page1-notes-switcher {
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+}
+
+.page1-notes-switcher .page1-notes-add {
+  border-style: dashed;
   background: transparent;
-  border-color: transparent;
-  text-decoration: underline;
-  text-underline-offset: 3px;
+}
+
+.page1-notes-actions label {
+  margin-right: auto;
+  color: var(--text-label);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.page1-notes-actions .page1-notes-copy {
+  width: 36px;
+  color: var(--text-secondary);
+  background: transparent;
+}
+
+.page1-notes-actions .page1-notes-copy:hover:not(:disabled) {
+  color: var(--accent);
+  background: var(--surface-hover);
+}
+
+.page1-notes-actions .page1-notes-apply {
+  color: var(--accent);
+  background: var(--surface-selected);
+  border-color: var(--accent-border);
+}
+
+.page1-notes textarea {
+  flex: 1 0 auto;
+  min-height: 110px;
+  resize: vertical;
+}
+
+@container (max-width: 610px) {
+  .page1-appendix-toolbar,
+  .page1-notes { grid-column: 1 / -1; }
+
+  .page1-notes-apply svg { transform: rotate(90deg); }
+  .page1-appendix-and-notes button { min-height: 40px; }
+}
+
+@container (max-width: 320px) {
+  .page1-appendix-toolbar,
+  .page1-notes { padding: 10px; }
+
+  .page1-appendix-heading { gap: 6px; }
+  .page1-appendix-and-notes button { font-size: 12px; padding-inline: 4px; }
+}
+
+@container (max-width: 280px) {
+  .page1-appendix-toolbar .page1-appendix-heading span {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
 }
 
 .page1-generation-grid {
@@ -1020,7 +1152,7 @@ button.secondary.mj-parameter-option-active:hover {
 }
 
 
-.page1-custom-appendix { margin-top: 12px; min-width: 0; }
+.page1-custom-appendix { min-width: 0; }
 .page1-custom-appendix textarea { width: 100%; min-height: 110px; resize: vertical; }
 
 .manual-underlayer-fields,

@@ -1,0 +1,440 @@
+{
+  "base": "97cd9ab332e9f111ac80bca3c8cde14f1d63b8f9",
+  "files": [
+    {
+      "path": "webapp/src/components/Page1Workspace.jsx",
+      "beforeHash": "337dbaed6fe5130e09baef568cbd0acb17917bfa040be02351926d85a93b9dab",
+      "afterHash": "06916cac964f29b44776200448ca1f506409580d8976bf0be6cf77ab0cfb009d",
+      "edits": [
+        {
+          "line": 32,
+          "before": [],
+          "after": [
+            "import PromptNotes from './PromptNotes';\n"
+          ]
+        },
+        {
+          "line": 742,
+          "before": [],
+          "after": [
+            "  const focusCustomAppendix = () => requestAnimationFrame(() => customNoteRef.current?.focus());\n"
+          ]
+        },
+        {
+          "line": 1854,
+          "before": [],
+          "after": [
+            "  const appendixStatus = [\n",
+            "    referenceStatus,\n",
+            "    activeAppendix && `已附加：${activeAppendix.label}`,\n",
+            "    customEnabled && (customText.trim() ? '自訂附加已啟用' : '請輸入攝影備註'),\n",
+            "  ].filter(Boolean);\n"
+          ]
+        },
+        {
+          "line": 2032,
+          "before": [
+            "              <div className=\"page1-appendix-toolbar\" role=\"group\" aria-label=\"附加指令\">\n",
+            "                <div className=\"page1-appendix-heading\">\n",
+            "                  <strong>附加指令</strong>\n",
+            "                  <span role=\"status\">{[referenceStatus, activeAppendix ? `已附加：${activeAppendix.label}` : '', customEnabled ? customText.trim() ? '自訂附加已啟用' : '請輸入攝影備註' : ''].filter(Boolean).join(' · ') || '尚未附加'}</span>\n",
+            "                </div>\n",
+            "                <div className=\"page1-appendix-actions\">\n",
+            "                  <button\n",
+            "                    type=\"button\"\n",
+            "                    className=\"secondary\"\n",
+            "                    aria-pressed={referenceEnabled}\n",
+            "                    disabled={!hasPromptOutput || !referenceAvailable}\n",
+            "                    onClick={() => changeAppendixPreferences({ referenceRequested: !referenceRequested })}\n",
+            "                  >參考圖人物與穿搭</button>\n",
+            "                  {PROMPT_APPENDICES.map((template) => (\n"
+          ],
+          "after": [
+            "              <div className=\"page1-appendix-and-notes\">\n",
+            "                <div className=\"page1-appendix-toolbar\" role=\"group\" aria-label=\"附加指令\">\n",
+            "                  <div className=\"page1-appendix-heading\">\n",
+            "                    <strong>附加指令</strong>\n",
+            "                    <span role=\"status\" className={appendixStatus.length > 1 ? 'page1-appendix-status-row' : undefined}>\n",
+            "                      {appendixStatus.join(' · ') || '尚未附加'}\n",
+            "                    </span>\n"
+          ]
+        },
+        {
+          "line": 2040,
+          "before": [
+            "                      key={template.id}\n"
+          ],
+          "after": [
+            "                      type=\"button\"\n",
+            "                      className=\"secondary danger page1-appendix-clear\"\n",
+            "                      disabled={!appendixId && !customEnabled && !customText}\n",
+            "                      onClick={() => changeAppendixPreferences(CLEARED_APPENDIX_FIELDS)}\n",
+            "                    >清除附加</button>\n",
+            "                  </div>\n",
+            "                  <div className=\"page1-appendix-actions\">\n",
+            "                    <button\n"
+          ]
+        },
+        {
+          "line": 2050,
+          "before": [
+            "                      aria-pressed={appendixId === template.id}\n",
+            "                      title={template.description}\n"
+          ],
+          "after": [
+            "                      aria-pressed={referenceEnabled}\n",
+            "                      disabled={!hasPromptOutput || !referenceAvailable}\n",
+            "                      onClick={() => changeAppendixPreferences({ referenceRequested: !referenceRequested })}\n",
+            "                    >參考圖人物與穿搭</button>\n",
+            "                    {PROMPT_APPENDICES.map((template) => (\n",
+            "                      <button\n",
+            "                        key={template.id}\n",
+            "                        type=\"button\"\n",
+            "                        className=\"secondary\"\n",
+            "                        aria-pressed={appendixId === template.id}\n",
+            "                        title={template.description}\n",
+            "                        disabled={!hasPromptOutput}\n",
+            "                        onClick={() => changeAppendixPreferences({ templateId: template.id })}\n",
+            "                      >\n",
+            "                        {template.label}\n",
+            "                      </button>\n",
+            "                    ))}\n",
+            "                    <button\n",
+            "                      type=\"button\"\n",
+            "                      className=\"secondary\"\n",
+            "                      aria-pressed={customEnabled}\n",
+            "                      aria-expanded={customEnabled}\n",
+            "                      aria-controls=\"page1-custom-appendix\"\n"
+          ]
+        },
+        {
+          "line": 2074,
+          "before": [
+            "                      onClick={() => changeAppendixPreferences({ templateId: template.id })}\n",
+            "                    >\n",
+            "                      {template.label}\n",
+            "                    </button>\n",
+            "                  ))}\n",
+            "                  <button\n",
+            "                    type=\"button\"\n",
+            "                    className=\"secondary\"\n",
+            "                    aria-pressed={customEnabled}\n",
+            "                    aria-expanded={customEnabled}\n",
+            "                    aria-controls=\"page1-custom-appendix\"\n",
+            "                    disabled={!hasPromptOutput}\n",
+            "                    onClick={() => {\n",
+            "                      changeAppendixPreferences({ customEnabled: !customEnabled });\n",
+            "                      if (!customEnabled) requestAnimationFrame(() => customNoteRef.current?.focus());\n",
+            "                    }}\n",
+            "                  >自訂附加</button>\n",
+            "                  <button\n",
+            "                    type=\"button\"\n",
+            "                    className=\"secondary page1-appendix-clear\"\n",
+            "                    disabled={!appendixId && !customEnabled && !customText}\n",
+            "                    onClick={() => changeAppendixPreferences(CLEARED_APPENDIX_FIELDS)}\n",
+            "                  >清除附加</button>\n"
+          ],
+          "after": [
+            "                      onClick={() => {\n",
+            "                        changeAppendixPreferences({ customEnabled: !customEnabled });\n",
+            "                        if (!customEnabled) focusCustomAppendix();\n",
+            "                      }}\n",
+            "                    >自訂附加</button>\n",
+            "                  </div>\n",
+            "                  {customEnabled && (\n",
+            "                    <label className=\"field page1-custom-appendix\" id=\"page1-custom-appendix\">\n",
+            "                      <span>自訂攝影備註</span>\n",
+            "                      <textarea\n",
+            "                        className=\"text-input\"\n",
+            "                        rows={4}\n",
+            "                        value={customText}\n",
+            "                        ref={customNoteRef}\n",
+            "                        placeholder=\"補充構圖、光線、色調或背景，例如：柔和側光，背景保持簡潔。\"\n",
+            "                        onChange={event => changeAppendixPreferences({ customText: event.target.value })}\n",
+            "                      />\n",
+            "                    </label>\n",
+            "                  )}\n"
+          ]
+        },
+        {
+          "line": 2094,
+          "before": [
+            "                {customEnabled && (\n",
+            "                  <label className=\"field page1-custom-appendix\" id=\"page1-custom-appendix\">\n",
+            "                    <span>自訂攝影備註</span>\n",
+            "                    <textarea\n",
+            "                      className=\"text-input\"\n",
+            "                      rows={4}\n",
+            "                      value={customText}\n",
+            "                      ref={customNoteRef}\n",
+            "                      placeholder=\"補充構圖、光線、色調或背景，例如：柔和側光，背景保持簡潔。\"\n",
+            "                      onChange={event => changeAppendixPreferences({ customText: event.target.value })}\n",
+            "                    />\n",
+            "                  </label>\n",
+            "                )}\n"
+          ],
+          "after": [
+            "                <PromptNotes\n",
+            "                  customText={customText}\n",
+            "                  canApply={hasPromptOutput}\n",
+            "                  onCopy={handleCopyText}\n",
+            "                  onApply={patch => {\n",
+            "                    changeAppendixPreferences(patch);\n",
+            "                    focusCustomAppendix();\n",
+            "                  }}\n",
+            "                />\n"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "webapp/src/features/page1/page1.css",
+      "beforeHash": "65fcc5f875b4f4a1e15de39d0ee0e60d5714867efd50ca99c91f26a1ac4e82a7",
+      "afterHash": "4214365fb7a06b2df0b75f6241317c8c11f5a3aaa6d78967f113509321972ce8",
+      "edits": [
+        {
+          "line": 667,
+          "before": [
+            ".page1-appendix-toolbar {\n"
+          ],
+          "after": [
+            ".page1-appendix-and-notes {\n"
+          ]
+        },
+        {
+          "line": 669,
+          "before": [],
+          "after": [
+            "  display: grid;\n",
+            "  grid-template-columns: repeat(2, minmax(0, 1fr));\n",
+            "  gap: 14px;\n",
+            "  container-type: inline-size;\n",
+            "}\n",
+            "\n",
+            ".page1-appendix-toolbar,\n",
+            ".page1-notes {\n",
+            "  display: flex;\n",
+            "  flex-direction: column;\n"
+          ]
+        },
+        {
+          "line": 680,
+          "before": [],
+          "after": [
+            "  gap: 10px;\n"
+          ]
+        },
+        {
+          "line": 688,
+          "before": [
+            ".page1-appendix-actions {\n"
+          ],
+          "after": [
+            ".page1-notes-actions,\n",
+            ".page1-notes-saved,\n",
+            ".page1-appendix-and-notes button {\n"
+          ]
+        },
+        {
+          "line": 692,
+          "before": [
+            "  flex-wrap: wrap;\n"
+          ],
+          "after": []
+        },
+        {
+          "line": 693,
+          "before": [
+            "  gap: 10px;\n",
+            "  margin-bottom: 10px;\n"
+          ],
+          "after": [
+            "  gap: 6px;\n"
+          ]
+        },
+        {
+          "line": 696,
+          "before": [
+            ".page1-appendix-heading span,\n",
+            ".page1-appendix-toolbar p {\n",
+            "  font-size: 0.82rem;\n",
+            "  line-height: 1.6;\n",
+            "  color: var(--text-muted);\n"
+          ],
+          "after": [
+            ".page1-appendix-heading {\n",
+            "  min-height: 32px;\n",
+            "  flex-wrap: wrap;\n",
+            "  gap: 4px 10px;\n"
+          ]
+        },
+        {
+          "line": 702,
+          "before": [
+            ".page1-appendix-toolbar p { margin: 4px 0 0; }\n",
+            ".page1-appendix-actions button { min-height: 44px; }\n",
+            ".page1-appendix-actions button[aria-pressed=\"true\"] {\n"
+          ],
+          "after": [
+            ".page1-appendix-heading strong,\n",
+            ".page1-appendix-heading button {\n",
+            "  flex-shrink: 0;\n",
+            "}\n",
+            "\n",
+            ".page1-appendix-heading span {\n",
+            "  font-size: 12px;\n",
+            "  line-height: 1.4;\n",
+            "  color: var(--text-secondary);\n",
+            "  text-wrap: balance;\n",
+            "}\n",
+            "\n",
+            ".page1-appendix-toolbar .page1-appendix-heading {\n",
+            "  display: grid;\n",
+            "  grid-template-columns: auto minmax(0, 1fr) auto;\n",
+            "}\n",
+            "\n",
+            ".page1-appendix-heading .page1-appendix-status-row {\n",
+            "  grid-column: 1 / -1;\n",
+            "  grid-row: 2;\n",
+            "}\n",
+            "\n",
+            ".page1-appendix-heading .page1-notes-error { color: var(--warning); }\n",
+            ".page1-notes-saved svg { color: var(--success); }\n",
+            "\n",
+            ".page1-appendix-and-notes button {\n",
+            "  min-width: 0;\n",
+            "  min-height: 36px;\n",
+            "  padding: 6px 8px;\n",
+            "  gap: 4px;\n",
+            "  border-radius: 9px;\n",
+            "  font-size: 13px;\n",
+            "  line-height: 1.35;\n",
+            "}\n",
+            "\n",
+            ".page1-appendix-actions,\n",
+            ".page1-notes-switcher {\n",
+            "  display: grid;\n",
+            "  gap: 8px;\n",
+            "}\n",
+            "\n",
+            ".page1-appendix-actions {\n",
+            "  flex: 1;\n",
+            "  grid-template-columns: repeat(2, minmax(0, 1fr));\n",
+            "}\n",
+            "\n",
+            ".page1-appendix-actions button {\n",
+            "  min-height: 40px;\n",
+            "  text-wrap: balance;\n",
+            "}\n",
+            "\n",
+            ".page1-appendix-and-notes button[aria-pressed=\"true\"] {\n"
+          ]
+        },
+        {
+          "line": 758,
+          "before": [
+            ".page1-appendix-actions .page1-appendix-clear {\n"
+          ],
+          "after": [
+            "\n",
+            ".page1-appendix-heading .page1-appendix-clear {\n",
+            "  grid-column: 3;\n",
+            "  grid-row: 1;\n",
+            "  min-height: 32px;\n",
+            "  margin-left: auto;\n",
+            "  color: color-mix(in srgb, var(--danger) 72%, var(--text-primary));\n",
+            "  border-color: color-mix(in srgb, var(--danger) 35%, transparent);\n",
+            "  background: var(--danger-soft);\n",
+            "  font-size: 12px;\n",
+            "}\n",
+            "\n",
+            ".page1-appendix-heading .page1-appendix-clear:hover:not(:disabled) {\n",
+            "  border-color: var(--danger);\n",
+            "  background: color-mix(in srgb, var(--danger) 19%, var(--surface-subtle));\n",
+            "}\n",
+            "\n",
+            ".page1-notes-switcher {\n",
+            "  grid-auto-flow: column;\n",
+            "  grid-auto-columns: minmax(0, 1fr);\n",
+            "}\n",
+            "\n",
+            ".page1-notes-switcher .page1-notes-add {\n",
+            "  border-style: dashed;\n"
+          ]
+        },
+        {
+          "line": 783,
+          "before": [
+            "  border-color: transparent;\n",
+            "  text-decoration: underline;\n",
+            "  text-underline-offset: 3px;\n"
+          ],
+          "after": [
+            "}\n",
+            "\n",
+            ".page1-notes-actions label {\n",
+            "  margin-right: auto;\n",
+            "  color: var(--text-label);\n",
+            "  font-size: 0.8rem;\n",
+            "  font-weight: 600;\n",
+            "}\n",
+            "\n",
+            ".page1-notes-actions .page1-notes-copy {\n",
+            "  width: 36px;\n",
+            "  color: var(--text-secondary);\n",
+            "  background: transparent;\n",
+            "}\n",
+            "\n",
+            ".page1-notes-actions .page1-notes-copy:hover:not(:disabled) {\n",
+            "  color: var(--accent);\n",
+            "  background: var(--surface-hover);\n",
+            "}\n",
+            "\n",
+            ".page1-notes-actions .page1-notes-apply {\n",
+            "  color: var(--accent);\n",
+            "  background: var(--surface-selected);\n",
+            "  border-color: var(--accent-border);\n",
+            "}\n",
+            "\n",
+            ".page1-notes textarea {\n",
+            "  flex: 1 0 auto;\n",
+            "  min-height: 110px;\n",
+            "  resize: vertical;\n",
+            "}\n",
+            "\n",
+            "@container (max-width: 610px) {\n",
+            "  .page1-appendix-toolbar,\n",
+            "  .page1-notes { grid-column: 1 / -1; }\n",
+            "\n",
+            "  .page1-notes-apply svg { transform: rotate(90deg); }\n",
+            "  .page1-appendix-and-notes button { min-height: 40px; }\n",
+            "}\n",
+            "\n",
+            "@container (max-width: 320px) {\n",
+            "  .page1-appendix-toolbar,\n",
+            "  .page1-notes { padding: 10px; }\n",
+            "\n",
+            "  .page1-appendix-heading { gap: 6px; }\n",
+            "  .page1-appendix-and-notes button { font-size: 12px; padding-inline: 4px; }\n",
+            "}\n",
+            "\n",
+            "@container (max-width: 280px) {\n",
+            "  .page1-appendix-toolbar .page1-appendix-heading span {\n",
+            "    grid-column: 1 / -1;\n",
+            "    grid-row: 2;\n",
+            "  }\n"
+          ]
+        },
+        {
+          "line": 1154,
+          "before": [
+            ".page1-custom-appendix { margin-top: 12px; min-width: 0; }\n"
+          ],
+          "after": [
+            ".page1-custom-appendix { min-width: 0; }\n"
+          ]
+        }
+      ]
+    }
+  ]
+}
