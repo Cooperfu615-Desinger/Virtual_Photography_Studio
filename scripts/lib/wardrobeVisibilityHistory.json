@@ -2745,6 +2745,290 @@
           ]
         }
       ]
+    },
+    {
+      "phase": 7,
+      "base": "8aae1dd8806f77d9a4cb1e5a120162ec2cf276b3",
+      "files": [
+        {
+          "path": "webapp/src/features/saved-cards/cardCodec.js",
+          "beforeHash": "db2a6477949e9e50e3a69c3045a1bf35d5b4e345a0f336d7f76f7b7053e940fc",
+          "afterHash": "0c6aefcfe84bc7ff32c7f68f5591c859bfb5e21c93fa519996c24caa4534f71b",
+          "afterBytes": 41993,
+          "edits": [
+            {
+              "line": 4,
+              "before": [],
+              "after": [
+                "import { recoverProjectedWardrobe } from './wardrobeProseRecovery.js';\n"
+              ]
+            },
+            {
+              "line": 12,
+              "before": [],
+              "after": [
+                "  compactCameraDescriptor,\n"
+              ]
+            },
+            {
+              "line": 27,
+              "before": [],
+              "after": [
+                "import { COMPOSITION_VISIBILITY_BUCKETS } from '../../lib/engine/compositionVisibilityContract.js';\n",
+                "import { buildZImageTurboCameraGeometry } from '../../lib/engine/zImageTurboCameraGeometry.js';\n"
+              ]
+            },
+            {
+              "line": 332,
+              "before": [],
+              "after": [
+                "// A strict Z profile replaces the compact orbit with authored geometry.\n",
+                "// Match that entire passage, never the direction the person looks toward.\n",
+                "function hasProfileGeometry(opening, orbit) {\n",
+                "  if (!orbit.meta?.tags?.includes('profile_view') || !opening.includes('completely sideways, facing the')) return false;\n",
+                "  for (const bucket of Object.values(COMPOSITION_VISIBILITY_BUCKETS)) {\n",
+                "    for (const poseBaseId of ['', 'standing', 'sitting', 'kneeling', 'squatting', 'lying']) {\n",
+                "      const geometry = buildZImageTurboCameraGeometry({ orbit, bucket, poseBaseId, angleTextOverride: '' });\n",
+                "      if (geometry && opening.includes(geometry.toLowerCase())) return true;\n",
+                "    }\n",
+                "  }\n",
+                "  return false;\n",
+                "}\n",
+                "\n",
+                "// Compact renderers do not print the catalog's degree-and-torso sentence.\n",
+                "// Require a complete orbit clause in the composition, or the same clause\n",
+                "// beside a known camera descriptor. Scene prose and isolated words do not count.\n",
+                "function matchCompositionOrbit(prompt, controls) {\n",
+                "  const opening = prompt.split(/\\b(?:subject|wardrobe|pose and composition|scene|lighting|camera look):/, 1)[0];\n",
+                "  const composition = opening.match(/\\bcomposition:\\s*([^.!?]+)/)?.[1];\n",
+                "  const options = kind => controls.get(kind + 'Id')?.options || [];\n",
+                "  const descriptors = kind => options(kind).map(item => compactCameraDescriptor(item, kind).toLowerCase()).filter(Boolean);\n",
+                "  const camera = composition ? [] : [...descriptors('framing'), ...descriptors('angle')];\n",
+                "  const clauses = (composition ? [composition] : opening.split(/[.!?]/))\n",
+                "    .map(sentence => sentence.trim())\n",
+                "    .filter(sentence => composition || camera.some(name => sentence.startsWith(name + ', ')))\n",
+                "    .flatMap(sentence => sentence.split(/,\\s*/));\n",
+                "  const orbits = options('orbit').filter(item =>\n",
+                "    item.meta?.tags?.some(tag => ['front_view', 'profile_view', 'back_view'].includes(tag))\n",
+                "      && (clauses.includes(compactCameraDescriptor(item, 'orbit')) || hasProfileGeometry(opening, item)));\n",
+                "  return orbits.length === 1 ? orbits[0] : null;\n",
+                "}\n",
+                "\n"
+              ]
+            },
+            {
+              "line": 401,
+              "before": [
+                "    const outerwearStylingPrompt = [innerHem?.en, ...(innerHem?.meta?.legacyPromptAliases || [])]\n",
+                "      .filter(Boolean).reduce((text, source) => text.replaceAll(normalizePromptText(source), ''), normalizedPrompt);\n"
+              ],
+              "after": [
+                "    const withoutInnerHem = prompt => [innerHem?.en, ...(innerHem?.meta?.legacyPromptAliases || [])]\n",
+                "      .filter(Boolean).reduce((text, source) => text.replaceAll(normalizePromptText(source), ''), prompt);\n"
+              ]
+            },
+            {
+              "line": 406,
+              "before": [],
+              "after": [
+                "      const scope = topControl ? topPromptForRole(topControl[1])\n",
+                "        : wardrobeItemRecoveryScope(control.key, wardrobeRecovery, normalizedPrompt);\n"
+              ]
+            },
+            {
+              "line": 409,
+              "before": [
+                "        topControl ? topPromptForRole(topControl[1])\n",
+                "          : /^outerwear[AB]?StylingId$/.test(control.key) ? outerwearStylingPrompt\n",
+                "            : wardrobeItemRecoveryScope(control.key, wardrobeRecovery, normalizedPrompt));\n"
+              ],
+              "after": [
+                "        /^outerwear[AB]?StylingId$/.test(control.key) ? withoutInnerHem(scope) : scope);\n"
+              ]
+            },
+            {
+              "line": 545,
+              "before": [
+                "  const legacyDress = prepareLegacyDressProseRecovery(legacyDressPrompt ?? body, locks, controls);\n",
+                "  const recoveredColors = recoverWardrobeColors(wardrobeRecovery, locks, controls);\n"
+              ],
+              "after": [
+                "  const { matches, displayed } = recoverProjectedWardrobe({ controls, map: controlMap, locks, context: wardrobeRecovery, normalizedPrompt });\n",
+                "  const orbit = !locks.orbitId && matchCompositionOrbit(normalizedPrompt, controlMap);\n",
+                "  if (orbit) matches.set('orbitId', orbit);\n",
+                "  for (const [key, option] of matches) {\n",
+                "    locks[key] = option.id;\n",
+                "    const old = matchedControls.findIndex(entry => entry.key === key);\n",
+                "    const entry = { key, label: controlMap.get(key).label, option };\n",
+                "    if (old >= 0) matchedControls[old] = entry;\n",
+                "    else matchedControls.push(entry);\n",
+                "  }\n",
+                "  const legacyDress = prepareLegacyDressProseRecovery(legacyDressPrompt ?? body, locks, controls, displayed);\n",
+                "  const recoveredColors = recoverWardrobeColors(wardrobeRecovery, locks, controls, displayed);\n"
+              ]
+            }
+          ]
+        },
+        {
+          "path": "webapp/src/features/saved-cards/legacyDressProseRecovery.js",
+          "beforeHash": "8111ecc98c76fc3f8227c5bde0a8bfe670cdbf655914ec3f5253636f93e9e772",
+          "afterHash": "ccf10a31d55fa725bc44c0548a3a5d3822c6666d404999a7590ab338977d5ab4",
+          "afterBytes": 5845,
+          "edits": [
+            {
+              "line": 10,
+              "before": [
+                "export function prepareLegacyDressProseRecovery(prompt, locks, controls) {\n"
+              ],
+              "after": [
+                "export function prepareLegacyDressProseRecovery(prompt, locks, controls, displayed = new Map()) {\n"
+              ]
+            },
+            {
+              "line": 24,
+              "before": [
+                "  const candidates = Object.entries(texts).map(([role, text]) => [role, text, dresses.filter(item => includesSource(text, item))]);\n"
+              ],
+              "after": [
+                "  const candidates = Object.entries(texts).map(([role, text]) => {\n",
+                "    // Both menu paths share the dress ID. A shortened, reviewed source must\n",
+                "    // still use the historical dress channel and its palette ownership rules.\n",
+                "    const visible = displayed.get(`dress${role}Id`);\n",
+                "    return [role, text, dresses.filter(item => includesSource(text, item)\n",
+                "      || (item.id === visible?.id && text.includes(normalize(visible.en))))];\n",
+                "  });\n"
+              ]
+            },
+            {
+              "line": 52,
+              "before": [
+                "  return { context, keys, roles };\n"
+              ],
+              "after": [
+                "  return { context, keys, roles, displayed };\n"
+              ]
+            },
+            {
+              "line": 75,
+              "before": [
+                "  const scopedColors = recoverWardrobeColors(prepared.context, locks, controls);\n"
+              ],
+              "after": [
+                "  const scopedColors = recoverWardrobeColors(prepared.context, locks, controls, prepared.displayed);\n"
+              ]
+            }
+          ]
+        },
+        {
+          "path": "webapp/src/features/saved-cards/wardrobeColorRecovery.js",
+          "beforeHash": "dc13a2f36f363ade0fb59e35c31010feb34158dbc50b79f9148dcfb2d1a6e75b",
+          "afterHash": "978294023e8292bd4728dc3e747524e18300d62edb083c9e18ee8328409a88dc",
+          "afterBytes": 11233,
+          "edits": [
+            {
+              "line": 26,
+              "before": [
+                "  const match = key.match(garmentKey);\n",
+                "  return match?.[1] && context.duo ? context.roles[match[1]] : fallback;\n"
+              ],
+              "after": [
+                "  if (!context.duo) return fallback;\n",
+                "  const match = key.match(garmentKey)\n",
+                "    || key.match(/^(?:waistAccessory|neckAccessory|earrings|topFit|topStyling|bottomFit|bottomRise|top|bottom|outerwear|eyewear)([AB])(?:Opening|Fit|Pattern|Styling|Placement)?Id$/);\n",
+                "  return match?.[1] ? context.roles[match[1]] : fallback;\n"
+              ]
+            },
+            {
+              "line": 96,
+              "before": [
+                "export function recoverWardrobeColors(context, locks, controls) {\n"
+              ],
+              "after": [
+                "export function recoverWardrobeColors(context, locks, controls, displayed = new Map()) {\n"
+              ]
+            },
+            {
+              "line": 98,
+              "before": [
+                "  const get = key => map.get(key)?.options?.find(o => o.id === locks[key] && concrete(o));\n"
+              ],
+              "after": [
+                "  const get = key => displayed.has(key) && displayed.get(key).id === locks[key] ? displayed.get(key)\n",
+                "    : map.get(key)?.options?.find(o => o.id === locks[key] && concrete(o));\n"
+              ]
+            }
+          ]
+        },
+        {
+          "path": "webapp/src/features/saved-cards/wardrobeColorRecoveryHistory.test.js",
+          "beforeHash": "6f00f8512ed588015e2db674306924c22a9743d99532279a588b7a4a3c196575",
+          "afterHash": "e11053ebfd649930903c599b363385603913a1e82180b7d9ead346e981e97f98",
+          "afterBytes": 2257,
+          "edits": [
+            {
+              "line": 0,
+              "before": [],
+              "after": [
+                "import { preWardrobeVisibilitySource } from '../../../../scripts/lib/wardrobeVisibilityReplay.mjs';\n"
+              ]
+            },
+            {
+              "line": 11,
+              "before": [
+                " for(const file of Object.keys(RECOVERY_PATCHES.newFiles)){const path=join(directory,file);mkdirSync(dirname(path),{recursive:true});writeFileSync(path,preA2RuntimeColorSources({[file]:readFileSync(join(RECOVERY_ROOT,file),'utf8')})[file]);}\n"
+              ],
+              "after": [
+                " for(const file of Object.keys(RECOVERY_PATCHES.newFiles)){\n",
+                "  const path=join(directory,file);\n",
+                "  mkdirSync(dirname(path),{recursive:true});\n",
+                "  const reviewed=preWardrobeVisibilitySource(file,readFileSync(join(RECOVERY_ROOT,file),'utf8'));\n",
+                "  writeFileSync(path,preA2RuntimeColorSources({[file]:reviewed})[file]);\n",
+                " }\n"
+              ]
+            }
+          ]
+        },
+        {
+          "path": "webapp/src/lib/engine.js",
+          "beforeHash": "d996cbeaa4c8e931f7e5f5626cecd2c340a7e6e4bfb4619f9d70e858b147c732",
+          "afterHash": "4304f2590b2d6fc5222018a2ee0cf23bde3946bb60dfa8e7bceeffae679ca026",
+          "afterBytes": 960168,
+          "edits": [
+            {
+              "line": 5,
+              "before": [
+                "import { projectWardrobeForView, projectedItemName, projectedClosureText } from './engine/wardrobeProjection.js';\n"
+              ],
+              "after": [
+                "import { projectWardrobeForView, projectedItemName, projectedClosureText, registerWardrobeProseSources } from './engine/wardrobeProjection.js';\n"
+              ]
+            },
+            {
+              "line": 3070,
+              "before": [
+                "  return deepFreezeRuntime({\n",
+                "    ...catalogRuntime,\n",
+                "    controls: buildLockControls(catalogRuntime),\n",
+                "  });\n"
+              ],
+              "after": [
+                "  const controls = buildLockControls(catalogRuntime);\n",
+                "  registerWardrobeProseSources(controls, catalogRuntime.garmentById);\n",
+                "  return deepFreezeRuntime({ ...catalogRuntime, controls });\n"
+              ]
+            },
+            {
+              "line": 11158,
+              "before": [
+                "function compactCameraDescriptor(item, kind) {\n"
+              ],
+              "after": [
+                "export function compactCameraDescriptor(item, kind) {\n"
+              ]
+            }
+          ]
+        }
+      ]
     }
   ]
 }

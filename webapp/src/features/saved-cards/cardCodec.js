@@ -2,6 +2,7 @@ import { recoverOutdoorWall } from '../../lib/engine/outdoorWalls.js';
 import { isDistressedDenimOveralls, OVERALLS_STRAPS } from '../../lib/engine/denimOveralls.js';
 import { encodeSavedCardExportMetadata as encodePage1MarkdownSnapshot, decodePage1MarkdownSnapshot } from './page1MarkdownSnapshot.js';
 import { createWardrobeRecoveryContext, wardrobeItemRecoveryScope, recoverWardrobeColors } from './wardrobeColorRecovery.js';
+import { recoverProjectedWardrobe } from './wardrobeProseRecovery.js';
 import { prepareLegacyDressProseRecovery, applyLegacyDressProseColors } from './legacyDressProseRecovery.js';
 import { isImportedPersonKey } from '../../lib/observationCaptureImport.js';
 import { accessoryRestoreNotices } from '../../lib/engine/accessoryPolicy.js';
@@ -9,6 +10,7 @@ import { matchResolvedOuterwear } from '../../lib/engine/outerwearModel.js';
 import { isUnderbustTopFit, matchResolvedUnderbustTop, UNDERBUST_UNTUCKED_SOURCE } from '../../lib/engine/underbustTopFit.js';
 import {
   colorDenimOveralls,
+  compactCameraDescriptor,
   createEmptyLocks,
   getLockControls,
   normalizeLocks,
@@ -23,6 +25,8 @@ import { ACTION_POSE_CARDS, buildActionPoseSavedCard } from '../../lib/actionPos
 import { reconcilePage1SingleWardrobeLocks } from '../page1/page1WardrobeExclusivity.js';
 import { normalizeZImageDisplayLabel } from './promptLabels.js';
 import { isHeadDominantFraming, matchHeadDominantAngle } from '../../lib/engine/headDominantFraming.js';
+import { COMPOSITION_VISIBILITY_BUCKETS } from '../../lib/engine/compositionVisibilityContract.js';
+import { buildZImageTurboCameraGeometry } from '../../lib/engine/zImageTurboCameraGeometry.js';
 import { SPECIFIED_ACTION_CONCRETE_OPTIONS, getSpecifiedActionEffectiveLocks } from '../../lib/engine/specifiedActions.js';
 
 export const FAVORITES_STORAGE_VERSION = 3;
@@ -326,6 +330,38 @@ function findWearableTargetColorMatch(options, prompt, target) {
     .find(entry => prompt.includes(entry.phrase))?.option || null;
 }
 
+// A strict Z profile replaces the compact orbit with authored geometry.
+// Match that entire passage, never the direction the person looks toward.
+function hasProfileGeometry(opening, orbit) {
+  if (!orbit.meta?.tags?.includes('profile_view') || !opening.includes('completely sideways, facing the')) return false;
+  for (const bucket of Object.values(COMPOSITION_VISIBILITY_BUCKETS)) {
+    for (const poseBaseId of ['', 'standing', 'sitting', 'kneeling', 'squatting', 'lying']) {
+      const geometry = buildZImageTurboCameraGeometry({ orbit, bucket, poseBaseId, angleTextOverride: '' });
+      if (geometry && opening.includes(geometry.toLowerCase())) return true;
+    }
+  }
+  return false;
+}
+
+// Compact renderers do not print the catalog's degree-and-torso sentence.
+// Require a complete orbit clause in the composition, or the same clause
+// beside a known camera descriptor. Scene prose and isolated words do not count.
+function matchCompositionOrbit(prompt, controls) {
+  const opening = prompt.split(/\b(?:subject|wardrobe|pose and composition|scene|lighting|camera look):/, 1)[0];
+  const composition = opening.match(/\bcomposition:\s*([^.!?]+)/)?.[1];
+  const options = kind => controls.get(kind + 'Id')?.options || [];
+  const descriptors = kind => options(kind).map(item => compactCameraDescriptor(item, kind).toLowerCase()).filter(Boolean);
+  const camera = composition ? [] : [...descriptors('framing'), ...descriptors('angle')];
+  const clauses = (composition ? [composition] : opening.split(/[.!?]/))
+    .map(sentence => sentence.trim())
+    .filter(sentence => composition || camera.some(name => sentence.startsWith(name + ', ')))
+    .flatMap(sentence => sentence.split(/,\s*/));
+  const orbits = options('orbit').filter(item =>
+    item.meta?.tags?.some(tag => ['front_view', 'profile_view', 'back_view'].includes(tag))
+      && (clauses.includes(compactCameraDescriptor(item, 'orbit')) || hasProfileGeometry(opening, item)));
+  return orbits.length === 1 ? orbits[0] : null;
+}
+
 export function parseLocksFromStandardPrompt(promptText, controls, { legacyDressPrompt, mjText = promptText } = {}) {
   const parsedMidjourneyTail = parseMidjourneyParameterTail(mjText);
   const body = promptText.slice(0, promptText.length - mjText.length) + parsedMidjourneyTail.content;
@@ -363,15 +399,15 @@ export function parseLocksFromStandardPrompt(promptText, controls, { legacyDress
     // Remove whole inner-top instructions only while matching outerwear styling;
     // a separately selected coat instruction remains available to the parser.
     const innerHem = controlMap.get('topStylingId')?.options.find(option => option.id === 'hem-overlap');
-    const outerwearStylingPrompt = [innerHem?.en, ...(innerHem?.meta?.legacyPromptAliases || [])]
-      .filter(Boolean).reduce((text, source) => text.replaceAll(normalizePromptText(source), ''), normalizedPrompt);
+    const withoutInnerHem = prompt => [innerHem?.en, ...(innerHem?.meta?.legacyPromptAliases || [])]
+      .filter(Boolean).reduce((text, source) => text.replaceAll(normalizePromptText(source), ''), prompt);
     controls.forEach((control) => {
       if (control.compatibilityOnly) return;
       const topControl = scopedUnderbustDuo && control.key.match(/^top(?:Fit|Styling)?([AB]?)Id$/);
+      const scope = topControl ? topPromptForRole(topControl[1])
+        : wardrobeItemRecoveryScope(control.key, wardrobeRecovery, normalizedPrompt);
       const option = findBestOptionMatch(control.options,
-        topControl ? topPromptForRole(topControl[1])
-          : /^outerwear[AB]?StylingId$/.test(control.key) ? outerwearStylingPrompt
-            : wardrobeItemRecoveryScope(control.key, wardrobeRecovery, normalizedPrompt));
+        /^outerwear[AB]?StylingId$/.test(control.key) ? withoutInnerHem(scope) : scope);
       if (!option) return;
       locks[control.key] = option.id;
       matchedControls.push({ key: control.key, label: control.label, option });
@@ -507,8 +543,18 @@ export function parseLocksFromStandardPrompt(promptText, controls, { legacyDress
     locks.poseBaseId = specifiedAction.baseId;
     locks.poseOrientationId = specifiedAction.orientationId;
   }
-  const legacyDress = prepareLegacyDressProseRecovery(legacyDressPrompt ?? body, locks, controls);
-  const recoveredColors = recoverWardrobeColors(wardrobeRecovery, locks, controls);
+  const { matches, displayed } = recoverProjectedWardrobe({ controls, map: controlMap, locks, context: wardrobeRecovery, normalizedPrompt });
+  const orbit = !locks.orbitId && matchCompositionOrbit(normalizedPrompt, controlMap);
+  if (orbit) matches.set('orbitId', orbit);
+  for (const [key, option] of matches) {
+    locks[key] = option.id;
+    const old = matchedControls.findIndex(entry => entry.key === key);
+    const entry = { key, label: controlMap.get(key).label, option };
+    if (old >= 0) matchedControls[old] = entry;
+    else matchedControls.push(entry);
+  }
+  const legacyDress = prepareLegacyDressProseRecovery(legacyDressPrompt ?? body, locks, controls, displayed);
+  const recoveredColors = recoverWardrobeColors(wardrobeRecovery, locks, controls, displayed);
   // A color inside the garment name interrupts the plain catalog substring.
   // Recognize only a complete rendered description in the correct wearer's section.
   for (const role of wardrobeRecovery.duo ? ['A', 'B'] : ['']) {

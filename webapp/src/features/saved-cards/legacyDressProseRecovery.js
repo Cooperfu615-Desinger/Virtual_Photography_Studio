@@ -8,7 +8,7 @@ const includesSource = (text, item) => sources(item).some(source => text.include
 const presetParts = ['', 'Color', 'PrimaryColor', 'ContrastColor', 'LockedPalette'];
 const regionHint = /\b(?:dress palette from top to bottom|coordinated top-to-bottom palette|upper\/main dress area|lower hem or skirt area)\b/;
 
-export function prepareLegacyDressProseRecovery(prompt, locks, controls) {
+export function prepareLegacyDressProseRecovery(prompt, locks, controls, displayed = new Map()) {
   const context = createWardrobeRecoveryContext(prompt);
   const map = new Map(controls.map(control => [control.key, control]));
   const dresses = (map.get('dressId')?.options || []).filter(concrete);
@@ -22,7 +22,13 @@ export function prepareLegacyDressProseRecovery(prompt, locks, controls) {
     roles.set(role, { active: false });
   };
   const texts = context.duo ? context.roles : { '': context.single };
-  const candidates = Object.entries(texts).map(([role, text]) => [role, text, dresses.filter(item => includesSource(text, item))]);
+  const candidates = Object.entries(texts).map(([role, text]) => {
+    // Both menu paths share the dress ID. A shortened, reviewed source must
+    // still use the historical dress channel and its palette ownership rules.
+    const visible = displayed.get(`dress${role}Id`);
+    return [role, text, dresses.filter(item => includesSource(text, item)
+      || (item.id === visible?.id && text.includes(normalize(visible.en))))];
+  });
   // Even an unlabelled duo must not turn a known dress into a shared override.
   const hasDressSource = candidates.some(([, , items]) => items.length) || dresses.some(item => includesSource(normalize(prompt), item));
   if (!hasDressSource) return { context, keys, roles };
@@ -44,7 +50,7 @@ export function prepareLegacyDressProseRecovery(prompt, locks, controls) {
     clearPreset(role);
     roles.set(role, { active: true, text });
   }
-  return { context, keys, roles };
+  return { context, keys, roles, displayed };
 }
 
 function regionPalette(text, options) {
@@ -67,7 +73,7 @@ function regionPalette(text, options) {
 
 export function applyLegacyDressProseColors(prepared, locks, controls, recovered) {
   if (!prepared.roles.size) return false;
-  const scopedColors = recoverWardrobeColors(prepared.context, locks, controls);
+  const scopedColors = recoverWardrobeColors(prepared.context, locks, controls, prepared.displayed);
   const map = new Map(controls.map(control => [control.key, control]));
   let hasRecoveredLegacyDressPalette = false;
   for (const [role, state] of prepared.roles) {

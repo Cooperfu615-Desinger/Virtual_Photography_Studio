@@ -1,3 +1,4 @@
+import { preWardrobeVisibilitySource } from '../../../../scripts/lib/wardrobeVisibilityReplay.mjs';
 import { preA2RuntimeColorSources } from '../../../../scripts/lib/a2RuntimeColorReplay.mjs';
 import assert from 'node:assert/strict';
 import test from 'node:test';
@@ -8,7 +9,12 @@ import { RECOVERY_ROOT, RECOVERY_PATCHES, restorePreA2WardrobeRecoveryFiles } fr
 const fixture = () => {
  const directory=mkdtempSync(join(tmpdir(),'a2-recovery-inverse-test-'));
  for(const file of RECOVERY_PATCHES.files){const path=join(directory,file.path);mkdirSync(dirname(path),{recursive:true});writeFileSync(path,file.patches[0].after);}
- for(const file of Object.keys(RECOVERY_PATCHES.newFiles)){const path=join(directory,file);mkdirSync(dirname(path),{recursive:true});writeFileSync(path,preA2RuntimeColorSources({[file]:readFileSync(join(RECOVERY_ROOT,file),'utf8')})[file]);}
+ for(const file of Object.keys(RECOVERY_PATCHES.newFiles)){
+  const path=join(directory,file);
+  mkdirSync(dirname(path),{recursive:true});
+  const reviewed=preWardrobeVisibilitySource(file,readFileSync(join(RECOVERY_ROOT,file),'utf8'));
+  writeFileSync(path,preA2RuntimeColorSources({[file]:reviewed})[file]);
+ }
  return directory;
 };
 test('A2 recovery inverse restores exact prior code and is idempotent',()=>{

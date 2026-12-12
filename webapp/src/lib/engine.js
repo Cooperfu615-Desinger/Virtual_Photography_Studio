@@ -3,7 +3,7 @@ import { createGarmentIndex } from './engine/garmentStructure.js';
 import { resolveOutfitLayers } from './engine/outfitLayers.js';
 import { characterLayerForView, projectCharacterWardrobe } from './engine/characterWardrobeView.js';
 import { resolveWardrobeView } from './engine/wardrobeView.js';
-import { projectWardrobeForView, projectedItemName, projectedClosureText } from './engine/wardrobeProjection.js';
+import { projectWardrobeForView, projectedItemName, projectedClosureText, registerWardrobeProseSources } from './engine/wardrobeProjection.js';
 import { applyIndoorSeat, indoorSeatingModel, indoorSeatLockId, isIndoorSeatId, projectIndoorSeatUpperBody } from './engine/indoorSeating.js';
 import { applyIndoorLean, indoorLeaningModel, isIndoorLeanId } from './engine/indoorLeaning.js';
 import { isSkirtLiftGesture } from './engine/skirtUnderlayers.js';
@@ -3068,10 +3068,9 @@ export function getCompiledCatalogForTesting(sourceDatabase) {
 
 function compileEngineRuntime(customLibrary = []) {
   const catalogRuntime = buildCatalog(customLibrary);
-  return deepFreezeRuntime({
-    ...catalogRuntime,
-    controls: buildLockControls(catalogRuntime),
-  });
+  const controls = buildLockControls(catalogRuntime);
+  registerWardrobeProseSources(controls, catalogRuntime.garmentById);
+  return deepFreezeRuntime({ ...catalogRuntime, controls });
 }
 
 const getEngineRuntime = createEngineRuntimeResolver(compileEngineRuntime);
@@ -11157,7 +11156,7 @@ function buildMidjourneyImageTypePromptLine(context) {
     || MIDJOURNEY_DESCRIPTION_CONTRACT.imageTypeOpenings['photorealistic-photo'];
 }
 
-function compactCameraDescriptor(item, kind) {
+export function compactCameraDescriptor(item, kind) {
   if (!item || isNoneLikeItem(item)) return '';
 
   const label = String(item.zh || '').toLowerCase();

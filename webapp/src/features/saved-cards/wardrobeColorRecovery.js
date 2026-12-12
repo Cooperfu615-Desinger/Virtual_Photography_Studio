@@ -24,8 +24,10 @@ export function createWardrobeRecoveryContext(prompt) {
 }
 
 export function wardrobeItemRecoveryScope(key, context, fallback) {
-  const match = key.match(garmentKey);
-  return match?.[1] && context.duo ? context.roles[match[1]] : fallback;
+  if (!context.duo) return fallback;
+  const match = key.match(garmentKey)
+    || key.match(/^(?:waistAccessory|neckAccessory|earrings|topFit|topStyling|bottomFit|bottomRise|top|bottom|outerwear|eyewear)([AB])(?:Opening|Fit|Pattern|Styling|Placement)?Id$/);
+  return match?.[1] ? context.roles[match[1]] : fallback;
 }
 
 function sources(item) {
@@ -92,9 +94,10 @@ function itemColor(text, item, phrase, color, allItems) {
   return false;
 }
 
-export function recoverWardrobeColors(context, locks, controls) {
+export function recoverWardrobeColors(context, locks, controls, displayed = new Map()) {
   const map = new Map(controls.map(c => [c.key, c]));
-  const get = key => map.get(key)?.options?.find(o => o.id === locks[key] && concrete(o));
+  const get = key => displayed.has(key) && displayed.get(key).id === locks[key] ? displayed.get(key)
+    : map.get(key)?.options?.find(o => o.id === locks[key] && concrete(o));
   const result = new Map();
   for (const control of controls.filter(c => RECOVERED_WARDROBE_COLOR_KEY.test(c.key))) {
     const role = roleOf(control.key), key = control.key.replace(/([AB])(?=(?:PrimaryColor|ContrastColor|LockedPalette|Color)?Id$)/, '');

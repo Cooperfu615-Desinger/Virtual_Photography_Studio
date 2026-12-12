@@ -122,6 +122,41 @@ function projectItem(item, original, view, replaced) {
   return { ...item, en, meta };
 }
 
+// Keep each immutable control set tied to its own catalog. Prose recovery
+// is lazy, and never adds aliases or view metadata to a control or a card.
+const proseSources = new WeakMap();
+export function registerWardrobeProseSources(controls, garmentById) {
+  proseSources.set(controls, garmentById);
+}
+
+const proseViews = [
+  ['front'], ['front-quarter', 'left'], ['front-quarter', 'right'],
+  ['profile', 'left'], ['profile', 'right'], ['rear-quarter', 'left'], ['rear-quarter', 'right'], ['rear'],
+].map(([aspect, side = '']) => {
+  const part = { aspect, side };
+  return { head: part, torso: part, pelvis: part };
+});
+
+export function* projectedGarmentForms(controls, item) {
+  const record = proseSources.get(controls)?.(item.id);
+  if (!record?.structure.features?.length || item.en !== record.source || item.meta?.outerwear?.retired) return;
+  const bases = [item];
+  if (record.cropped) bases.push({ ...item, en: record.cropped.source, meta: { ...item.meta, effectiveUnderbustTop: true } });
+  const replacements = [new Set()];
+  for (const part of record.structure.features) {
+    if (['footwear', 'legwear'].includes(part.type)) {
+      replacements.push(...replacements.map(set => new Set([...set, part])));
+    }
+  }
+  const seen = new Set();
+  for (const base of bases) for (const view of proseViews) for (const replaced of replacements) {
+    const projected = projectItem(base, record, view, replaced);
+    if (!projected || projected === base || seen.has(projected.en)) continue;
+    seen.add(projected.en);
+    yield projected;
+  }
+}
+
 export function projectedItemName(item) {
   return item?.meta?.projectedItemName ?? midjourneyItemName(item);
 }
