@@ -134,7 +134,13 @@ export function applyWritingVersions(prompt, choices = {}) {
 // A DLL draft can outlive the working selection. Capture alternatives from the
 // same resolved prompt, including the exact reference and appendix at transfer.
 export function buildDllWritingSources(prompt, choices, appendixId = '', options = {}) {
-  return buildPage1DllPromptSources(prompt).map(source => {
+  const customLength = options.customEnabled && options.customText?.trim() ? options.customText.length : 0;
+  // Structured provenance survives an explicit handoff and local draft reload.
+  // Plain text from clipboard and older drafts stays unclassified.
+  const origin = options.referencePerson || appendixId || customLength
+    ? { referencePerson: Boolean(options.referencePerson), templateId: appendixId, customLength } : null;
+  return buildPage1DllPromptSources(prompt).map(entry => {
+    const source = origin ? { ...entry, origin } : entry;
     const value = appendOutputInstruction(source, appendixId, options);
     const versions = WRITING_VERSIONS[source.id];
     if (!versions || !value) return { ...source, value };

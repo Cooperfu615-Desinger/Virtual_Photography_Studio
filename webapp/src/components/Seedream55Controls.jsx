@@ -1,11 +1,14 @@
 import { useState } from 'react';
 import { prepareVideoPng } from '../lib/comfyVideoClient.js';
+import { orderReferences, REFERENCE_ROLES, referenceInstructions } from '../lib/dllReferenceRoles.js';
 import { seedream55Price } from '../lib/seedream55.js';
 import './seedream55Controls.css';
 
 export default function Seedream55Controls({ settings, onChange, resolution, aspectRatio, count, disabled, onBusy, collapsible = false }) {
   const [error, setError] = useState('');
   const refs = settings.referenceImages || [];
+  const roles = refs.map((_, i) => settings.referenceRoles?.[i] || '');
+  const instructions = referenceInstructions(roles);
   const change = patch => onChange(previous => ({ ...previous, ...patch }));
   let usd = null;
   try { usd = seedream55Price({ ...settings, resolution, aspectRatio }, refs.length); } catch { /* Validation is shown next to Generate. */ }
@@ -26,11 +29,30 @@ export default function Seedream55Controls({ settings, onChange, resolution, asp
           const url = URL.createObjectURL(file);
           try { converted.push((await prepareVideoPng(url)).src); } finally { URL.revokeObjectURL(url); }
         }
-        onChange(previous => ({ ...previous, referenceImages: [...(previous.referenceImages || []), ...converted].slice(0, 10) }));
+        onChange(previous => {
+          const old = previous.referenceImages || [];
+          return { ...previous, referenceImages: [...old, ...converted].slice(0, 10),
+            referenceRoles: [...old.map((_, i) => previous.referenceRoles?.[i] || ''), ...converted.map(() => '')].slice(0, 10) };
+        });
       } catch (err) { setError(err.message); } finally { onBusy(false); }
     }} /></label></div>
     <p className="dll-pic-model-note">依編號在 Prompt 說明每張圖的用途。支援人物、服裝、場景等參考；移除全部即為文生圖。PNG／JPEG／WebP，轉換後每張最多 8 MB。</p>
-    <div className="seedream55-references">{refs.map((src, index) => <figure key={`${index}-${src.length}`}><img src={src} alt={`參考圖 ${index + 1}`} /><figcaption>圖 {index + 1}<button type="button" className="dll-text-button" disabled={disabled || index === 0} aria-label={`前移參考圖 ${index + 1}`} onClick={() => { const next = [...refs]; [next[index - 1], next[index]] = [next[index], next[index - 1]]; change({ referenceImages: next }); }}>前移</button><button type="button" className="dll-text-button" disabled={disabled} aria-label={`移除參考圖 ${index + 1}`} onClick={() => change({ referenceImages: refs.filter((_, i) => i !== index) })}>移除</button></figcaption></figure>)}</div>
+    {refs.length > 0 && <p className="dll-pic-model-note">「依原稿」保留原文。指定用途時會依目前順序附加英文說明。</p>}
+    <div className="seedream55-references">{refs.map((src, index) =>
+      <figure key={`${index}-${src.length}`}>
+        <img src={src} alt={`參考圖 ${index + 1}`} />
+        <figcaption>圖 {index + 1}
+          <button type="button" className="dll-text-button" disabled={disabled || index === 0}
+            aria-label={`前移參考圖 ${index + 1}`} onClick={() => change(orderReferences(settings, index, index - 1))}>前移</button>
+          <button type="button" className="dll-text-button" disabled={disabled}
+            aria-label={`移除參考圖 ${index + 1}`} onClick={() => change(orderReferences(settings, index))}>移除</button>
+        </figcaption>
+        <label className="field">用途<select aria-label={`參考圖 ${index + 1} 用途`} disabled={disabled}
+          value={roles[index]} onChange={e => change({ referenceRoles: roles.map((role, i) => i === index ? e.target.value : role) })}>
+          {Object.entries(REFERENCE_ROLES).map(([key, [label]]) => <option key={key} value={key}>{label}</option>)}
+        </select></label>
+      </figure>)}</div>
+    {instructions && <div className="dll-request-details"><p>附加的圖片用途</p><pre>{instructions}</pre></div>}
   </>;
   return <section className="seedream55-settings" aria-label="Seedream 5.5 設定">
     {resolution === 'custom' && <div className="dll-pic-settings-grid">

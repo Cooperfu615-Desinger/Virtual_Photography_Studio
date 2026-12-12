@@ -1,6 +1,5 @@
-import { seedream55Settings } from './seedream55.js';
-import { imageCountOptions, isOpenAI26, openAI26Settings } from './openaiImage26.js';
-import { getDllPicLoraSettings } from './dllPicProClient.js';
+import { snapshotForQueue, validateWaitingSnapshot } from './dllGenerationReview.js';
+export { generationSnapshot } from './dllGenerationReview.js';
 
 export const DLL_TASK_LABELS = {
   waiting: '待執行', preparing: '準備中', submitting: '正在提交', queued: '雲端排隊中', running: '生成中',
@@ -8,29 +7,6 @@ export const DLL_TASK_LABELS = {
 };
 const active = ['preparing', 'submitting', 'queued', 'running', 'canceling'];
 export const taskNeedsAttention = task => task.status === 'uncertain' || active.includes(task.status);
-export function generationSnapshot(input) {
-  const { modelKey, prompt = '', aspectRatio = '9:16', resolution = '1k', count = 1, seed = '',
-    sourceId = 'custom', sourceLabel = '自訂', workspace = '完整版', lockAspectRatio = false,
-    kind = 'generate', parentId = null, sourceImage = null, scale = 2, quality = 'medium' } = input;
-  if (kind === 'generate' && !prompt.trim()) throw new Error('請先選擇或輸入 Prompt');
-  const counts = imageCountOptions(kind === 'generate' ? modelKey : null, input.outputFormat);
-  if (!counts.includes(Number(count))) throw new Error(`每筆可生成 ${counts.join('、')} 張`);
-  if (seed !== '' && (!Number.isSafeInteger(Number(seed)) || Number(seed) < 0)) throw new Error('Seed 需為非負整數');
-  if (modelKey === 'comfySeedream55' && (!Array.isArray(input.referenceImages ?? []) || (input.referenceImages ?? []).length > 10)) throw new Error('最多 10 張參考圖片');
-  if (['comfyKrea3', 'comfySeedream55'].includes(modelKey) && seed !== '' && Number(seed) + Number(count) - 1 > 2147483647) throw new Error('Seed 超出目前模型支援範圍');
-  if (modelKey === 'comfyKrea3' && !['fast', 'high'].includes(input.thinkingMode ?? 'fast')) throw new Error('不支援的 Krea 3 思考模式');
-  if (modelKey === 'comfyFlux31Image' && !['quality', 'fast'].includes(input.flux31Mode ?? 'quality')) throw new Error('不支援的 FLUX 3.1 生成模式');
-  if (modelKey === 'openaiImage2' && !['low', 'medium', 'high'].includes(quality)) throw new Error('不支援的畫質');
-  return structuredClone({ ...(modelKey === 'comfySeedream55' ? { ...seedream55Settings(input), referenceImages: input.referenceImages || [] } : {}), modelKey, prompt, aspectRatio, resolution, count: Number(count), seed: modelKey === 'comfyFlux31Image' ? '' : seed,
-    ...(kind === 'generate' && modelKey === 'comfySeedream5Pro' && input.faceReference ? { faceReference: input.faceReference } : {}),
-    ...(modelKey === 'openaiImage2' ? { quality } : {}),
-    ...(kind === 'generate' && isOpenAI26(modelKey) ? openAI26Settings(input) : {}),
-    ...(modelKey === 'comfyKrea3' ? { thinkingMode: input.thinkingMode ?? 'fast' } : {}),
-    ...(modelKey === 'comfyFlux31Image' ? { flux31Mode: input.flux31Mode ?? 'quality' } : {}),
-    ...(kind === 'generate' ? getDllPicLoraSettings(modelKey, input.loraStrength) : {}),
-    sourceId, sourceLabel, workspace, lockAspectRatio, kind, parentId, sourceImage, scale,
-    ...(kind === 'upscale' && input.sourceKind === 'upload' ? { sourceKind: 'upload' } : {}) });
-}
 export function createDllWorkspaceController({ storage, execute, resume, cancel, materialize,
   pending = () => null, locks = globalThis.navigator?.locks, uuid = () => crypto.randomUUID(), now = Date.now } = {}) {
   let state = { owner: 'anonymous', ready: false, tasks: [], draft: null, busy: false, paused: true, selected: null, error: '' };
@@ -80,7 +56,11 @@ export function createDllWorkspaceController({ storage, execute, resume, cancel,
     };
     try {
       if (!recovery && task.snapshot?.modelKey === 'comfyQwenImage21OmniLora') throw new Error('Omni LoRA 已移除，請沿用設定並切換模型後重新加入清單。');
-      if (!recovery) { task = { ...task, status: 'submitting' }; await save(task, stamp); }
+      if (!recovery) {
+        validateWaitingSnapshot(task.snapshot);
+        task = { ...task, status: 'submitting' };
+        await save(task, stamp);
+      }
       const result = await (recovery ? resume : execute)(task, { onProgress, onImages });
       check(stamp);
       if (!task.images?.length && result.images?.length) await onImages(result.images);
@@ -159,7 +139,7 @@ export function createDllWorkspaceController({ storage, execute, resume, cancel,
     async enqueue(input, start = false) {
       if (!state.ready) throw new Error('圖片儲存空間尚未就緒');
       const stamp = epoch;
-      const task = { id: uuid(), owner: state.owner, createdAt: Math.max(now(), ...state.tasks.map(t => t.createdAt + 1)), status: 'waiting', images: [], snapshot: generationSnapshot(input) };
+      const task = { id: uuid(), owner: state.owner, createdAt: Math.max(now(), ...state.tasks.map(t => t.createdAt + 1)), status: 'waiting', images: [], snapshot: snapshotForQueue(input) };
       await save(task, stamp); emit({ selected: task.id });
       if (start) await run(task.id);
       return task.id;

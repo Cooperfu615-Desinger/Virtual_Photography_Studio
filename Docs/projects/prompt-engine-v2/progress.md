@@ -18,8 +18,8 @@
 | 2 | 有效鏡位與頭部、軀幹、骨盆朝向 | [5611572d](https://github.com/Cooperfu615-Desinger/Virtual_Photography_Studio/commit/5611572d615015672517fa65f4b8ede015491f62) · [CI 通過](https://github.com/Cooperfu615-Desinger/Virtual_Photography_Studio/actions/runs/48959231142) |
 | 3 | 代表衣物的依視角描述 | [4006ea7d](https://github.com/Cooperfu615-Desinger/Virtual_Photography_Studio/commit/4006ea7dad83fe632b097632181ca3cdb2fd7e0a) · [CI 通過](https://github.com/Cooperfu615-Desinger/Virtual_Photography_Studio/actions/runs/48963153584) |
 | 4 | 內外層、穿法、腰帶與配件遮擋 | [d92ef0a0](https://github.com/Cooperfu615-Desinger/Virtual_Photography_Studio/commit/d92ef0a079d3db54c4622a94d4341ed04c5863eb) · [CI 通過](https://github.com/Cooperfu615-Desinger/Virtual_Photography_Studio/actions/runs/48967424369) |
-| 5 | 全目錄審閱、特殊造型與套裝的結構及相容性 | 見下方 |
-| 6 | 模型寫法、輸入條件及工作台銜接 | 待執行 |
+| 5 | 全目錄審閱、特殊造型與套裝的結構及相容性 | [036836c9](https://github.com/Cooperfu615-Desinger/Virtual_Photography_Studio/commit/036836c96d93dca9d1ddb4cb743b47eeedb5ee95) · [CI 通過](https://github.com/Cooperfu615-Desinger/Virtual_Photography_Studio/actions/runs/48974494553) |
+| 6 | 模型寫法、輸入條件及工作台銜接 | 見下方 |
 | 7 | 特殊情境、下游及收藏往返 | 待執行 |
 | 8 | 整體自動化與桌機、手機驗收 | 待執行 |
 | 9 | 更新維護文件與交接 | 待執行 |
@@ -94,3 +94,11 @@ node scripts/studio_flow_browser.mjs
 - 一般八方位 64 組與 Phase 4 完全相同。4,584 組擴大比對共 59,592 份文字，對照 Phase 4 改變 9,590 份，其中正面和前側 360 份，包含背側專屬細節及 MJ 款式關係。無選值、亂數、參考照變動或新增的斷句與內部詞命中。另對 24 組鞋、6 組襪，分單人及雙人左右角色、全無／隨機／手選、八方位，共 2,160 組 12,240 份輸出檢查。
 - 首輪 27 項失敗含回播載入、原測項隨機抽到遮擋方向和歷史子程序逾時。移除編輯器對新版引擎匯出的依賴。Python 與 JS 的舊版本檢查均依精確差異還原後核對 Git，保留測試原雜湊、回播次數及 15 秒限制。原本斷言正面五金或兩面原文的測項明確指定相應視角。後續修正 8 項及 2 項受隨機視角或外套遮擋影響的測試，加入反面及覆蓋案例。9 份測試檔 206 項重跑 12 次通過。
 - 最終同步、1,067 筆歷史 ID、Python 152 項、目錄工具 33 項、資產、strict integrity、前端 2,644 項、Prompt 品質 1,008 項、lint、build 及產物載入通過。1440×1000 和 390×900 驗收六區、預覽、複製、收藏套用、鞋款替換及還原。未呼叫生成服務。
+
+## Phase 6　文字來源、模型與送出前核對
+
+- 快速面板、完整版、排入及正式執行前檢查同一組設定。代理路徑依專案契約計算去除頭尾空白後的 UTF-16 長度。Ideogram 4.5 的 10,001、Seedream 5.5 的 30,001 與 Z-Image 的 2 字元案例均在排入前攔截。核對尺寸、固定比例、第二張 Seed 及原有張數限制。保留舊的草稿序列化入口，真正排入必經 `snapshotForQueue`，等待中的舊任務在提交前重驗。查詢中斷任務不重新生成。
+- 來自內建「參考圖人物與穿搭」的指令需有完整人物圖片。可明確改用工作台原文，或自行選擇已接入的圖片路徑。自由文字、四張附加和比例差異只提醒，不改手稿、模型、張數或鎖定。可略過四張模板並保留自訂附加。Seedream 5.5 圖片用途由使用者選填，隨圖移動，附加英文在送出前顯示。手寫圖號不會被取代。
+- 新任務區分文字版本、附加、輸入方式與請求模型。服務有回傳才顯示相應的模型名稱或改寫文字。[Google 模型清單](https://aistudio.google.com/docs/image-generation) 區分 Nano Banana 2.1 和 2 Lite。專案前者是文字來源，後者是 Google 生成選項。依 [xAI 公告](https://docs.grok.com/developers/migration/imagine-image-quality-nov-2)，新 Quality 任務以 `grok-imagine-image-2.0` 的 `low` 請求。既有 ID、舊任務及一般版路徑保留。[MJ 參數規則](https://docs.midjourney.com/hc/en-us/articles/32859204029709-Parameter-List) 繼續用於原文和複製。DLL 可自選只取描述，僅移除已辨認的參數與開頭圖片網址。另檢查 96 組網址、空白、手寫參數及附加組合。
+- [免推論矩陣](../../../scripts/model_preflight_matrix.mjs) 涵蓋八方位、13 組輸出與寫法、4 種附加、一般及參考人物、21 個模型，共 17,472 組。9,888 組有效，7,488 組缺少可傳送的圖片，96 組不支援比例。4:5 可選 18 個模型。200 組、64 組及 4,584 組八方位文字與 Phase 5 逐位元組相同，另通過套裝鞋襪 2,160 組。
+- 聚焦測試 82、Python 152、目錄工具 33、前端 2,653、Prompt 品質 1,008、Functions 168、同步、資產、嚴格完整性、雙端 lint、build、產物載入與 strict audit 全數通過。同種子稽核與改前一致。桌機與手機六區、預覽、收藏往返、[模型流程](../../../scripts/model_preflight_browser.mjs) 通過。初次手機腳本命中兩個「設定」，改為指定 DLL 頁籤後通過。上傳測試使用本機色塊，模擬結果使用內建樣本，無付費請求。

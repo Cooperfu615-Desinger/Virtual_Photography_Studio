@@ -1,6 +1,7 @@
 import { gifSizeLabel } from '../lib/openaiImage26.js';
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { Download, Film, History, Images, ArrowUpRight, UserRound, Trash2, RotateCcw, Play, Pause, Upload, X } from 'lucide-react';
+import { RequestDetails } from './DllGenerationReview.jsx';
 import DllPicProPanel from './DllPicProPanel.jsx';
 import GenerationAccessNotice from './GenerationAccessNotice.jsx';
 import { taskSummary } from './generationUi.js';
@@ -102,7 +103,7 @@ function ImageSession({ state, workbenchSources, rawWorkbenchSources, incoming, 
   const reuse = (task, seed) => run(async () => {
     const { snapshot } = await dllWorkspace.readTask(task);
     if (dllWorkspace.getSnapshot().owner !== state.owner) return;
-    const source = { id: snapshot.sourceId, label: snapshot.sourceLabel, value: snapshot.prompt, aspectRatio: snapshot.lockAspectRatio ? snapshot.aspectRatio : undefined, lockAspectRatio: snapshot.lockAspectRatio };
+    const source = { id: snapshot.sourceId, promptContext: snapshot.promptContext, label: snapshot.sourceLabel, value: snapshot.prompt, aspectRatio: snapshot.lockAspectRatio ? snapshot.aspectRatio : undefined, lockAspectRatio: snapshot.lockAspectRatio };
     applyDraft({ ...snapshot, sources: seed === undefined ? [source] : draft.sources, selectedSourceId: snapshot.sourceId, custom: true, customPrompt: snapshot.prompt, directInput: snapshot.workspace === '完整版' && snapshot.sourceId === 'custom' && !snapshot.lockAspectRatio, workspaceId: snapshot.workspace, ...(seed === undefined ? {} : { seed, count: 1 }) });
   });
   const selectedImages = allImages.filter(image => checked.includes(image.key));
@@ -112,7 +113,12 @@ function ImageSession({ state, workbenchSources, rawWorkbenchSources, incoming, 
     if (draft.custom && draft.customPrompt && !window.confirm('帶入新來源將取代目前自訂 Prompt，確定帶入？')) return;
     const workspaceId = incoming?.workspaceId || 'Prompt 工作台';
     const sources = workspaceId === 'Prompt 工作台' ? workbenchSources : incoming.sources || rawWorkbenchSources;
-    applyDraft({ ...draft, ...incoming?.settings, sources, workspaceId, custom: false, customPrompt: '', directInput: false });
+    applyDraft({ ...draft, ...incoming?.settings, sources, workspaceId, projection: {}, custom: false, customPrompt: '', directInput: false });
+  };
+  const useCurrentOriginal = () => {
+    if (!window.confirm('要換成工作台目前的人物與場景原文嗎？本次會取消附加，工作台的設定仍會保留。')) return;
+    applyDraft({ ...draft, sources: rawWorkbenchSources, workspaceId: 'Prompt 工作台',
+      projection: {}, custom: false, customPrompt: '', directInput: false });
   };
   const run = async work => { setError(''); try { await work(); } catch (e) { setError(e.message); } };
   const openUploadUpscale = () => {
@@ -207,7 +213,7 @@ function ImageSession({ state, workbenchSources, rawWorkbenchSources, incoming, 
           onShowTasks={() => setSidebarOpen(true)} apiKeysButtonRef={apiKeysButton}
           rawWorkbenchSources={rawWorkbenchSources} fullWorkspacePromptSources={workbenchSources}
           onPickFace={() => { setPickerPage(0); setPicking(true); }} title="生成設定"
-          onBringSources={bringSources} sourceWorkspace={incoming?.workspaceId} workspaceId={draft.workspaceId || '完整版'}
+          onBringSources={bringSources} onUseOriginal={useCurrentOriginal} sourceWorkspace={incoming?.workspaceId} workspaceId={draft.workspaceId || '完整版'}
           promptSources={draft.workspaceId === 'Prompt 工作台' && draft.sources
             ? draft.sources.map(source => restoreDllWritingSource(source, rawWorkbenchSources)) : draft.sources || rawWorkbenchSources}
           writingVersions={writingVersions} onWritingChange={onWritingChange} initialSettings={draft} />
@@ -232,7 +238,15 @@ function ImageSession({ state, workbenchSources, rawWorkbenchSources, incoming, 
               {task.snapshot.modelKey !== 'comfyFlux31Image' && Number.isSafeInteger(image.meta?.seed) && task.snapshot.kind !== 'upscale' && <button className="dll-text-button" onClick={() => reuse(task, image.meta.seed)}>沿用此張 Seed</button>}
               {(task.snapshot.parentId || task.snapshot.sourceKind === 'upload') && <button className="dll-text-button" onClick={() => compareUpscale(image)}>比較原圖與放大版本</button>}
             </article>)}</div>
-            <details className="dll-task-details"><summary>查看實際生成設定</summary><p>{task.snapshot.kind === 'upscale' ? `SeedVR2 · ${task.snapshot.scale} 倍 · 保留原圖` : `${task.snapshot.outputFormat === 'gif' ? `${gifSizeLabel(task.snapshot.gifSize)}（GIF）` : task.snapshot.modelKey === 'comfyMinimaxH3Image' ? `${task.snapshot.aspectRatio} · ${getDllPicModelConfig(task.snapshot.modelKey).resolutionLabels?.[task.snapshot.resolution] || task.snapshot.resolution}` : task.snapshot.resolution === 'auto' ? '自動尺寸' : task.snapshot.resolution === 'custom' ? `${task.snapshot.customWidth} × ${task.snapshot.customHeight}` : `${task.snapshot.aspectRatio} · ${task.snapshot.resolution}`} · ${task.snapshot.count} 張 · ${task.snapshot.workspace}`}</p>{task.snapshot.modelKey === 'comfySeedream55' && <p>背景 {task.snapshot.background} · 浮水印 {task.snapshot.watermark ? '開啟' : '關閉'} · 參考圖 {task.snapshot.referenceImages?.length ?? 0} 張 · Seed {task.snapshot.seed === '' ? '隨機' : task.snapshot.seed}</p>}{task.snapshot.thinkingMode && <p>思考模式 · {task.snapshot.thinkingMode}</p>}{task.snapshot.flux31Mode && <p>生成模式 · {task.snapshot.flux31Mode}</p>}{task.snapshot.complexity && <><p>{task.snapshot.imageMode === 'edit' ? '圖片編輯' : '文字生圖'} · 複雜度 {task.snapshot.complexity} · 格式 {task.snapshot.outputFormat?.toUpperCase()} · 背景 {task.snapshot.background} · 內容審核 {task.snapshot.moderation}</p>{['jpeg', 'webp'].includes(task.snapshot.outputFormat) && <p>壓縮品質 · {task.snapshot.outputCompression}</p>}{task.snapshot.outputFormat === 'gif' && <p>影格數 · {task.snapshot.frameCount} · 每格 {task.snapshot.frameDurationMs} ms</p>}</>}{task.snapshot.quality && <p>畫質 · {{ auto: '自動', low: '低', medium: '中', high: '高', xhigh: '超高', max: '最高' }[task.snapshot.quality]}</p>}{task.snapshot.loraStrength !== undefined && <p>{getDllPicLoraSelection(task.snapshot.modelKey).label || 'LoRA'} · 強度 {task.snapshot.loraStrength}</p>}<pre>{task.snapshot.prompt || '此筆為圖片放大或舊任務，沒有保存 Prompt'}</pre>{task.message && <p>{task.message}</p>}</details>
+            <details className="dll-task-details"><summary>查看實際生成設定</summary>
+              <RequestDetails label={task.snapshot.sourceLabel} context={task.snapshot.promptContext}
+                info={task.snapshot.requestInfo} roles={task.snapshot.referenceRoles} />
+              {task.images.map((img, index) => img.meta?.reportedModel || img.meta?.revisedPrompt
+                ? <div key={index}>
+                  {img.meta.reportedModel && <p>第 {index + 1} 張服務回報模型 · {img.meta.reportedModel}</p>}
+                  {img.meta.revisedPrompt && <details><summary>第 {index + 1} 張服務改寫的 Prompt</summary><pre>{img.meta.revisedPrompt}</pre></details>}
+                </div> : null)}
+              <p>{task.snapshot.kind === 'upscale' ? `SeedVR2 · ${task.snapshot.scale} 倍 · 保留原圖` : `${task.snapshot.outputFormat === 'gif' ? `${gifSizeLabel(task.snapshot.gifSize)}（GIF）` : task.snapshot.modelKey === 'comfyMinimaxH3Image' ? `${task.snapshot.aspectRatio} · ${getDllPicModelConfig(task.snapshot.modelKey).resolutionLabels?.[task.snapshot.resolution] || task.snapshot.resolution}` : task.snapshot.resolution === 'auto' ? '自動尺寸' : task.snapshot.resolution === 'custom' ? `${task.snapshot.customWidth} × ${task.snapshot.customHeight}` : `${task.snapshot.aspectRatio} · ${task.snapshot.resolution}`} · ${task.snapshot.count} 張 · ${task.snapshot.workspace}`}</p>{task.snapshot.modelKey === 'comfySeedream55' && <p>背景 {task.snapshot.background} · 浮水印 {task.snapshot.watermark ? '開啟' : '關閉'} · 參考圖 {task.snapshot.requestInfo?.referenceCount ?? task.snapshot.referenceImages?.length ?? '未記錄'} 張 · Seed {task.snapshot.seed === '' ? '隨機' : task.snapshot.seed}</p>}{task.snapshot.thinkingMode && <p>思考模式 · {task.snapshot.thinkingMode}</p>}{task.snapshot.flux31Mode && <p>生成模式 · {task.snapshot.flux31Mode}</p>}{task.snapshot.complexity && <><p>{task.snapshot.imageMode === 'edit' ? '圖片編輯' : '文字生圖'} · 複雜度 {task.snapshot.complexity} · 格式 {task.snapshot.outputFormat?.toUpperCase()} · 背景 {task.snapshot.background} · 內容審核 {task.snapshot.moderation}</p>{['jpeg', 'webp'].includes(task.snapshot.outputFormat) && <p>壓縮品質 · {task.snapshot.outputCompression}</p>}{task.snapshot.outputFormat === 'gif' && <p>影格數 · {task.snapshot.frameCount} · 每格 {task.snapshot.frameDurationMs} ms</p>}</>}{task.snapshot.quality && <p>畫質 · {{ auto: '自動', low: '低', medium: '中', high: '高', xhigh: '超高', max: '最高' }[task.snapshot.quality]}</p>}{task.snapshot.loraStrength !== undefined && <p>{getDllPicLoraSelection(task.snapshot.modelKey).label || 'LoRA'} · 強度 {task.snapshot.loraStrength}</p>}<pre>{task.snapshot.prompt || '此筆為圖片放大或舊任務，沒有保存 Prompt'}</pre>{task.message && <p>{task.message}</p>}</details>
           </section>)}
         </section>
       </div>

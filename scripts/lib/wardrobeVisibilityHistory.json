@@ -2219,6 +2219,532 @@
           ]
         }
       ]
+    },
+    {
+      "phase": 6,
+      "base": "036836c96d93dca9d1ddb4cb743b47eeedb5ee95",
+      "files": [
+        {
+          "path": "webapp/src/components/DllPicProPanel.jsx",
+          "beforeHash": "ae95cbeb185685f8188c2d86426993e756acceaf7b9eaad56ea358aba42f49e5",
+          "afterHash": "bf2e4dc175a8b0edfb1a60ad3caac9878a56cec9575735110c4131040c57fe01",
+          "afterBytes": 51524,
+          "edits": [
+            {
+              "line": 0,
+              "before": [],
+              "after": [
+                "import DllGenerationReview from './DllGenerationReview.jsx';\n",
+                "import { reviewGeneration } from '../lib/dllGenerationReview.js';\n",
+                "import { editedContext, projectDllPrompt } from '../lib/dllPromptReview.js';\n"
+              ]
+            },
+            {
+              "line": 22,
+              "before": [],
+              "after": [
+                "  XAI_QUALITY_REQUEST,\n"
+              ]
+            },
+            {
+              "line": 157,
+              "before": [],
+              "after": [
+                "  onUseOriginal,\n"
+              ]
+            },
+            {
+              "line": 177,
+              "before": [],
+              "after": [
+                "  const [projection, setProjection] = useState(initialSettings.projection || {});\n"
+              ]
+            },
+            {
+              "line": 195,
+              "before": [
+                "  const [seedreamSettings, setSeedreamSettings] = useState(() => ({ background: initialSettings.background || 'auto', watermark: initialSettings.watermark ?? false, customWidth: initialSettings.customWidth ?? 2048, customHeight: initialSettings.customHeight ?? 2048, referenceImages: initialSettings.referenceImages || [] }));\n"
+              ],
+              "after": [
+                "  const [seedreamSettings, setSeedreamSettings] = useState(() => ({ background: initialSettings.background || 'auto', watermark: initialSettings.watermark ?? false, customWidth: initialSettings.customWidth ?? 2048, customHeight: initialSettings.customHeight ?? 2048, referenceImages: initialSettings.referenceImages || [], referenceRoles: initialSettings.referenceRoles }));\n"
+              ]
+            },
+            {
+              "line": 244,
+              "before": [
+                "  const activeModelNote = activeModel.supportsResolution\n"
+              ],
+              "after": [
+                "  const activeModelNote = modelKey === 'xaiGrokImagineQuality'\n",
+                "    ? `${XAI_QUALITY_REQUEST.model} / ${XAI_QUALITY_REQUEST.quality} / ${activeResolution.toUpperCase()}`\n",
+                "    : activeModel.supportsResolution\n"
+              ]
+            },
+            {
+              "line": 265,
+              "before": [
+                "  const sourceText = selectedSource?.writingTexts?.[writingVersion] ?? selectedSource?.value ?? '';\n",
+                "  const selectedPrompt = full && custom ? customPrompt : sourceText;\n"
+              ],
+              "after": [
+                "  const chosenProjection = projection.id === selectedSource?.id ? projection : {};\n",
+                "  const source = projectDllPrompt(selectedSource, writingVersion, chosenProjection);\n",
+                "  const selectedPrompt = full && custom ? customPrompt : source.text;\n",
+                "  const promptContext = custom ? editedContext(selectedPrompt, directInput ? null\n",
+                "    : selectedSource?.origin || selectedSource?.promptContext) : source.context;\n"
+              ]
+            },
+            {
+              "line": 285,
+              "before": [],
+              "after": [
+                "    setProjection({});\n"
+              ]
+            },
+            {
+              "line": 290,
+              "before": [
+                "  const snapshot = () => ({ ...(is55 ? { ...seedreamSettings, ...seedream55Settings({ ...seedreamSettings, resolution: activeResolution, aspectRatio }) } : {}), modelKey, ...(hasFaceSupport && faceReference ? { faceReference } : {}), ...getDllPicLoraSettings(modelKey, loraStrength), prompt: selectedPrompt, aspectRatio, resolution: activeResolution, count, quality, thinkingMode, ...(isFlux31 ? { flux31Mode } : {}), ...(is26 ? openAI26Settings({ ...openaiSettings, quality, resolution: activeResolution }) : {}),\n"
+              ],
+              "after": [
+                "  const snapshot = () => ({\n",
+                "    ...(is55 ? seedreamSettings : {}), ...(is26 ? openaiSettings : {}),\n",
+                "    modelKey, ...(hasFaceSupport && faceReference ? { faceReference } : {}),\n",
+                "    loraStrength, prompt: selectedPrompt, promptContext, aspectRatio, resolution: activeResolution, count, quality,\n",
+                "    thinkingMode, ...(isFlux31 ? { flux31Mode } : {}),\n"
+              ]
+            },
+            {
+              "line": 296,
+              "before": [
+                "    sourceLabel: custom ? '自訂' : selectedSource?.label, workspace: directInput ? '完整版' : workspaceId, lockAspectRatio: !directInput && Boolean(selectedSource?.lockAspectRatio) });\n",
+                "  const draftSignature = JSON.stringify({ sources: promptSources, modelKey, loraStrength, selectedSourceId, aspectRatio, resolution: activeResolution, count, thinkingMode, ...(isFlux31 ? { flux31Mode } : {}), ...(is55 ? { ...seedreamSettings, referenceImages: undefined } : {}), ...(is26 ? openaiSettings : {}), quality, custom, customPrompt, directInput, seed: isFlux31 ? '' : seed, workspaceId });\n"
+              ],
+              "after": [
+                "    sourceLabel: custom ? '自訂' : selectedSource?.label, workspace: directInput ? '完整版' : workspaceId,\n",
+                "    lockAspectRatio: !directInput && Boolean(selectedSource?.lockAspectRatio),\n",
+                "  });\n",
+                "  const review = reviewGeneration(snapshot());\n",
+                "  const draftSignature = JSON.stringify({ sources: promptSources, projection, modelKey, loraStrength, selectedSourceId, aspectRatio, resolution: activeResolution, count, thinkingMode, ...(isFlux31 ? { flux31Mode } : {}), ...(is55 ? { ...seedreamSettings, referenceImages: undefined } : {}), ...(is26 ? openaiSettings : {}), quality, custom, customPrompt, directInput, seed: isFlux31 ? '' : seed, workspaceId });\n"
+              ]
+            },
+            {
+              "line": 318,
+              "before": [
+                "    && !invalidLockedSize\n"
+              ],
+              "after": [
+                "    && !invalidLockedSize && !review.error\n"
+              ]
+            },
+            {
+              "line": 327,
+              "before": [
+                "  const fluxExtraRatio = !DLL_PIC_ASPECT_RATIOS.some(option => option.value === aspectRatio)\n",
+                "    && getDllPicModelConfig('comfyFlux31Image').aspectRatios.includes(aspectRatio);\n",
+                "  const modelCompatibilityNote = isAspectRatioSupported\n",
+                "    ? ''\n",
+                "    : fluxExtraRatio || KREA3_EXTRA_ASPECT_RATIOS.some(option => option.value === aspectRatio)\n",
+                "      ? `目前模型不支援 ${aspectRatio}，請選擇支援的比例。`\n",
+                "      : `目前模型不支援固定 ${aspectRatio}，請改用 Google Gemini Nano Banana 2 Lite`;\n"
+              ],
+              "after": [
+                "  const modelCompatibilityNote = isAspectRatioSupported ? ''\n",
+                "    : `目前模型不支援${isAspectRatioLocked ? '固定' : ''} ${aspectRatio} 比例。請核對模型或比例設定。`;\n"
+              ]
+            },
+            {
+              "line": 480,
+              "before": [
+                "    || (!activeModel.generationModel && '此模型暫時無法生成，請切換模型。');\n"
+              ],
+              "after": [
+                "    || review.error;\n"
+              ]
+            },
+            {
+              "line": 483,
+              "before": [],
+              "after": [
+                "    <DllGenerationReview review={review} draft={snapshot()} incompatibleRatio={!isAspectRatioSupported}\n",
+                "      source={custom ? null : source} projection={chosenProjection}\n",
+                "      toggle={(key, value) => setProjection({ ...chosenProjection, id: selectedSource?.id, [key]: value })}\n",
+                "      onUseOriginal={!custom && workspaceId === 'Prompt 工作台' ? onUseOriginal : undefined}\n",
+                "      disabled={!full && isGenerating} />\n"
+              ]
+            },
+            {
+              "line": 593,
+              "before": [
+                "            onChange={(event) => setSelectedSourceId(event.target.value)}\n"
+              ],
+              "after": [
+                "            onChange={(event) => { setSelectedSourceId(event.target.value); setProjection({}); }}\n"
+              ]
+            },
+            {
+              "line": 760,
+              "before": [
+                "        {fullWorkspacePromptSources && <span className=\"dll-pic-model-note\">快速生成使用原文，不含自訂附加。完整版可帶入含附加的預覽，已有草稿時請按「帶入Prompt 工作台來源」。</span>}\n"
+              ],
+              "after": [
+                "        {fullWorkspacePromptSources && <span className=\"dll-pic-model-note\">快速生成使用工作台原文，不含自訂附加。完整版可帶入含附加的預覽，已有草稿時請按「帶入Prompt 工作台來源」。</span>}\n"
+              ]
+            }
+          ]
+        },
+        {
+          "path": "webapp/src/components/DllPicWorkspace.jsx",
+          "beforeHash": "20f330ac51c9d5478c9268eb0317879ef81ecb2e167af67b02210a10e50d7e48",
+          "afterHash": "b15baf13c679cdc633503862e7b9abf555508f0777b62f983d648006dc522ae1",
+          "afterBytes": 30858,
+          "edits": [
+            {
+              "line": 3,
+              "before": [],
+              "after": [
+                "import { RequestDetails } from './DllGenerationReview.jsx';\n"
+              ]
+            },
+            {
+              "line": 105,
+              "before": [
+                "    const source = { id: snapshot.sourceId, label: snapshot.sourceLabel, value: snapshot.prompt, aspectRatio: snapshot.lockAspectRatio ? snapshot.aspectRatio : undefined, lockAspectRatio: snapshot.lockAspectRatio };\n"
+              ],
+              "after": [
+                "    const source = { id: snapshot.sourceId, promptContext: snapshot.promptContext, label: snapshot.sourceLabel, value: snapshot.prompt, aspectRatio: snapshot.lockAspectRatio ? snapshot.aspectRatio : undefined, lockAspectRatio: snapshot.lockAspectRatio };\n"
+              ]
+            },
+            {
+              "line": 115,
+              "before": [
+                "    applyDraft({ ...draft, ...incoming?.settings, sources, workspaceId, custom: false, customPrompt: '', directInput: false });\n"
+              ],
+              "after": [
+                "    applyDraft({ ...draft, ...incoming?.settings, sources, workspaceId, projection: {}, custom: false, customPrompt: '', directInput: false });\n",
+                "  };\n",
+                "  const useCurrentOriginal = () => {\n",
+                "    if (!window.confirm('要換成工作台目前的人物與場景原文嗎？本次會取消附加，工作台的設定仍會保留。')) return;\n",
+                "    applyDraft({ ...draft, sources: rawWorkbenchSources, workspaceId: 'Prompt 工作台',\n",
+                "      projection: {}, custom: false, customPrompt: '', directInput: false });\n"
+              ]
+            },
+            {
+              "line": 215,
+              "before": [
+                "          onBringSources={bringSources} sourceWorkspace={incoming?.workspaceId} workspaceId={draft.workspaceId || '完整版'}\n"
+              ],
+              "after": [
+                "          onBringSources={bringSources} onUseOriginal={useCurrentOriginal} sourceWorkspace={incoming?.workspaceId} workspaceId={draft.workspaceId || '完整版'}\n"
+              ]
+            },
+            {
+              "line": 240,
+              "before": [
+                "            <details className=\"dll-task-details\"><summary>查看實際生成設定</summary><p>{task.snapshot.kind === 'upscale' ? `SeedVR2 · ${task.snapshot.scale} 倍 · 保留原圖` : `${task.snapshot.outputFormat === 'gif' ? `${gifSizeLabel(task.snapshot.gifSize)}（GIF）` : task.snapshot.modelKey === 'comfyMinimaxH3Image' ? `${task.snapshot.aspectRatio} · ${getDllPicModelConfig(task.snapshot.modelKey).resolutionLabels?.[task.snapshot.resolution] || task.snapshot.resolution}` : task.snapshot.resolution === 'auto' ? '自動尺寸' : task.snapshot.resolution === 'custom' ? `${task.snapshot.customWidth} × ${task.snapshot.customHeight}` : `${task.snapshot.aspectRatio} · ${task.snapshot.resolution}`} · ${task.snapshot.count} 張 · ${task.snapshot.workspace}`}</p>{task.snapshot.modelKey === 'comfySeedream55' && <p>背景 {task.snapshot.background} · 浮水印 {task.snapshot.watermark ? '開啟' : '關閉'} · 參考圖 {task.snapshot.referenceImages?.length ?? 0} 張 · Seed {task.snapshot.seed === '' ? '隨機' : task.snapshot.seed}</p>}{task.snapshot.thinkingMode && <p>思考模式 · {task.snapshot.thinkingMode}</p>}{task.snapshot.flux31Mode && <p>生成模式 · {task.snapshot.flux31Mode}</p>}{task.snapshot.complexity && <><p>{task.snapshot.imageMode === 'edit' ? '圖片編輯' : '文字生圖'} · 複雜度 {task.snapshot.complexity} · 格式 {task.snapshot.outputFormat?.toUpperCase()} · 背景 {task.snapshot.background} · 內容審核 {task.snapshot.moderation}</p>{['jpeg', 'webp'].includes(task.snapshot.outputFormat) && <p>壓縮品質 · {task.snapshot.outputCompression}</p>}{task.snapshot.outputFormat === 'gif' && <p>影格數 · {task.snapshot.frameCount} · 每格 {task.snapshot.frameDurationMs} ms</p>}</>}{task.snapshot.quality && <p>畫質 · {{ auto: '自動', low: '低', medium: '中', high: '高', xhigh: '超高', max: '最高' }[task.snapshot.quality]}</p>}{task.snapshot.loraStrength !== undefined && <p>{getDllPicLoraSelection(task.snapshot.modelKey).label || 'LoRA'} · 強度 {task.snapshot.loraStrength}</p>}<pre>{task.snapshot.prompt || '此筆為圖片放大或舊任務，沒有保存 Prompt'}</pre>{task.message && <p>{task.message}</p>}</details>\n"
+              ],
+              "after": [
+                "            <details className=\"dll-task-details\"><summary>查看實際生成設定</summary>\n",
+                "              <RequestDetails label={task.snapshot.sourceLabel} context={task.snapshot.promptContext}\n",
+                "                info={task.snapshot.requestInfo} roles={task.snapshot.referenceRoles} />\n",
+                "              {task.images.map((img, index) => img.meta?.reportedModel || img.meta?.revisedPrompt\n",
+                "                ? <div key={index}>\n",
+                "                  {img.meta.reportedModel && <p>第 {index + 1} 張服務回報模型 · {img.meta.reportedModel}</p>}\n",
+                "                  {img.meta.revisedPrompt && <details><summary>第 {index + 1} 張服務改寫的 Prompt</summary><pre>{img.meta.revisedPrompt}</pre></details>}\n",
+                "                </div> : null)}\n",
+                "              <p>{task.snapshot.kind === 'upscale' ? `SeedVR2 · ${task.snapshot.scale} 倍 · 保留原圖` : `${task.snapshot.outputFormat === 'gif' ? `${gifSizeLabel(task.snapshot.gifSize)}（GIF）` : task.snapshot.modelKey === 'comfyMinimaxH3Image' ? `${task.snapshot.aspectRatio} · ${getDllPicModelConfig(task.snapshot.modelKey).resolutionLabels?.[task.snapshot.resolution] || task.snapshot.resolution}` : task.snapshot.resolution === 'auto' ? '自動尺寸' : task.snapshot.resolution === 'custom' ? `${task.snapshot.customWidth} × ${task.snapshot.customHeight}` : `${task.snapshot.aspectRatio} · ${task.snapshot.resolution}`} · ${task.snapshot.count} 張 · ${task.snapshot.workspace}`}</p>{task.snapshot.modelKey === 'comfySeedream55' && <p>背景 {task.snapshot.background} · 浮水印 {task.snapshot.watermark ? '開啟' : '關閉'} · 參考圖 {task.snapshot.requestInfo?.referenceCount ?? task.snapshot.referenceImages?.length ?? '未記錄'} 張 · Seed {task.snapshot.seed === '' ? '隨機' : task.snapshot.seed}</p>}{task.snapshot.thinkingMode && <p>思考模式 · {task.snapshot.thinkingMode}</p>}{task.snapshot.flux31Mode && <p>生成模式 · {task.snapshot.flux31Mode}</p>}{task.snapshot.complexity && <><p>{task.snapshot.imageMode === 'edit' ? '圖片編輯' : '文字生圖'} · 複雜度 {task.snapshot.complexity} · 格式 {task.snapshot.outputFormat?.toUpperCase()} · 背景 {task.snapshot.background} · 內容審核 {task.snapshot.moderation}</p>{['jpeg', 'webp'].includes(task.snapshot.outputFormat) && <p>壓縮品質 · {task.snapshot.outputCompression}</p>}{task.snapshot.outputFormat === 'gif' && <p>影格數 · {task.snapshot.frameCount} · 每格 {task.snapshot.frameDurationMs} ms</p>}</>}{task.snapshot.quality && <p>畫質 · {{ auto: '自動', low: '低', medium: '中', high: '高', xhigh: '超高', max: '最高' }[task.snapshot.quality]}</p>}{task.snapshot.loraStrength !== undefined && <p>{getDllPicLoraSelection(task.snapshot.modelKey).label || 'LoRA'} · 強度 {task.snapshot.loraStrength}</p>}<pre>{task.snapshot.prompt || '此筆為圖片放大或舊任務，沒有保存 Prompt'}</pre>{task.message && <p>{task.message}</p>}</details>\n"
+              ]
+            }
+          ]
+        },
+        {
+          "path": "webapp/src/components/Seedream55Controls.jsx",
+          "beforeHash": "c299f9882ace170182c023ca705a0f31e9c264fe2f5272c98dabfc470d7e7719",
+          "afterHash": "10d5bad8b04e1e54678521109c5f2088684c17d90546a5ad952dc1f2f7eecde1",
+          "afterBytes": 5590,
+          "edits": [
+            {
+              "line": 2,
+              "before": [],
+              "after": [
+                "import { orderReferences, REFERENCE_ROLES, referenceInstructions } from '../lib/dllReferenceRoles.js';\n"
+              ]
+            },
+            {
+              "line": 9,
+              "before": [],
+              "after": [
+                "  const roles = refs.map((_, i) => settings.referenceRoles?.[i] || '');\n",
+                "  const instructions = referenceInstructions(roles);\n"
+              ]
+            },
+            {
+              "line": 31,
+              "before": [
+                "        onChange(previous => ({ ...previous, referenceImages: [...(previous.referenceImages || []), ...converted].slice(0, 10) }));\n"
+              ],
+              "after": [
+                "        onChange(previous => {\n",
+                "          const old = previous.referenceImages || [];\n",
+                "          return { ...previous, referenceImages: [...old, ...converted].slice(0, 10),\n",
+                "            referenceRoles: [...old.map((_, i) => previous.referenceRoles?.[i] || ''), ...converted.map(() => '')].slice(0, 10) };\n",
+                "        });\n"
+              ]
+            },
+            {
+              "line": 39,
+              "before": [
+                "    <div className=\"seedream55-references\">{refs.map((src, index) => <figure key={`${index}-${src.length}`}><img src={src} alt={`參考圖 ${index + 1}`} /><figcaption>圖 {index + 1}<button type=\"button\" className=\"dll-text-button\" disabled={disabled || index === 0} aria-label={`前移參考圖 ${index + 1}`} onClick={() => { const next = [...refs]; [next[index - 1], next[index]] = [next[index], next[index - 1]]; change({ referenceImages: next }); }}>前移</button><button type=\"button\" className=\"dll-text-button\" disabled={disabled} aria-label={`移除參考圖 ${index + 1}`} onClick={() => change({ referenceImages: refs.filter((_, i) => i !== index) })}>移除</button></figcaption></figure>)}</div>\n"
+              ],
+              "after": [
+                "    {refs.length > 0 && <p className=\"dll-pic-model-note\">「依原稿」保留原文。指定用途時會依目前順序附加英文說明。</p>}\n",
+                "    <div className=\"seedream55-references\">{refs.map((src, index) =>\n",
+                "      <figure key={`${index}-${src.length}`}>\n",
+                "        <img src={src} alt={`參考圖 ${index + 1}`} />\n",
+                "        <figcaption>圖 {index + 1}\n",
+                "          <button type=\"button\" className=\"dll-text-button\" disabled={disabled || index === 0}\n",
+                "            aria-label={`前移參考圖 ${index + 1}`} onClick={() => change(orderReferences(settings, index, index - 1))}>前移</button>\n",
+                "          <button type=\"button\" className=\"dll-text-button\" disabled={disabled}\n",
+                "            aria-label={`移除參考圖 ${index + 1}`} onClick={() => change(orderReferences(settings, index))}>移除</button>\n",
+                "        </figcaption>\n",
+                "        <label className=\"field\">用途<select aria-label={`參考圖 ${index + 1} 用途`} disabled={disabled}\n",
+                "          value={roles[index]} onChange={e => change({ referenceRoles: roles.map((role, i) => i === index ? e.target.value : role) })}>\n",
+                "          {Object.entries(REFERENCE_ROLES).map(([key, [label]]) => <option key={key} value={key}>{label}</option>)}\n",
+                "        </select></label>\n",
+                "      </figure>)}</div>\n",
+                "    {instructions && <div className=\"dll-request-details\"><p>附加的圖片用途</p><pre>{instructions}</pre></div>}\n"
+              ]
+            }
+          ]
+        },
+        {
+          "path": "webapp/src/lib/dllPicProClient.js",
+          "beforeHash": "71f91e2a4d2be2f6ebc9e4460fe8510d12615c129845fe2f7daa4a00fe3cd99a",
+          "afterHash": "6294a0417e0ceb6fa329ec6123b616dd2d2ee491268ba9702f8fc2985cddcbeb",
+          "afterBytes": 30737,
+          "edits": [
+            {
+              "line": 1,
+              "before": [],
+              "after": [
+                "import { seedreamPrompt } from './dllReferenceRoles.js';\n",
+                "\n",
+                "// xAI's November 2026 migration keeps the old Quality slug at 2.0 low.\n",
+                "// Only new queue snapshots opt in to the explicit request fields.\n",
+                "export const XAI_QUALITY_REQUEST = Object.freeze({ model: 'grok-imagine-image-2.0', quality: 'low' });\n"
+              ]
+            },
+            {
+              "line": 245,
+              "before": [
+                "function buildXaiImageGenerationBody({ modelName, prompt, aspectRatio, count, resolution }) {\n"
+              ],
+              "after": [
+                "function buildXaiImageGenerationBody({ modelName, quality, prompt, aspectRatio, count, resolution }) {\n"
+              ]
+            },
+            {
+              "line": 248,
+              "before": [],
+              "after": [
+                "    ...(quality ? { quality } : {}),\n"
+              ]
+            },
+            {
+              "line": 490,
+              "before": [],
+              "after": [
+                "        ...(typeof data.modelVersion === 'string' && data.modelVersion ? { meta: { reportedModel: data.modelVersion } } : {}),\n"
+              ]
+            },
+            {
+              "line": 504,
+              "before": [],
+              "after": [
+                "  qualityRequest,\n"
+              ]
+            },
+            {
+              "line": 518,
+              "before": [
+                "      modelName: modelConfig.generationModel,\n"
+              ],
+              "after": [
+                "      modelName: qualityRequest?.model || modelConfig.generationModel,\n",
+                "      quality: qualityRequest?.quality,\n"
+              ]
+            },
+            {
+              "line": 532,
+              "before": [
+                "  const images = (data.data || []).flatMap((image) => {\n",
+                "    if (image.b64_json) {\n",
+                "      return [{\n",
+                "        src: `data:${image.mime_type || 'image/jpeg'};base64,${image.b64_json}`,\n",
+                "        mimeType: image.mime_type || 'image/jpeg',\n",
+                "      }];\n"
+              ],
+              "after": [
+                "  const images = (data.data || []).flatMap(image => {\n",
+                "    const mimeType = image.mime_type || 'image/jpeg';\n",
+                "    const src = image.b64_json ? `data:${mimeType};base64,${image.b64_json}` : image.url;\n",
+                "    if (!src) return [];\n",
+                "    const meta = {};\n",
+                "    if (typeof data.model === 'string' && data.model) meta.reportedModel = data.model;\n",
+                "    if (typeof image.revised_prompt === 'string' && image.revised_prompt.trim() && image.revised_prompt !== prompt.trim()) {\n",
+                "      meta.revisedPrompt = image.revised_prompt;\n"
+              ]
+            },
+            {
+              "line": 541,
+              "before": [
+                "\n",
+                "    if (image.url) {\n",
+                "      return [{\n",
+                "        src: image.url,\n",
+                "        mimeType: image.mime_type || 'image/jpeg',\n",
+                "      }];\n",
+                "    }\n",
+                "\n",
+                "    return [];\n"
+              ],
+              "after": [
+                "    return [{ src, mimeType, ...(Object.keys(meta).length ? { meta } : {}) }];\n"
+              ]
+            },
+            {
+              "line": 543,
+              "before": [
+                "\n"
+              ],
+              "after": []
+            },
+            {
+              "line": 600,
+              "before": [],
+              "after": [
+                "  requestInfo,\n",
+                "  referenceRoles,\n"
+              ]
+            },
+            {
+              "line": 623,
+              "before": [
+                "      modelKey: modelConfig.comfyModel, prompt, aspectRatio, count: normalizedCount, resolution,\n"
+              ],
+              "after": [
+                "      modelKey: modelConfig.comfyModel, aspectRatio, count: normalizedCount, resolution,\n",
+                "      prompt: modelConfig.comfyModel === 'seedream55' ? seedreamPrompt(prompt, referenceRoles) : prompt,\n"
+              ]
+            },
+            {
+              "line": 648,
+              "before": [
+                "            ? await generateXaiImages({ apiKey, modelConfig, prompt, aspectRatio, count: 1, resolution: normalizedResolution })\n"
+              ],
+              "after": [
+                "            ? await generateXaiImages({ apiKey, modelConfig, prompt, aspectRatio, count: 1, resolution: normalizedResolution,\n",
+                "              qualityRequest: modelKey === 'xaiGrokImagineQuality' && requestInfo?.model === XAI_QUALITY_REQUEST.model\n",
+                "                && requestInfo.quality === XAI_QUALITY_REQUEST.quality ? XAI_QUALITY_REQUEST : undefined })\n"
+              ]
+            }
+          ]
+        },
+        {
+          "path": "webapp/src/lib/dllWorkspaceController.js",
+          "beforeHash": "16cb24a71684874dcedda11fd5d331e754652431758445736e3dc67845c7f849",
+          "afterHash": "91e1a499c682010fd4a929ea5f9d82f36f6870f9dd37782735b0a1aa4ff705fb",
+          "afterBytes": 11309,
+          "edits": [
+            {
+              "line": 0,
+              "before": [
+                "import { seedream55Settings } from './seedream55.js';\n",
+                "import { imageCountOptions, isOpenAI26, openAI26Settings } from './openaiImage26.js';\n",
+                "import { getDllPicLoraSettings } from './dllPicProClient.js';\n"
+              ],
+              "after": [
+                "import { snapshotForQueue, validateWaitingSnapshot } from './dllGenerationReview.js';\n",
+                "export { generationSnapshot } from './dllGenerationReview.js';\n"
+              ]
+            },
+            {
+              "line": 9,
+              "before": [
+                "export function generationSnapshot(input) {\n",
+                "  const { modelKey, prompt = '', aspectRatio = '9:16', resolution = '1k', count = 1, seed = '',\n",
+                "    sourceId = 'custom', sourceLabel = '自訂', workspace = '完整版', lockAspectRatio = false,\n",
+                "    kind = 'generate', parentId = null, sourceImage = null, scale = 2, quality = 'medium' } = input;\n",
+                "  if (kind === 'generate' && !prompt.trim()) throw new Error('請先選擇或輸入 Prompt');\n",
+                "  const counts = imageCountOptions(kind === 'generate' ? modelKey : null, input.outputFormat);\n",
+                "  if (!counts.includes(Number(count))) throw new Error(`每筆可生成 ${counts.join('、')} 張`);\n",
+                "  if (seed !== '' && (!Number.isSafeInteger(Number(seed)) || Number(seed) < 0)) throw new Error('Seed 需為非負整數');\n",
+                "  if (modelKey === 'comfySeedream55' && (!Array.isArray(input.referenceImages ?? []) || (input.referenceImages ?? []).length > 10)) throw new Error('最多 10 張參考圖片');\n",
+                "  if (['comfyKrea3', 'comfySeedream55'].includes(modelKey) && seed !== '' && Number(seed) + Number(count) - 1 > 2147483647) throw new Error('Seed 超出目前模型支援範圍');\n",
+                "  if (modelKey === 'comfyKrea3' && !['fast', 'high'].includes(input.thinkingMode ?? 'fast')) throw new Error('不支援的 Krea 3 思考模式');\n",
+                "  if (modelKey === 'comfyFlux31Image' && !['quality', 'fast'].includes(input.flux31Mode ?? 'quality')) throw new Error('不支援的 FLUX 3.1 生成模式');\n",
+                "  if (modelKey === 'openaiImage2' && !['low', 'medium', 'high'].includes(quality)) throw new Error('不支援的畫質');\n",
+                "  return structuredClone({ ...(modelKey === 'comfySeedream55' ? { ...seedream55Settings(input), referenceImages: input.referenceImages || [] } : {}), modelKey, prompt, aspectRatio, resolution, count: Number(count), seed: modelKey === 'comfyFlux31Image' ? '' : seed,\n",
+                "    ...(kind === 'generate' && modelKey === 'comfySeedream5Pro' && input.faceReference ? { faceReference: input.faceReference } : {}),\n",
+                "    ...(modelKey === 'openaiImage2' ? { quality } : {}),\n",
+                "    ...(kind === 'generate' && isOpenAI26(modelKey) ? openAI26Settings(input) : {}),\n",
+                "    ...(modelKey === 'comfyKrea3' ? { thinkingMode: input.thinkingMode ?? 'fast' } : {}),\n",
+                "    ...(modelKey === 'comfyFlux31Image' ? { flux31Mode: input.flux31Mode ?? 'quality' } : {}),\n",
+                "    ...(kind === 'generate' ? getDllPicLoraSettings(modelKey, input.loraStrength) : {}),\n",
+                "    sourceId, sourceLabel, workspace, lockAspectRatio, kind, parentId, sourceImage, scale,\n",
+                "    ...(kind === 'upscale' && input.sourceKind === 'upload' ? { sourceKind: 'upload' } : {}) });\n",
+                "}\n"
+              ],
+              "after": []
+            },
+            {
+              "line": 58,
+              "before": [
+                "      if (!recovery) { task = { ...task, status: 'submitting' }; await save(task, stamp); }\n"
+              ],
+              "after": [
+                "      if (!recovery) {\n",
+                "        validateWaitingSnapshot(task.snapshot);\n",
+                "        task = { ...task, status: 'submitting' };\n",
+                "        await save(task, stamp);\n",
+                "      }\n"
+              ]
+            },
+            {
+              "line": 141,
+              "before": [
+                "      const task = { id: uuid(), owner: state.owner, createdAt: Math.max(now(), ...state.tasks.map(t => t.createdAt + 1)), status: 'waiting', images: [], snapshot: generationSnapshot(input) };\n"
+              ],
+              "after": [
+                "      const task = { id: uuid(), owner: state.owner, createdAt: Math.max(now(), ...state.tasks.map(t => t.createdAt + 1)), status: 'waiting', images: [], snapshot: snapshotForQueue(input) };\n"
+              ]
+            }
+          ]
+        },
+        {
+          "path": "webapp/src/lib/promptWritingVersions.js",
+          "beforeHash": "691e7deb4862e627e44102333abb8007a09b5b13c13518be320c573c731ce6e7",
+          "afterHash": "2a6e992b5689b705df1375df7dc2a3650aa4469b1b767e0db2fd47de1d08d258",
+          "afterBytes": 10449,
+          "edits": [
+            {
+              "line": 136,
+              "before": [
+                "  return buildPage1DllPromptSources(prompt).map(source => {\n"
+              ],
+              "after": [
+                "  const customLength = options.customEnabled && options.customText?.trim() ? options.customText.length : 0;\n",
+                "  // Structured provenance survives an explicit handoff and local draft reload.\n",
+                "  // Plain text from clipboard and older drafts stays unclassified.\n",
+                "  const origin = options.referencePerson || appendixId || customLength\n",
+                "    ? { referencePerson: Boolean(options.referencePerson), templateId: appendixId, customLength } : null;\n",
+                "  return buildPage1DllPromptSources(prompt).map(entry => {\n",
+                "    const source = origin ? { ...entry, origin } : entry;\n"
+              ]
+            }
+          ]
+        }
+      ]
     }
   ]
 }

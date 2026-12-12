@@ -1,4 +1,9 @@
 import { getProviderContract, normalizeProviderLoraStrength } from './providerContract.js';
+import { seedreamPrompt } from './dllReferenceRoles.js';
+
+// xAI's November 2026 migration keeps the old Quality slug at 2.0 low.
+// Only new queue snapshots opt in to the explicit request fields.
+export const XAI_QUALITY_REQUEST = Object.freeze({ model: 'grok-imagine-image-2.0', quality: 'low' });
 
 const MAGNIFIC_CONTRACT = getProviderContract('magnific');
 const BYTEPLUS_CONTRACT = getProviderContract('byteplus');
@@ -238,9 +243,10 @@ function buildGoogleApiUrl(modelName, apiKey, apiVersion = 'v1beta') {
   return `https://generativelanguage.googleapis.com/${apiVersion}/models/${modelName}:generateContent?key=${apiKey}`;
 }
 
-function buildXaiImageGenerationBody({ modelName, prompt, aspectRatio, count, resolution }) {
+function buildXaiImageGenerationBody({ modelName, quality, prompt, aspectRatio, count, resolution }) {
   return JSON.stringify({
     model: modelName,
+    ...(quality ? { quality } : {}),
     prompt: prompt.trim(),
     n: count,
     aspect_ratio: aspectRatio,
@@ -482,6 +488,7 @@ async function generateGeminiImages({
       images.push({
         src: `data:${imagePart.inlineData.mimeType};base64,${imagePart.inlineData.data}`,
         mimeType: imagePart.inlineData.mimeType,
+        ...(typeof data.modelVersion === 'string' && data.modelVersion ? { meta: { reportedModel: data.modelVersion } } : {}),
       });
     } else if (textPart?.text) {
       errors.push(`模型回應: ${textPart.text}`);
@@ -495,6 +502,7 @@ async function generateGeminiImages({
 
 async function generateXaiImages({
   apiKey,
+  qualityRequest,
   modelConfig,
   prompt,
   aspectRatio = '9:16',
@@ -508,7 +516,8 @@ async function generateXaiImages({
       Authorization: `Bearer ${apiKey}`,
     },
     body: buildXaiImageGenerationBody({
-      modelName: modelConfig.generationModel,
+      modelName: qualityRequest?.model || modelConfig.generationModel,
+      quality: qualityRequest?.quality,
       prompt,
       aspectRatio,
       count,
@@ -521,24 +530,17 @@ async function generateXaiImages({
   }
 
   const data = await response.json();
-  const images = (data.data || []).flatMap((image) => {
-    if (image.b64_json) {
-      return [{
-        src: `data:${image.mime_type || 'image/jpeg'};base64,${image.b64_json}`,
-        mimeType: image.mime_type || 'image/jpeg',
-      }];
+  const images = (data.data || []).flatMap(image => {
+    const mimeType = image.mime_type || 'image/jpeg';
+    const src = image.b64_json ? `data:${mimeType};base64,${image.b64_json}` : image.url;
+    if (!src) return [];
+    const meta = {};
+    if (typeof data.model === 'string' && data.model) meta.reportedModel = data.model;
+    if (typeof image.revised_prompt === 'string' && image.revised_prompt.trim() && image.revised_prompt !== prompt.trim()) {
+      meta.revisedPrompt = image.revised_prompt;
     }
-
-    if (image.url) {
-      return [{
-        src: image.url,
-        mimeType: image.mime_type || 'image/jpeg',
-      }];
-    }
-
-    return [];
+    return [{ src, mimeType, ...(Object.keys(meta).length ? { meta } : {}) }];
   });
-
   return { images, errors: [] };
 }
 
@@ -596,6 +598,8 @@ export async function generateDllPicImages({
   apiKey,
   modelKey = 'google',
   prompt,
+  requestInfo,
+  referenceRoles,
   aspectRatio = '9:16',
   count = 1,
   resolution = '1k',
@@ -617,7 +621,8 @@ export async function generateDllPicImages({
   if (modelConfig.provider === 'comfyCloud') {
     if (!modelConfig.resolutionOptions.includes(resolution)) throw new Error(`${modelConfig.label} 不支援 ${resolution} 解析度`);
     const result = await comfyGenerate({
-      modelKey: modelConfig.comfyModel, prompt, aspectRatio, count: normalizedCount, resolution,
+      modelKey: modelConfig.comfyModel, aspectRatio, count: normalizedCount, resolution,
+      prompt: modelConfig.comfyModel === 'seedream55' ? seedreamPrompt(prompt, referenceRoles) : prompt,
       ...(modelConfig.comfyModel === 'seedream55' ? { background, watermark, customWidth, customHeight, referenceSourceIds } : {}),
       ...(modelConfig.comfyModel === 'seedream5Pro' && faceSourceId ? { faceSourceId } : {}),
       ...getDllPicLoraSettings(modelKey, loraStrength),
@@ -641,7 +646,9 @@ export async function generateDllPicImages({
         : modelConfig.provider === 'byteplus'
           ? await generateBytePlusImages({ bytePlusGenerate, modelConfig, prompt, aspectRatio, count: 1, resolution: normalizedResolution })
           : modelConfig.provider === 'xai'
-            ? await generateXaiImages({ apiKey, modelConfig, prompt, aspectRatio, count: 1, resolution: normalizedResolution })
+            ? await generateXaiImages({ apiKey, modelConfig, prompt, aspectRatio, count: 1, resolution: normalizedResolution,
+              qualityRequest: modelKey === 'xaiGrokImagineQuality' && requestInfo?.model === XAI_QUALITY_REQUEST.model
+                && requestInfo.quality === XAI_QUALITY_REQUEST.quality ? XAI_QUALITY_REQUEST : undefined })
             : await generateGeminiImages({ apiKey, modelConfig, prompt, aspectRatio, count: 1 });
       if (result.images.length === 0) throw new Error(result.errors[0] || 'API 回應中未包含圖像資料。');
     } catch (error) {

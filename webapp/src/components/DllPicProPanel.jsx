@@ -1,3 +1,6 @@
+import DllGenerationReview from './DllGenerationReview.jsx';
+import { reviewGeneration } from '../lib/dllGenerationReview.js';
+import { editedContext, projectDllPrompt } from '../lib/dllPromptReview.js';
 import h3Sizes from '../../../functions/shared/minimaxH3ImageSizes.json';
 import Seedream55Controls from './Seedream55Controls.jsx';
 import { seedream55Settings } from '../lib/seedream55.js';
@@ -17,6 +20,7 @@ import { taskNeedsAttention, DLL_TASK_LABELS } from '../lib/dllWorkspaceControll
 import { openVideoWorkspace, prepareVideoPng } from '../lib/comfyVideoClient.js';
 import {
   DLL_PIC_ASPECT_RATIOS,
+  XAI_QUALITY_REQUEST,
   KREA3_EXTRA_ASPECT_RATIOS,
   DLL_MOSS_MODEL_KEYS,
   DLL_ASIAN_MIX_MODEL_KEYS,
@@ -151,6 +155,7 @@ export default function DllPicProPanel({
   onPickFace,
   initialSettings = {},
   onBringSources,
+  onUseOriginal,
   sourceWorkspace,
   onShowTasks,
   apiKeysButtonRef,
@@ -170,6 +175,7 @@ export default function DllPicProPanel({
   const custom = promptMode !== 'source';
   const directInput = promptMode === 'direct';
   const [customPrompt, setCustomPrompt] = useState(initialSettings.customPrompt || '');
+  const [projection, setProjection] = useState(initialSettings.projection || {});
   const promptInput = useRef(null);
   const [seed, setSeed] = useState(initialSettings.seed ?? '');
   const [promptExpanded, setPromptExpanded] = useState(false);
@@ -187,7 +193,7 @@ export default function DllPicProPanel({
   const [requestedCount, setCount] = useState(initialSettings.count || 1);
   const [quality, setQuality] = useState(initialSettings.quality || 'medium');
   const [openaiSettings, setOpenaiSettings] = useState(() => ({ ...OPENAI_26_DEFAULTS, ...Object.fromEntries(Object.keys(OPENAI_26_DEFAULTS).filter(key => initialSettings[key] !== undefined).map(key => [key, initialSettings[key]])) }));
-  const [seedreamSettings, setSeedreamSettings] = useState(() => ({ background: initialSettings.background || 'auto', watermark: initialSettings.watermark ?? false, customWidth: initialSettings.customWidth ?? 2048, customHeight: initialSettings.customHeight ?? 2048, referenceImages: initialSettings.referenceImages || [] }));
+  const [seedreamSettings, setSeedreamSettings] = useState(() => ({ background: initialSettings.background || 'auto', watermark: initialSettings.watermark ?? false, customWidth: initialSettings.customWidth ?? 2048, customHeight: initialSettings.customHeight ?? 2048, referenceImages: initialSettings.referenceImages || [], referenceRoles: initialSettings.referenceRoles }));
   const [referenceBusy, setReferenceBusy] = useState(false);
   const is55 = modelKey === 'comfySeedream55';
   const [thinkingMode, setThinkingMode] = useState(initialSettings.thinkingMode || 'fast');
@@ -236,7 +242,9 @@ export default function DllPicProPanel({
   };
   const activeResolution = getDllPicResolutionOption(modelKey, resolution).value;
   const activeResolutionOptions = getDllPicResolutionOptions(modelKey);
-  const activeModelNote = activeModel.supportsResolution
+  const activeModelNote = modelKey === 'xaiGrokImagineQuality'
+    ? `${XAI_QUALITY_REQUEST.model} / ${XAI_QUALITY_REQUEST.quality} / ${activeResolution.toUpperCase()}`
+    : activeModel.supportsResolution
     ? `${activeModel.generationModel} / ${activeModel.resolutionLabels?.[activeResolution] || activeResolution.toUpperCase()}`
     : activeModel.imageSize
       ? `${activeModel.generationModel} / ${activeModel.imageSize}`
@@ -255,8 +263,11 @@ export default function DllPicProPanel({
   const storedVersion = writingTexts && writingOptions
     ? writingOptions.find(([id]) => writingTexts[id] === selectedSource.value)?.[0] : '';
   const writingVersion = writingTexts?.[preferredVersion] ? preferredVersion : storedVersion || '';
-  const sourceText = selectedSource?.writingTexts?.[writingVersion] ?? selectedSource?.value ?? '';
-  const selectedPrompt = full && custom ? customPrompt : sourceText;
+  const chosenProjection = projection.id === selectedSource?.id ? projection : {};
+  const source = projectDllPrompt(selectedSource, writingVersion, chosenProjection);
+  const selectedPrompt = full && custom ? customPrompt : source.text;
+  const promptContext = custom ? editedContext(selectedPrompt, directInput ? null
+    : selectedSource?.origin || selectedSource?.promptContext) : source.context;
   const draftLabel = full && draftSourceLabel({ mode: promptMode, workspace: workspaceId, sourceId: selectedSource?.id,
     text: selectedPrompt, version: writingVersion, rawSources: rawWorkbenchSources, previewSources: fullWorkspacePromptSources });
   const sourceAspectRatio = directInput ? undefined : selectedSource?.aspectRatio;
@@ -272,14 +283,22 @@ export default function DllPicProPanel({
   const chooseWorkspaceSource = id => {
     if (custom && customPrompt.trim() && !window.confirm('帶入新來源將取代目前自訂 Prompt，確定帶入？')) return;
     setSelectedSourceId(id);
+    setProjection({});
     setPromptMode('source');
   };
   let seedreamError = '';
   try { if (is55) seedream55Settings({ ...seedreamSettings, resolution: activeResolution, aspectRatio }); } catch (error) { seedreamError = error.message; }
-  const snapshot = () => ({ ...(is55 ? { ...seedreamSettings, ...seedream55Settings({ ...seedreamSettings, resolution: activeResolution, aspectRatio }) } : {}), modelKey, ...(hasFaceSupport && faceReference ? { faceReference } : {}), ...getDllPicLoraSettings(modelKey, loraStrength), prompt: selectedPrompt, aspectRatio, resolution: activeResolution, count, quality, thinkingMode, ...(isFlux31 ? { flux31Mode } : {}), ...(is26 ? openAI26Settings({ ...openaiSettings, quality, resolution: activeResolution }) : {}),
+  const snapshot = () => ({
+    ...(is55 ? seedreamSettings : {}), ...(is26 ? openaiSettings : {}),
+    modelKey, ...(hasFaceSupport && faceReference ? { faceReference } : {}),
+    loraStrength, prompt: selectedPrompt, promptContext, aspectRatio, resolution: activeResolution, count, quality,
+    thinkingMode, ...(isFlux31 ? { flux31Mode } : {}),
     seed: !isFlux31 && (full || is55) && activeModel.provider === 'comfyCloud' ? seed : '', sourceId: custom ? 'custom' : selectedSource?.id,
-    sourceLabel: custom ? '自訂' : selectedSource?.label, workspace: directInput ? '完整版' : workspaceId, lockAspectRatio: !directInput && Boolean(selectedSource?.lockAspectRatio) });
-  const draftSignature = JSON.stringify({ sources: promptSources, modelKey, loraStrength, selectedSourceId, aspectRatio, resolution: activeResolution, count, thinkingMode, ...(isFlux31 ? { flux31Mode } : {}), ...(is55 ? { ...seedreamSettings, referenceImages: undefined } : {}), ...(is26 ? openaiSettings : {}), quality, custom, customPrompt, directInput, seed: isFlux31 ? '' : seed, workspaceId });
+    sourceLabel: custom ? '自訂' : selectedSource?.label, workspace: directInput ? '完整版' : workspaceId,
+    lockAspectRatio: !directInput && Boolean(selectedSource?.lockAspectRatio),
+  });
+  const review = reviewGeneration(snapshot());
+  const draftSignature = JSON.stringify({ sources: promptSources, projection, modelKey, loraStrength, selectedSourceId, aspectRatio, resolution: activeResolution, count, thinkingMode, ...(isFlux31 ? { flux31Mode } : {}), ...(is55 ? { ...seedreamSettings, referenceImages: undefined } : {}), ...(is26 ? openaiSettings : {}), quality, custom, customPrompt, directInput, seed: isFlux31 ? '' : seed, workspaceId });
   useEffect(() => { if (full && shared.ready) dllWorkspace.draft({ ...JSON.parse(draftSignature), faceReference, ...(is55 ? { referenceImages: seedreamSettings.referenceImages } : {}) }); }, [full, shared.ready, draftSignature, faceReference, is55, seedreamSettings.referenceImages]);
   const isAspectRatioSupported = isDllPicAspectRatioSupported(modelKey, aspectRatio);
   const invalidLockedSize = (is55 && isAspectRatioLocked && activeResolution === 'custom') || is26 && isAspectRatioLocked && (['auto', 'custom'].includes(activeResolution) || openaiSettings.outputFormat === 'gif');
@@ -297,7 +316,7 @@ export default function DllPicProPanel({
     && !loraError
     && !retiredOmni
     && !openaiError && !seedreamError && !referenceBusy
-    && !invalidLockedSize
+    && !invalidLockedSize && !review.error
     && shared.ready
   );
   const canGenerate = canQueue && access.allowed && !isGenerating && !needsReview;
@@ -306,13 +325,8 @@ export default function DllPicProPanel({
     : [...DLL_PIC_ASPECT_RATIOS, ...(is55 || activeModel.comfyModel === 'krea3' || KREA3_EXTRA_ASPECT_RATIOS.some(option => option.value === aspectRatio) ? KREA3_EXTRA_ASPECT_RATIOS : [])];
   const ratioOptions = baseRatioOptions.some(option => option.value === aspectRatio)
     ? baseRatioOptions : [...baseRatioOptions, { value: aspectRatio, label: aspectRatio }];
-  const fluxExtraRatio = !DLL_PIC_ASPECT_RATIOS.some(option => option.value === aspectRatio)
-    && getDllPicModelConfig('comfyFlux31Image').aspectRatios.includes(aspectRatio);
-  const modelCompatibilityNote = isAspectRatioSupported
-    ? ''
-    : fluxExtraRatio || KREA3_EXTRA_ASPECT_RATIOS.some(option => option.value === aspectRatio)
-      ? `目前模型不支援 ${aspectRatio}，請選擇支援的比例。`
-      : `目前模型不支援固定 ${aspectRatio}，請改用 Google Gemini Nano Banana 2 Lite`;
+  const modelCompatibilityNote = isAspectRatioSupported ? ''
+    : `目前模型不支援${isAspectRatioLocked ? '固定' : ''} ${aspectRatio} 比例。請核對模型或比例設定。`;
 
   useEffect(() => {
     if (sourceAspectRatio) setAspectRatio(sourceAspectRatio);
@@ -464,9 +478,14 @@ export default function DllPicProPanel({
     || (invalidLockedSize && '來源已固定比例，請選擇 1K 或 2K 靜態圖片。')
     || (!selectedPrompt.trim() && (full ? '請先輸入 Prompt 或帶入工作區來源。' : '請先選擇有文字的 Prompt 來源。'))
     || (referenceBusy && '正在處理參考圖片…')
-    || (!activeModel.generationModel && '此模型暫時無法生成，請切換模型。');
+    || review.error;
   const readiness = <>
     {generationNotice && <p className="dll-generation-notice" role="status">{generationNotice}</p>}
+    <DllGenerationReview review={review} draft={snapshot()} incompatibleRatio={!isAspectRatioSupported}
+      source={custom ? null : source} projection={chosenProjection}
+      toggle={(key, value) => setProjection({ ...chosenProjection, id: selectedSource?.id, [key]: value })}
+      onUseOriginal={!custom && workspaceId === 'Prompt 工作台' ? onUseOriginal : undefined}
+      disabled={!full && isGenerating} />
     <GenerationAccessNotice access={access} onKeys={openApiKeyModal} />
     {!isGenerating && needsReview && <p className="dll-generation-notice" role="status">
       {otherOwner ? '請切回原帳號核對上次任務。' : '有任務尚待核對，請先查詢結果。'}
@@ -572,7 +591,7 @@ export default function DllPicProPanel({
             className={!selectedPrompt ? 'select-muted' : ''}
             value={selectedSource?.id || ''}
             disabled={!full && isGenerating}
-            onChange={(event) => setSelectedSourceId(event.target.value)}
+            onChange={(event) => { setSelectedSourceId(event.target.value); setProjection({}); }}
           >
             {promptSources.map((source) => (
               <option key={source.id} value={source.id} disabled={!source.value?.trim()}>
@@ -739,7 +758,7 @@ export default function DllPicProPanel({
         <span className="dll-pic-model-note">
           {activeModelNote}
         </span>
-        {fullWorkspacePromptSources && <span className="dll-pic-model-note">快速生成使用原文，不含自訂附加。完整版可帶入含附加的預覽，已有草稿時請按「帶入Prompt 工作台來源」。</span>}
+        {fullWorkspacePromptSources && <span className="dll-pic-model-note">快速生成使用工作台原文，不含自訂附加。完整版可帶入含附加的預覽，已有草稿時請按「帶入Prompt 工作台來源」。</span>}
         {readiness}
         {quota}
         <button className="primary-copy-btn dll-pic-generate-btn" type="button" onClick={handleGenerate} disabled={!canGenerate}>

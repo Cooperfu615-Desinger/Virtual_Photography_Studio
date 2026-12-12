@@ -1,0 +1,40 @@
+.dll-request-review,
+.dll-request-details {
+  min-width: 0;
+  max-width: 100%;
+  font-size: 13px;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+  color: var(--text-secondary);
+}
+.dll-request-review { width: 100%; }
+.dll-request-review:not(:empty) { margin-block: 6px; }
+.dll-request-review p,
+.dll-request-details p { margin: 4px 0; }
+.dll-request-review [role="status"] {
+  border-inline-start: 3px solid var(--accent);
+  padding-inline-start: 10px;
+  color: var(--text-label);
+}
+.dll-request-review summary,
+.dll-request-review label {
+  cursor: pointer;
+  color: var(--text-label);
+  padding-block: 7px;
+}
+.dll-request-review label { display: flex; align-items: center; gap: 8px; }
+.dll-request-review input[type="checkbox"] { width: 16px; height: 16px; margin: 0; }
+.dll-request-review pre,
+.dll-request-details pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-height: 15em;
+  overflow: auto;
+  margin: 6px 0;
+  padding: 10px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  font: inherit;
+}
+.dll-request-review ul { padding-inline-start: 20px; margin: 4px 0; }
+.dll-request-review .dll-text-button { white-space: normal; text-align: start; }
