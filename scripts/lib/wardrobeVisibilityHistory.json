@@ -3029,6 +3029,378 @@
           ]
         }
       ]
+    },
+    {
+      "phase": 8,
+      "base": "5e086056297362ed71710edb9bdb3a09f81d80c2",
+      "files": [
+        {
+          "path": "knowledge_base/catalog/Wardrobe/上身-tops.json",
+          "beforeHash": "de4a184feb668d9e1cfcf4867345d6796d9ae63c6ec65c635d566d00be5c0ac3",
+          "afterHash": "4b9c72368b8aef5c4d9989594a6029718c5cecfc9b1db868b8b0b95af541abab",
+          "afterBytes": 45149,
+          "edits": [
+            {
+              "line": 413,
+              "before": [
+                "        \"layer\": \"top\"\n"
+              ],
+              "after": [
+                "        \"layer\": \"top\",\n",
+                "        \"features\": [\n",
+                "          {\n",
+                "            \"type\": \"cut\",\n",
+                "            \"location\": \"front\",\n",
+                "            \"text\": \"triangle cup bust panel\"\n",
+                "          }\n",
+                "        ]\n"
+              ]
+            },
+            {
+              "line": 811,
+              "before": [
+                "        \"layer\": \"top\"\n"
+              ],
+              "after": [
+                "        \"layer\": \"top\",\n",
+                "        \"features\": [\n",
+                "          {\n",
+                "            \"type\": \"cut\",\n",
+                "            \"location\": \"front\",\n",
+                "            \"text\": \"minimal sliding triangle cups\"\n",
+                "          }\n",
+                "        ]\n"
+              ]
+            },
+            {
+              "line": 962,
+              "before": [
+                "        \"layer\": \"top\"\n"
+              ],
+              "after": [
+                "        \"layer\": \"top\",\n",
+                "        \"features\": [\n",
+                "          {\n",
+                "            \"type\": \"cut\",\n",
+                "            \"location\": \"front\",\n",
+                "            \"text\": \"shaped cup seams\"\n",
+                "          }\n",
+                "        ]\n"
+              ]
+            }
+          ]
+        },
+        {
+          "path": "knowledge_base/catalog/Wardrobe/套裝-outfit-presets.json",
+          "beforeHash": "4778f11cfed865a97e64153c10d17063ac87735c0c3f7ac35ff368434e530353",
+          "afterHash": "203118e39e90074fcb9a6121990a33eec794f39d3a973091298568f4c0baf522",
+          "afterBytes": 102752,
+          "edits": [
+            {
+              "line": 588,
+              "before": [
+                "        \"layer\": \"outfit\"\n"
+              ],
+              "after": [
+                "        \"layer\": \"outfit\",\n",
+                "        \"features\": [\n",
+                "          {\n",
+                "            \"type\": \"cut\",\n",
+                "            \"location\": \"front\",\n",
+                "            \"text\": \"sliding triangle cups\"\n",
+                "          }\n",
+                "        ]\n"
+              ]
+            },
+            {
+              "line": 999,
+              "before": [
+                "        \"layer\": \"outfit\"\n"
+              ],
+              "after": [
+                "        \"layer\": \"outfit\",\n",
+                "        \"features\": [\n",
+                "          {\n",
+                "            \"type\": \"accessory\",\n",
+                "            \"location\": \"front\",\n",
+                "            \"text\": \"soft ribbon tie\",\n",
+                "            \"region\": \"neck\"\n",
+                "          }\n",
+                "        ]\n"
+              ]
+            },
+            {
+              "line": 1055,
+              "before": [
+                "        \"layer\": \"outfit\"\n"
+              ],
+              "after": [
+                "        \"layer\": \"outfit\",\n",
+                "        \"features\": [\n",
+                "          {\n",
+                "            \"type\": \"accessory\",\n",
+                "            \"location\": \"front\",\n",
+                "            \"text\": \"soft ribbon tie\",\n",
+                "            \"region\": \"neck\"\n",
+                "          }\n",
+                "        ]\n"
+              ]
+            }
+          ]
+        },
+        {
+          "path": "knowledge_base/catalog/Wardrobe/特殊穿搭-special-outfits.json",
+          "beforeHash": "cfe0f31ca3dde8cd5cc3c2d6bd31191f6c7f7aa2cb36629120940e2d34be2aa4",
+          "afterHash": "1aa0352ef3ac2ad89b48a829021e30df260e11cea8a24f0517a1027eb8487203",
+          "afterBytes": 146231,
+          "edits": [
+            {
+              "line": 1522,
+              "before": [],
+              "after": [
+                "          {\n",
+                "            \"type\": \"cut\",\n",
+                "            \"location\": \"front\",\n",
+                "            \"text\": \"plunging\"\n",
+                "          },\n"
+              ]
+            },
+            {
+              "line": 1854,
+              "before": [],
+              "after": [
+                "          {\n",
+                "            \"type\": \"cut\",\n",
+                "            \"location\": \"front\",\n",
+                "            \"text\": \"sweetheart\"\n",
+                "          },\n"
+              ]
+            },
+            {
+              "line": 2191,
+              "before": [],
+              "after": [
+                "          {\n",
+                "            \"type\": \"trim\",\n",
+                "            \"location\": \"front\",\n",
+                "            \"text\": \"one large central rosette and two smaller side rosettes across the bust\"\n",
+                "          },\n"
+              ]
+            }
+          ]
+        },
+        {
+          "path": "knowledge_base/catalog/Wardrobe/連身-dresses.json",
+          "beforeHash": "af8e1a7879e448f89aef1b3d6b346d5ad736be0615a7ebfdfbf35171781d2fc6",
+          "afterHash": "b3500082131597e1edf1e1f54e1796b69e6a3d073507e0f11d4c829fd7faa88d",
+          "afterBytes": 29535,
+          "edits": [
+            {
+              "line": 422,
+              "before": [
+                "        \"layer\": \"dress\"\n"
+              ],
+              "after": [
+                "        \"layer\": \"dress\",\n",
+                "        \"features\": [\n",
+                "          {\n",
+                "            \"type\": \"cut\",\n",
+                "            \"location\": \"front\",\n",
+                "            \"text\": \"ruched bust panel\"\n",
+                "          }\n",
+                "        ]\n"
+              ]
+            },
+            {
+              "line": 639,
+              "before": [
+                "        \"layer\": \"dress\"\n"
+              ],
+              "after": [
+                "        \"layer\": \"dress\",\n",
+                "        \"features\": [\n",
+                "          {\n",
+                "            \"type\": \"cut\",\n",
+                "            \"location\": \"front\",\n",
+                "            \"text\": \"soft bust cup shaping\"\n",
+                "          }\n",
+                "        ]\n"
+              ]
+            }
+          ]
+        },
+        {
+          "path": "webapp/src/data/database.json",
+          "beforeHash": "556aeeab3a568d657b4448466c305b782a720c6dcbb062edd3f73d108e9aa046",
+          "afterHash": "96a6b9bf52440750e70984d2f987762a6db5a8e8ef03c9ac99e9fbdc94ef72c8",
+          "afterBytes": 1021305,
+          "edits": [
+            {
+              "line": 2136,
+              "before": [],
+              "after": [
+                "            {\n",
+                "              \"type\": \"cut\",\n",
+                "              \"location\": \"front\",\n",
+                "              \"text\": \"plunging\"\n",
+                "            },\n"
+              ]
+            },
+            {
+              "line": 2489,
+              "before": [],
+              "after": [
+                "            {\n",
+                "              \"type\": \"cut\",\n",
+                "              \"location\": \"front\",\n",
+                "              \"text\": \"sweetheart\"\n",
+                "            },\n"
+              ]
+            },
+            {
+              "line": 2850,
+              "before": [],
+              "after": [
+                "            {\n",
+                "              \"type\": \"trim\",\n",
+                "              \"location\": \"front\",\n",
+                "              \"text\": \"one large central rosette and two smaller side rosettes across the bust\"\n",
+                "            },\n"
+              ]
+            },
+            {
+              "line": 4972,
+              "before": [
+                "          \"layer\": \"outfit\"\n"
+              ],
+              "after": [
+                "          \"layer\": \"outfit\",\n",
+                "          \"features\": [\n",
+                "            {\n",
+                "              \"type\": \"cut\",\n",
+                "              \"location\": \"front\",\n",
+                "              \"text\": \"sliding triangle cups\"\n",
+                "            }\n",
+                "          ]\n"
+              ]
+            },
+            {
+              "line": 5407,
+              "before": [
+                "          \"layer\": \"outfit\"\n"
+              ],
+              "after": [
+                "          \"layer\": \"outfit\",\n",
+                "          \"features\": [\n",
+                "            {\n",
+                "              \"type\": \"accessory\",\n",
+                "              \"location\": \"front\",\n",
+                "              \"text\": \"soft ribbon tie\",\n",
+                "              \"region\": \"neck\"\n",
+                "            }\n",
+                "          ]\n"
+              ]
+            },
+            {
+              "line": 5466,
+              "before": [
+                "          \"layer\": \"outfit\"\n"
+              ],
+              "after": [
+                "          \"layer\": \"outfit\",\n",
+                "          \"features\": [\n",
+                "            {\n",
+                "              \"type\": \"accessory\",\n",
+                "              \"location\": \"front\",\n",
+                "              \"text\": \"soft ribbon tie\",\n",
+                "              \"region\": \"neck\"\n",
+                "            }\n",
+                "          ]\n"
+              ]
+            },
+            {
+              "line": 7548,
+              "before": [
+                "          \"layer\": \"top\"\n"
+              ],
+              "after": [
+                "          \"layer\": \"top\",\n",
+                "          \"features\": [\n",
+                "            {\n",
+                "              \"type\": \"cut\",\n",
+                "              \"location\": \"front\",\n",
+                "              \"text\": \"triangle cup bust panel\"\n",
+                "            }\n",
+                "          ]\n"
+              ]
+            },
+            {
+              "line": 7947,
+              "before": [
+                "          \"layer\": \"top\"\n"
+              ],
+              "after": [
+                "          \"layer\": \"top\",\n",
+                "          \"features\": [\n",
+                "            {\n",
+                "              \"type\": \"cut\",\n",
+                "              \"location\": \"front\",\n",
+                "              \"text\": \"minimal sliding triangle cups\"\n",
+                "            }\n",
+                "          ]\n"
+              ]
+            },
+            {
+              "line": 8098,
+              "before": [
+                "          \"layer\": \"top\"\n"
+              ],
+              "after": [
+                "          \"layer\": \"top\",\n",
+                "          \"features\": [\n",
+                "            {\n",
+                "              \"type\": \"cut\",\n",
+                "              \"location\": \"front\",\n",
+                "              \"text\": \"shaped cup seams\"\n",
+                "            }\n",
+                "          ]\n"
+              ]
+            },
+            {
+              "line": 9444,
+              "before": [
+                "          \"layer\": \"dress\"\n"
+              ],
+              "after": [
+                "          \"layer\": \"dress\",\n",
+                "          \"features\": [\n",
+                "            {\n",
+                "              \"type\": \"cut\",\n",
+                "              \"location\": \"front\",\n",
+                "              \"text\": \"ruched bust panel\"\n",
+                "            }\n",
+                "          ]\n"
+              ]
+            },
+            {
+              "line": 9682,
+              "before": [
+                "          \"layer\": \"dress\"\n"
+              ],
+              "after": [
+                "          \"layer\": \"dress\",\n",
+                "          \"features\": [\n",
+                "            {\n",
+                "              \"type\": \"cut\",\n",
+                "              \"location\": \"front\",\n",
+                "              \"text\": \"soft bust cup shaping\"\n",
+                "            }\n",
+                "          ]\n"
+              ]
+            }
+          ]
+        }
+      ]
     }
   ]
 }

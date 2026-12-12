@@ -586,7 +586,14 @@
       ],
       "garmentStructure": {
         "region": "body",
-        "layer": "outfit"
+        "layer": "outfit",
+        "features": [
+          {
+            "type": "cut",
+            "location": "front",
+            "text": "sliding triangle cups"
+          }
+        ]
       }
     },
     {
@@ -990,7 +997,15 @@
       ],
       "garmentStructure": {
         "region": "body",
-        "layer": "outfit"
+        "layer": "outfit",
+        "features": [
+          {
+            "type": "accessory",
+            "location": "front",
+            "text": "soft ribbon tie",
+            "region": "neck"
+          }
+        ]
       }
     },
     {
@@ -1038,7 +1053,15 @@
       ],
       "garmentStructure": {
         "region": "body",
-        "layer": "outfit"
+        "layer": "outfit",
+        "features": [
+          {
+            "type": "accessory",
+            "location": "front",
+            "text": "soft ribbon tie",
+            "region": "neck"
+          }
+        ]
       }
     },
     {

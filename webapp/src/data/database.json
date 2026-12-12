@@ -2135,6 +2135,11 @@
           "layer": "outfit",
           "features": [
             {
+              "type": "cut",
+              "location": "front",
+              "text": "plunging"
+            },
+            {
               "type": "footwear",
               "location": "all",
               "text": "metallic silver knee-high boots",
@@ -2482,6 +2487,11 @@
           "region": "body",
           "layer": "outfit",
           "features": [
+            {
+              "type": "cut",
+              "location": "front",
+              "text": "sweetheart"
+            },
             {
               "type": "graphic",
               "location": "front",
@@ -2838,6 +2848,11 @@
           "region": "body",
           "layer": "outfit",
           "features": [
+            {
+              "type": "trim",
+              "location": "front",
+              "text": "one large central rosette and two smaller side rosettes across the bust"
+            },
             {
               "type": "footwear",
               "location": "all",
@@ -4955,7 +4970,14 @@
         ],
         "garmentStructure": {
           "region": "body",
-          "layer": "outfit"
+          "layer": "outfit",
+          "features": [
+            {
+              "type": "cut",
+              "location": "front",
+              "text": "sliding triangle cups"
+            }
+          ]
         },
         "stableId": "wardrobe:套裝-outfit-presets:套裝-泳裝度假:14",
         "legacyIds": [
@@ -5383,7 +5405,15 @@
         ],
         "garmentStructure": {
           "region": "body",
-          "layer": "outfit"
+          "layer": "outfit",
+          "features": [
+            {
+              "type": "accessory",
+              "location": "front",
+              "text": "soft ribbon tie",
+              "region": "neck"
+            }
+          ]
         },
         "stableId": "wardrobe:套裝-outfit-presets:套裝-短袖女高生水手服:22",
         "legacyIds": [
@@ -5434,7 +5464,15 @@
         ],
         "garmentStructure": {
           "region": "body",
-          "layer": "outfit"
+          "layer": "outfit",
+          "features": [
+            {
+              "type": "accessory",
+              "location": "front",
+              "text": "soft ribbon tie",
+              "region": "neck"
+            }
+          ]
         },
         "stableId": "wardrobe:套裝-outfit-presets:套裝-長袖女高生水手服:23",
         "legacyIds": [
@@ -7508,7 +7546,14 @@
         },
         "garmentStructure": {
           "region": "torso",
-          "layer": "top"
+          "layer": "top",
+          "features": [
+            {
+              "type": "cut",
+              "location": "front",
+              "text": "triangle cup bust panel"
+            }
+          ]
         },
         "stableId": "wardrobe:上身-tops:短版蕾絲背心:15",
         "legacyIds": [
@@ -7900,7 +7945,14 @@
         },
         "garmentStructure": {
           "region": "torso",
-          "layer": "top"
+          "layer": "top",
+          "features": [
+            {
+              "type": "cut",
+              "location": "front",
+              "text": "minimal sliding triangle cups"
+            }
+          ]
         },
         "stableId": "wardrobe:上身-tops:比基尼上身:30",
         "legacyIds": [
@@ -8044,7 +8096,14 @@
         },
         "garmentStructure": {
           "region": "torso",
-          "layer": "top"
+          "layer": "top",
+          "features": [
+            {
+              "type": "cut",
+              "location": "front",
+              "text": "shaped cup seams"
+            }
+          ]
         },
         "stableId": "wardrobe:上身-tops:馬甲上衣:36",
         "legacyIds": [
@@ -9383,7 +9442,14 @@
         ],
         "garmentStructure": {
           "region": "body",
-          "layer": "dress"
+          "layer": "dress",
+          "features": [
+            {
+              "type": "cut",
+              "location": "front",
+              "text": "ruched bust panel"
+            }
+          ]
         },
         "stableId": "wardrobe:連身-dresses:連身-短版-格紋吊帶荷葉迷你洋裝:15",
         "legacyIds": [
@@ -9614,7 +9680,14 @@
         ],
         "garmentStructure": {
           "region": "body",
-          "layer": "dress"
+          "layer": "dress",
+          "features": [
+            {
+              "type": "cut",
+              "location": "front",
+              "text": "soft bust cup shaping"
+            }
+          ]
         },
         "stableId": "wardrobe:連身-dresses:連身-短版-流蘇細肩帶抓皺迷你洋裝:22",
         "legacyIds": [

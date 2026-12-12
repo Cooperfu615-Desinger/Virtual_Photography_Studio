@@ -20,8 +20,8 @@
 | 4 | 內外層、穿法、腰帶與配件遮擋 | [d92ef0a0](https://github.com/Cooperfu615-Desinger/Virtual_Photography_Studio/commit/d92ef0a079d3db54c4622a94d4341ed04c5863eb) · [CI 通過](https://github.com/Cooperfu615-Desinger/Virtual_Photography_Studio/actions/runs/48967424369) |
 | 5 | 全目錄審閱、特殊造型與套裝的結構及相容性 | [036836c9](https://github.com/Cooperfu615-Desinger/Virtual_Photography_Studio/commit/036836c96d93dca9d1ddb4cb743b47eeedb5ee95) · [CI 通過](https://github.com/Cooperfu615-Desinger/Virtual_Photography_Studio/actions/runs/48974494553) |
 | 6 | 模型寫法、輸入條件及工作台銜接 | [8aae1dd8](https://github.com/Cooperfu615-Desinger/Virtual_Photography_Studio/commit/8aae1dd8806f77d9a4cb1e5a120162ec2cf276b3) · [CI 通過](https://github.com/Cooperfu615-Desinger/Virtual_Photography_Studio/actions/runs/48978145166) |
-| 7 | 特殊情境、下游及收藏往返 | 見下方 |
-| 8 | 整體自動化與桌機、手機驗收 | 待執行 |
+| 7 | 特殊情境、下游及收藏往返 | [5e086056](https://github.com/Cooperfu615-Desinger/Virtual_Photography_Studio/commit/5e086056297362ed71710edb9bdb3a09f81d80c2) · [CI 通過](https://github.com/Cooperfu615-Desinger/Virtual_Photography_Studio/actions/runs/48983980726) |
+| 8 | 整體自動化與桌機、手機驗收 | 見下方 |
 | 9 | 更新維護文件與交接 | 待執行 |
 
 ## Phase 0　可重現的比較
@@ -110,3 +110,12 @@ node scripts/studio_flow_browser.mjs
 - 重讀 4,584 份 Phase 0 的 GPT 原文，原本 0 組認出精簡環繞鏡位，現在 4,584 組吻合。排除該欄後，每組其餘解析選值雜湊全部相同。以本次輸出的相同 4,584 組比較 Phase 6 和 Phase 7，按既有連身主欄計算，命中指定測試單品的案例從 2,745 增至 3,364。增加的 619 組含 40 組從合併選單回到連身主欄。與 Phase 0 原文相比少 116 組，為畫面不可見而未寫出的圖案 65、開合 20、鼻唇飾 26、肚臍環 5。不能從純文字完整推回鎖定值，完整還原請使用含選值的收藏或匯出檔。
 - [特殊情境](../../../webapp/src/lib/engine/wardrobeCapture.test.js) 涵蓋 14 個固定場景各八方位、俯臥／側躺／仰躺、自拍、鏡拍、參考人物、抓拍匯入、雙人交換服裝、下游 13 種單人與 11 種雙人寫法。獨立拍攝不採用暫停中的方位。200 組、64 組、4,584 組逐份文字、選值與亂數對照 Phase 6 無差異，另通過 2,160 組鞋襪及 17,472 組模型核對。
 - 初次前端測試 4 項舊 A2 回播因直接讀取新來源失敗，已將該測試的輸入接到經雜湊驗證的精確反向轉換。另 1 項場景回播超過原 15 秒限制，單跑 8.76 秒、完整重測 10.93 秒，限制與歷史證據均未改。最終聚焦 152、前端 2,667、Prompt 品質 1,008、Python 152、目錄工具 33、Functions 168、雙端 lint、build、產物、同步、資產、strict integrity 和同種子 strict audit 均通過。兩個尺寸 1440×1000 及 390×900 驗收六工作區、角度、套裝、[實際貼回與重開](../../../scripts/wardrobe_restore_browser.mjs)、收藏還原與模型模擬，未連線生成。
+
+## Phase 8　整體驗收與最後一輪細節修正
+
+- [歷史比對](../../../scripts/wardrobe_acceptance.mjs) 從 Phase 0 提交暫存取出測試輸入，重算三份封存資料。64 組 448 份對照只有 35 組方向性案例改寫。200 組 1,374 份輸出、6,107 次亂數及七組重複鞋襪的選值差異吻合。全目錄 4,584 組 59,592 份有 1,321 組文字改變，選值、亂數和全身角色照均與原版相同。150 張歷史合成收藏的反序列化、重新序列化、還原選值與 Markdown 匯入對照原版一致。新建 V9 同種子 150 張共 1,050 份，僅六張有重複鞋襪的選值差異。
+- [攝影與套裝矩陣](../../../scripts/wardrobe_combination_matrix.mjs) 對 12 種景別、10 種角度及八方位檢查 960 組 12,480 份文字。210 組由既有機位規則修正方位，依生效鏡位有 570 組不顯示前襟。套裝共 2,160 組 25,200 份各版本文字通過。模型核對 17,472 組符合預期。
+- 逐項複查發現 11 件衣物的胸前剪裁、花飾與領結在背面仍有描述。先加八方位與兩種短版變體的 104 組測試，首輪在左側面失敗。四份分類只新增定位片段，原字句、中英文、描述、語意、別名及排列未改。同步後全目錄共有 400 段定位描述。新增歷史差異使用逐段反向核對，保留此前版本及原始雜湊。與 Phase 7 比較，擴大抽測只變更側背面 565 份，稽核 200 組有 9 組 43 份刪除對應細節，嚴格報表僅三個平均詞數不同。
+- 新舊各 4,584 份 GPT 純文字的方位皆正確。重讀舊版的解析結果與 Phase 7 相同。新版 50 份有單人貼回時未啟用的雙人欄位差異，單人有效欄位不變，沒有新增單品辨識退步。純文字仍有 Phase 7 記載的 116 組不可逆情況。
+- 桌機 1440×1000 與手機 390×900 通過六區、切換鏡位、預覽複製、套裝替換、單雙人貼回與還原、模型核對、模擬結果和歷史。另驗 320–1440 共 12 種寬度。隔離的新版收藏開關測試首次因副本缺少影片設定檔無法開啟，補齊原始依賴後通過。新舊各 150 張合成資料逐一重開、備份、ZIP 往返及錯誤保護，另通過 17 項儲存案例、真實 Hook、舊資料複查及 Firestore 本機模擬器的帳號隔離、並行和 1,000 筆不變測試。未連線生成或改動使用者資料。
+- 聚焦 200 項、Python 152 項、目錄工具 33 項、1,067 個歷史 ID、8 份同步、207 份資產、strict integrity、前端 2,668 項、Prompt 品質 1,008 項、Functions 168 項、雙端 lint、build、產物載入及同種子 strict audit 全數通過。稽核仍為 0 阻擋、24 組 25 筆提醒，保留既有兩筆別名例外及建置區塊大小警告。未以文字驗收推定實際圖像的成功率。

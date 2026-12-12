@@ -420,7 +420,14 @@
       ],
       "garmentStructure": {
         "region": "body",
-        "layer": "dress"
+        "layer": "dress",
+        "features": [
+          {
+            "type": "cut",
+            "location": "front",
+            "text": "ruched bust panel"
+          }
+        ]
       }
     },
     {
@@ -630,7 +637,14 @@
       ],
       "garmentStructure": {
         "region": "body",
-        "layer": "dress"
+        "layer": "dress",
+        "features": [
+          {
+            "type": "cut",
+            "location": "front",
+            "text": "soft bust cup shaping"
+          }
+        ]
       }
     },
     {

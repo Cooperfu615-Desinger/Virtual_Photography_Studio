@@ -411,7 +411,14 @@
       },
       "garmentStructure": {
         "region": "torso",
-        "layer": "top"
+        "layer": "top",
+        "features": [
+          {
+            "type": "cut",
+            "location": "front",
+            "text": "triangle cup bust panel"
+          }
+        ]
       }
     },
     {
@@ -802,7 +809,14 @@
       },
       "garmentStructure": {
         "region": "torso",
-        "layer": "top"
+        "layer": "top",
+        "features": [
+          {
+            "type": "cut",
+            "location": "front",
+            "text": "minimal sliding triangle cups"
+          }
+        ]
       }
     },
     {
@@ -946,7 +960,14 @@
       },
       "garmentStructure": {
         "region": "torso",
-        "layer": "top"
+        "layer": "top",
+        "features": [
+          {
+            "type": "cut",
+            "location": "front",
+            "text": "shaped cup seams"
+          }
+        ]
       }
     },
     {

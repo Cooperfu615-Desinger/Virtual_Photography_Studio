@@ -69,6 +69,42 @@ function shoot(fields, degrees = 0, overrides = {}, seed = 'wardrobe-look-v2') {
   return { locks, prompt, outputs, texts, draws };
 }
 
+test('front-only garment cuts, panels and ornaments stay with their surface in every version', () => {
+  const cases = [
+    ['specialOutfitId', '黃色皮革外套紅花洋裝銀靴造型', 'plunging', 'floral sleeveless dress'],
+    ['specialOutfitId', '奶白蕾絲荷葉短裙高筒襪造型', 'sweetheart', 'lace-trim'],
+    ['specialOutfitId', '粉色花朵抹胸洋裝草帽拖鞋造型', 'one large central rosette and two smaller side rosettes across the bust', 'strapless babydoll mini dress'],
+    ['outfitPresetId', '套裝：泳裝度假', 'sliding triangle cups', 'triangle bikini swimwear set'],
+    ['outfitPresetId', '套裝：短袖女高生水手服', 'soft ribbon tie', 'sailor blouse'],
+    ['outfitPresetId', '套裝：長袖女高生水手服', 'soft ribbon tie', 'sailor blouse'],
+    ['topId', '短版蕾絲背心', 'triangle cup bust panel', 'slim adjustable straps'],
+    ['topId', '比基尼上身', 'minimal sliding triangle cups', 'triangle bikini top'],
+    ['topId', '馬甲上衣', 'shaped cup seams', 'visible boning channels'],
+    ['dressId', '連身：短版｜格紋吊帶荷葉迷你洋裝', 'ruched bust panel', 'plaid spaghetti-strap mini dress'],
+    ['dressId', '連身：短版｜流蘇細肩帶抓皺迷你洋裝', 'soft bust cup shaping', 'fringed spaghetti-strap mini dress'],
+  ];
+  for (const [key, name, detail, anchor] of cases) {
+    const variants = [{ [key]: name }];
+    if (['短版蕾絲背心', '馬甲上衣'].includes(name)) variants.push({ [key]: name, topFitId: '短版合身' });
+    for (const fields of variants) for (const [i, orbit] of wardrobeAngles.entries()) {
+      const { texts, prompt, locks } = shoot(fields, i * 45);
+      const label = name + ' / ' + orbit;
+      assert.equal(prompt.selection[key], locks[key], label);
+      assert.equal(prompt.selection.orbitId, locks.orbitId, label);
+      assert.ok(prompt.structured.Wardrobe.some(item => item.en.includes(detail)), label);
+      for (const [id, text] of Object.entries(texts)) {
+        const lower = text.toLowerCase();
+        const front = [0, 1, 7].includes(i);
+        if (!front && id !== reference) assert.ok(!lower.includes(detail), label + ' / ' + id);
+        if (id === 'gpt' || id === reference) {
+          assert.ok(lower.includes(anchor), label + ' / ' + id);
+          assert.equal(lower.includes(detail), front || id === reference, label + ' / ' + id);
+        }
+      }
+    }
+  }
+});
+
 test('phase-zero audits resolve both redundant pairs, six alternatives and the single peplum', () => {
   const rows = wardrobeAuditCases();
   const summary = summarizeWardrobeAudit(rows);

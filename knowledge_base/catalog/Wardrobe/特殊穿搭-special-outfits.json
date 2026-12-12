@@ -1521,6 +1521,11 @@
         "layer": "outfit",
         "features": [
           {
+            "type": "cut",
+            "location": "front",
+            "text": "plunging"
+          },
+          {
             "type": "footwear",
             "location": "all",
             "text": "metallic silver knee-high boots",
@@ -1847,6 +1852,11 @@
         "region": "body",
         "layer": "outfit",
         "features": [
+          {
+            "type": "cut",
+            "location": "front",
+            "text": "sweetheart"
+          },
           {
             "type": "graphic",
             "location": "front",
@@ -2179,6 +2189,11 @@
         "region": "body",
         "layer": "outfit",
         "features": [
+          {
+            "type": "trim",
+            "location": "front",
+            "text": "one large central rosette and two smaller side rosettes across the bust"
+          },
           {
             "type": "footwear",
             "location": "all",
