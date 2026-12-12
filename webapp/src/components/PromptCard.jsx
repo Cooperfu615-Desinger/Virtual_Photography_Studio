@@ -132,7 +132,7 @@ function PromptCard({ data, density = 'compact', onDelete, onApplySelection }) {
           <button className="icon-btn" onClick={handleDownload} title="Download Markdown">
             <Download size={18} />
           </button>
-          <button className="icon-btn icon-btn-danger" onClick={() => onDelete(data)} title="Delete Card">
+          <button className="icon-btn icon-btn-danger" disabled={!onDelete} onClick={() => onDelete(data)} title="Delete Card">
             <Trash2 size={18} />
           </button>
         </div>

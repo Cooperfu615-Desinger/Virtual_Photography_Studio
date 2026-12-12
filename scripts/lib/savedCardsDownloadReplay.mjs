@@ -1,3 +1,4 @@
+import { preStudioSource } from './studioUpgradeReplay.mjs';
 import {preC4LabelsSource, preparePreC4LabelsFiles} from './c4LabelsReplay.mjs';
 // Exact test-only inverse; original A–E/A2 evidence is never re-recorded.
 import assert from 'node:assert/strict';
@@ -10,6 +11,7 @@ export const DOWNLOAD_REVIEW = JSON.parse(readFileSync(new URL('./savedCardsDown
 const hash = value => createHash('sha256').update(value).digest('hex');
 const unicode = JSON.parse(readFileSync(new URL('./savedCardsUnicodeReplay.json', import.meta.url)));
 function preUnicodeSource(path, source) {
+  source = preStudioSource(path, source);
   if (path !== unicode.path || hash(source) !== unicode.afterHash) return source;
   assert.equal(hash(unicode.beforeSource), unicode.beforeHash, 'Unicode inverse corrupt oracle');
   return Buffer.isBuffer(source) ? Buffer.from(unicode.beforeSource) : unicode.beforeSource;

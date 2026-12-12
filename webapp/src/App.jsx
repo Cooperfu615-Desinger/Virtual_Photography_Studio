@@ -166,7 +166,7 @@ export default function App() {
   }, [referencePrompt, previewPrompt, writingVersions, templateId, referenceEnabled, customEnabled, customText, dllPromptSources]);
   const changeWritingVersion = (sourceId, version) => setWritingVersions(current => ({ ...current, [sourceId]: version }));
   const {
-    favoritePrompts,
+    favoritePrompts, libraryState,
     cloudAuth: favoriteCloudAuth,
     cloudSyncStatus: favoriteCloudSyncStatus,
     cloudLabel: favoriteCloudLabel,
@@ -219,7 +219,7 @@ export default function App() {
       date: new Date().toISOString(),
     };
     nextPrompt.lineage = createLineage(nextPrompt);
-    addFavoritePrompt(nextPrompt);
+    if (!addFavoritePrompt(nextPrompt)) return;
     showToast('目前 Prompt 已加入我的最愛');
   }, [addFavoritePrompt, versionedPreview, showToast]);
 
@@ -320,9 +320,9 @@ export default function App() {
     }
   };
 
-  const handleClearFavorites = () => {
-    clearFavoritePrompts();
-    showToast('Favorites 已清空');
+  const handleClearFavorites = async snapshot => {
+    if (await clearFavoritePrompts(snapshot)) showToast('已清空確認範圍內的收藏');
+    else showToast('收藏未清空，請先核對資料與保存狀態。');
   };
 
   const handleSignInFavorites = useCallback(async () => {
@@ -345,7 +345,7 @@ export default function App() {
     try {
       const { parseSavedCardsArchive } = await import('./features/saved-cards/savedCardArchive.js');
       const importedPrompts = await parseSavedCardsArchive(file, lockControls);
-      addFavoritePrompts(importedPrompts);
+      if (!addFavoritePrompts(importedPrompts)) return;
       showToast(`已匯入 ${importedPrompts.length} 張最愛卡片`);
     } catch {
       showToast('ZIP 格式錯誤，無法匯入 Favorites');
@@ -415,7 +415,7 @@ export default function App() {
     }
 
     const nextCard = buildCharacterCardSavedCard(characterCards, normalizedPage2Profile, page2PromptBundle);
-    addFavoritePrompt(nextCard);
+    if (!addFavoritePrompt(nextCard)) return;
     setPageMode('page4');
     showToast('角色卡 Prompt 已加入 Saved Cards');
   }, [addFavoritePrompt, characterCards, normalizedPage2Profile, page2PromptBundle, showToast]);
@@ -461,7 +461,7 @@ export default function App() {
       page3CinematicPrompt,
       page3WorldPrompt
     );
-    addFavoritePrompt(nextCard);
+    if (!addFavoritePrompt(nextCard)) return;
     setPageMode('page4');
     showToast('場景建模 Prompt 已加入 Saved Cards');
   }, [addFavoritePrompt, page3Anchor, page3CinematicPrompt, page3Profile, page3Prompt, page3Summary, page3WorldPrompt, showToast]);
@@ -655,6 +655,7 @@ export default function App() {
         />
       ) : (
         <SavedCardsWorkspace
+          libraryState={libraryState}
           favoritePrompts={favoritePrompts}
           displayPrompts={displayPrompts}
           handleDownloadAll={handleDownloadAll}
@@ -670,6 +671,9 @@ export default function App() {
       </Suspense>
       <VideoWorkspace active={pageMode === 'video'} onChooseImage={openDllTab} onNavigate={() => setPageMode('video')} />
 
+      {libraryState.warning && pageMode !== 'page4' && (
+        <button className="studio-storage-warning" onClick={() => setPageMode('page4')}>收藏未完整保存，前往備份</button>
+      )}
       {copiedLabel ? (
         <div className="toast" role="status" aria-live="polite" aria-atomic="true">
           {copiedLabel}

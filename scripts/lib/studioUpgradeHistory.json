@@ -1,0 +1,25 @@
+{
+  "base": "489c23a2412ba1bd1db79e938dcbb6250f25c9d8",
+  "files": [
+    {
+      "path": "webapp/src/App.jsx",
+      "beforeHash": "f9761f58d976cf25837757d778559f7e1239038040a3919740dbdf62b78f567a",
+      "afterHash": "3b0e0032ef71d7693a01cbebb85ed27aa39219235ad4d667bd2295faf032a572"
+    },
+    {
+      "path": "webapp/src/components/Page1Workspace.jsx",
+      "beforeHash": "06916cac964f29b44776200448ca1f506409580d8976bf0be6cf77ab0cfb009d",
+      "afterHash": "0f4e3184e53c66c45eee67a6deaaf0d89c6153fd30ab2a37af4b50a616b5bbcc"
+    },
+    {
+      "path": "webapp/src/components/PromptCard.jsx",
+      "beforeHash": "2a7b8461fc662ddc19390e297f3c842fdc615cf81cce77a88489f4b58b2f75df",
+      "afterHash": "8c3beff727c4045cbd29a596320d7b03c951a9613c03b3b03a9ff97cfdab7299"
+    },
+    {
+      "path": "webapp/src/components/SavedCardsWorkspace.jsx",
+      "beforeHash": "609c35230a78df268c46ba149075082a381094797fa33fb61fe04c8d14f35f2d",
+      "afterHash": "d8d7866ba9e752c09ba5537e6290b94260fbba417b1f3b42ed5898c51b56e0b1"
+    }
+  ]
+}

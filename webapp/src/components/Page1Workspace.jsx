@@ -1,3 +1,4 @@
+import StudioDialog from './StudioDialog';
 import { applyWritingVersions, WRITING_VERSIONS } from '../lib/promptWritingVersions.js';
 import { indoorSeatingModel, indoorSeatLockId } from '../lib/engine/indoorSeating.js';
 import { indoorLeaningModel } from '../lib/engine/indoorLeaning.js';
@@ -2132,8 +2133,7 @@ export default function Page1Workspace({ workspace, actions, importDialog }) {
       </section>
 
       {isImportPromptOpen ? (
-        <div className="modal-backdrop" onClick={() => setIsImportPromptOpen(false)}>
-          <div className="modal-panel prompt-import-modal" onClick={(event) => event.stopPropagation()}>
+        <StudioDialog label="標準格式回填" className="prompt-import-modal" onClose={() => setIsImportPromptOpen(false)}>
             <div className="modal-header">
               <div>
                 <div className="lock-title">標準格式回填</div>
@@ -2144,7 +2144,7 @@ export default function Page1Workspace({ workspace, actions, importDialog }) {
             <label className="field">
               <span>Prompt 內容</span>
               <textarea
-                className="text-input prompt-import-textarea"
+                data-initial-focus className="text-input prompt-import-textarea"
                 value={importPromptText}
                 onChange={(event) => setImportPromptText(event.target.value)}
                 placeholder="貼上 AI、Gpt、Z-Image，或本工具匯出的標準格式內容"
@@ -2159,8 +2159,7 @@ export default function Page1Workspace({ workspace, actions, importDialog }) {
                 確認回填
               </button>
             </div>
-          </div>
-        </div>
+        </StudioDialog>
       ) : null}
 
       <LightingReferenceModal open={isLightingReferenceOpen} onClose={() => setIsLightingReferenceOpen(false)} />

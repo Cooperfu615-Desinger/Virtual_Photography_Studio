@@ -1,3 +1,4 @@
+import StudioDialog from './StudioDialog';
 import { useMemo, useState } from 'react';
 import PromptCard from './PromptCard';
 import '../features/saved-cards/savedCards.css';
@@ -14,7 +15,7 @@ const INITIAL_VISIBLE_CARDS = 40;
 const VISIBLE_CARD_INCREMENT = 40;
 
 export default function SavedCardsWorkspace({
-  favoritePrompts,
+  favoritePrompts, libraryState,
   displayPrompts,
   handleDownloadAll,
   isDownloadingCards = false,
@@ -25,6 +26,7 @@ export default function SavedCardsWorkspace({
   handleDeletePrompt,
   handleApplySavedCardSelection,
 }) {
+  const [confirmation, setConfirmation] = useState(null);
   const [sourceFilter, setSourceFilter] = useState('all');
   const [cardDensity, setCardDensity] = useState('compact');
   const visibleKey = sourceFilter;
@@ -54,7 +56,7 @@ export default function SavedCardsWorkspace({
         <div>
           <div className="lock-title">Saved Cards Library</div>
           <p className="lock-subtitle">
-            集中查看你保留下來的 Prompt。這裡只保留卡片內容與三種版本的複製操作，讓閱讀更乾淨。
+            按來源查看收藏。可複製的版本與可還原的選項依卡片內容而定。
           </p>
         </div>
 
@@ -70,14 +72,20 @@ export default function SavedCardsWorkspace({
         </div>
       </section>
 
+      {libraryState.warning && (
+        <div className="studio-warning lock-panel" role="alert">
+          <strong>{libraryState.warning}</strong>
+          <div>
+            <button className="secondary" onClick={libraryState.retry}>重試保存</button>
+            <button disabled={isDownloadingCards || !favoritePrompts.length} onClick={() => handleDownloadAll(favoritePrompts)}>下載本頁全部收藏</button>
+          </div>
+        </div>
+      )}
       <section className="saved-cards-panel lock-panel">
         <div className="saved-cards-toolbar">
           <div className="tab-row saved-cards-actions">
             <button className="secondary" onClick={() => handleDownloadAll(filteredPrompts)} disabled={filteredPrompts.length === 0 || isDownloadingCards} aria-busy={isDownloadingCards}>
               {isDownloadingCards ? 'Preparing…' : 'Download'}
-            </button>
-            <button className="secondary danger" onClick={handleClearFavorites} disabled={favoritePrompts.length === 0}>
-              Clear Favorites
             </button>
             <button className="secondary" onClick={handleOpenImportSavedCards}>
               Import
@@ -130,7 +138,10 @@ export default function SavedCardsWorkspace({
         <div className={`saved-cards-list saved-cards-list-${cardDensity}`}>
           {filteredPrompts.length === 0 ? (
             <div className="empty-state">
-              目前還沒有收藏卡片。回到任一工作區儲存卡片後，這裡會集中顯示。
+              {favoritePrompts.length ? (
+                <><p>這個來源沒有符合的卡片。全部收藏共 {favoritePrompts.length} 張。</p>
+                  <button className="secondary" onClick={() => setSourceFilter('all')}>查看全部收藏</button></>
+              ) : libraryState.warning ? '無法確認收藏內容，請先檢查保存狀態。' : '還沒有收藏卡片。從工作台加入最愛即可在這裡查看。'}
             </div>
           ) : (
             visiblePrompts.map((prompt) => (
@@ -138,7 +149,7 @@ export default function SavedCardsWorkspace({
                 key={prompt.id}
                 data={prompt}
                 density={cardDensity}
-                onDelete={handleDeletePrompt}
+                onDelete={libraryState.canDelete ? card => setConfirmation({ card, snapshot: favoritePrompts }) : null}
                 onApplySelection={handleApplySavedCardSelection}
               />
             ))
@@ -157,6 +168,30 @@ export default function SavedCardsWorkspace({
           </div>
         ) : null}
       </section>
+    <div className="studio-management">
+        <span>{libraryState.message}</span>
+        <button className="secondary danger" disabled={!libraryState.canClear || !favoritePrompts.length}
+          onClick={() => setConfirmation({ snapshot: favoritePrompts })}>清空全部收藏（{favoritePrompts.length}）</button>
+      </div>
+      {confirmation && (
+        <StudioDialog label="確認刪除收藏" onClose={() => setConfirmation(null)}>
+          <h2>{confirmation.card ? '刪除這張收藏？' : '清空全部收藏？'}</h2>
+          {confirmation.card
+            ? <p>{confirmation.card.summary || confirmation.card.id}</p>
+            : <p>目前篩選 {filteredPrompts.length} 張。將清空全部 {confirmation.snapshot.length} 張，包含篩選外的卡片。</p>}
+          <p>{libraryState.scope} 刪除後無法直接復原，建議先下載備份。</p>
+          <div className="modal-actions">
+            <button data-initial-focus className="secondary" onClick={() => setConfirmation(null)}>取消</button>
+            <button className="danger secondary" disabled={confirmation.snapshot !== favoritePrompts ||
+              !(confirmation.card ? libraryState.canDelete : libraryState.canClear)}
+              onClick={() => {
+                if (confirmation.card) handleDeletePrompt(confirmation.card);
+                else handleClearFavorites(confirmation.snapshot);
+                setConfirmation(null);
+              }}>{confirmation.card ? '確認刪除' : '確認清空全部'}</button>
+          </div>
+        </StudioDialog>
+      )}
     </section>
   );
 }

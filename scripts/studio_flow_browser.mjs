@@ -55,6 +55,36 @@ try {
     }
     await button('加入最愛').scrollIntoViewIfNeeded();
     await capture('outputs');
+    if (!baseline) {
+      await button('回填 Prompt').click();
+      const modal = page.getByRole('dialog', { name: '標準格式回填' });
+      assert.ok(await modal.locator('textarea').evaluate(el => el.matches(':focus')));
+      await page.keyboard.press('Shift+Tab');
+      assert.ok(await modal.evaluate(el => el.contains(document.activeElement)));
+      await page.keyboard.press('Escape');
+      await modal.waitFor({ state: 'hidden' });
+      assert.ok(await button('回填 Prompt').evaluate(el => el.matches(':focus')));
+      await button('加入最愛').click();
+      await button('Saved Cards').click();
+      await button('角色建模 (0)').click();
+      await button('查看全部收藏').waitFor();
+      await button(/^清空全部收藏/).click();
+      const clear = page.getByRole('dialog', { name: '確認刪除收藏' });
+      await clear.waitFor();
+      assert.ok(await clear.getByText('取消').evaluate(el => el.matches(':focus')));
+      await capture('clear');
+      await page.keyboard.press('Escape');
+      await button('查看全部收藏').click();
+      await button('套用目前預覽').click();
+      await button('加入最愛').waitFor();
+      await page.reload();
+      await button('Saved Cards').click();
+      await button('全部來源 (1)').waitFor();
+      await button(/^清空全部收藏/).click();
+      await button('確認清空全部').click();
+      await button('全部來源 (0)').waitFor();
+      await button('Prompt 工作台').click();
+    }
     for (const [tab, control, label] of [
       ['角色建模', '匯回 PAGE1', 'role'], ['場景建模', 'Copy Scene Prompt', 'scene'],
       ['DLL_PIC Pro', '加入待生成', 'picture'], ['DLL_VIDEO Pro', '生成影片', 'video'],

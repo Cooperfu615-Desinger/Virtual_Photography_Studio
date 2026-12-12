@@ -2285,3 +2285,35 @@ button:disabled {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
+
+/* The dialog remains outside the document tab order until showModal(). */
+dialog.studio-dialog {
+  color: var(--text-primary);
+  background: var(--bg-panel);
+  width: min(490px, calc(100% - 32px));
+  margin: auto;
+  overscroll-behavior: contain;
+  overflow-wrap: anywhere;
+}
+dialog.studio-dialog:not([open]) { display: none; }
+dialog.studio-dialog.prompt-import-modal { width: min(760px, calc(100% - 32px)); }
+dialog.studio-dialog::backdrop { background: rgb(0 0 0 / 55%); }
+.studio-dialog h2 { font-size: 1.2rem; margin-top: 0; }
+.studio-management, .studio-warning > div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+.studio-warning { display: grid; gap: 12px; border-left: 4px solid #cc782a; }
+.studio-management { font-size: 0.88rem; color: var(--text-secondary); }
+.studio-storage-warning { position: fixed; left: 16px; bottom: 16px; z-index: 50; max-width: calc(100vw - 32px); }
+.page1-generation-actions.primary-action-row {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 145px), 1fr));
+}
+.page1-generation-actions .primary-copy-btn {
+  white-space: normal;
+  overflow: visible;
+  padding-inline: 10px;
+}
