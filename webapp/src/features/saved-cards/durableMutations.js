@@ -121,6 +121,7 @@ export function addRecords(ctx, records, expectedRevision) {
       stores.tombstones.delete(key);
       await enqueue(stores, row, 'upsert', revision);
     }
+    return { revision, ids: records.map(row => row.cardId) };
   });
 }
 
@@ -145,6 +146,7 @@ export function removeRecords(ctx, ids, expectedRevision) {
       stores.tombstones.put(tombstone, key);
       await enqueue(stores, tombstone, 'delete', revision);
     }
+    return { revision, ids };
   });
 }
 
@@ -172,10 +174,13 @@ async function saveConflict(stores, row, uid, remote, reason) {
 // its provisional hints, never any previously confirmed account binding.
 export function releaseCandidate(ctx) {
   return change(ctx, async (stores, library) => {
+    let released = false;
     for (const row of await result(stores.cards.getAll())) {
       if (row.generation !== ctx.generation || row.targetUid || row.pendingUid !== ctx.uid) continue;
       stores.cards.put({ ...row, pendingUid: null }, keyOf(library, row.cardId));
+      released = true;
     }
+    if (released) library.revision++;
     for (const op of await result(stores.syncOutbox.getAll())) {
       if (op.generation !== ctx.generation || op.targetUid || op.pendingUid !== ctx.uid) continue;
       stores.syncOutbox.put({ ...op, pendingUid: null }, op.opId);
@@ -188,10 +193,22 @@ export function releaseCandidate(ctx) {
 export function mergeServer(ctx, records) {
   return change(ctx, async (stores, library) => {
     const { uid, generation } = ctx;
+    const previousRevision = library.revision;
+    let metadataChanged = false;
     const remote = new Map(records.map(record => [record.cardId, record]));
     const cards = await result(stores.cards.getAll());
     const removed = await result(stores.tombstones.getAll());
     const ops = await result(stores.syncOutbox.getAll());
+    // Card IDs are strings. Limit this read to the active generation and
+    // account, and don't rewrite unchanged receipts on every window focus.
+    const range = IDBKeyRange.bound([generation, uid], [generation, uid, []]);
+    const prior = new Map((await result(stores.syncBaselines.getAll(range))).map(row => [row.cardId, row]));
+    function confirmExisting(row, hash) {
+      const receipt = prior.get(row.cardId);
+      if (receipt?.remoteHash === hash && receipt.revision === row.localRevision &&
+          receipt.exists === (hash !== null)) return;
+      confirm(stores, row, uid, hash, row.localRevision);
+    }
     const pending = new Map();
     for (const op of ops.sort(byRevision)) {
       if (op.generation !== generation || (op.targetUid && op.targetUid !== uid)) continue;
@@ -226,7 +243,7 @@ export function mergeServer(ctx, records) {
             row.localRevision = library.revision;
             stores.cards.put(row, keyOf(row, cardId));
           }
-          confirm(stores, row, uid, hash, row.localRevision);
+          confirmExisting(row, hash);
           if (head) stores.syncOutbox.delete(head.opId);
         } else if (!head && (incoming || canRemove(row, uid))) {
           await saveConflict(stores, row, uid, incoming, 'owner-mismatch');
@@ -244,6 +261,7 @@ export function mergeServer(ctx, records) {
         row.pendingUid = null;
         const store = row.deleteRevision ? stores.tombstones : stores.cards;
         store.put(row, keyOf(library, cardId));
+        metadataChanged = true;
       }
       if (head) {
         if (head.state === 'conflict') continue;
@@ -259,8 +277,9 @@ export function mergeServer(ctx, records) {
         if (row.legacy && !row.deleteRevision) {
           row.legacy = false;
           stores.cards.put(row, keyOf(library, cardId));
+          metadataChanged = true;
         }
-        confirm(stores, row, uid, hash, row.localRevision);
+        confirmExisting(row, hash);
         continue;
       }
       // We cannot tell whether a legacy card absent on the server was
@@ -277,6 +296,9 @@ export function mergeServer(ctx, records) {
         confirm(stores, row, uid, row.cloudHash, revision);
       }
     }
+    // Ownership affects the allowed actions even if the card text did not
+    // change. Invalidate other tabs' row caches and prior confirmations.
+    if (metadataChanged && library.revision === previousRevision) library.revision++;
   });
 }
 

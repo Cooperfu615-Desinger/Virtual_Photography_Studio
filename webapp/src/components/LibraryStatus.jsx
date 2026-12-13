@@ -48,12 +48,22 @@ function ConflictReview({ item, library }) {
   </section>;
 }
 
-function LegacyStatus({ library, cloudLabel }) {
+function LegacyStatus({ library, cloudLabel, retry, retrying }) {
   const [request, setRequest] = useState(null);
   const missing = library.review || [];
+  const info = library.storageInfo;
   return <div className="library-legacy">
-    <p role="status">{cloudLabel}{library.warning ? ' · 請先核對保存狀態'
-      : library.actor?.status === 'disabled' ? ' · 使用瀏覽器本機收藏' : ''}</p>
+    <div role="status">
+      {info && <p>本機已保存 {info.saved} 張
+        {info.storedBytes >= info.budget * 0.9 && <span> · 舊版清單已用 {Math.floor(info.storedBytes / info.budget * 100)}%</span>}
+      </p>}
+      <p>{cloudLabel}{library.actor?.status === 'disabled' ? ' · 使用瀏覽器本機收藏' : ''}</p>
+      {!!library.cloudOnly && <p>其中 {library.cloudOnly} 張只在雲端，本頁仍可檢視與下載。</p>}
+      {!!library.pending && <p>尚有 {library.pending} 項變更等待確認，請先保留這個分頁。</p>}
+    </div>
+    {library.canRetryCloud && <button className="secondary" disabled={retrying} onClick={retry}>
+      {retrying ? '核對中…' : '重試同步'}
+    </button>}
     {missing.length > 0 && <details>
       <summary>雲端未找到 {missing.length} 張本機收藏，請核對</summary>
       <p>可能是在其他裝置刪除的卡，或是尚未同步的訪客收藏。僅在確認後才會嘗試新增至目前帳號。</p>
@@ -84,7 +94,7 @@ export default function LibraryStatus({ library, cloudLabel, cloudStatus }) {
     finally { setRetrying(false); }
   };
   if (!library.durable) {
-    return <LegacyStatus library={library} cloudLabel={cloudLabel} />;
+    return <LegacyStatus library={library} cloudLabel={cloudLabel} retry={retry} retrying={retrying} />;
   }
   const showRetry = !library.warning && (cloudStatus === 'error' || library.pending > 0);
   return <section className="lock-panel library-status" aria-label="收藏保存狀態">

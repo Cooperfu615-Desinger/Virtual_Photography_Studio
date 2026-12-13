@@ -118,12 +118,28 @@ export async function freezeSource(db, storage, changed) {
   });
 }
 
-export function readLibrary(db, includeCards = true) {
+// A committed local mutation describes exactly one revision. Never apply its
+// delta across a missed peer write. Startup and migration always read all rows.
+async function readCards(cards, library, previous, delta) {
+  if (library.status === 'ready' && previous?.generation === library.generation &&
+      await result(cards.count()) === library.count) {
+    if (library.revision === previous.revision) return previous.rows;
+    if (delta?.revision === library.revision && delta.revision === previous.revision + 1 &&
+        delta.ids.length <= 64) {
+      const ids = new Set(delta.ids);
+      const changed = await Promise.all([...ids].map(id => result(cards.get([library.generation, id]))));
+      const rows = previous.rows.filter(row => !ids.has(row.cardId));
+      return rows.concat(changed.filter(Boolean)).sort((a, b) => a.orderKey - b.orderKey);
+    }
+  }
+  return (await result(cards.getAll())).filter(row => row.generation === library.generation)
+    .sort((a, b) => a.orderKey - b.orderKey);
+}
+
+export function readLibrary(db, includeCards = true, previous, delta) {
   return transact(db, ['meta', 'cards', 'syncOutbox'], 'readonly', async ({ meta, cards, syncOutbox }) => {
     const library = await result(meta.get('library'));
-    const rows = includeCards ? (await result(cards.getAll()))
-      .filter(row => row.generation === library.generation)
-      .sort((a, b) => a.orderKey - b.orderKey) : null;
+    const rows = includeCards ? await readCards(cards, library, previous, delta) : null;
     if (rows && rows.length !== library.count) throw new Error('card-count-mismatch');
     const ops = (await result(syncOutbox.getAll())).filter(op => op.generation === library.generation);
     return { library, rows, ops };

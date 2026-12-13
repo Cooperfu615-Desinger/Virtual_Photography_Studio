@@ -81,6 +81,102 @@ async function scenario(label, run) {
 }
 
 try {
+  await scenario('incremental local readback, outbox acknowledgement and a burst of resume events', async page => {
+    await page.evaluate(async () => {
+      for (let i = 0; i < 100; i++) server.set(String(i), card(String(i)));
+      globalThis.loads = 0;
+      await start({ loadRemote: uid => { loads++; return gateway.loadRemote(uid); } });
+      await client.setAccount('A');
+      globalThis.scans = 0;
+      const getAll = IDBObjectStore.prototype.getAll;
+      IDBObjectStore.prototype.getAll = function (...args) {
+        if (this.name === 'cards') scans++;
+        return getAll.apply(this, args);
+      };
+      const retained = current.payloads[20];
+      await client.add([card('new')]);
+      check(current.payloads.length === 101 && current.payloads[0].i === 'new' &&
+        current.payloads[21] === retained, 'untouched cards reloaded during insert');
+    });
+    await page.waitForFunction(() => current.cloudStatus === 'synced');
+    await page.evaluate(async () => {
+      await client.add([card('new', 'updated')]);
+      check(current.payloads.length === 101 && current.payloads[0].g === 'updated', 'replacement not read back');
+    });
+    await page.waitForFunction(() => current.cloudStatus === 'synced');
+    await page.evaluate(async () => {
+      await client.remove(['new'], current.revision);
+      check(current.payloads.length === 100 && current.payloads[0].i === '0', 'removal not read back');
+    });
+    await page.waitForFunction(() => current.cloudStatus === 'synced');
+    await page.evaluate(() => {
+      check(writes.length === 3 && calls.every(([, id]) => id === 'new'), 'unexpected cloud writes');
+      check(scans === 0 && loads === 1, 'incremental writes reloaded the library');
+      globalThis.baselines = [];
+      const put = IDBObjectStore.prototype.put;
+      IDBObjectStore.prototype.put = function (value, key) {
+        if (this.name === 'syncBaselines') baselines.push(value.cardId);
+        return put.call(this, value, key);
+      };
+      server.set('peer', card('peer'));
+      window.dispatchEvent(new Event('focus'));
+      document.dispatchEvent(new Event('visibilitychange'));
+      window.dispatchEvent(new Event('online'));
+    });
+    await page.waitForFunction(() => current.payloads.length === 101 && current.cloudStatus === 'synced');
+    await page.evaluate(() => {
+      check(loads === 2 && current.payloads[100].i === 'peer', 'resume duplicated or dropped server reads');
+      check(baselines.join() === 'peer', 'unchanged baseline rewritten');
+      check(writes.length === 3, 'resume uploaded cards');
+    });
+  });
+
+  await scenario('a peer ownership change invalidates cached actions without modifying the payload', async (page, open) => {
+    await page.evaluate(async () => {
+      localStorage.setItem('vps.favorites', JSON.stringify([card('legacy')]));
+      await start();
+      await client.setAccount(null, { signedOut: false });
+      check(current.removableIds.join() === 'legacy', 'unowned card missing');
+      globalThis.before = current.revision;
+    });
+    const peer = await open();
+    await peer.evaluate(async () => {
+      server.set('legacy', card('legacy'));
+      await start();
+      await client.setAccount('A');
+      check(!writes.length && current.removableIds.join() === 'legacy', 'failed to bind existing card');
+    });
+    await page.waitForFunction(() => current.revision > before && !current.removableIds.length);
+    await page.evaluate(async () => {
+      await rejects(client.remove(['legacy'], before), 'stale-revision');
+      check(current.payloads.length === 1 && current.payloads[0].i === 'legacy', 'lost legacy card');
+    });
+  });
+
+  await scenario('migration keeps both versions and never uploads ambiguous legacy records', async page => {
+    await page.evaluate(async () => {
+      const raw = JSON.stringify([card('local'), card('same'), card('different', 'local version')]);
+      localStorage.setItem('vps.favorites', raw);
+      server.set('same', { ...card('same'), cloudUpdatedAt: 'server time' });
+      server.set('different', card('different', 'remote version'));
+      server.set('remote', card('remote'));
+      await start();
+      await client.setAccount('A');
+      await client.sync({ retry: true });
+      client.close();
+      await start();
+      await client.setAccount('A');
+      const byId = new Map(current.conflicts.map(c => [c.cardId, c]));
+      check(current.cloudStatus === 'conflict' && byId.size === 2 &&
+        byId.get('local')?.reason === 'legacy-missing' && byId.get('different')?.reason === 'remote-changed',
+        'ambiguous migration did not request review');
+      check(byId.get('different').local.g === 'local version' && byId.get('different').remote.g === 'remote version',
+        'lost a conflicting version');
+      check(localStorage.getItem('vps.favorites') === raw && current.payloads.map(c => c.i).join() ===
+        'local,same,different,remote' && !calls.length && !writes.length, 'migration changed original data');
+    });
+  });
+
   await scenario('all supported A formats + 150 oversized cards, atomic abort, reopen and isolated recovery', async page => {
     const records = makeSyntheticCollection('131-large');
     const payloads = [...fixture.records.slice(0, -2).map(x => x.payload), ...records,

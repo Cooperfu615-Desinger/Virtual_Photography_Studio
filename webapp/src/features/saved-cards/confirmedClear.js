@@ -37,7 +37,7 @@ function preservesFields(source, copy) {
   return Object.keys(source).every(key => Object.hasOwn(copy, key) && preservesFields(source[key], copy[key]));
 }
 
-function sameCard(local, expected) {
+export function sameCard(local, expected) {
   const remote = content(expected);
   const saved = content(local);
   if (canonical(remote) === canonical(saved)) return true;

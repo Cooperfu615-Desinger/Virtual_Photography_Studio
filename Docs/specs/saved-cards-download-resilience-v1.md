@@ -1,5 +1,9 @@
 # Saved Cards 下載容錯 v1
 
+> **2026-12-13　獨立唯讀匯出**　同網站的 [saved-cards-backup.html](../../webapp/public/saved-cards-backup.html) 不載入工作台或 Firebase。按「下載本機備份」才讀取 `vps.favorites`、`vps.prompts`、`vps.viewMode`、`vps.savedCardsMigration` 和 `vps.savedCardsPersistence`。兩次讀值不一致或存取被拒時停止下載。格式異常時保留原文並提示。頁面只顯示筆數或狀態，不顯示私人內容。
+
+格式 `vps-local-backup-v1` 包含網站來源、UTC 匯出時間與五筆鍵值。每筆保留原始字串、UTF-8 位元組數和 SHA-256。缺席鍵以 `raw: null`、`bytes: 0` 和 `sha256: null` 保留，與空字串分開。檔案無法直接匯入工作台。只涵蓋該瀏覽器舊版鍵值，未含 IndexedDB、其他分頁草稿或雲端。整理跨來源備份時須另存完整分頁 ZIP 和已授權的伺服器原件，按 ID、可見內容和原始欄位核對。只在隔離環境驗證復原。
+
 > **2026-12-13　清除前備份**　「先下載備份」使用原本的 ZIP 格式，匯出確認視窗列出的清除範圍。即使正在篩選，選擇「清除全部收藏」時仍會備份全部目標。若識別碼只有空白，該範圍不能批次清除。一般 Download 若略過無識別碼的項目，須提醒使用者保留原始資料。備份失敗後可重試或取消。送出下載不會自動清除，請先確認檔案已儲存。原有 backup-only 與匯入限制維持不變。
 
 > **2026-12-12　匯出範圍**　Download 下載目前篩選，保存失敗須另核對全部資料與未保存草稿。逐卡模式的「下載核對備份」為獨立 JSON，可能包含多帳號本機紀錄。只有完整的核對備份能在空白隔離庫演練，不由一般 ZIP 入口匯入。 詳見[整合規格](studio-integrated-upgrade-v1.md)。

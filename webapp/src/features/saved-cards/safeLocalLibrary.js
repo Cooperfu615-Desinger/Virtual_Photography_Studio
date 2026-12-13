@@ -46,22 +46,41 @@ export function openLocalLibrary({ storage, budget = FAVORITES_STORAGE_BUDGET } 
     cards = mergeLegacyFeedPrompts(current, oldCards);
     records = new Map(current.map((card, index) => [card, idOnly ? null : rows[index]]));
     for (const [index, card] of oldCards.entries()) records.set(card, feed[index]);
-  } catch { return blocked('invalid'); }
+  } catch (error) { return blocked(error?.name === 'SecurityError' ? 'denied' : 'invalid'); }
+
+  // Keep the unmodified source of a failed hydration for retry and export.
+  // A same-ID replacement must not pick up another object's payload.
+  const received = new WeakMap();
+  const payloadFor = card => records.get(card) ?? received.get(card) ?? serializeFavoriteCollection([card])[0];
+  const diagnostics = { budget, saved: cards.length, storedBytes: estimateStorageBytes(expected[0] ?? ''),
+    attemptBytes: null, cause: '' };
 
   function save(next, incoming) {
+    diagnostics.cause = '';
+    diagnostics.attemptBytes = null;
+    let writing = false;
     try {
+      incoming?.forEach((raw, card) => received.set(card, raw));
       const actual = read();
       if (actual.some((item, i) => item !== expected[i])) return 'changed';
-      // Keep raw server extensions on newly hydrated cards. The map is keyed
-      // by card object so it cannot replace a same-ID local version.
-      const serialized = next.map(card => records.get(card) ?? incoming?.get(card) ?? serializeFavoriteCollection([card])[0]);
+      const serialized = next.map(payloadFor);
       if (serialized.some(item => !item) || new Set(next.map(card => card.id)).size !== next.length) return 'invalid';
       const raw = JSON.stringify(serialized);
-      if (estimateStorageBytes(raw) > budget) return 'quota';
+      diagnostics.attemptBytes = estimateStorageBytes(raw);
+      if (diagnostics.attemptBytes > budget) {
+        diagnostics.cause = 'budget';
+        return 'quota';
+      }
+      writing = true;
       if (raw !== expected[0]) storage.setItem(FAVORITES_STORAGE_KEY, raw);
       expected[0] = raw;
       if (storage.getItem(FAVORITES_STORAGE_KEY) !== raw) return 'changed';
-      records = new Map(next.map((card, index) => [card, serialized[index]]));
+      // The codec may emit nested optional properties with undefined values.
+      // Cloud comparisons must use the same JSON that passed readback.
+      const persisted = JSON.parse(raw);
+      records = new Map(next.map((card, index) => [card, persisted[index]]));
+      diagnostics.saved = next.length;
+      diagnostics.storedBytes = diagnostics.attemptBytes;
       if (expected[1] !== null) {
         storage.setItem(SAVED_CARDS_MIGRATION_KEY, SAVED_CARDS_MIGRATION_VERSION);
         expected[2] = SAVED_CARDS_MIGRATION_VERSION;
@@ -69,19 +88,34 @@ export function openLocalLibrary({ storage, budget = FAVORITES_STORAGE_BUDGET } 
         expected[1] = null;
       }
       return '';
-    } catch { return 'quota'; }
+    } catch (error) {
+      diagnostics.cause = error?.name === 'QuotaExceededError' ? 'quota'
+        : error?.name === 'SecurityError' ? 'denied' : writing ? 'write' : 'invalid';
+      return diagnostics.cause;
+    }
   }
   function isCurrent() {
     try { return read().every((item, i) => item === expected[i]); }
     catch { return false; }
   }
-  const payloadFor = card => records.get(card) ?? serializeFavoriteCollection([card])[0];
-  return { cards, error: '', save, isCurrent, payloadFor };
+  return { cards, error: '', save, isCurrent, payloadFor, diagnostics };
+}
+
+export function localWarning(error, diagnostics) {
+  if (error === 'quota' && diagnostics?.cause === 'budget') {
+    const format = n => n.toLocaleString('zh-TW');
+    const { attemptBytes, budget } = diagnostics;
+    return '本頁需要 ' + format(attemptBytes) + ' bytes，超過舊版本機上限 ' + format(budget)
+      + ' bytes。原清單已保留，請先下載本頁全部收藏。';
+  }
+  return storageWarnings[error];
 }
 
 export const storageWarnings = {
   invalid: '收藏讀取異常，已停止覆寫。請保留原始資料並備份本頁變更。',
-  quota: '本機空間不足或無法寫入。請先下載全部收藏再離開，或釋放空間後重試。',
+  quota: '瀏覽器儲存空間不足。請先下載本頁全部收藏，再確認可用空間後重試。',
+  denied: '瀏覽器拒絕存取本機收藏。請先備份，再檢查網站儲存權限。',
+  write: '無法確認本機寫入結果。請保留本頁，先下載備份再核對。',
   changed: '其他分頁已變更收藏。請先下載本頁變更，再重新開啟核對。',
   moved: '收藏儲存位置已切換。請先備份本頁變更，再開啟新版工作台。',
 };

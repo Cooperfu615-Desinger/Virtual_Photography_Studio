@@ -1,26 +1,21 @@
 import { withGrokImagineForSave } from '../../lib/grokImagineResult.js';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
-import {
-  deserializeFavoritePromptCollection,
-  mergeFavoritePrompts,
-  serializeFavoritePrompt,
-} from './cardCodec.js';
-import { openLocalLibrary, storageWarnings } from './safeLocalLibrary.js';
+import { deserializeFavoritePromptCollection, mergeFavoritePrompts } from './cardCodec.js';
+import { localWarning, openLocalLibrary } from './safeLocalLibrary.js';
 import { cloudTargets, confirmedTargets } from './confirmedClear.js';
+import { drainChanges, planHydration } from './legacySync.js';
 
 const CLOUD_SYNC_DELAY_MS = 900;
-const CLOUD_BATCH_SYNC_THRESHOLD = 25;
-let cloudRepositoryPromise = null;
 
-function loadCloudRepository() {
-  cloudRepositoryPromise ||= import('../../lib/favoritesRepository.js');
-  return cloudRepositoryPromise;
+async function gateway() {
+  const [{ firebaseDb }, { createFavoriteGateway }] = await Promise.all([
+    import('../../lib/firebase.js'), import('../../lib/favoriteTransactions.js'),
+  ]);
+  return createFavoriteGateway(firebaseDb);
 }
 
-function createPendingMutations() {
-  return { upserts: new Map(), deletes: new Set() };
-}
+const loadCloudRepository = () => import('../../lib/favoritesRepository.js');
 
 export function useFavoritesWorkspace({ showToast, storageBlocked = false }) {
   const [library] = useState(() => storageBlocked
@@ -44,134 +39,127 @@ export function useFavoritesWorkspace({ showToast, storageBlocked = false }) {
   const cloudAuthRef = useRef(cloudAuth);
   const cloudSyncReadyRef = useRef(false);
   const cloudMutationTimerRef = useRef(null);
-  const pendingMutationsRef = useRef(createPendingMutations());
+  const pendingMutationsRef = useRef(new Map());
+  const [storageInfo, setStorageInfo] = useState(library.diagnostics);
+  const [serverInfo, setServerInfo] = useState(null);
+  const [cached, setCached] = useState([]);
+  const [pendingCount, setPendingCount] = useState(0);
+  const loading = useRef(false);
+  const unsaved = useRef(library.error);
+  const needsReview = useRef(false);
 
   const saveLocal = useCallback((next, destructive = false, incoming) => {
     const failure = library.save(next, incoming);
+    unsaved.current = failure;
     setLocalError(failure);
+    setStorageInfo(library.diagnostics && { ...library.diagnostics });
     if (!failure || !destructive) {
       favoritePromptsRef.current = next;
       setFavoritePrompts(next);
     }
-    if (failure) showToast(storageWarnings[failure]);
+    if (failure) showToast(localWarning(failure, library.diagnostics));
     return !failure;
   }, [library, showToast]);
 
-  useEffect(() => () => {
-    if (cloudMutationTimerRef.current) window.clearTimeout(cloudMutationTimerRef.current);
-  }, []);
-
-  const scheduleCloudMutationFlush = useCallback(() => {
-    if (typeof window === 'undefined') return;
-    if (cloudMutationTimerRef.current) window.clearTimeout(cloudMutationTimerRef.current);
-    const epoch = accountEpoch.current;
-    if (!pendingMutationsRef.current.upserts.size && !pendingMutationsRef.current.deletes.size) return;
-    if (cloudSyncReadyRef.current) setCloudSyncStatus('saving');
-    cloudMutationTimerRef.current = window.setTimeout(async () => {
-      cloudMutationTimerRef.current = null;
+  const flush = useCallback(async epoch => {
+    const pending = pendingMutationsRef.current;
+    const actor = cloudAuthRef.current;
+    const current = () => epoch === accountEpoch.current && cloudSyncReadyRef.current &&
+      !unsaved.current && library.isCurrent();
+    if (epoch !== accountEpoch.current || uploading.current || !pending.size || !cloudSyncReadyRef.current) return;
+    uploading.current = 1;
+    setCloudSyncStatus('saving');
+    try {
+      const { sendRemote } = await gateway();
+      const onConflict = () => { needsReview.current = true; };
+      while (pending.size) {
+        await drainChanges({ uid: actor.user.uid, versions: versions.current, pending, sendRemote, current, onConflict });
+      }
+      if (!current()) throw new Error('Stale pending changes');
+      if (needsReview.current) {
+        cloudSyncReadyRef.current = false;
+        setServerReady(false);
+        setCloudSyncStatus('conflict');
+      } else setCloudSyncStatus('synced');
+    } catch {
       if (epoch !== accountEpoch.current) return;
-      const currentAuth = cloudAuthRef.current;
-      if (currentAuth.status !== 'signed-in' || !currentAuth.user) {
-        pendingMutationsRef.current = createPendingMutations();
-        return;
+      if (!library.isCurrent()) setLocalError('changed');
+      setCloudSyncStatus('error');
+      showToast('雲端未確認全部變更，請保留本頁並核對後重試。');
+    } finally {
+      if (epoch === accountEpoch.current) {
+        uploading.current = 0;
+        setPendingCount(pending.size);
       }
-      if (!cloudSyncReadyRef.current) return;
-
-      if (!library.isCurrent?.()) {
-        setLocalError('changed');
-        setCloudSyncStatus('error');
-        return;
-      }
-      const pending = pendingMutationsRef.current;
-      pendingMutationsRef.current = createPendingMutations();
-      const upserts = [...pending.upserts.values()];
-      const deletes = [...pending.deletes].filter((id) => !pending.upserts.has(id));
-      if (upserts.length === 0 && deletes.length === 0) {
-        setCloudSyncStatus('synced');
-        return;
-      }
-
-      setCloudSyncStatus('saving');
-      uploading.current++;
-      try {
-        const repository = await loadCloudRepository();
-        if (epoch !== accountEpoch.current) return;
-        if (!library.isCurrent()) throw new Error('Storage changed');
-        if (deletes.length > 0) {
-          await Promise.all(deletes.map((id) => repository.deleteCloudFavorite(currentAuth.user.uid, id)));
-        }
-        if (epoch !== accountEpoch.current) return;
-        if (!library.isCurrent()) throw new Error('Storage changed during upload');
-        const written = upserts.length >= CLOUD_BATCH_SYNC_THRESHOLD
-          ? await repository.saveCloudFavorites(currentAuth.user.uid, upserts)
-          : await Promise.all(upserts.map(favorite => repository.saveCloudFavorite(currentAuth.user.uid, favorite)));
-        if (epoch !== accountEpoch.current) return;
-        for (const id of deletes) versions.current?.delete(id);
-        for (const row of written) versions.current?.set(row.i, row);
-        if (uploading.current === 1 && !cloudMutationTimerRef.current && !pendingMutationsRef.current.upserts.size
-            && !pendingMutationsRef.current.deletes.size) setCloudSyncStatus('synced');
-      } catch (error) {
-        if (epoch !== accountEpoch.current) return;
-        console.error('Failed to sync cloud favorite mutations:', error);
-        setCloudSyncStatus('error');
-        pendingMutationsRef.current = {
-          upserts: new Map([...pending.upserts, ...pendingMutationsRef.current.upserts]),
-          deletes: new Set([...pending.deletes, ...pendingMutationsRef.current.deletes]),
-        };
-        showToast('Firebase Favorites 同步失敗，已保留本機資料');
-      } finally {
-        if (epoch === accountEpoch.current) uploading.current--;
-      }
-    }, CLOUD_SYNC_DELAY_MS);
+    }
   }, [library, showToast]);
 
-  const queueUpserts = useCallback((prompts) => {
+  const enqueue = useCallback((id, payload) => {
+    if (!cloudSyncReadyRef.current || !versions.current) return;
     const pending = pendingMutationsRef.current;
-    prompts.forEach((prompt) => {
-      const favorite = serializeFavoritePrompt(prompt);
-      if (!favorite?.i) return;
-      pending.deletes.delete(favorite.i);
-      pending.upserts.set(favorite.i, favorite);
-    });
-    scheduleCloudMutationFlush();
-  }, [scheduleCloudMutationFlush]);
+    // Replacing an in-flight create must not forget its uncertain delivery.
+    pending.set(id, { payload, dispatched: pending.get(id)?.dispatched });
+    setPendingCount(pending.size);
+    const epoch = accountEpoch.current;
+    clearTimeout(cloudMutationTimerRef.current);
+    setCloudSyncStatus('saving');
+    cloudMutationTimerRef.current = window.setTimeout(() => void flush(epoch), CLOUD_SYNC_DELAY_MS);
+  }, [flush]);
 
   const addFavoritePrompts = useCallback((prompts) => {
-    if (activeClear.current) {
-      showToast('收藏清除中，請稍後再加入。');
+    if (cloudAuthRef.current !== cloudAuth) {
+      showToast('收藏帳號已變更，請核對後重新加入。');
       return false;
     }
+    if (activeClear.current || reviewing.current) {
+      showToast('收藏處理中，請稍後再加入。');
+      return false;
+    }
+    const existing = new Set(favoritePromptsRef.current.map(card => card.id));
     const next = mergeFavoritePrompts(favoritePromptsRef.current, prompts);
+    const recovering = Boolean(unsaved.current);
     const saved = saveLocal(next);
-    if (saved) {
-      // Re-importing a previously missing ID does not grant silent cloud recreation.
-      const unseen = new Set(review.map(item => item.id));
-      setReview(list => list.map(item => prompts.find(card => card.id === item.id) || item));
-      queueUpserts(prompts.filter(card => !unseen.has(card.id)));
+    if (saved && versions.current) {
+      // A long-running import can finish across the initial server read.
+      // A previously missing local ID always needs explicit confirmation.
+      const pending = pendingMutationsRef.current;
+      const known = versions.current;
+      if (serverReady && !recovering && !needsReview.current) {
+        for (const card of prompts) {
+          if (!existing.has(card.id) || known.has(card.id) || pending.has(card.id)) {
+            enqueue(card.id, library.payloadFor(card));
+          }
+        }
+      }
+      setReview(next.filter(card => !known.has(card.id) && !pending.has(card.id)));
+      if (recovering && !pending.size) {
+        cloudSyncReadyRef.current = false;
+        setServerReady(false);
+        setCloudSyncStatus('recheck');
+      }
     }
     return saved;
-  }, [saveLocal, queueUpserts, review, showToast]);
+  }, [cloudAuth, saveLocal, enqueue, serverReady, showToast, library]);
 
   const addFavoritePrompt = useCallback(prompt =>
     addFavoritePrompts([withGrokImagineForSave(prompt)]), [addFavoritePrompts]);
 
-  const deleteFavoritePrompt = useCallback((favoriteId) => {
-    if (cloudAuthRef.current !== cloudAuth || reviewing.current || activeClear.current || !favoriteId || localError || cloudSyncStatus === 'loading') return false;
-    const next = favoritePromptsRef.current.filter(item => item.id !== favoriteId);
-    if (!saveLocal(next, true)) return false;
-    const pending = pendingMutationsRef.current;
-    pending.upserts.delete(favoriteId);
-    // A card absent at initial load never authorizes a later cloud deletion.
-    if (!review.some(item => item.id === favoriteId)) pending.deletes.add(favoriteId);
-    setReview(list => list.filter(item => item.id !== favoriteId));
-    scheduleCloudMutationFlush();
-    return true;
-  }, [scheduleCloudMutationFlush, saveLocal, localError, cloudSyncStatus, cloudAuth, review]);
-
   const signedIn = cloudAuth.status === 'signed-in';
-  const canClear = !localError && !clearing && !reviewBusy && (signedIn
-    ? serverReady && cloudSyncStatus === 'synced'
-    : ['signed-out', 'disabled', 'unauthorized'].includes(cloudAuth.status));
+  const ready = !clearing && !localError && !reviewBusy && cloudAuth.status !== 'loading' &&
+    (!signedIn || (serverReady && cloudSyncStatus === 'synced' && !pendingCount));
+
+  const deleteFavoritePrompt = useCallback((favoriteId) => {
+    if (!ready || cloudAuthRef.current !== cloudAuth || reviewing.current || activeClear.current || loading.current ||
+        (signedIn && !cloudSyncReadyRef.current) ||
+        !favoriteId || pendingMutationsRef.current.size || uploading.current) return false;
+    const next = favoritePromptsRef.current.filter(item => item.id !== favoriteId);
+    if (next.length === favoritePromptsRef.current.length || !saveLocal(next, true)) return false;
+    if (versions.current?.has(favoriteId)) enqueue(favoriteId, null);
+    setReview(list => list.filter(item => item.id !== favoriteId));
+    return true;
+  }, [ready, enqueue, saveLocal, cloudAuth, signedIn]);
+
+  const canClear = ready && (signedIn || ['signed-out', 'disabled', 'unauthorized'].includes(cloudAuth.status));
 
   // Never put a whole-library delete in the legacy retry queue. On failure
   // retain local copies unless we have a receipt for those exact IDs.
@@ -195,7 +183,7 @@ export function useFavoritesWorkspace({ showToast, storageBlocked = false }) {
     };
     if (!signedIn) return remove(ids);
     const pending = pendingMutationsRef.current;
-    if (!cloudSyncReadyRef.current || uploading.current || pending.upserts.size || pending.deletes.size) return false;
+    if (!cloudSyncReadyRef.current || uploading.current || pending.size) return false;
     activeClear.current = true;
     setClearing(true);
     setClearNotice('');
@@ -205,10 +193,7 @@ export function useFavoritesWorkspace({ showToast, storageBlocked = false }) {
         setClearNotice('本機與雲端收藏版本不一致，未清除。請先下載備份並核對差異。');
         return false;
       }
-      const [{ firebaseDb }, { createFavoriteGateway }] = await Promise.all([
-        import('../../lib/firebase.js'), import('../../lib/favoriteTransactions.js'),
-      ]);
-      const { removedIds, reason } = await createFavoriteGateway(firebaseDb)
+      const { removedIds, reason } = await (await gateway())
         .clearConfirmed(cloudAuth.user.uid, plan, current);
       if (!sameSession()) return false;
       if (!current() || (removedIds.length && !remove(removedIds))) {
@@ -231,98 +216,105 @@ export function useFavoritesWorkspace({ showToast, storageBlocked = false }) {
     }
   }
 
+  const readCloud = useCallback(async (actor, epoch) => {
+    if (loading.current || epoch !== accountEpoch.current || !actor.user) return false;
+    loading.current = true;
+    setCloudSyncStatus('loading');
+    setServerReady(false);
+    cloudSyncReadyRef.current = false;
+    try {
+      const { loadCloudFavorites } = await loadCloudRepository();
+      if (epoch !== accountEpoch.current) return false;
+      let confirmed;
+      const rows = await loadCloudFavorites(actor.user.uid, records => { confirmed = records; });
+      if (epoch !== accountEpoch.current) return false;
+      // An offline cache is display-only. It must not become a local source
+      // on the next edit or authorize a missing-card restore or deletion.
+      if (!confirmed || confirmed.size !== rows.length) {
+        setCached(deserializeFavoritePromptCollection(rows));
+        setCloudSyncStatus('unverified');
+        return false;
+      }
+      setCached([]);
+      if (library.error) {
+        setCloudSyncStatus('blocked');
+        return false;
+      }
+      const plan = planHydration(favoritePromptsRef.current, confirmed, library.payloadFor);
+      versions.current = confirmed;
+      setReview(plan.missing);
+      setServerInfo({ count: confirmed.size, conflicts: plan.conflicts, fromCloud: plan.incoming.size });
+      needsReview.current = Boolean(plan.conflicts);
+      const saved = saveLocal(plan.cards, false, plan.incoming);
+      const allowed = saved && !plan.conflicts;
+      cloudSyncReadyRef.current = allowed;
+      setServerReady(allowed);
+      setCloudSyncStatus(!saved ? 'blocked' : plan.conflicts ? 'conflict' : 'synced');
+      return allowed;
+    } catch {
+      if (epoch !== accountEpoch.current) return false;
+      setCloudSyncStatus('error');
+      showToast('無法確認 Firebase 收藏，已保留本機資料。');
+      return false;
+    } finally {
+      if (epoch === accountEpoch.current) loading.current = false;
+    }
+  }, [library, saveLocal, showToast]);
+
   useEffect(() => {
     let isCancelled = false;
-    let unsubscribe = () => {};
-
+    let unsubscribe;
     loadCloudRepository()
-      .then(({ loadCloudFavorites, subscribeToFavoriteAuth }) => {
+      .then(({ subscribeToFavoriteAuth }) => {
         if (isCancelled) return;
-        unsubscribe = subscribeToFavoriteAuth((nextAuthState) => {
+        unsubscribe = subscribeToFavoriteAuth(actor => {
+          if (isCancelled) return;
           const epoch = ++accountEpoch.current;
-          cloudAuthRef.current = nextAuthState;
+          clearTimeout(cloudMutationTimerRef.current);
+          cloudAuthRef.current = actor;
           cloudSyncReadyRef.current = false;
+          needsReview.current = false;
+          loading.current = false;
           versions.current = null;
           uploading.current = 0;
           setServerReady(false);
+          setServerInfo(null);
+          setCached([]);
           setClearNotice('');
-          pendingMutationsRef.current = createPendingMutations();
+          if (pendingMutationsRef.current.size) showToast('帳號已變更，前次未確認的同步已停止。請切回原帳號核對。');
+          pendingMutationsRef.current = new Map();
+          setPendingCount(0);
           setReview([]);
-          setCloudAuth(nextAuthState);
-          if (nextAuthState.status !== 'signed-in' || !nextAuthState.user) {
-            setCloudSyncStatus(nextAuthState.status === 'disabled' ? 'disabled' : 'local-only');
-            return;
-          }
-
-          setCloudSyncStatus('loading');
-          let loadedVersions = null;
-          loadCloudFavorites(nextAuthState.user.uid, records => { loadedVersions = records; })
-            .then((cloudFavorites) => {
-              if (isCancelled || epoch !== accountEpoch.current) return;
-              const hydrated = deserializeFavoritePromptCollection(cloudFavorites);
-              const merged = mergeFavoritePrompts(hydrated, favoritePromptsRef.current);
-              const incoming = new Map();
-              for (const card of hydrated) {
-                const raw = loadedVersions?.get(card.id);
-                if (raw) {
-                  const local = { ...raw };
-                  delete local.cloudUpdatedAt;
-                  incoming.set(card, local);
-                }
-              }
-              if (library.error || !saveLocal(merged, false, incoming)) {
-                setCloudSyncStatus('error');
-                return;
-              }
-              cloudSyncReadyRef.current = true;
-              versions.current = loadedVersions;
-              setServerReady(Boolean(loadedVersions));
-              setCloudSyncStatus('synced');
-
-              const existing = new Set(hydrated.map(card => card.id));
-              // A legacy snapshot cannot distinguish a guest card from one
-              // deleted by another device. Require review before recreation.
-              const pending = pendingMutationsRef.current;
-              setReview(merged.filter(card => !existing.has(card.id) && !pending.upserts.has(card.id)));
-              if ((pending.upserts.size > 0 || pending.deletes.size > 0)) {
-                scheduleCloudMutationFlush();
-              }
-            })
-            .catch((error) => {
-              if (isCancelled || epoch !== accountEpoch.current) return;
-              cloudSyncReadyRef.current = false;
-              console.error('Failed to load cloud favorites:', error);
-              setCloudSyncStatus('error');
-              showToast('Firebase Favorites 載入失敗，暫時使用本機資料');
-            });
+          setCloudAuth(actor);
+          if (actor.status === 'signed-in' && actor.user) void readCloud(actor, epoch);
+          else setCloudSyncStatus(actor.status === 'disabled' ? 'disabled' : 'local-only');
         });
       })
-      .catch((error) => {
+      .catch(() => {
         if (isCancelled) return;
         cloudSyncReadyRef.current = false;
-        console.error('Failed to initialize Firebase Favorites:', error);
         const unavailable = { status: 'disabled', user: null, error: 'Firebase Favorites 無法初始化' };
         cloudAuthRef.current = unavailable;
         setCloudAuth(unavailable);
         setCloudSyncStatus('disabled');
       });
-
     return () => {
       isCancelled = true;
       accountEpoch.current += 1;
-      unsubscribe();
+      clearTimeout(cloudMutationTimerRef.current);
+      unsubscribe?.();
     };
-  }, [scheduleCloudMutationFlush, showToast, library, saveLocal]);
+  }, [readCloud, showToast]);
 
   useEffect(() => {
-    if (!localError) return;
+    if (!localError && !pendingCount) return;
     function protect(event) {
       event.preventDefault();
       event.returnValue = true;
     }
     window.addEventListener('beforeunload', protect);
     return () => window.removeEventListener('beforeunload', protect);
-  }, [localError]);
+  }, [localError, pendingCount]);
 
   const signInFavorites = useCallback(async () => {
     try {
@@ -357,10 +349,7 @@ export function useFavoritesWorkspace({ showToast, storageBlocked = false }) {
     reviewing.current = true;
     setReviewBusy(true);
     try {
-      const [{ firebaseDb }, { createFavoriteGateway }] = await Promise.all([
-        import('../../lib/firebase.js'), import('../../lib/favoriteTransactions.js'),
-      ]);
-      const response = await createFavoriteGateway(firebaseDb).sendRemote(uid, {
+      const response = await (await gateway()).sendRemote(uid, {
         cardId: card.id, type: 'upsert', targetUid: uid, expectedRemoteHash: null,
         payload: library.payloadFor(card), cloudUpdatedAt: new Date().toISOString(),
       }, current);
@@ -380,36 +369,60 @@ export function useFavoritesWorkspace({ showToast, storageBlocked = false }) {
     }
   }
 
+  async function retry() {
+    if (cloudAuthRef.current !== cloudAuth || activeClear.current || reviewing.current || loading.current || uploading.current) return false;
+    if (localError && !saveLocal(favoritePromptsRef.current)) return false;
+    if (!signedIn) {
+      showToast('已在本機保存收藏。');
+      return true;
+    }
+    if (pendingMutationsRef.current.size) {
+      clearTimeout(cloudMutationTimerRef.current);
+      await flush(accountEpoch.current);
+      return !needsReview.current && !pendingMutationsRef.current.size && cloudAuthRef.current === cloudAuth;
+    }
+    return readCloud(cloudAuth, accountEpoch.current);
+  }
+
   const cloudLabel = useMemo(() => {
-    if (cloudAuth?.status === 'signed-in') {
+    if (cloudAuth.status === 'signed-in') {
       if (cloudSyncStatus === 'loading') return 'Firebase 載入中';
       if (cloudSyncStatus === 'saving') return 'Firebase 同步中';
-      if (cloudSyncStatus === 'error') return 'Firebase 同步失敗';
+      if (cloudSyncStatus === 'error') return pendingCount
+        ? 'Firebase 尚未確認 ' + pendingCount + ' 項變更' : 'Firebase 讀取失敗';
+      if (cloudSyncStatus === 'unverified') return 'Firebase 尚未確認伺服器版本，快取僅供檢視';
+      if (cloudSyncStatus === 'recheck') return '本機已恢復保存，請重試同步以核對變更';
+      if (serverInfo?.conflicts) return '本機與雲端有 ' + serverInfo.conflicts + ' 張版本不同，已暫停同步';
+      if (cloudSyncStatus === 'conflict') return '雲端版本已變更，請重試同步以核對差異';
+      if (localError || cloudSyncStatus === 'blocked') return serverInfo
+        ? 'Firebase 上次已讀取 ' + serverInfo.count + ' 張，暫停同步' : '本機收藏無法核對，暫停同步';
       return `收藏雲端已連線 · ${cloudAuth.user.email}`;
     }
-    if (cloudAuth?.status === 'unauthorized') return cloudAuth.error || 'Firebase 權限不足';
-    if (cloudAuth?.status === 'disabled') return 'Firebase 尚未設定';
+    if (cloudAuth.status === 'unauthorized') return cloudAuth.error || 'Firebase 權限不足';
+    if (cloudAuth.status === 'disabled') return 'Firebase 尚未設定';
     return 'Favorites 僅存本機';
-  }, [cloudAuth, cloudSyncStatus]);
+  }, [cloudAuth, cloudSyncStatus, pendingCount, localError, serverInfo]);
+
+  const visibleCards = useMemo(() => cached.length ? mergeFavoritePrompts(cached, favoritePrompts)
+    : favoritePrompts, [cached, favoritePrompts]);
 
   return {
-    favoritePrompts,
+    favoritePrompts: visibleCards,
     libraryState: {
-      warning: storageBlocked ? '無法確認收藏儲存位置，已停止寫入。請先下載本頁變更，再重新開啟。' : storageWarnings[localError],
-      actor: cloudAuth, canClear, review: review.filter(card => favoritePrompts.includes(card)), reviewBusy: reviewBusy || clearing, restoreMissing,
-      canDelete: !clearing && !localError && !reviewBusy && cloudAuth.status !== 'loading' && cloudSyncStatus !== 'loading',
+      warning: storageBlocked ? '無法確認收藏儲存位置，已停止寫入。請先下載本頁變更，再重新開啟。'
+        : localWarning(localError, storageInfo),
+      storageInfo, pending: pendingCount, retry,
+      cloudOnly: localError && cloudSyncStatus === 'blocked' ? serverInfo?.fromCloud : 0,
+      canRetryCloud: signedIn && !localError && ['error', 'unverified', 'conflict', 'recheck'].includes(cloudSyncStatus),
+      actor: cloudAuth, canClear, review: review.filter(card => favoritePrompts.includes(card)),
+      reviewBusy: reviewBusy || clearing || !serverReady, restoreMissing,
+      canDelete: ready,
       scope: signedIn ? `將從此瀏覽器與 ${cloudAuth.user?.email || '目前帳號'} 的雲端收藏移除。` : '僅移除此瀏覽器的收藏。',
       clearNotice, clearing,
       message: signedIn && !canClear && !clearing && !localError
-        ? (cloudSyncStatus === 'error' || (cloudSyncStatus === 'synced' && !serverReady))
-          ? '尚未確認雲端版本，已暫停批次清除。請連線後重新開啟。' : '請等待收藏同步或核對完成後再清除。'
+        ? (!serverReady || cloudSyncStatus === 'error')
+          ? '尚未確認雲端版本，已暫停批次清除。請先核對並重試。' : '請等待收藏同步或核對完成後再清除。'
         : '',
-      retry: () => {
-        if (!saveLocal(favoritePromptsRef.current)) return false;
-        if (cloudSyncReadyRef.current) scheduleCloudMutationFlush();
-        showToast('已在本機保存收藏，請另核對雲端狀態。');
-        return true;
-      },
     },
     cloudAuth,
     cloudSyncStatus,

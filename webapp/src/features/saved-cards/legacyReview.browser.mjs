@@ -28,7 +28,7 @@ const { outputFiles } = await build({
     setup(builder) {
       builder.onLoad({ filter: /favoritesRepository\.js$/ }, () => ({ contents: [
         'export function subscribeToFavoriteAuth(fn) { window.login = uid => fn({status:"signed-in", user:{uid,email:uid+"@example.test"}}); window.login("A");return ()=>{}; }',
-        'export async function loadCloudFavorites() { return []; }',
+        'export async function loadCloudFavorites(uid, remember) { remember(new Map()); return []; }',
         'export async function saveCloudFavorite() { window.sent.push("unexpected"); }',
         'export async function saveCloudFavorites() { window.sent.push("unexpected-batch"); }',
         'export async function deleteCloudFavorite() { window.sent.push("unexpected-delete"); }',

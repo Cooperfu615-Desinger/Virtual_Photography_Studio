@@ -21,7 +21,7 @@ export function createDurableLibrary({ onChange, loadRemote, sendRemote, storage
   let state = { ...initial };
   let session = account(null);
   let closed = false;
-  let opening, storage, db, raw, channel;
+  let opening, storage, db, raw, channel, resumeTimer;
   let ops = [];
   let savedRows = [];
 
@@ -59,7 +59,7 @@ export function createDurableLibrary({ onChange, loadRemote, sendRemote, storage
 
   function display({ library, rows, ops: next }) {
     if (closed || (state.generation === library.generation && state.revision > library.revision)) return state;
-    const changed = !state.generation || state.revision !== library.revision;
+    const changed = state.generation !== library.generation || state.revision !== library.revision;
     savedRows = rows;
     ops = next;
     return publish({
@@ -83,11 +83,12 @@ export function createDurableLibrary({ onChange, loadRemote, sendRemote, storage
     };
   }
 
-  async function refresh(notify = false) {
+  async function refresh(notify = false, delta) {
     if (closed || !db || !raw || state.status === 'unavailable') return state;
     try {
       if (!matchesSource()) await freezeSource(db, storage);
-      const next = await readLibrary(db);
+      const previous = { generation: state.generation, revision: state.revision, rows: savedRows };
+      const next = await readLibrary(db, true, previous, delta);
       if (closed) return state;
       if (notify) channel?.postMessage({ generation: next.library.generation, revision: next.library.revision });
       return display(next);
@@ -209,7 +210,16 @@ export function createDurableLibrary({ onChange, loadRemote, sendRemote, storage
     schedulePending(session);
   }
   function resume() {
-    if (!globalThis.document?.hidden) reloadTab().then(() => wake(session, { reload: true }));
+    // Focus and visibility often arrive together. Recheck the server once
+    // per burst, without coalescing manual retries or changing accounts.
+    clearTimeout(resumeTimer);
+    if (globalThis.document?.hidden) return;
+    const auth = session;
+    resumeTimer = setTimeout(async () => {
+      if (closed || auth !== session || state.status !== 'ready') return;
+      await refresh();
+      await wake(auth, { reload: true });
+    }, 100);
   }
   function storageChanged(event) {
     if (state.status !== 'ready') return;
@@ -278,14 +288,15 @@ export function createDurableLibrary({ onChange, loadRemote, sendRemote, storage
       protectBound: !auth.loaded && !auth.signedOut,
       get pendingUid() { return !auth.loaded && !auth.denied ? auth.uid : null; },
     };
+    let delta;
     try {
       ctx.guard();
-      await work(ctx);
+      delta = await work(ctx);
     } catch (error) {
       await refresh();
       throw error;
     }
-    await refresh(true);
+    await refresh(true, delta);
     if (auth === session && auth.uid) void wake(auth);
     return state;
   }
@@ -324,6 +335,7 @@ export function createDurableLibrary({ onChange, loadRemote, sendRemote, storage
 
   function close() {
     closed = true;
+    clearTimeout(resumeTimer);
     clearTimeout(session.timer);
     globalThis.removeEventListener?.('storage', storageChanged);
     globalThis.removeEventListener?.('focus', resume);
