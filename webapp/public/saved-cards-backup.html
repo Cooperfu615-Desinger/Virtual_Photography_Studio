@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-MrjY7wxxR6WJM+F1PU1cYSkx5LYCRCfSRZH5WarPYM0='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <link rel="icon" href="data:,">
+  <title>Saved Cards 本機備份 · Virtual Photography Studio</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #f6f5f1; color: #242c2b; font: 1rem/1.75 system-ui, sans-serif; }
+    main { max-width: 38rem; margin: clamp(1.75rem, 10vh, 7rem) auto; padding: 0 1.25rem; }
+    header { display: flex; align-items: center; gap: .65rem; margin-bottom: 1.5rem; font-size: .875rem; font-weight: 600; }
+    header::before { content: ""; width: 1rem; height: 1rem; border: .3rem double currentColor; border-radius: 50%; }
+    section { background: white; border: 1px solid #d9dfdb; border-radius: 1.25rem; padding: clamp(1.25rem, 5vw, 2.25rem); }
+    small { color: #176456; font-weight: 650; letter-spacing: .08em; }
+    h1 { font-size: clamp(1.5rem, 5vw, 2rem); line-height: 1.4; margin: .5rem 0 1rem; }
+    p { margin: .75rem 0; }
+    button { margin-top: .75rem; width: 100%; padding: .8rem; border-radius: .75rem; border: 0; background: #105346; color: white; cursor: pointer; font: inherit; font-weight: 650; }
+    button:hover { background: #083f35; }
+    button:focus-visible { outline: 3px solid #107b70; outline-offset: 3px; }
+    button:disabled { opacity: .75; cursor: wait; }
+    [role=status] { font-weight: 500; margin: 1rem 0 0; }
+    [role=status]:empty { margin: 0; }
+    aside { margin: 1rem .25rem; color: #515d59; font-size: .9rem; }
+  </style>
+</head>
+<body>
+  <main>
+    <header>Virtual Photography Studio</header>
+    <section>
+      <small>SAVED CARDS · 唯讀工具</small>
+      <h1>下載本機收藏備份</h1>
+      <p>請使用平常收藏卡片的瀏覽器。按下下載後，這個頁面只會讀取本站的舊版本機收藏與儲存標記，原樣打包成 JSON 檔。</p>
+      <p>不會更改收藏、連線至 Firebase 或上傳資料。檔案不含雲端、IndexedDB 或其他分頁尚未存入本機的卡片。</p>
+      <button type="button" disabled>下載本機備份</button>
+      <p role="status" aria-live="polite"></p>
+      <noscript>請啟用 JavaScript 才能使用本機備份。</noscript>
+    </section>
+    <aside>備份可能包含私人 Prompt 和選項，請妥善保管。此檔案供核對與復原使用，無法直接匯入工作台。</aside>
+  </main>
+  <script>
+    'use strict';
+    const keys = ['vps.favorites', 'vps.prompts', 'vps.viewMode', 'vps.savedCardsMigration', 'vps.savedCardsPersistence'];
+    const button = document.querySelector('button');
+    const statusLine = document.querySelector('[role=status]');
+    const read = () => keys.map(key => localStorage.getItem(key));
+
+    async function describe(raw, index) {
+      const key = keys[index];
+      if (raw === null) return { key, raw, bytes: 0, sha256: null };
+      const bytes = new TextEncoder().encode(raw);
+      const digest = await crypto.subtle.digest('SHA-256', bytes);
+      const sha256 = Array.from(new Uint8Array(digest), n => n.toString(16).padStart(2, '0')).join('');
+      return { key, raw, bytes: bytes.length, sha256 };
+    }
+
+    function describeLists([favorites, feed, , , marker]) {
+      if (marker !== null) return '偵測到新版儲存標記，檔案僅含舊版資料。';
+      try {
+        const counts = [favorites, feed].map(raw => {
+          const rows = raw === null ? [] : JSON.parse(raw);
+          if (!Array.isArray(rows)) throw new Error();
+          return rows.length;
+        });
+        if (!counts[0] && !counts[1]) return '未找到本機收藏紀錄，請確認使用的瀏覽器。';
+        return '收藏清單 ' + counts[0] + ' 筆，舊版動態 ' + counts[1] + ' 筆。';
+      } catch {
+        return '清單格式異常，已保留原始內容，請另行核對。';
+      }
+    }
+
+    button.addEventListener('click', async () => {
+      button.disabled = true;
+      statusLine.textContent = '正在核對本機資料…';
+      let reading = true;
+      try {
+        const snapshot = read();
+        reading = false;
+        const entries = await Promise.all(snapshot.map(describe));
+        const exportedAt = new Date().toISOString();
+        const data = { format: 'vps-local-backup-v1', origin: location.origin, exportedAt, entries };
+        const blob = new Blob([JSON.stringify(data)], { type: 'application/json' });
+        reading = true;
+        if (read().some((raw, index) => raw !== snapshot[index])) {
+          statusLine.textContent = '讀取期間資料已變更，請重新下載。未匯出檔案。';
+          return;
+        }
+        reading = false;
+        const link = document.createElement('a');
+        link.download = 'vps-local-backup-' + exportedAt.replace(/[:.]/g, '-') + '.json';
+        link.href = URL.createObjectURL(blob);
+        try {
+          link.click();
+          statusLine.textContent = describeLists(snapshot) + '已請瀏覽器下載，請確認檔案已儲存。';
+        } finally {
+          setTimeout(() => URL.revokeObjectURL(link.href), 60000);
+        }
+      } catch {
+        statusLine.textContent = reading ? '無法讀取本機資料，請確認網站儲存權限。未匯出檔案。'
+          : '備份失敗，請使用支援安全連線及檔案下載的瀏覽器重試。';
+      } finally {
+        button.disabled = false;
+      }
+    });
+    button.disabled = false;
+  </script>
+</body>
+</html>
