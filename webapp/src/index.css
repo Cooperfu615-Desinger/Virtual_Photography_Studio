@@ -2299,7 +2299,7 @@ dialog.studio-dialog:not([open]) { display: none; }
 dialog.studio-dialog.prompt-import-modal { width: min(760px, calc(100% - 32px)); }
 dialog.studio-dialog::backdrop { background: rgb(0 0 0 / 55%); }
 .studio-dialog h2 { font-size: 1.2rem; margin-top: 0; }
-.studio-management, .studio-warning > div {
+.studio-warning > div {
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
@@ -2307,7 +2307,6 @@ dialog.studio-dialog::backdrop { background: rgb(0 0 0 / 55%); }
   gap: 10px;
 }
 .studio-warning { display: grid; gap: 12px; border-left: 4px solid #cc782a; }
-.studio-management { font-size: 0.88rem; color: var(--text-secondary); }
 .studio-storage-warning { position: fixed; left: 16px; bottom: 16px; z-index: 50; max-width: calc(100vw - 32px); }
 .page1-generation-actions.primary-action-row {
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 145px), 1fr));

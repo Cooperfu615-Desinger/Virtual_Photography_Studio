@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { withGrokImagineForSave } from '../../lib/grokImagineResult.js';
 import { deserializeFavoritePrompt, mergeFavoritePrompts, serializeFavoritePrompt } from './cardCodec.js';
 import { createDurableLibrary } from './durableLibrary.js';
+import { confirmedTargets } from './confirmedClear.js';
 
 const INITIAL_AUTH = { status: 'loading', user: null, error: null };
 const INITIAL = {
@@ -161,7 +162,10 @@ export function useDurableFavorites({ showToast, connectCloud = connectFirebase 
     if (!active || !canDelete || active.writes || drafts.current.length || confirmation !== view.cards
         || active.auth !== view.auth || active.snapshot.uid !== view.uid
         || active.snapshot.revision !== view.revision || active.snapshot.generation !== view.generation
-        || ids.some(id => !removableIds.includes(id))) return false;
+        || !Array.isArray(ids) || !ids.length) return false;
+    // Reject the whole request on duplicate, unknown or other-owner targets.
+    const allowed = new Set(removableIds);
+    for (const id of ids) if (!allowed.delete(id)) return false;
     setSaving(++active.writes);
     try {
       await active.library.remove(ids, view.revision, view.uid);
@@ -172,6 +176,15 @@ export function useDurableFavorites({ showToast, connectCloud = connectFirebase 
     } finally {
       if (runtime.current === active) setSaving(--active.writes);
     }
+  }
+
+  async function clearFavoritePrompts(confirmation, ...scope) {
+    // Only the original one-argument call means all manageable cards. An
+    // explicit empty or invalid filter must never widen to the full library.
+    if (!canClear || scope.length > 1) return false;
+    const ids = scope.length ? scope[0] : removableIds;
+    if (confirmation !== view.cards || !confirmedTargets(confirmation, ids)) return false;
+    return remove(ids, confirmation);
   }
 
   async function retry() {
@@ -244,7 +257,7 @@ export function useDurableFavorites({ showToast, connectCloud = connectFirebase 
     cloudLabel: snapshot.cloudDenied ? '此帳號無收藏同步權限，新卡僅存本機。' : describeCloud(cloudAuth, cloudSyncStatus),
     addFavoritePrompts, addFavoritePrompt, signInFavorites: () => authenticate(true), signOutFavorites: () => authenticate(false),
     deleteFavoritePrompt: id => remove([id], view.cards),
-    clearFavoritePrompts: confirmation => canClear ? remove(removableIds, confirmation) : Promise.resolve(false),
+    clearFavoritePrompts,
     libraryState: {
       durable: true, warning, message, canClear, canDelete, removableIds, savedCount, draftCount, saving: Boolean(saving),
       status: snapshot.status, uid: snapshot.uid, revision: snapshot.revision, issues: snapshot.issues,

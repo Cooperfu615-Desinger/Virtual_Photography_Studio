@@ -89,7 +89,7 @@ try {
   second.on('console', message => { if (message.type() === 'error') errors.push(message.text()); });
   await second.goto(url);
   await checkRows(second, 1);
-  await button(page, '清空全部收藏（151）').click();
+  await button(page, '清除全部收藏（151）').click();
   await button(second, 'Prompt 工作台').click();
   await button(second, '加入最愛').click();
   await button(second, 'Saved Cards').click();
@@ -120,7 +120,7 @@ try {
   await corrupt.locator('.studio-warning').waitFor();
   await capture(corrupt, 'corrupt');
   assert.equal(await corrupt.evaluate(key => localStorage.getItem(key), favoriteKey), '{bad');
-  assert.ok(await corrupt.locator('.studio-management button').isDisabled());
+  assert.ok(await button(corrupt, '清除全部收藏（0）').isDisabled());
   const saved = await verifyRecovery(new Blob([await download(corrupt, '下載核對備份')]));
   assert.equal(saved.source.raw[favoriteKey], '{bad');
   await corrupt.close();
@@ -130,7 +130,7 @@ try {
   await button(denied, 'Saved Cards').click();
   await denied.locator('.studio-warning').waitFor();
   await button(denied, '全部來源 (1)').waitFor();
-  assert.ok(await denied.locator('.studio-management button').isDisabled());
+  assert.ok(await button(denied, '清除可管理收藏（0）').isDisabled());
   await capture(denied, 'denied');
   const draft = await JSZip.loadAsync(await download(denied, '下載本頁全部收藏'));
   assert.equal(Object.keys(draft.files).filter(file => file.endsWith('.md')).length, 1);

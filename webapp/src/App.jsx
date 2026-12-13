@@ -342,24 +342,30 @@ function Studio({ useLibrary, storageBlocked }) {
   }, [deleteFavoritePrompt]);
 
   const handleDownloadAll = async (items = displayPrompts) => {
-    if (items.length === 0 || downloadInProgressRef.current) return;
+    if (items.length === 0 || downloadInProgressRef.current) return false;
     downloadInProgressRef.current = true;
     setIsDownloadingCards(true);
     try {
       const { downloadSavedCardsArchive } = await import('./features/saved-cards/savedCardArchive.js');
-      await downloadSavedCardsArchive(items);
+      if (!await downloadSavedCardsArchive(items)) throw new Error('Empty collection archive');
+      if (items.some(item => !String(item?.id || '').trim())) {
+        showToast('部分收藏缺少識別碼，ZIP 只含可匯出的收藏。請保留原始資料。');
+        return false;
+      }
       showToast(`已送出 ${items.length} 筆收藏的下載，請查看瀏覽器下載紀錄。`);
+      return true;
     } catch {
       showToast('下載失敗，收藏仍保留在本頁。請勿重新整理，請稍後重試。');
+      return false;
     } finally {
       downloadInProgressRef.current = false;
       setIsDownloadingCards(false);
     }
   };
 
-  const handleClearFavorites = async snapshot => {
-    if (await clearFavoritePrompts(snapshot)) showToast('已清空確認範圍內的收藏');
-    else showToast('收藏未清空，請先核對資料與保存狀態。');
+  const handleClearFavorites = async (snapshot, ids) => {
+    if (await clearFavoritePrompts(snapshot, ids)) showToast(`已從本機清除 ${ids.length} 張收藏`);
+    else showToast('未能完成清除，請核對收藏與同步狀態。');
   };
 
   const handleSignInFavorites = useCallback(async () => {

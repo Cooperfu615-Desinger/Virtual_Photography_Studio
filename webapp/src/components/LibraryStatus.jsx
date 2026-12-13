@@ -52,7 +52,8 @@ function LegacyStatus({ library, cloudLabel }) {
   const [request, setRequest] = useState(null);
   const missing = library.review || [];
   return <div className="library-legacy">
-    <p role="status">{cloudLabel} · {library.warning ? '請先核對保存狀態' : '使用瀏覽器本機收藏'}</p>
+    <p role="status">{cloudLabel}{library.warning ? ' · 請先核對保存狀態'
+      : library.actor?.status === 'disabled' ? ' · 使用瀏覽器本機收藏' : ''}</p>
     {missing.length > 0 && <details>
       <summary>雲端未找到 {missing.length} 張本機收藏，請核對</summary>
       <p>可能是在其他裝置刪除的卡，或是尚未同步的訪客收藏。僅在確認後才會嘗試新增至目前帳號。</p>

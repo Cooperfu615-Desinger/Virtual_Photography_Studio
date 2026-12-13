@@ -173,6 +173,50 @@ try {
   });
   await page.waitForFunction(() => !workspace.favoritePrompts.length && workspace.cloudSyncStatus === 'synced');
   assert.equal(await page.evaluate(() => remote.size), 0);
+
+  // Keep another owner's card visible while B clears a subset of B's collection.
+  assert.equal(await page.evaluate(() => workspace.addFavoritePrompt(card('keep-A'))), true);
+  await page.waitForFunction(() => remote.has('keep-A') && workspace.cloudSyncStatus === 'synced');
+  await page.evaluate(() => {
+    globalThis.remoteA = remote;
+    globalThis.remote = new Map();
+    sign('B');
+  });
+  await page.waitForFunction(() => workspace.libraryState.uid === 'B' && workspace.cloudSyncStatus === 'synced');
+  assert.equal(await page.evaluate(() => workspace.addFavoritePrompts([card('x'), card('keep-B'), card('y')])), true);
+  await page.waitForFunction(() => remote.size === 3 && workspace.cloudSyncStatus === 'synced');
+  await page.evaluate(() => { globalThis.beforeClear = workspace.favoritePrompts; });
+  const invalid = await page.evaluate(async () => {
+    const results = [];
+    for (const ids of [[], null, undefined, 'x', ['x', 'x'], ['x', 'absent'], ['x', 'keep-A']]) {
+      results.push(await workspace.clearFavoritePrompts(beforeClear, ids));
+    }
+    return results;
+  });
+  assert.deepEqual(invalid, Array(7).fill(false));
+  assert.equal(await page.evaluate(() => workspace.libraryState.savedCount), 4);
+  assert.equal(await page.evaluate(() => workspace.addFavoritePrompt(card('added'))), true);
+  await page.waitForFunction(() => remote.size === 4 && workspace.cloudSyncStatus === 'synced');
+  assert.equal(await page.evaluate(() => workspace.clearFavoritePrompts(beforeClear, ['x', 'y'])), false);
+  await page.evaluate(async () => {
+    globalThis.offline = true;
+    await workspace.libraryState.retry();
+  });
+  await page.waitForFunction(() => workspace.cloudSyncStatus === 'error' && workspace.libraryState.canClear);
+  assert.equal(await page.evaluate(() => workspace.clearFavoritePrompts(workspace.favoritePrompts, ['y', 'x'])), true);
+  await page.waitForFunction(() => workspace.libraryState.pending === 2);
+  assert.deepEqual(await page.evaluate(() => workspace.favoritePrompts.map(row => row.id)), ['added', 'keep-B', 'keep-A']);
+  assert.equal(await page.evaluate(() => remote.size), 4);
+  await page.evaluate(async () => {
+    globalThis.offline = false;
+    await workspace.libraryState.retry();
+  });
+  await page.waitForFunction(() => workspace.cloudSyncStatus === 'synced');
+  assert.deepEqual(await page.evaluate(() => [...remote.keys()].sort()), ['added', 'keep-B']);
+  assert.deepEqual(await page.evaluate(() => [...remoteA.keys()]), ['keep-A']);
+  assert.deepEqual(await page.evaluate(() => writes.filter(([uid, type]) => uid === 'B' && type === 'delete')
+    .map(([, , id]) => id).sort()), ['x', 'y']);
+  console.log('PASS filtered clear keeps other owners and out-of-scope IDs, rejects invalid or stale targets, synchronizes only confirmed deletes');
   assert.deepEqual(errors, []);
   console.log('PASS StrictMode, real codec, single/batch adds, stale confirmation, quota draft, backup download, account fencing, retry, conflict resolution and scoped removal');
 } finally {

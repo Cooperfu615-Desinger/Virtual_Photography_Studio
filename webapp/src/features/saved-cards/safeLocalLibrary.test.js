@@ -42,3 +42,17 @@ test('unmodified raw cards roundtrip, explicit empty list persists and stale wri
   assert.equal(first.save([card('new')]), 'changed');
   assert.equal(openLocalLibrary({ storage }).error, 'moved');
 });
+
+test('hydrated raw versions retain extensions without replacing same-ID local cards', () => {
+  const storage = fake();
+  const library = openLocalLibrary({ storage });
+  const received = { v: 3, i: 'cloud', g: 'text', extension: { keep: 1 } };
+  const incoming = card('cloud');
+  const different = card('old');
+  const copies = new Map([[incoming, received], [different, { ...different, extension: 'other' }]]);
+  assert.equal(library.save([...library.cards, incoming], copies), '');
+  assert.deepEqual(JSON.parse(storage.getItem(key)), [card('old'), received]);
+  const reopened = openLocalLibrary({ storage });
+  assert.equal(reopened.save(reopened.cards.slice(1)), '');
+  assert.deepEqual(JSON.parse(storage.getItem(key)), [received]);
+});

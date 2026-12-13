@@ -2,6 +2,7 @@ import LibraryStatus from './LibraryStatus.jsx';
 import StudioDialog from './StudioDialog';
 import { useMemo, useState } from 'react';
 import PromptCard from './PromptCard';
+import { clearScope, confirmedTargets } from '../features/saved-cards/confirmedClear.js';
 import '../features/saved-cards/savedCards.css';
 
 const SOURCE_FILTERS = [
@@ -50,8 +51,18 @@ export default function SavedCardsWorkspace({
     [filteredPrompts, visibleCount]
   );
   const removable = useMemo(() => libraryState.removableIds ? new Set(libraryState.removableIds) : null, [libraryState.removableIds]);
-  const clearCount = removable?.size ?? favoritePrompts.length;
-  const partial = clearCount !== favoritePrompts.length;
+  const allTargets = clearScope(favoritePrompts, 'all', removable);
+  const filteredTargets = sourceFilter === 'all' ? [] : clearScope(favoritePrompts, sourceFilter, removable);
+  const partial = allTargets.length !== favoritePrompts.length;
+  const canClear = libraryState.canClear && !isDownloadingCards;
+  function requestClear(filtered) {
+    setConfirmation({
+      actor: libraryState.actor, snapshot: favoritePrompts, filtered, partial,
+      targets: filtered ? filteredTargets : allTargets,
+      source: SOURCE_FILTERS.find(item => item.id === sourceFilter).label,
+      matched: filteredPrompts.length, scope: libraryState.scope,
+    });
+  }
   const hasMoreCards = visiblePrompts.length < filteredPrompts.length;
 
   return (
@@ -60,7 +71,7 @@ export default function SavedCardsWorkspace({
         <div>
           <div className="lock-title">Saved Cards 收藏庫</div>
           <p className="lock-subtitle">
-            下載目前篩選的 ZIP。展開卡片可切換版本，有回填選項的卡片可套用到工作台。
+            Download 下載目前篩選的 ZIP。選擇來源即可只清除該來源的收藏。
           </p>
         </div>
 
@@ -92,10 +103,20 @@ export default function SavedCardsWorkspace({
             <button className="secondary" onClick={() => handleDownloadAll(filteredPrompts)} disabled={filteredPrompts.length === 0 || isDownloadingCards} aria-busy={isDownloadingCards}>
               {isDownloadingCards ? 'Preparing…' : 'Download'}
             </button>
-            <button className="secondary" onClick={handleOpenImportSavedCards}>
+            <button className="secondary" onClick={handleOpenImportSavedCards} disabled={libraryState.clearing}>
               Import
             </button>
+            <button className="secondary danger" disabled={!canClear || !filteredTargets.length}
+              onClick={() => requestClear(true)}>
+              清除目前篩選{sourceFilter !== 'all' && <span>（{filteredTargets.length}）</span>}
+            </button>
+            <button className="secondary danger" disabled={!canClear || !allTargets.length}
+              onClick={() => requestClear(false)}>
+              {partial ? '清除可管理收藏' : '清除全部收藏'}<span>（{allTargets.length}）</span>
+            </button>
           </div>
+          {!libraryState.durable && libraryState.message && <div role="status">{libraryState.message}</div>}
+          {libraryState.clearNotice && <div role="alert">{libraryState.clearNotice}</div>}
           <input
             ref={importSavedCardsInputRef}
             type="file"
@@ -157,7 +178,7 @@ export default function SavedCardsWorkspace({
                 key={prompt.id}
                 data={prompt}
                 density={cardDensity}
-                onDelete={libraryState.canDelete && (!removable || removable.has(prompt.id)) ? card => setConfirmation({ card, snapshot: favoritePrompts, actor: libraryState.actor }) : null}
+                onDelete={libraryState.canDelete && (!removable || removable.has(prompt.id)) ? card => setConfirmation({ card, snapshot: favoritePrompts, actor: libraryState.actor, scope: libraryState.scope }) : null}
                 onApplySelection={handleApplySavedCardSelection}
               />
             ))
@@ -176,35 +197,67 @@ export default function SavedCardsWorkspace({
           </div>
         ) : null}
       </section>
-    <div className="studio-management">
-        <span>{libraryState.durable ? '清空範圍與目前篩選無關' : libraryState.message}</span>
-        <button className="secondary danger" disabled={!libraryState.canClear || !clearCount}
-          onClick={() => setConfirmation({ snapshot: favoritePrompts, count: clearCount, actor: libraryState.actor })}>
-          {partial ? '清空可管理收藏' : '清空全部收藏'}（{clearCount}）</button>
-      </div>
       {confirmation && (
-        <StudioDialog label="確認刪除收藏" onClose={() => setConfirmation(null)}>
-          <h2>{confirmation.card ? '刪除這張收藏？' : partial ? '清空可管理收藏？' : '清空全部收藏？'}</h2>
-          {confirmation.card
-            ? <p>{confirmation.card.summary || confirmation.card.id}</p>
-            : <p>全部 {confirmation.snapshot.length} 張，目前篩選 {filteredPrompts.length} 張。將移除確認範圍內的 {confirmation.count} 張，包含篩選外的卡片。其餘帳號的副本會保留。</p>}
-          <p>{libraryState.scope} 刪除後無法直接復原，建議先下載備份。</p>
-          {(confirmation.actor !== libraryState.actor || confirmation.snapshot !== favoritePrompts) && (
-            <p role="alert">帳號或收藏已變動，請取消後重新核對。</p>
-          )}
-          <div className="modal-actions">
-            <button data-initial-focus className="secondary" onClick={() => setConfirmation(null)}>取消</button>
-            <button className="danger secondary" disabled={confirmation.actor !== libraryState.actor || confirmation.snapshot !== favoritePrompts ||
-              (!confirmation.card && confirmation.count !== clearCount) ||
-              !(confirmation.card ? libraryState.canDelete : libraryState.canClear)}
-              onClick={() => {
-                if (confirmation.card) handleDeletePrompt(confirmation.card);
-                else handleClearFavorites(confirmation.snapshot);
-                setConfirmation(null);
-              }}>{confirmation.card ? '確認刪除' : partial ? '確認清空可管理收藏' : '確認清空全部'}</button>
-          </div>
-        </StudioDialog>
+        <RemovalDialog
+          request={confirmation}
+          stale={confirmation.actor !== libraryState.actor || confirmation.snapshot !== favoritePrompts}
+          canRemove={confirmation.card ? libraryState.canDelete : libraryState.canClear}
+          available={confirmation.filtered ? filteredTargets : allTargets}
+          downloading={isDownloadingCards}
+          download={handleDownloadAll}
+          onConfirm={() => confirmation.card
+            ? handleDeletePrompt(confirmation.card)
+            : handleClearFavorites(confirmation.snapshot, confirmation.targets.map(card => card.id))}
+          onClose={() => setConfirmation(null)}
+        />
       )}
     </section>
+  );
+}
+
+function RemovalDialog({ request, stale, canRemove, available, downloading, download, onConfirm, onClose }) {
+  const [backup, setBackup] = useState('');
+  const [submitting, setSubmitting] = useState(false);
+  const { card, filtered, partial, snapshot, source, matched, targets, scope } = request;
+  const invalid = !card && !confirmedTargets(snapshot, targets.map(item => item.id));
+  const changed = stale || (card ? !available.includes(card)
+    : targets.length !== available.length || targets.some((item, index) => item !== available[index]));
+  const action = card ? '確認刪除' : filtered ? '確認清除篩選' : partial ? '確認清空可管理收藏' : '確認清空全部';
+  const title = card ? '刪除這張收藏？' : filtered ? '清除目前篩選？' : partial ? '清除可管理收藏？' : '清除全部收藏？';
+  const busy = downloading || submitting;
+
+  async function confirm() {
+    setSubmitting(true);
+    try { await onConfirm(); }
+    finally { onClose(); }
+  }
+
+  return (
+    <StudioDialog label="確認刪除收藏" className="saved-removal" onClose={() => { if (!submitting) onClose(); }}>
+      <h2>{title}</h2>
+      {card ? <p>{card.summary || card.id}</p> : <>
+        <p>全部 {snapshot.length} 張，目前篩選「{source}」共 {matched} 張。</p>
+        <p className="saved-removal-count">
+          <strong>將清除 {targets.length} 張</strong>
+          {filtered ? '只處理此來源，包含尚未展開的收藏。'
+            : matched !== snapshot.length ? '包含目前篩選以外的收藏。' : '包含尚未展開的收藏。'}
+          {partial && '其他帳號的副本會保留。'}
+        </p>
+      </>}
+      <p>{scope}刪除後無法直接復原。</p>
+      {submitting ? <p role="status">正在核對並清除收藏，請勿關閉分頁。</p>
+        : changed ? <p role="alert">帳號或收藏已變動，請取消後重新核對。</p>
+        : invalid ? <p role="alert">有收藏的識別碼異常，無法完整備份。已暫停清除此範圍，請取消後核對。</p>
+        : backup === 'failed' ? <p role="alert">備份失敗，尚未清除。請重試下載或取消。</p>
+        : backup === 'sent' && <p role="status">已送出 ZIP 下載，請確認檔案已儲存後再清除。</p>}
+      <div className="modal-actions">
+        <button data-initial-focus className="secondary" disabled={submitting} onClick={onClose}>取消</button>
+        {!card && <button className="secondary" disabled={busy || changed || invalid} onClick={async () => {
+          setBackup(await download(targets) ? 'sent' : 'failed');
+        }}>{downloading ? '準備備份中…' : '先下載備份'}</button>}
+        <button className="danger secondary" disabled={busy || changed || invalid || !canRemove || backup === 'failed'}
+          onClick={confirm}>{action}</button>
+      </div>
+    </StudioDialog>
   );
 }

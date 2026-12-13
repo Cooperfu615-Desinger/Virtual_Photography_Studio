@@ -48,11 +48,13 @@ export function openLocalLibrary({ storage, budget = FAVORITES_STORAGE_BUDGET } 
     for (const [index, card] of oldCards.entries()) records.set(card, feed[index]);
   } catch { return blocked('invalid'); }
 
-  function save(next) {
+  function save(next, incoming) {
     try {
       const actual = read();
       if (actual.some((item, i) => item !== expected[i])) return 'changed';
-      const serialized = next.map(card => records.get(card) ?? serializeFavoriteCollection([card])[0]);
+      // Keep raw server extensions on newly hydrated cards. The map is keyed
+      // by card object so it cannot replace a same-ID local version.
+      const serialized = next.map(card => records.get(card) ?? incoming?.get(card) ?? serializeFavoriteCollection([card])[0]);
       if (serialized.some(item => !item) || new Set(next.map(card => card.id)).size !== next.length) return 'invalid';
       const raw = JSON.stringify(serialized);
       if (estimateStorageBytes(raw) > budget) return 'quota';

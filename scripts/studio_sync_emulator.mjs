@@ -223,9 +223,79 @@ async function testGateway() {
   console.log('PASS 1,000 unchanged, one legacy insert and one retry: one transaction.set, zero deletes');
 }
 
+async function testConfirmedClear() {
+  const user = 'clear-owner';
+  const owner = client('clear', { sub: user, email: permitted });
+  const peer = client('clear-peer', { sub: user, email: permitted });
+  const foreign = client('clear-other', { sub: 'other-owner', email: permitted });
+  const ref = id => doc(peer.db, 'users', user, 'favorites', encodeURIComponent(id));
+  const target = expected => ({ cardId: expected.i ?? expected.id, expected });
+  const clear = (targets, guard = current) => owner.clearConfirmed(user, targets, guard);
+  const conflict = { removedIds: [], reason: 'conflict' };
+  const one = { ...card('雪/%2F'), cloudUpdatedAt: '2026-12-12T03:00:00.000Z' };
+  const two = { id: 'legacy', grokPrompt: 'first version' };
+  const missing = { cardId: 'local-only', expected: null };
+  const confirmed = [target(one), target(two), missing];
+  const later = card('not-in-snapshot');
+  await setDoc(ref(one.i), one);
+  await setDoc(ref(two.id), two);
+  await setDoc(ref(later.i), later);
+  assert.deepEqual(await foreign.clearConfirmed(user, confirmed, current), { removedIds: [], reason: 'error' });
+  let guardChecks = 0;
+  assert.deepEqual(await clear(confirmed, () => ++guardChecks < 3), { removedIds: [], reason: 'stale' });
+  await setDoc(ref(missing.cardId), card(missing.cardId));
+  assert.deepEqual(await clear(confirmed), conflict);
+  assert.equal((await peer.loadRemote(user)).length, 4);
+  await deleteDoc(ref(missing.cardId));
+
+  // Change only the timestamp between the first transaction read and commit.
+  // The SDK must retry and compare against the same original confirmation.
+  const changed = { ...one, cloudUpdatedAt: '2026-12-12T03:01:00.000Z' };
+  const get = Transaction.prototype.get;
+  let reads = 0;
+  const stub = mock.method(Transaction.prototype, 'get', async function (reference) {
+    const snapshot = await get.call(this, reference);
+    if (reference.path === ref(one.i).path && ++reads === 1) await setDoc(ref(one.i), changed);
+    return snapshot;
+  });
+  try {
+    assert.deepEqual(await clear(confirmed), conflict);
+    assert.ok(reads > 1);
+  } finally { stub.mock.restore(); }
+  assert.deepEqual((await getDocFromServer(ref(two.id))).data(), two);
+  assert.deepEqual((await getDocFromServer(ref(one.i))).data(), changed);
+  const next = [target(changed), target(two), missing];
+  assert.deepEqual(await clear(next), { removedIds: next.map(row => row.cardId), reason: null });
+  assert.deepEqual(await peer.loadRemote(user), [later]);
+  console.log('PASS scoped clear, known absence, UID guard, concurrent revision on SDK retry and unrelated arrival');
+
+  const rows = Array.from({ length: 451 }, (_, i) => card('clear-' + i));
+  for (let start = 0; start < rows.length; start += 250) {
+    const batch = writeBatch(peer.db);
+    for (const row of rows.slice(start, start + 250)) batch.set(ref(row.i), row);
+    await batch.commit();
+  }
+  const edited = { ...rows[255], extra: 'changed' };
+  await setDoc(ref(edited.i), edited);
+  const cleared = await clear(rows.map(target));
+  assert.deepEqual(cleared, { removedIds: rows.slice(0, 200).map(row => row.i), reason: 'conflict' });
+  const survivors = await peer.loadRemote(user);
+  assert.equal(survivors.length, 252);
+  assert.deepEqual(survivors.find(row => row.i === edited.i), edited);
+  const retry = survivors.filter(row => row.i !== later.i);
+  assert.deepEqual(await clear(retry.map(target)), { removedIds: retry.map(row => row.i), reason: null });
+  assert.deepEqual(await peer.loadRemote(user), [later]);
+  console.log('PASS 451 scoped cards, second transaction conflict, exact partial receipts and fresh confirmation');
+}
+
 try {
   await waitForEmulator();
   await testGateway();
+  await testConfirmedClear();
+  if (process.argv.includes('--browser')) {
+    const { checkCloudClear } = await import('./saved_cards_cloud_clear_browser.mjs');
+    await checkCloudClear({ projectId, port, permitted, client });
+  }
 } finally {
   try { await Promise.all(apps.map(app => deleteApp(app))); }
   finally {

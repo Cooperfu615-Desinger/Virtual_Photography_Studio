@@ -53,15 +53,29 @@ export async function signOutFromFavorites() {
   await signOut(firebaseAuth);
 }
 
-export async function loadCloudFavorites(userId) {
+export async function loadCloudFavorites(userId, recordVersions) {
   const favoritesRef = getFavoritesCollection(userId);
   if (!favoritesRef) return [];
 
   const snapshot = await getDocs(favoritesRef);
-  return snapshot.docs.map((favoriteDoc) => ({
-    i: decodeURIComponent(favoriteDoc.id),
-    ...favoriteDoc.data(),
-  }));
+  // Keep legacy display/merge semantics even for offline snapshots. Only a
+  // verified server snapshot can serve as the baseline for a bulk removal.
+  const versions = new Map();
+  const rows = snapshot.docs.map(favoriteDoc => {
+    const raw = favoriteDoc.data();
+    const id = decodeURIComponent(favoriteDoc.id);
+    const validCard = Object.hasOwn(raw, 'v')
+      ? [2, 3, 4].includes(raw.v) && raw.i === id && (!Object.hasOwn(raw, 'id') || raw.id === id)
+      : raw.id === id && (!Object.hasOwn(raw, 'i') || raw.i === id);
+    if (validCard && toFavoriteDocId(id) === favoriteDoc.id) {
+      versions.set(id, raw);
+    }
+    return { i: id, ...raw };
+  });
+  if (!snapshot.metadata.fromCache && !snapshot.metadata.hasPendingWrites && versions.size === rows.length) {
+    recordVersions?.(versions);
+  }
+  return rows;
 }
 
 export async function replaceCloudFavorites(userId, serializedFavorites) {
@@ -107,27 +121,25 @@ export async function saveCloudFavorite(userId, serializedFavorite) {
   const favoritesRef = getFavoritesCollection(userId);
   if (!favoritesRef || !serializedFavorite?.i) return;
 
-  await setDoc(doc(favoritesRef, toFavoriteDocId(serializedFavorite.i)), {
-    ...serializedFavorite,
-    cloudUpdatedAt: new Date().toISOString(),
-  });
+  const payload = { ...serializedFavorite, cloudUpdatedAt: new Date().toISOString() };
+  await setDoc(doc(favoritesRef, toFavoriteDocId(serializedFavorite.i)), payload);
+  return payload;
 }
 
 export async function saveCloudFavorites(userId, serializedFavorites) {
   const favoritesRef = getFavoritesCollection(userId);
   if (!firebaseDb || !favoritesRef) return;
 
-  const nextFavorites = serializedFavorites.filter((favorite) => favorite?.i);
+  const nextFavorites = serializedFavorites.filter(favorite => favorite?.i)
+    .map(favorite => ({ ...favorite, cloudUpdatedAt: new Date().toISOString() }));
   for (let index = 0; index < nextFavorites.length; index += CLOUD_SYNC_CHUNK_SIZE) {
     const batch = writeBatch(firebaseDb);
     nextFavorites.slice(index, index + CLOUD_SYNC_CHUNK_SIZE).forEach((favorite) => {
-      batch.set(doc(favoritesRef, toFavoriteDocId(favorite.i)), {
-        ...favorite,
-        cloudUpdatedAt: new Date().toISOString(),
-      });
+      batch.set(doc(favoritesRef, toFavoriteDocId(favorite.i)), favorite);
     });
     await batch.commit();
   }
+  return nextFavorites;
 }
 
 export async function clearCloudFavorites(userId) {

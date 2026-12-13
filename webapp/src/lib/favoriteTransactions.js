@@ -1,5 +1,9 @@
 import { collection, doc, getDocsFromServer, runTransaction } from 'firebase/firestore';
-import { compareRemote } from '../features/saved-cards/durableRecords.js';
+import { canonical, compareRemote } from '../features/saved-cards/durableRecords.js';
+
+// Leave headroom for index entries as well as document payloads on deletion.
+const CLEAR_MAX_CARDS = 200;
+const CLEAR_MAX_BYTES = 2_500_000;
 
 function invalid(message) {
   return Object.assign(new Error(message), { code: 'invalid-argument' });
@@ -37,9 +41,40 @@ function readPayload(snapshot) {
   return data;
 }
 
+// Validate the entire confirmed scope before sending anything. A stable JSON
+// representation keeps unknown fields and the exact cloudUpdatedAt on retries.
+function confirmedGroups(parent, targets) {
+  if (!Array.isArray(targets) || !targets.length) throw invalid('Missing clear scope');
+  const seen = new Set();
+  const encoder = new TextEncoder();
+  const groups = [];
+  let group = [], bytes = 0;
+  for (const { cardId, expected } of targets) {
+    const id = documentId(cardId);
+    if (seen.has(id)) throw invalid('Duplicate clear target');
+    seen.add(id);
+    if (expected !== null) {
+      validateIdentity(expected, id);
+      if (Object.hasOwn(expected, 'id') && expected.id !== cardId) throw invalid('Ambiguous card ID');
+      if (Object.hasOwn(expected, 'v') && ![2, 3, 4].includes(expected.v)) throw invalid('Unknown card version');
+    }
+    const version = canonical(expected);
+    const size = encoder.encode(version).length;
+    if (group.length && (group.length === CLEAR_MAX_CARDS || bytes + size > CLEAR_MAX_BYTES)) {
+      groups.push(group);
+      group = [];
+      bytes = 0;
+    }
+    group.push({ cardId, ref: doc(parent, id), version });
+    bytes += size;
+  }
+  groups.push(group);
+  return groups;
+}
+
 // Inject the signed-in Firestore instance. This module never initializes an app
 // or reads credentials. Authorization still belongs to Firestore Rules.
-export function createFavoriteGateway(db) {
+export function createFavoriteGateway(db, transact = runTransaction) {
   function favorites(uid) {
     if (!db || typeof uid !== 'string' || !uid || uid.includes('/') || uid === '.' || uid === '..') {
       throw invalid('Invalid favorites owner');
@@ -51,6 +86,44 @@ export function createFavoriteGateway(db) {
     const snapshot = await getDocsFromServer(favorites(uid));
     requireServer(snapshot);
     return snapshot.docs.map(readPayload);
+  }
+
+  async function clearConfirmed(uid, targets, isCurrent) {
+    const removedIds = [];
+    const stale = new Error('Stale clear request');
+    const conflict = new Error('Cloud version changed');
+    function guard() {
+      if (typeof isCurrent !== 'function' || isCurrent() !== true) throw stale;
+    }
+    try {
+      guard();
+      for (const group of confirmedGroups(favorites(uid), targets)) {
+        await transact(db, async transaction => {
+          guard();
+          const snapshots = await Promise.all(group.map(({ ref }) => transaction.get(ref)));
+          guard();
+          const deletions = [];
+          for (const [index, snapshot] of snapshots.entries()) {
+            const { ref, version } = group[index];
+            requireServer(snapshot);
+            const remote = snapshot.exists() ? snapshot.data() : null;
+            if (remote !== null) validateIdentity(remote, ref.id);
+            if (canonical(remote) !== version) throw conflict;
+            // An absent local-only ID is verified but never deleted remotely.
+            if (remote !== null) deletions.push(ref);
+          }
+          for (const ref of deletions) transaction.delete(ref);
+        });
+        // The SDK can run the callback more than once. Only a commit receipt
+        // permits removing a group locally, subject to the caller's own guard.
+        removedIds.push(...group.map(item => item.cardId));
+        guard();
+      }
+      return { removedIds, reason: null };
+    } catch (error) {
+      const reason = error === stale ? 'stale' : error === conflict ? 'conflict' : 'error';
+      return { removedIds, reason };
+    }
   }
 
   async function sendRemote(uid, operation, isCurrent) {
@@ -73,7 +146,7 @@ export function createFavoriteGateway(db) {
     const ref = doc(favorites(uid), documentId(op.cardId));
     if (op.type === 'upsert' || op.payload != null) validateIdentity(op.payload, ref.id);
     let comparison = op;
-    const response = await runTransaction(db, async transaction => {
+    const response = await transact(db, async transaction => {
       guard();
       const snapshot = await transaction.get(ref);
       const remote = snapshot.exists() ? readPayload(snapshot) : null;
@@ -103,5 +176,5 @@ export function createFavoriteGateway(db) {
     return response;
   }
 
-  return { loadRemote, sendRemote };
+  return { loadRemote, sendRemote, clearConfirmed };
 }

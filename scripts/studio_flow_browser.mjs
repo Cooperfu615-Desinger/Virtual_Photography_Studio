@@ -116,7 +116,7 @@ try {
       assert.ok(!(await page.evaluate(() => localStorage.getItem('vps.favorites') || '')).includes(marker));
       await button('角色建模 (0)').click();
       await button('查看全部收藏').waitFor();
-      await button(/^清空全部收藏/).click();
+      await button(/^清除全部收藏/).click();
       const clear = page.getByRole('dialog', { name: '確認刪除收藏' });
       await clear.waitFor();
       assert.ok(await clear.getByText('取消').evaluate(el => el.matches(':focus')));
@@ -138,7 +138,7 @@ try {
       await page.reload();
       await button('Saved Cards').click();
       await button('全部來源 (1)').waitFor();
-      await button(/^清空全部收藏/).click();
+      await button(/^清除全部收藏/).click();
       await button('確認清空全部').click();
       await button('全部來源 (0)').waitFor();
       await button('Prompt 工作台').click();

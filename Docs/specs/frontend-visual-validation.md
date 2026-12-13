@@ -2,7 +2,7 @@
 
 Status: required completion workflow for user-visible frontend changes
 
-Last updated: 2026-12-12 (integrated flow and storage modes)
+Last updated: 2026-12-13 (Saved Cards removal and backup)
 
 ## Outcome
 
@@ -168,6 +168,9 @@ Run the scenarios affected by the change. For shell/global changes, run at least
 - **Open Saved Cards, change a source filter, and inspect the card list at each supported density.**
 - Cover both an empty result and a populated result when filter, storage, or migration behavior changed.
 - Exercise the affected copy, restore/apply, export/import, pagination/load-more, or cloud/auth state.
+- With the default development server on port 5175, run `node scripts/saved_cards_clear_browser.mjs`. Check the toolbar, confirmation counts, initial focus, cancellation, partial and full ZIP contents, download failure and retry, invalid IDs, and a same-ID edit in another tab. Include a filtered result longer than the first page.
+- Run `node scripts/studio_sync_emulator.mjs --browser` against the same local server. Verify that signed-in removal preserves later additions, rejects version changes and invalidates confirmation on logout. Check partial receipts for a multi-batch conflict. Use synthetic data and the loopback emulator only.
+- Run `node scripts/studio_storage_browser.mjs` with the opt-in server on port 5197 and `node webapp/src/features/saved-cards/useDurableFavorites.browser.mjs` for account-specific removal, stale lists and draft protection.
 
 ## Integrated workflow checks
 
