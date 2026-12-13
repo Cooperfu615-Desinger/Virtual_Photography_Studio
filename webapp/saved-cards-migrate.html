@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <link rel="icon" href="data:,">
+  <title>Saved Cards 本機切換 · Virtual Photography Studio</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #f6f5f1; color: #242c2b; font: 1rem/1.7 system-ui, sans-serif; }
+    main { max-width: 38rem; margin: clamp(1.5rem, 6vh, 5rem) auto; padding: 0 1.25rem; }
+    header { display: flex; align-items: center; gap: .65rem; margin-bottom: 1.5rem; font-size: .875rem; font-weight: 600; }
+    header::before { content: ""; width: 1rem; height: 1rem; border: .3rem double currentColor; border-radius: 50%; }
+    section { background: white; border: 1px solid #d9dfdb; border-radius: 1.25rem; padding: clamp(1.25rem, 5vw, 2.25rem); }
+    small, a, [role=status] { color: #105346; font-weight: 650; }
+    h1 { font-size: clamp(1.5rem, 5vw, 2rem); line-height: 1.4; margin: .5rem 0 1rem; }
+    p { margin: .75rem 0; }
+    input, button { font: inherit; }
+    input[type=file] { display: block; margin: .4rem 0; padding: .65rem; width: 100%; border: 1px solid #b3c2bb; border-radius: .65rem; }
+    input[type=checkbox] { flex: none; margin: .25rem 0; width: 1.1rem; height: 1.1rem; accent-color: #105346; }
+    label:has(input[type=checkbox]) { display: flex; align-items: flex-start; gap: .7rem; margin-top: 1.2rem; }
+    button { margin-top: 1rem; width: 100%; padding: .8rem; border-radius: .75rem; border: 0; background: #105346; color: white; cursor: pointer; font-weight: 650; }
+    button:hover:enabled { background: #083f35; }
+    :focus-visible { outline: 3px solid #107b70; outline-offset: 3px; }
+    button:disabled { background: #e3e9e5; color: #485651; cursor: default; }
+    [role=status]:empty { margin: 0; }
+    aside { margin: 1rem .25rem; color: #515d59; font-size: .9rem; }
+  </style>
+</head>
+<body>
+  <main>
+    <header>Virtual Photography Studio</header>
+    <section>
+      <small>SAVED CARDS · 本機儲存</small>
+      <h1>切換到 IndexedDB</h1>
+      <p>只切換這個瀏覽器，保留舊收藏原文。完成後，工作台會沿用新資料庫，無法直接切回舊清單。</p>
+      <p>請先<a href="./saved-cards-backup.html">下載本機備份</a>，另行核對工作台與雲端收藏。本頁只在本機比對檔案，不上傳或匯入備份。</p>
+      <label>選擇本機備份 JSON
+        <input type="file" accept=".json,application/json">
+      </label>
+      <p role="status" aria-live="polite"></p>
+      <label><input type="checkbox" disabled>我已核對完整備份，並關閉所有裝置的舊工作台。</label>
+      <button type="button" disabled>只切換此瀏覽器</button>
+      <noscript>請啟用 JavaScript 才能核對本機備份。</noscript>
+    </section>
+    <aside>本頁不連線至 Firebase。重新開啟工作台後，雲端獨有的收藏會加入本機。僅存本機的舊卡會保留待核對，不會自動補傳。</aside>
+  </main>
+  <script type="module" src="./src/features/saved-cards/browserCutoverPage.js"></script>
+</body>
+</html>

@@ -1,5 +1,7 @@
 # Saved Cards 下載容錯 v1
 
+> **2026-12-13　單一瀏覽器切換**　[切換頁](../../webapp/saved-cards-migrate.html) 只拿唯讀頁下載的本機 JSON 比對目前來源，不會匯入檔案。切換後舊版匯出頁仍只讀原本五鍵。最新逐卡內容須從工作台「下載核對備份」取得。詳見[持久化規格](saved-cards-persistence-v1.md)。
+
 > **2026-12-13　獨立唯讀匯出**　同網站的 [saved-cards-backup.html](../../webapp/public/saved-cards-backup.html) 不載入工作台或 Firebase。按「下載本機備份」才讀取 `vps.favorites`、`vps.prompts`、`vps.viewMode`、`vps.savedCardsMigration` 和 `vps.savedCardsPersistence`。兩次讀值不一致或存取被拒時停止下載。格式異常時保留原文並提示。頁面只顯示筆數或狀態，不顯示私人內容。
 
 格式 `vps-local-backup-v1` 包含網站來源、UTC 匯出時間與五筆鍵值。每筆保留原始字串、UTF-8 位元組數和 SHA-256。缺席鍵以 `raw: null`、`bytes: 0` 和 `sha256: null` 保留，與空字串分開。檔案無法直接匯入工作台。只涵蓋該瀏覽器舊版鍵值，未含 IndexedDB、其他分頁草稿或雲端。整理跨來源備份時須另存完整分頁 ZIP 和已授權的伺服器原件，按 ID、可見內容和原始欄位核對。只在隔離環境驗證復原。

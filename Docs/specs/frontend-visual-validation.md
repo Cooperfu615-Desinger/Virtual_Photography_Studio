@@ -165,6 +165,8 @@ Run the scenarios affected by the change. For shell/global changes, run at least
 
 ### Saved Cards
 
+- For the standalone browser cutover, run `node scripts/saved_cards_cutover_browser.mjs` against the loopback development server and production preview. Use synthetic cards only. Verify zero writes on file selection or confirmation alone, rejection of a damaged file, source drift and repeat activation, unchanged legacy keys, and a full recovery download from the reopened workbench. Check desktop and mobile layouts and browser errors. The activation page must retain its network restrictions.
+
 - **Open Saved Cards, change a source filter, and inspect the card list at each supported density.**
 - Cover both an empty result and a populated result when filter, storage, or migration behavior changed.
 - Exercise the affected copy, restore/apply, export/import, pagination/load-more, or cloud/auth state.
