@@ -32,3 +32,9 @@ Grok 小樣本中 V4、V7、V8、V14 各四張的外套肩袖與背片均完整�
 ## 2　結構標記與校驗
 
 [491ef7b8 CI](https://github.com/Cooperfu615-Desinger/Virtual_Photography_Studio/actions/runs/49187157448) 通過。新增可選 construction 分類，16 件不透明長袖外套、14 件上身有標記。未指定則不推定。只改結構，既有中英文、語意、別名與順序不變。同步 1,067 筆，唯讀檢查、嚴格完整性、Python 153、目錄工具 33、結構與歷史 5 項通過。新增精確反向差異，逐一核對原始 Git 位元組。200 組稽核、4,584 組穿搭驗收完成，lint、build 完成，保留既有大檔提示。此階段尚未變更輸出。
+
+## 3　逐人可見性判斷
+
+[4c739b53 CI](https://github.com/Cooperfu615-Desinger/Virtual_Photography_Studio/actions/runs/49189456223) 首次雙人角度隨機抽到 predominantly，命中 dominant 子字串。原測試 13 項通過，同提交重跑成功。未修改測試或場景。
+
+新增獨立判斷函式及三項測試。正後方一般長袖不透明外套覆蓋標準低領內搭，後側保留局部層次。全閉合、披掛、透視、不明來源不改。未接入渲染。lint、build、Prompt 品質及嚴格稽核通過。併行驗證時歷史測試執行器 15 秒逾時，單獨執行原測試檔再跑 npm test 全部 2,700 項通過，時限未改。
