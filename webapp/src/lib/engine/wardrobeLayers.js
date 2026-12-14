@@ -49,3 +49,65 @@ export function resolveRearLayer(slots, role, view, garmentById) {
   if (profile === 'shirt-collar') return decide('collar');
   return decide(lowNeck.has(profile) ? 'hidden' : 'partial');
 }
+
+const slippedInner = {
+  tank: 'tank top with wide shoulder bands resting flat on the shoulders',
+  'thin-straps': 'its slim shoulder straps staying in place',
+  'short-sleeves': 'its short sleeves staying in place on the upper arms',
+  'long-sleeves': 'its long sleeves staying in place beneath the outer sleeves',
+  strapless: 'strapless tube top with a straight upper edge across the back',
+};
+
+function projectInner(item, { visibility, profile }) {
+  const fragment = visibility === 'hem' ? 'inner hem' : visibility === 'collar' ? 'shirt collar' : '';
+  if (fragment) {
+    const en = visibility === 'hem' ? 'narrow band of fabric below the outer hem at the waist'
+      : 'shirt collar just visible above the outer neckline';
+    return { ...item, en, meta: { ...item.meta, projectedItemName: fragment } };
+  }
+  if (visibility === 'lower') return { ...item, en: item.en + ', visible below the cropped outer layer' };
+  const detail = slippedInner[profile];
+  if (!detail || !['single', 'double'].includes(visibility)) return item;
+  const en = profile === 'tank' || profile === 'strapless' ? detail : item.en + ', ' + detail;
+  return { ...item, en };
+}
+
+const shoulderLines = {
+  single: 'resting on one shoulder, the neckline sloping diagonally down to the opposite upper arm, both arms inside the long sleeves',
+  double: 'slipped evenly off both shoulders around both upper arms, the folded neckline across the mid-back, both arms inside the long sleeves',
+};
+
+function projectCoat(item, visibility) {
+  const shoulder = shoulderLines[visibility];
+  const meta = { ...item.meta, rearLayer: visibility };
+  if (shoulder) {
+    meta.rearStyling = shoulder + ', a continuous back panel from the lowered neckline to the hem';
+    const name = meta.projectedItemName || item.en.split(',')[0];
+    meta.projectedItemName = name + (visibility === 'single' ? ' slipped off one shoulder' : ' slipped off both shoulders');
+  }
+  if (visibility === 'hidden') {
+    const long = text => 'long-sleeved ' + text;
+    meta.outerwear = { ...meta.outerwear, baseEn: long(meta.outerwear.baseEn || item.en) };
+    return { ...item, en: long(item.en), meta };
+  }
+  return { ...item, meta };
+}
+
+// Keys refer to resolved instances, never shared IDs. Apply after v2 surface filtering.
+export function rearLayerProjection(slots, view, garmentById) {
+  const changes = new Map();
+  for (const role of ['', 'A', 'B']) {
+    const layer = resolveRearLayer(slots, role, view, garmentById);
+    if (!layer || layer.top.meta?.underlayer) continue;
+    const { visibility, top, coat } = layer;
+    changes.set(coat, item => projectCoat(item, visibility));
+    if (['hidden', 'hem', 'collar'].includes(visibility)) {
+      for (const key of ['topFit', 'topStyling', 'topPattern']) {
+        const modifierItem = slots[key + role];
+        if (modifierItem) changes.set(modifierItem, () => null);
+      }
+    }
+    changes.set(top, item => visibility === 'hidden' ? null : projectInner(item, layer));
+  }
+  return changes;
+}

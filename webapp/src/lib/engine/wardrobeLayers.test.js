@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { getLockControls } from '../engine.js';
 import database from '../../data/database.json' with { type: 'json' };
 import { createGarmentIndex } from './garmentStructure.js';
-import { resolveRearLayer } from './wardrobeLayers.js';
+import { resolveRearLayer, rearLayerProjection } from './wardrobeLayers.js';
 
 const controls = getLockControls();
 const item = (key, zh) => {
@@ -49,4 +49,37 @@ test('a second wearer cannot inherit the first wearer’s jacket or fit', () => 
   slots.outerwearBStyling = item('outerwearStyling', '單肩露出');
   assert.equal(resolveRearLayer(slots, 'B', view, index).profile, 'short-sleeves');
   assert.equal(resolveRearLayer(slots, '', view, index).visibility, 'hidden');
+});
+
+test('rear descriptions preserve garment identity and separate shoulder geometry from straps', () => {
+  for (const [top, detail] of [['坦克背心', 'wide shoulder bands'], ['棉質細肩背心', 'slim shoulder straps'],
+    ['短袖上衣', 'short sleeves'], ['平口上衣', 'straight upper edge']]) {
+    for (const style of ['單肩露出', '雙肩露出']) {
+      const slots = { ...defaults, top: item('top', top), outerwearStyling: item('outerwearStyling', style) };
+      const before = structuredClone(slots);
+      const changes = rearLayerProjection(slots, { torso: { aspect: 'rear' } }, index);
+      const coat = changes.get(slots.outerwear)(slots.outerwear);
+      const inner = changes.get(slots.top)(slots.top);
+      assert.ok(inner.en.includes(detail));
+      assert.match(coat.meta.rearStyling, /both arms.*sleeves/);
+      assert.match(coat.meta.rearStyling, style === '單肩露出' ? /diagonally/ : /both upper arms/);
+      assert.match(coat.meta.rearStyling, /continuous back panel/);
+      if (top === '平口上衣') assert.doesNotMatch(inner.en, /halter/);
+      assert.deepEqual(slots, before);
+    }
+  }
+});
+
+test('hidden modifiers stay with their own layer and fragment names carry no full inner identity', () => {
+  const slots = { ...defaults, topFit: { id: 'tight' }, topPattern: { id: 'pattern' } };
+  const project = () => rearLayerProjection(slots, { torso: { aspect: 'rear' } }, index);
+  const hidden = project();
+  for (const row of [slots.top, slots.topFit, slots.topPattern]) assert.equal(hidden.get(row)(row), null);
+  slots.top = item('top', '襯衫');
+  const collar = project().get(slots.top)(slots.top);
+  assert.match(collar.en, /collar/);
+  assert.doesNotMatch(collar.en, /cuffs|placket/);
+  assert.equal(collar.meta.projectedItemName, 'shirt collar');
+  slots.top = { ...slots.top, meta: { underlayer: {} } };
+  assert.equal(project().size, 0);
 });

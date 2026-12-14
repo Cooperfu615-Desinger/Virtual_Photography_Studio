@@ -38,3 +38,7 @@ Grok 小樣本中 V4、V7、V8、V14 各四張的外套肩袖與背片均完整�
 [4c739b53 CI](https://github.com/Cooperfu615-Desinger/Virtual_Photography_Studio/actions/runs/49189456223) 首次雙人角度隨機抽到 predominantly，命中 dominant 子字串。原測試 13 項通過，同提交重跑成功。未修改測試或場景。
 
 新增獨立判斷函式及三項測試。正後方一般長袖不透明外套覆蓋標準低領內搭，後側保留局部層次。全閉合、披掛、透視、不明來源不改。未接入渲染。lint、build、Prompt 品質及嚴格稽核通過。併行驗證時歷史測試執行器 15 秒逾時，單獨執行原測試檔再跑 npm test 全部 2,700 項通過，時限未改。
+
+## 4　穿法與可見片段
+
+[4591f37f CI](https://github.com/Cooperfu615-Desinger/Virtual_Photography_Studio/actions/runs/49194627506) 通過。補上只作用於渲染副本的穿法投影。單肩用斜領、雙肩用水平下移，保留雙臂穿袖與連續背片。分辨寬肩帶、細帶、袖子及平口。領線或衣襬局部不附整件版型。獨立內層另有來源時保留原路徑。五項聚焦測試及 npm test、Prompt 品質、嚴格稽核、lint、build 通過。接線前公開輸出未改。
