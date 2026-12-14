@@ -14,6 +14,10 @@ from scripts.ci_prompt_copy import reverse_file
 
 def pre_visibility_schema(root, path, source):
     history = json.loads((root/'scripts/lib/wardrobeVisibilityHistory.json').read_text())
+    for step in reversed(history['revisions']):
+        for patch in step['files']:
+            if patch['path'] == path and hashlib.sha256(source.encode()).hexdigest() == patch['afterHash']:
+                source = reverse_file(patch, source)
     record = next(item for item in history['files'] if item['path'] == path)
     if hashlib.sha256(source.encode()).hexdigest() != record['afterHash']:
         return source

@@ -47,7 +47,8 @@
       },
       "garmentStructure": {
         "region": "torso",
-        "layer": "outerwear"
+        "layer": "outerwear",
+        "construction": "solid-long-sleeves"
       }
     },
     {
@@ -83,7 +84,8 @@
             "location": "front",
             "text": "zip-up"
           }
-        ]
+        ],
+        "construction": "solid-long-sleeves"
       }
     },
     {
@@ -129,7 +131,8 @@
             "location": "front",
             "text": "and prominent zipper hardware"
           }
-        ]
+        ],
+        "construction": "solid-long-sleeves"
       }
     },
     {
@@ -154,7 +157,8 @@
       },
       "garmentStructure": {
         "region": "torso",
-        "layer": "outerwear"
+        "layer": "outerwear",
+        "construction": "solid-long-sleeves"
       }
     },
     {
@@ -180,7 +184,8 @@
       },
       "garmentStructure": {
         "region": "torso",
-        "layer": "outerwear"
+        "layer": "outerwear",
+        "construction": "solid-long-sleeves"
       }
     },
     {
@@ -208,7 +213,8 @@
       },
       "garmentStructure": {
         "region": "torso",
-        "layer": "outerwear"
+        "layer": "outerwear",
+        "construction": "solid-long-sleeves"
       }
     },
     {
@@ -248,7 +254,8 @@
             "location": "front",
             "text": "with an asymmetrical front zipper"
           }
-        ]
+        ],
+        "construction": "solid-long-sleeves"
       }
     },
     {
@@ -277,7 +284,8 @@
       },
       "garmentStructure": {
         "region": "torso",
-        "layer": "outerwear"
+        "layer": "outerwear",
+        "construction": "solid-long-sleeves"
       }
     },
     {
@@ -316,7 +324,8 @@
             "location": "front",
             "text": "zip-up"
           }
-        ]
+        ],
+        "construction": "solid-long-sleeves"
       }
     },
     {
@@ -424,7 +433,8 @@
       },
       "garmentStructure": {
         "region": "torso",
-        "layer": "outerwear"
+        "layer": "outerwear",
+        "construction": "solid-long-sleeves"
       }
     },
     {
@@ -485,7 +495,8 @@
       },
       "garmentStructure": {
         "region": "torso",
-        "layer": "outerwear"
+        "layer": "outerwear",
+        "construction": "solid-long-sleeves"
       }
     },
     {
@@ -520,7 +531,8 @@
             "text": "lapel collar",
             "whenHidden": "collar"
           }
-        ]
+        ],
+        "construction": "solid-long-sleeves"
       }
     },
     {
@@ -549,7 +561,8 @@
       },
       "garmentStructure": {
         "region": "torso",
-        "layer": "outerwear"
+        "layer": "outerwear",
+        "construction": "solid-long-sleeves"
       }
     },
     {
@@ -585,7 +598,8 @@
             "location": "front",
             "text": "and snap buttons"
           }
-        ]
+        ],
+        "construction": "solid-long-sleeves"
       }
     },
     {
@@ -680,7 +694,8 @@
             "location": "front",
             "text": "button-up"
           }
-        ]
+        ],
+        "construction": "solid-long-sleeves"
       }
     },
     {
@@ -713,7 +728,8 @@
             "location": "front",
             "text": "zip-front"
           }
-        ]
+        ],
+        "construction": "solid-long-sleeves"
       }
     }
   ]

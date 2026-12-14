@@ -51,7 +51,8 @@
             "location": "neckline",
             "text": "balanced collar line"
           }
-        ]
+        ],
+        "construction": "shirt-collar"
       }
     },
     {
@@ -83,7 +84,8 @@
             "location": "front",
             "text": "full button-front placket"
           }
-        ]
+        ],
+        "construction": "long-shirt"
       }
     },
     {
@@ -123,7 +125,8 @@
             "location": "front",
             "text": "clean front placket"
           }
-        ]
+        ],
+        "construction": "shirt-collar"
       }
     },
     {
@@ -146,7 +149,8 @@
       },
       "garmentStructure": {
         "region": "torso",
-        "layer": "top"
+        "layer": "top",
+        "construction": "short-sleeves"
       }
     },
     {
@@ -223,7 +227,8 @@
       },
       "garmentStructure": {
         "region": "torso",
-        "layer": "top"
+        "layer": "top",
+        "construction": "thin-straps"
       }
     },
     {
@@ -245,7 +250,8 @@
       },
       "garmentStructure": {
         "region": "torso",
-        "layer": "top"
+        "layer": "top",
+        "construction": "thin-straps"
       }
     },
     {
@@ -290,7 +296,8 @@
       },
       "garmentStructure": {
         "region": "torso",
-        "layer": "top"
+        "layer": "top",
+        "construction": "tank"
       }
     },
     {
@@ -418,7 +425,8 @@
             "location": "front",
             "text": "triangle cup bust panel"
           }
-        ]
+        ],
+        "construction": "thin-straps"
       }
     },
     {
@@ -441,7 +449,8 @@
       },
       "garmentStructure": {
         "region": "torso",
-        "layer": "top"
+        "layer": "top",
+        "construction": "strapless"
       }
     },
     {
@@ -562,7 +571,8 @@
       },
       "garmentStructure": {
         "region": "torso",
-        "layer": "top"
+        "layer": "top",
+        "construction": "thin-straps"
       }
     },
     {
@@ -840,7 +850,8 @@
       },
       "garmentStructure": {
         "region": "torso",
-        "layer": "top"
+        "layer": "top",
+        "construction": "thin-straps"
       }
     },
     {
@@ -936,7 +947,8 @@
       },
       "garmentStructure": {
         "region": "torso",
-        "layer": "top"
+        "layer": "top",
+        "construction": "long-sleeves"
       }
     },
     {
@@ -1257,7 +1269,8 @@
             "location": "front",
             "text": "taut fastened placket, horizontal chest and waist creases"
           }
-        ]
+        ],
+        "construction": "short-sleeves"
       }
     },
     {
@@ -1295,7 +1308,8 @@
             "location": "front",
             "text": "taut fastened placket, horizontal chest and waist creases"
           }
-        ]
+        ],
+        "construction": "long-sleeves"
       }
     }
   ]

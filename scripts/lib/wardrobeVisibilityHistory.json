@@ -3568,6 +3568,687 @@
           ]
         }
       ]
+    },
+    {
+      "phase": "v2.1-8",
+      "base": "491ef7b8f6101c422dfe7f8a93c7aedb080bef33",
+      "files": [
+        {
+          "path": "knowledge_base/catalog/Wardrobe/上身-tops.json",
+          "beforeHash": "4b9c72368b8aef5c4d9989594a6029718c5cecfc9b1db868b8b0b95af541abab",
+          "afterHash": "415db6e744849428d8b25cfe7785d6b2d0f8153a64318cad70b567cd80f8cda2",
+          "afterBytes": 45693,
+          "edits": [
+            {
+              "line": 53,
+              "before": [
+                "        ]\n"
+              ],
+              "after": [
+                "        ],\n",
+                "        \"construction\": \"shirt-collar\"\n"
+              ]
+            },
+            {
+              "line": 86,
+              "before": [
+                "        ]\n"
+              ],
+              "after": [
+                "        ],\n",
+                "        \"construction\": \"long-shirt\"\n"
+              ]
+            },
+            {
+              "line": 127,
+              "before": [
+                "        ]\n"
+              ],
+              "after": [
+                "        ],\n",
+                "        \"construction\": \"shirt-collar\"\n"
+              ]
+            },
+            {
+              "line": 151,
+              "before": [
+                "        \"layer\": \"top\"\n"
+              ],
+              "after": [
+                "        \"layer\": \"top\",\n",
+                "        \"construction\": \"short-sleeves\"\n"
+              ]
+            },
+            {
+              "line": 229,
+              "before": [
+                "        \"layer\": \"top\"\n"
+              ],
+              "after": [
+                "        \"layer\": \"top\",\n",
+                "        \"construction\": \"thin-straps\"\n"
+              ]
+            },
+            {
+              "line": 252,
+              "before": [
+                "        \"layer\": \"top\"\n"
+              ],
+              "after": [
+                "        \"layer\": \"top\",\n",
+                "        \"construction\": \"thin-straps\"\n"
+              ]
+            },
+            {
+              "line": 298,
+              "before": [
+                "        \"layer\": \"top\"\n"
+              ],
+              "after": [
+                "        \"layer\": \"top\",\n",
+                "        \"construction\": \"tank\"\n"
+              ]
+            },
+            {
+              "line": 427,
+              "before": [
+                "        ]\n"
+              ],
+              "after": [
+                "        ],\n",
+                "        \"construction\": \"thin-straps\"\n"
+              ]
+            },
+            {
+              "line": 451,
+              "before": [
+                "        \"layer\": \"top\"\n"
+              ],
+              "after": [
+                "        \"layer\": \"top\",\n",
+                "        \"construction\": \"strapless\"\n"
+              ]
+            },
+            {
+              "line": 573,
+              "before": [
+                "        \"layer\": \"top\"\n"
+              ],
+              "after": [
+                "        \"layer\": \"top\",\n",
+                "        \"construction\": \"thin-straps\"\n"
+              ]
+            },
+            {
+              "line": 852,
+              "before": [
+                "        \"layer\": \"top\"\n"
+              ],
+              "after": [
+                "        \"layer\": \"top\",\n",
+                "        \"construction\": \"thin-straps\"\n"
+              ]
+            },
+            {
+              "line": 949,
+              "before": [
+                "        \"layer\": \"top\"\n"
+              ],
+              "after": [
+                "        \"layer\": \"top\",\n",
+                "        \"construction\": \"long-sleeves\"\n"
+              ]
+            },
+            {
+              "line": 1271,
+              "before": [
+                "        ]\n"
+              ],
+              "after": [
+                "        ],\n",
+                "        \"construction\": \"short-sleeves\"\n"
+              ]
+            },
+            {
+              "line": 1310,
+              "before": [
+                "        ]\n"
+              ],
+              "after": [
+                "        ],\n",
+                "        \"construction\": \"long-sleeves\"\n"
+              ]
+            }
+          ]
+        },
+        {
+          "path": "knowledge_base/catalog/Wardrobe/外套-outerwear.json",
+          "beforeHash": "34b514f48bcc0b5d3b2c887fca23672d24962b494f9f7cd33a6b95f56f3099c0",
+          "afterHash": "6282fe45134f62199b66a5a7932dbda8b1c85a825a4135deff0c85e4d5ad8cc7",
+          "afterBytes": 21738,
+          "edits": [
+            {
+              "line": 49,
+              "before": [
+                "        \"layer\": \"outerwear\"\n"
+              ],
+              "after": [
+                "        \"layer\": \"outerwear\",\n",
+                "        \"construction\": \"solid-long-sleeves\"\n"
+              ]
+            },
+            {
+              "line": 86,
+              "before": [
+                "        ]\n"
+              ],
+              "after": [
+                "        ],\n",
+                "        \"construction\": \"solid-long-sleeves\"\n"
+              ]
+            },
+            {
+              "line": 133,
+              "before": [
+                "        ]\n"
+              ],
+              "after": [
+                "        ],\n",
+                "        \"construction\": \"solid-long-sleeves\"\n"
+              ]
+            },
+            {
+              "line": 159,
+              "before": [
+                "        \"layer\": \"outerwear\"\n"
+              ],
+              "after": [
+                "        \"layer\": \"outerwear\",\n",
+                "        \"construction\": \"solid-long-sleeves\"\n"
+              ]
+            },
+            {
+              "line": 186,
+              "before": [
+                "        \"layer\": \"outerwear\"\n"
+              ],
+              "after": [
+                "        \"layer\": \"outerwear\",\n",
+                "        \"construction\": \"solid-long-sleeves\"\n"
+              ]
+            },
+            {
+              "line": 215,
+              "before": [
+                "        \"layer\": \"outerwear\"\n"
+              ],
+              "after": [
+                "        \"layer\": \"outerwear\",\n",
+                "        \"construction\": \"solid-long-sleeves\"\n"
+              ]
+            },
+            {
+              "line": 256,
+              "before": [
+                "        ]\n"
+              ],
+              "after": [
+                "        ],\n",
+                "        \"construction\": \"solid-long-sleeves\"\n"
+              ]
+            },
+            {
+              "line": 286,
+              "before": [
+                "        \"layer\": \"outerwear\"\n"
+              ],
+              "after": [
+                "        \"layer\": \"outerwear\",\n",
+                "        \"construction\": \"solid-long-sleeves\"\n"
+              ]
+            },
+            {
+              "line": 326,
+              "before": [
+                "        ]\n"
+              ],
+              "after": [
+                "        ],\n",
+                "        \"construction\": \"solid-long-sleeves\"\n"
+              ]
+            },
+            {
+              "line": 435,
+              "before": [
+                "        \"layer\": \"outerwear\"\n"
+              ],
+              "after": [
+                "        \"layer\": \"outerwear\",\n",
+                "        \"construction\": \"solid-long-sleeves\"\n"
+              ]
+            },
+            {
+              "line": 497,
+              "before": [
+                "        \"layer\": \"outerwear\"\n"
+              ],
+              "after": [
+                "        \"layer\": \"outerwear\",\n",
+                "        \"construction\": \"solid-long-sleeves\"\n"
+              ]
+            },
+            {
+              "line": 533,
+              "before": [
+                "        ]\n"
+              ],
+              "after": [
+                "        ],\n",
+                "        \"construction\": \"solid-long-sleeves\"\n"
+              ]
+            },
+            {
+              "line": 563,
+              "before": [
+                "        \"layer\": \"outerwear\"\n"
+              ],
+              "after": [
+                "        \"layer\": \"outerwear\",\n",
+                "        \"construction\": \"solid-long-sleeves\"\n"
+              ]
+            },
+            {
+              "line": 600,
+              "before": [
+                "        ]\n"
+              ],
+              "after": [
+                "        ],\n",
+                "        \"construction\": \"solid-long-sleeves\"\n"
+              ]
+            },
+            {
+              "line": 696,
+              "before": [
+                "        ]\n"
+              ],
+              "after": [
+                "        ],\n",
+                "        \"construction\": \"solid-long-sleeves\"\n"
+              ]
+            },
+            {
+              "line": 730,
+              "before": [
+                "        ]\n"
+              ],
+              "after": [
+                "        ],\n",
+                "        \"construction\": \"solid-long-sleeves\"\n"
+              ]
+            }
+          ]
+        },
+        {
+          "path": "knowledge_base/catalog/field_mapping.json",
+          "beforeHash": "e446844a6bc914e35e57864b5a147da40bd2dcba74603006804f6322ba5e3692",
+          "afterHash": "b01e3a19488b4471b9213ddf6775daaa486a49cc8f227f1ad9a3ad78dde7b965",
+          "afterBytes": 108039,
+          "edits": [
+            {
+              "line": 2304,
+              "before": [],
+              "after": [
+                "    },\n",
+                "    \"garmentStructure.construction\": {\n",
+                "      \"source\": \"catalog record.garmentStructure.construction\",\n",
+                "      \"generated\": \"garmentStructure.construction\",\n",
+                "      \"runtime\": \"garment index by stableId, garmentStructure.construction\",\n",
+                "      \"categories\": [\n",
+                "        \"Wardrobe/上身 (Tops)\",\n",
+                "        \"Wardrobe/外套 (Outerwear)\"\n",
+                "      ],\n",
+                "      \"policy\": \"Reviewed layer profile. Outside selection, control and Saved Card schemas.\"\n"
+              ]
+            }
+          ]
+        },
+        {
+          "path": "knowledge_base/catalog/schema.json",
+          "beforeHash": "0fb9a105ee4d86ebef12d88b7f8ef56042a199e5a9e684815bc5010e2fe3b52e",
+          "afterHash": "a47c8e9b3bbdac1cf8bc891e1652c2f1e9e808bf53d0dd41fd9ad965caf0785a",
+          "afterBytes": 171403,
+          "edits": [
+            {
+              "line": 238,
+              "before": [],
+              "after": [
+                "            },\n",
+                "            \"construction\": {\n",
+                "              \"type\": \"string\",\n",
+                "              \"enum\": [\n",
+                "                \"solid-long-sleeves\",\n",
+                "                \"tank\",\n",
+                "                \"thin-straps\",\n",
+                "                \"short-sleeves\",\n",
+                "                \"long-sleeves\",\n",
+                "                \"strapless\",\n",
+                "                \"shirt-collar\",\n",
+                "                \"long-shirt\"\n",
+                "              ]\n"
+              ]
+            }
+          ]
+        },
+        {
+          "path": "webapp/src/data/database.json",
+          "beforeHash": "96a6b9bf52440750e70984d2f987762a6db5a8e8ef03c9ac99e9fbdc94ef72c8",
+          "afterHash": "5b7e24f8c9634e0cd7dee7a3e7e1b883c2a8fa3fec21c5d3dc00b9b7e0e7e980",
+          "afterBytes": 1022645,
+          "edits": [
+            {
+              "line": 7188,
+              "before": [
+                "          ]\n"
+              ],
+              "after": [
+                "          ],\n",
+                "          \"construction\": \"shirt-collar\"\n"
+              ]
+            },
+            {
+              "line": 7221,
+              "before": [
+                "          ]\n"
+              ],
+              "after": [
+                "          ],\n",
+                "          \"construction\": \"long-shirt\"\n"
+              ]
+            },
+            {
+              "line": 7262,
+              "before": [
+                "          ]\n"
+              ],
+              "after": [
+                "          ],\n",
+                "          \"construction\": \"shirt-collar\"\n"
+              ]
+            },
+            {
+              "line": 7286,
+              "before": [
+                "          \"layer\": \"top\"\n"
+              ],
+              "after": [
+                "          \"layer\": \"top\",\n",
+                "          \"construction\": \"short-sleeves\"\n"
+              ]
+            },
+            {
+              "line": 7364,
+              "before": [
+                "          \"layer\": \"top\"\n"
+              ],
+              "after": [
+                "          \"layer\": \"top\",\n",
+                "          \"construction\": \"thin-straps\"\n"
+              ]
+            },
+            {
+              "line": 7388,
+              "before": [
+                "          \"layer\": \"top\"\n"
+              ],
+              "after": [
+                "          \"layer\": \"top\",\n",
+                "          \"construction\": \"thin-straps\"\n"
+              ]
+            },
+            {
+              "line": 7434,
+              "before": [
+                "          \"layer\": \"top\"\n"
+              ],
+              "after": [
+                "          \"layer\": \"top\",\n",
+                "          \"construction\": \"tank\"\n"
+              ]
+            },
+            {
+              "line": 7562,
+              "before": [
+                "          ]\n"
+              ],
+              "after": [
+                "          ],\n",
+                "          \"construction\": \"thin-straps\"\n"
+              ]
+            },
+            {
+              "line": 7586,
+              "before": [
+                "          \"layer\": \"top\"\n"
+              ],
+              "after": [
+                "          \"layer\": \"top\",\n",
+                "          \"construction\": \"strapless\"\n"
+              ]
+            },
+            {
+              "line": 7708,
+              "before": [
+                "          \"layer\": \"top\"\n"
+              ],
+              "after": [
+                "          \"layer\": \"top\",\n",
+                "          \"construction\": \"thin-straps\"\n"
+              ]
+            },
+            {
+              "line": 7988,
+              "before": [
+                "          \"layer\": \"top\"\n"
+              ],
+              "after": [
+                "          \"layer\": \"top\",\n",
+                "          \"construction\": \"thin-straps\"\n"
+              ]
+            },
+            {
+              "line": 8085,
+              "before": [
+                "          \"layer\": \"top\"\n"
+              ],
+              "after": [
+                "          \"layer\": \"top\",\n",
+                "          \"construction\": \"long-sleeves\"\n"
+              ]
+            },
+            {
+              "line": 8409,
+              "before": [
+                "          ]\n"
+              ],
+              "after": [
+                "          ],\n",
+                "          \"construction\": \"short-sleeves\"\n"
+              ]
+            },
+            {
+              "line": 8448,
+              "before": [
+                "          ]\n"
+              ],
+              "after": [
+                "          ],\n",
+                "          \"construction\": \"long-sleeves\"\n"
+              ]
+            },
+            {
+              "line": 12176,
+              "before": [
+                "          \"layer\": \"outerwear\"\n"
+              ],
+              "after": [
+                "          \"layer\": \"outerwear\",\n",
+                "          \"construction\": \"solid-long-sleeves\"\n"
+              ]
+            },
+            {
+              "line": 12213,
+              "before": [
+                "          ]\n"
+              ],
+              "after": [
+                "          ],\n",
+                "          \"construction\": \"solid-long-sleeves\"\n"
+              ]
+            },
+            {
+              "line": 12260,
+              "before": [
+                "          ]\n"
+              ],
+              "after": [
+                "          ],\n",
+                "          \"construction\": \"solid-long-sleeves\"\n"
+              ]
+            },
+            {
+              "line": 12286,
+              "before": [
+                "          \"layer\": \"outerwear\"\n"
+              ],
+              "after": [
+                "          \"layer\": \"outerwear\",\n",
+                "          \"construction\": \"solid-long-sleeves\"\n"
+              ]
+            },
+            {
+              "line": 12313,
+              "before": [
+                "          \"layer\": \"outerwear\"\n"
+              ],
+              "after": [
+                "          \"layer\": \"outerwear\",\n",
+                "          \"construction\": \"solid-long-sleeves\"\n"
+              ]
+            },
+            {
+              "line": 12342,
+              "before": [
+                "          \"layer\": \"outerwear\"\n"
+              ],
+              "after": [
+                "          \"layer\": \"outerwear\",\n",
+                "          \"construction\": \"solid-long-sleeves\"\n"
+              ]
+            },
+            {
+              "line": 12383,
+              "before": [
+                "          ]\n"
+              ],
+              "after": [
+                "          ],\n",
+                "          \"construction\": \"solid-long-sleeves\"\n"
+              ]
+            },
+            {
+              "line": 12413,
+              "before": [
+                "          \"layer\": \"outerwear\"\n"
+              ],
+              "after": [
+                "          \"layer\": \"outerwear\",\n",
+                "          \"construction\": \"solid-long-sleeves\"\n"
+              ]
+            },
+            {
+              "line": 12453,
+              "before": [
+                "          ]\n"
+              ],
+              "after": [
+                "          ],\n",
+                "          \"construction\": \"solid-long-sleeves\"\n"
+              ]
+            },
+            {
+              "line": 12562,
+              "before": [
+                "          \"layer\": \"outerwear\"\n"
+              ],
+              "after": [
+                "          \"layer\": \"outerwear\",\n",
+                "          \"construction\": \"solid-long-sleeves\"\n"
+              ]
+            },
+            {
+              "line": 12624,
+              "before": [
+                "          \"layer\": \"outerwear\"\n"
+              ],
+              "after": [
+                "          \"layer\": \"outerwear\",\n",
+                "          \"construction\": \"solid-long-sleeves\"\n"
+              ]
+            },
+            {
+              "line": 12660,
+              "before": [
+                "          ]\n"
+              ],
+              "after": [
+                "          ],\n",
+                "          \"construction\": \"solid-long-sleeves\"\n"
+              ]
+            },
+            {
+              "line": 12690,
+              "before": [
+                "          \"layer\": \"outerwear\"\n"
+              ],
+              "after": [
+                "          \"layer\": \"outerwear\",\n",
+                "          \"construction\": \"solid-long-sleeves\"\n"
+              ]
+            },
+            {
+              "line": 12727,
+              "before": [
+                "          ]\n"
+              ],
+              "after": [
+                "          ],\n",
+                "          \"construction\": \"solid-long-sleeves\"\n"
+              ]
+            },
+            {
+              "line": 12823,
+              "before": [
+                "          ]\n"
+              ],
+              "after": [
+                "          ],\n",
+                "          \"construction\": \"solid-long-sleeves\"\n"
+              ]
+            },
+            {
+              "line": 12857,
+              "before": [
+                "          ]\n"
+              ],
+              "after": [
+                "          ],\n",
+                "          \"construction\": \"solid-long-sleeves\"\n"
+              ]
+            }
+          ]
+        }
+      ]
     }
   ]
 }

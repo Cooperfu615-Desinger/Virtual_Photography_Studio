@@ -7186,7 +7186,8 @@
               "location": "neckline",
               "text": "balanced collar line"
             }
-          ]
+          ],
+          "construction": "shirt-collar"
         },
         "stableId": "wardrobe:上身-tops:襯衫:1",
         "legacyIds": [
@@ -7218,7 +7219,8 @@
               "location": "front",
               "text": "full button-front placket"
             }
-          ]
+          ],
+          "construction": "long-shirt"
         },
         "stableId": "wardrobe:上身-tops:長版襯衫:2",
         "legacyIds": [
@@ -7258,7 +7260,8 @@
               "location": "front",
               "text": "clean front placket"
             }
-          ]
+          ],
+          "construction": "shirt-collar"
         },
         "stableId": "wardrobe:上身-tops:領帶襯衫:3",
         "legacyIds": [
@@ -7281,7 +7284,8 @@
         },
         "garmentStructure": {
           "region": "torso",
-          "layer": "top"
+          "layer": "top",
+          "construction": "short-sleeves"
         },
         "stableId": "wardrobe:上身-tops:短袖上衣:4",
         "legacyIds": [
@@ -7358,7 +7362,8 @@
         },
         "garmentStructure": {
           "region": "torso",
-          "layer": "top"
+          "layer": "top",
+          "construction": "thin-straps"
         },
         "stableId": "wardrobe:上身-tops:棉質細肩背心:7",
         "legacyIds": [
@@ -7381,7 +7386,8 @@
         },
         "garmentStructure": {
           "region": "torso",
-          "layer": "top"
+          "layer": "top",
+          "construction": "thin-straps"
         },
         "stableId": "wardrobe:上身-tops:絲質細肩帶上衣:8",
         "legacyIds": [
@@ -7426,7 +7432,8 @@
         },
         "garmentStructure": {
           "region": "torso",
-          "layer": "top"
+          "layer": "top",
+          "construction": "tank"
         },
         "stableId": "wardrobe:上身-tops:坦克背心:10",
         "legacyIds": [
@@ -7553,7 +7560,8 @@
               "location": "front",
               "text": "triangle cup bust panel"
             }
-          ]
+          ],
+          "construction": "thin-straps"
         },
         "stableId": "wardrobe:上身-tops:短版蕾絲背心:15",
         "legacyIds": [
@@ -7576,7 +7584,8 @@
         },
         "garmentStructure": {
           "region": "torso",
-          "layer": "top"
+          "layer": "top",
+          "construction": "strapless"
         },
         "stableId": "wardrobe:上身-tops:平口上衣:16",
         "legacyIds": [
@@ -7697,7 +7706,8 @@
         },
         "garmentStructure": {
           "region": "torso",
-          "layer": "top"
+          "layer": "top",
+          "construction": "thin-straps"
         },
         "stableId": "wardrobe:上身-tops:短版吊帶背心:21",
         "legacyIds": [
@@ -7976,7 +7986,8 @@
         },
         "garmentStructure": {
           "region": "torso",
-          "layer": "top"
+          "layer": "top",
+          "construction": "thin-straps"
         },
         "stableId": "wardrobe:上身-tops:蕾絲胸罩:31",
         "legacyIds": [
@@ -8072,7 +8083,8 @@
         },
         "garmentStructure": {
           "region": "torso",
-          "layer": "top"
+          "layer": "top",
+          "construction": "long-sleeves"
         },
         "stableId": "wardrobe:上身-tops:長袖上衣:35",
         "legacyIds": [
@@ -8395,7 +8407,8 @@
               "location": "front",
               "text": "taut fastened placket, horizontal chest and waist creases"
             }
-          ]
+          ],
+          "construction": "short-sleeves"
         },
         "stableId": "wardrobe:上身-tops:open-button-short-sleeve-shirt",
         "legacyIds": []
@@ -8433,7 +8446,8 @@
               "location": "front",
               "text": "taut fastened placket, horizontal chest and waist creases"
             }
-          ]
+          ],
+          "construction": "long-sleeves"
         },
         "stableId": "wardrobe:上身-tops:open-button-long-sleeve-shirt",
         "legacyIds": []
@@ -12160,7 +12174,8 @@
         ],
         "garmentStructure": {
           "region": "torso",
-          "layer": "outerwear"
+          "layer": "outerwear",
+          "construction": "solid-long-sleeves"
         },
         "stableId": "wardrobe:外套-outerwear:西裝外套:1",
         "legacyIds": [
@@ -12196,7 +12211,8 @@
               "location": "front",
               "text": "zip-up"
             }
-          ]
+          ],
+          "construction": "solid-long-sleeves"
         },
         "stableId": "wardrobe:外套-outerwear:連帽外套:2",
         "legacyIds": [
@@ -12242,7 +12258,8 @@
               "location": "front",
               "text": "and prominent zipper hardware"
             }
-          ]
+          ],
+          "construction": "solid-long-sleeves"
         },
         "stableId": "wardrobe:外套-outerwear:龐克皮衣:3",
         "legacyIds": [
@@ -12267,7 +12284,8 @@
         },
         "garmentStructure": {
           "region": "torso",
-          "layer": "outerwear"
+          "layer": "outerwear",
+          "construction": "solid-long-sleeves"
         },
         "stableId": "wardrobe:外套-outerwear:賽博反光科技風衣:4",
         "legacyIds": [
@@ -12293,7 +12311,8 @@
         ],
         "garmentStructure": {
           "region": "torso",
-          "layer": "outerwear"
+          "layer": "outerwear",
+          "construction": "solid-long-sleeves"
         },
         "stableId": "wardrobe:外套-outerwear:柔軟毛絨泰迪熊外套:5",
         "legacyIds": [
@@ -12321,7 +12340,8 @@
         ],
         "garmentStructure": {
           "region": "torso",
-          "layer": "outerwear"
+          "layer": "outerwear",
+          "construction": "solid-long-sleeves"
         },
         "stableId": "wardrobe:外套-outerwear:飛行夾克:6",
         "legacyIds": [
@@ -12361,7 +12381,8 @@
               "location": "front",
               "text": "with an asymmetrical front zipper"
             }
-          ]
+          ],
+          "construction": "solid-long-sleeves"
         },
         "stableId": "wardrobe:外套-outerwear:短版皮外套:7",
         "legacyIds": [
@@ -12390,7 +12411,8 @@
         ],
         "garmentStructure": {
           "region": "torso",
-          "layer": "outerwear"
+          "layer": "outerwear",
+          "construction": "solid-long-sleeves"
         },
         "stableId": "wardrobe:外套-outerwear:丹寧外套:8",
         "legacyIds": [
@@ -12429,7 +12451,8 @@
               "location": "front",
               "text": "zip-up"
             }
-          ]
+          ],
+          "construction": "solid-long-sleeves"
         },
         "stableId": "wardrobe:外套-outerwear:連帽外套-戴:9",
         "legacyIds": [
@@ -12537,7 +12560,8 @@
         ],
         "garmentStructure": {
           "region": "torso",
-          "layer": "outerwear"
+          "layer": "outerwear",
+          "construction": "solid-long-sleeves"
         },
         "stableId": "wardrobe:外套-outerwear:人造毛皮草外套:13",
         "legacyIds": [
@@ -12598,7 +12622,8 @@
         ],
         "garmentStructure": {
           "region": "torso",
-          "layer": "outerwear"
+          "layer": "outerwear",
+          "construction": "solid-long-sleeves"
         },
         "stableId": "wardrobe:外套-outerwear:長版外套:15",
         "legacyIds": [
@@ -12633,7 +12658,8 @@
               "text": "lapel collar",
               "whenHidden": "collar"
             }
-          ]
+          ],
+          "construction": "solid-long-sleeves"
         },
         "stableId": "wardrobe:外套-outerwear:風衣:16",
         "legacyIds": [
@@ -12662,7 +12688,8 @@
         ],
         "garmentStructure": {
           "region": "torso",
-          "layer": "outerwear"
+          "layer": "outerwear",
+          "construction": "solid-long-sleeves"
         },
         "stableId": "wardrobe:外套-outerwear:針織開襟外套:17",
         "legacyIds": [
@@ -12698,7 +12725,8 @@
               "location": "front",
               "text": "and snap buttons"
             }
-          ]
+          ],
+          "construction": "solid-long-sleeves"
         },
         "stableId": "wardrobe:外套-outerwear:棒球外套:18",
         "legacyIds": [
@@ -12793,7 +12821,8 @@
               "location": "front",
               "text": "button-up"
             }
-          ]
+          ],
+          "construction": "solid-long-sleeves"
         },
         "stableId": "wardrobe:外套-outerwear:長版襯衫:21",
         "legacyIds": [
@@ -12826,7 +12855,8 @@
               "location": "front",
               "text": "zip-front"
             }
-          ]
+          ],
+          "construction": "solid-long-sleeves"
         },
         "stableId": "wardrobe:外套-outerwear:愛迪達立領三線外套:22",
         "legacyIds": [

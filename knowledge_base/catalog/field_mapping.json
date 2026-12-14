@@ -2302,6 +2302,16 @@
         "Wardrobe/腰部配件 (Waist Accessories)"
       ],
       "policy": "Source spans only. Outside selection, control and Saved Card schemas."
+    },
+    "garmentStructure.construction": {
+      "source": "catalog record.garmentStructure.construction",
+      "generated": "garmentStructure.construction",
+      "runtime": "garment index by stableId, garmentStructure.construction",
+      "categories": [
+        "Wardrobe/上身 (Tops)",
+        "Wardrobe/外套 (Outerwear)"
+      ],
+      "policy": "Reviewed layer profile. Outside selection, control and Saved Card schemas."
     }
   },
   "overwriteOrder": [

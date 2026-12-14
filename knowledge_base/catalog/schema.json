@@ -236,6 +236,19 @@
                 },
                 "additionalProperties": false
               }
+            },
+            "construction": {
+              "type": "string",
+              "enum": [
+                "solid-long-sleeves",
+                "tank",
+                "thin-straps",
+                "short-sleeves",
+                "long-sleeves",
+                "strapless",
+                "shirt-collar",
+                "long-shirt"
+              ]
             }
           },
           "additionalProperties": false

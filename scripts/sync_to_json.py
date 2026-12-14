@@ -396,6 +396,13 @@ def validate_garment_structure(category, row, file):
         reject('', 'active garment or modifier', category)
     if role != (structure['region'], structure['layer']):
         reject('', str(role), structure)
+    profile = structure.get('construction')
+    if profile:
+        if profile == 'solid-long-sleeves':
+            if role[1] != 'outerwear' or row.get('outerwear', {}).get('closedInnerLayerVisibility'):
+                reject('.construction', 'opaque outerwear', profile)
+        elif role[1] != 'top':
+            reject('.construction', 'top profile on an inner top', profile)
     # A garment needs a surviving identity. A standalone accessory (e.g. a
     # piercing) can be confined to one surface, just like a print or opening.
     if 'location' in structure and (role[1] not in ('pattern', 'opening', 'accessory') or 'features' in structure):

@@ -24,6 +24,15 @@ class GarmentStructureTests(unittest.TestCase):
         }
         sync.validate_catalog_records(self.schema, 'Wardrobe', self.category, [record])
 
+    def test_construction_is_layer_specific(self):
+        self.validate(construction='solid-long-sleeves')
+        for value in ('tank', 'unknown'):
+            with self.assertRaisesRegex(sync.SyncValidationError, 'construction'):
+                self.validate(construction=value)
+        self.row['outerwear']['closedInnerLayerVisibility'] = 'through-fabric'
+        with self.assertRaisesRegex(sync.SyncValidationError, 'construction'):
+            self.validate(construction='solid-long-sleeves')
+
     def test_annotated_source_and_single_unique_fragment(self):
         self.validate()
         self.assertEqual(self.row['garmentStructure']['features'][-1], self.detail)
