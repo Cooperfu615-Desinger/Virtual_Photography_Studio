@@ -61,3 +61,19 @@ test('a visible collar keeps its material, a hem keeps color, and a short jacket
   assert.doesNotMatch(hem, /tank top/i);
   assert.match(render({ outerwearFitId: '短版合身' }).gpt, /underbust-cropped.*tank top.*visible below the cropped outer layer/i);
 });
+
+test('rear-quarter denim keeps the existing shoulder wording in both detailed formats', () => {
+  for (const orbitId of wardrobeAngles.slice(3, 6)) {
+    const outputs = render({ orbitId, topId: '襯衫', outerwearId: '丹寧外套', outerwearStylingId: '雙肩露出',
+      outerwearOpeningId: '敞開穿', framingId: '全身鏡頭 (Full Body Shot)' });
+    for (const text of [outputs.gpt, outputs.grok]) {
+      assert.match(text, /slid down off both shoulders and hanging around both upper arms, both arms still in the sleeves/);
+      assert.match(text, /continuous back panel/);
+    }
+  }
+});
+
+test('strap width alone does not establish a hidden neckline', () => {
+  const outputs = render({ outerwearId: '賽博反光科技風衣', outerwearFitId: '長版合身', topId: '蕾絲胸罩' });
+  for (const key of ['gpt', 'grok']) assert.match(outputs[key], /layered over light grey lace bra top/i);
+});

@@ -7,7 +7,7 @@ const styles = new Map([
   ['wardrobe:外套穿法-outerwear-styling:單肩露出:2', 'single'],
   ['wardrobe:外套穿法-outerwear-styling:雙肩露出:3', 'double'],
 ]);
-const lowNeck = new Set(['tank', 'thin-straps', 'strapless', 'short-sleeves']);
+const coveredNecklines = new Set(['tank', 'strapless']);
 
 // Called only for resolved separates. A null decision retains the v2 projection.
 // Pose, head direction, crop and the other wearer cannot supply missing coverage.
@@ -44,11 +44,11 @@ export function resolveRearLayer(slots, role, view, garmentById) {
   }
   if (fit === 'oversized' || ['half-tucked', 'knot-tied', 'untucked'].includes(hem)) return decide('partial');
   if (hem === 'hem-overlap') {
-    return decide(topStyle.en && !length && !kind && lowNeck.has(profile) ? 'hem' : 'partial');
+    return decide(topStyle.en && !length && !kind && coveredNecklines.has(profile) ? 'hem' : 'partial');
   }
   if (profile === 'shirt-collar') return decide('collar');
-  // Sleeve length alone cannot establish how high the inner neckline sits.
-  return decide(lowNeck.has(profile) && profile !== 'short-sleeves' ? 'hidden' : 'partial');
+  // Sleeve length or strap width alone cannot establish how high the inner neckline sits.
+  return decide(coveredNecklines.has(profile) ? 'hidden' : 'partial');
 }
 
 const slippedInner = {
@@ -75,8 +75,8 @@ function projectInner(item, { visibility, profile, top }) {
 }
 
 const shoulderLines = {
-  single: 'slipped down over one upper arm, the neckline rising diagonally to the covered opposite shoulder, both arms inside the long sleeves',
-  double: 'slipped evenly off both shoulders around both upper arms, the folded neckline across the mid-back, both arms inside the long sleeves',
+  single: 'slipped down over one upper arm, with the neckline lowered on that side and the opposite shoulder still covered, the collar running diagonally across the back, both arms inside the long sleeves',
+  double: 'slid down off both shoulders and hanging around both upper arms, both arms still in the sleeves, the folded neckline level across the mid-back',
 };
 
 function projectCoat(item, visibility) {
