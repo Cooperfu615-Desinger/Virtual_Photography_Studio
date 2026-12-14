@@ -113,3 +113,17 @@ export function rearLayerProjection(slots, view, garmentById) {
   }
   return changes;
 }
+
+// Only complete, identifiable forms are eligible for prose recovery. A hem
+// cannot identify a top. A long sleeve does not prove which top was hidden.
+export function rearProseForm(item, profile) {
+  if (profile === 'solid-long-sleeves') return projectCoat(item, 'hidden');
+  if (profile === 'tank' || profile === 'strapless') return projectInner(item, { profile, visibility: 'single' });
+}
+
+export function rearShoulderStyle(text) {
+  const single = text.includes(shoulderLines.single);
+  const double = text.includes(shoulderLines.double);
+  if (single === double) return;
+  return [...styles].find(([, style]) => style === (single ? 'single' : 'double'))[0];
+}

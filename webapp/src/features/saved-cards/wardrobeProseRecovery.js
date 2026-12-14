@@ -1,3 +1,4 @@
+import { rearShoulderStyle } from '../../lib/engine/wardrobeLayers.js';
 import { projectedGarmentForms, projectedClosureText } from '../../lib/engine/wardrobeProjection.js';
 import { resolveOuterwearBase } from '../../lib/engine/outerwearModel.js';
 import { isFullyClosedOpening } from '../../lib/engine/outerwearClosure.js';
@@ -58,7 +59,7 @@ export function recoverProjectedWardrobe({ controls, map, locks, context, normal
     if (duo) matches.set('subjectCount', duo);
   }
   for (const { key, role, category, forms } of indexFor(controls, map)) {
-    if (Boolean(role) !== context.duo || selected(key)) continue;
+    if (Boolean(role) !== context.duo || (selected(key) && category !== 'outerwear')) continue;
     const source = ['headAccessory', 'neckAccessory'].includes(category) && subject ? subject : context.single;
     const text = role ? context.roles[role] : source;
     if (!text) continue;
@@ -66,9 +67,10 @@ export function recoverProjectedWardrobe({ controls, map, locks, context, normal
       && (!visible.meta?.effectiveUnderbustTop || isUnderbustTopFit(selected(`topFit${role}Id`))));
     if (!hits.length || hits.some(hit => hit.item.id !== hits[0].item.id)) continue;
     const { item, visible, fit } = hits[0];
+    if (selected(key) && (selected(key).id !== item.id || visible.meta?.rearLayer !== 'hidden')) continue;
     matches.set(key, item);
     displayed.set(key, visible);
-    if (fit) matches.set(`outerwear${role}FitId`, fit);
+    if (fit && !selected(`outerwear${role}FitId`)) matches.set(`outerwear${role}FitId`, fit);
     if (category === 'top' && isUnderbustTopFit(selected(`topFit${role}Id`))
       && containsPhrase(text, UNDERBUST_UNTUCKED_SOURCE)) {
       const style = `topStyling${role}Id`;
@@ -83,6 +85,12 @@ export function recoverProjectedWardrobe({ controls, map, locks, context, normal
     const text = role ? context.roles[role] : context.single;
     const fitKey = `outerwear${role}FitId`;
     const name = normalize(displayed.get(key)?.en || resolveOuterwearBase(coat, selected(fitKey)) || coat.en);
+    const styleKey = `outerwear${role}StylingId`;
+    const style = rearShoulderStyle(text);
+    if (style && !selected(styleKey)) {
+      const option = map.get(styleKey)?.options.find(o => o.id.replace(/:[ab]$/, '') === style);
+      if (option) matches.set(styleKey, option);
+    }
     const openingKey = `outerwear${role}OpeningId`;
     const closed = map.get(openingKey)?.options?.find(isFullyClosedOpening);
     if (!closed || selected(openingKey)) continue;

@@ -1,4 +1,4 @@
-import { rearLayerProjection } from './wardrobeLayers.js';
+import { rearLayerProjection, rearProseForm } from './wardrobeLayers.js';
 import { detailVisibility } from './wardrobeView.js';
 import { isFullyClosedOpening, fullyClosedOuterwearText, closedInnerLayerIsVisible } from './outerwearClosure.js';
 import { outerwearStylingKind } from './outerwearStyling.js';
@@ -140,7 +140,14 @@ const proseViews = [
 
 export function* projectedGarmentForms(controls, item) {
   const record = proseSources.get(controls)?.(item.id);
-  if (!record?.structure.features?.length || item.en !== record.source || item.meta?.outerwear?.retired) return;
+  if (!record || item.en !== record.source || item.meta?.outerwear?.retired) return;
+  const profile = record.structure.construction;
+  if (profile) {
+    const rear = projectItem(item, record, proseViews.at(-1));
+    const form = rear && rearProseForm(rear, profile);
+    if (form) yield form;
+  }
+  if (!record.structure.features?.length) return;
   const bases = [item];
   if (record.cropped) bases.push({ ...item, en: record.cropped.source, meta: { ...item.meta, effectiveUnderbustTop: true } });
   const replacements = [new Set()];

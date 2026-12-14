@@ -157,3 +157,30 @@ test('Saved Cards and Markdown retain the original shooting text and even omitte
     assert.equal(JSON.stringify(prompt), frozen);
   }
 });
+
+test('rear selections survive storage while bare prose restores only visible layers', () => {
+  for (const topId of ['坦克背心', '平口上衣']) for (const outerwearStylingId of ['全無', '單肩露出', '雙肩露出']) {
+    const fields = { topId, topColorId: '淺灰色', outerwearId: '龐克風皮衣', outerwearColorId: '黑色',
+      outerwearFitId: '合身', outerwearStylingId, framingId: '牛仔中景 (Cowboy Shot)' };
+    const { prompt, outputs } = shot(fields, 180);
+    const original = JSON.stringify(prompt);
+    for (const stored of [deserializeFavoritePrompt(JSON.parse(JSON.stringify(serializeFavoritePrompt(prompt)))),
+      parseExportedMarkdownPrompt(buildMarkdownExport(prompt), controls, 'rear-layer')]) {
+      assert.equal(stored.grokPrompt, outputs.gpt);
+      const restored = buildRestoreLocks(stored.selection, controls);
+      for (const key of Object.keys(fields)) assert.equal(restored[key], prompt.selection[key], key);
+      const front = renderWardrobe({ ...restored, orbitId: option('orbitId', wardrobeAngles[0]).id }, 'v2-prose-recovery');
+      assert.ok(front.outputs.gpt.includes(option('topId', topId).en));
+    }
+    assert.equal(JSON.stringify(prompt), original);
+    for (const text of [outputs.gpt, outputs.grok, outputs['nano-banana-2.1']]) {
+      const { locks } = parse(text);
+      for (const key of ['outerwearId', 'outerwearColorId', 'outerwearFitId', 'topId', 'topColorId', 'outerwearStylingId']) {
+        const hidden = outerwearStylingId === '全無' && ['topId', 'topColorId', 'outerwearStylingId'].includes(key);
+        assert.equal(locks[key], hidden ? '' : prompt.selection[key], topId + '/' + outerwearStylingId + '/' + key);
+      }
+    }
+  }
+  const hem = shot({ topId: '坦克背心', topStylingId: '衣襬遮住部分下身', outerwearId: '龐克風皮衣' }, 180);
+  assert.equal(parse(hem.outputs.gpt).locks.topId, '');
+});

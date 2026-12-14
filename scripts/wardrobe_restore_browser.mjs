@@ -116,6 +116,29 @@ try {
     await preview.scrollIntoViewIfNeeded();
     await inspect('front');
     console.log(width, 'single and duo paste, reload, Saved Card restore and return to front passed');
+    for (const [i, outerwearStylingId] of ['全無', '單肩露出', '雙肩露出'].entries()) {
+      const state = wardrobeLocks({ framingId: '牛仔中景 (Cowboy Shot)', orbitId: wardrobeAngles[4],
+        outerwearId: '龐克風皮衣', outerwearFitId: '合身', outerwearColorId: '黑色', outerwearStylingId,
+        topId: '坦克背心', topColorId: '淺灰色' }, getNewMidjourneyParameterSettings());
+      await page.evaluate(value => localStorage.setItem('vps.locks', JSON.stringify(value)), state);
+      await page.reload();
+      await preview.waitFor();
+      const rear = await preview.inputValue();
+      assert.match(rear, /punk leather jacket with metal studs/);
+      assert.equal(rear.includes('tank top'), i !== 0);
+      if (i) assert.match(rear, /continuous back panel.*layered over light grey tank top with wide shoulder bands/);
+      await button('Copy Gpt').click();
+      assert.equal(await page.evaluate(() => navigator.clipboard.readText()), rear);
+      await preview.scrollIntoViewIfNeeded();
+      await inspect('rear-tank-' + i);
+      await page.locator('.page1-section-card').filter({ hasText: '攝影成像' }).click();
+      await orbit.selectOption(front);
+      await page.waitForFunction(id => JSON.parse(localStorage.getItem('vps.locks')).orbitId === id, front);
+      assert.match(await preview.inputValue(), /light grey tank top, sleeveless casual fit/i);
+      const active = await current();
+      for (const key of ['topId', 'topColorId', 'outerwearId', 'outerwearStylingId']) assert.equal(active[key], state[key]);
+    }
+    console.log(width, 'rear tank, single and double slip, clipboard and front recovery passed');
     await context.close();
   }
   assert.deepEqual(errors, []);
