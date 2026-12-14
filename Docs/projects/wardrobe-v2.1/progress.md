@@ -73,3 +73,7 @@ npm test 2,709、Prompt 品質 1,011、嚴格稽核、lint、build、歷史與�
 | 隔離 Chromium | 1440×1000、390×900 六區截圖檢視及四組瀏覽器腳本通過。未見新增溢位、破圖或頁面錯誤。測試使用合成收藏及模擬送出 |
 
 未使用真實帳戶資料或付費生成。統計為輸出差異與規則測試，不能換算為模型出圖正確率。
+
+## 8　文件與交付
+
+[ba65ccbe CI](https://github.com/Cooperfu615-Desinger/Virtual_Photography_Studio/actions/runs/49213825234) 通過。完成[分層規格](../../specs/wardrobe-layering-v2.1.md)、[八份實際引擎輸出](examples.md)、作者指南、景別、穿法、配色回填及新工作階段入口。既有 Pages 流程隨 main 執行。未新增部署流程。外部實圖另驗。

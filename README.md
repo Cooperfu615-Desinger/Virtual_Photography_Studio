@@ -1,5 +1,7 @@
 # Virtual Photography Studio
 
+See [Wardrobe v2.1](Docs/specs/wardrobe-layering-v2.1.md) for rear-view coverage, shoulder styling and recovery, with [engine examples](Docs/projects/wardrobe-v2.1/examples.md).
+
 Personal prompt operations tool for generating stable, high-volume prompts for Midjourney and Grok Imagine.
 
 ## Session Entry

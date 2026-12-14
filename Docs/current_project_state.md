@@ -1,5 +1,9 @@
 # Virtual Photography Studio Current Project State
 
+## 2026-12-14　Wardrobe v2.1
+
+[背面分層與回填](specs/wardrobe-layering-v2.1.md)更新內搭遮擋、單雙肩露出及局部衣襬。保留完整選值、舊卡原文與獨立全身角色照。見[實際輸出](projects/wardrobe-v2.1/examples.md)和[驗收紀錄](projects/wardrobe-v2.1/progress.md)。產品提交 95fdfb35，實圖品質仍待外部驗證。
+
 ## 2026-12-13　Prompt Engine & Wardrobe Optimization v2.0
 
 先看 [服裝、鏡位與回填規格](specs/prompt-engine-wardrobe-v2.md)、[模型輸入與送出前核對](specs/model-generation-preflight-v2.md) 及 [開發與驗收紀錄](projects/prompt-engine-v2/progress.md)。本輪整體驗收對應修正版本 `df73e44c`。後續規範同步只校正體態契約文字和測試。實際版本仍需核對目前分支、HEAD 與遠端。

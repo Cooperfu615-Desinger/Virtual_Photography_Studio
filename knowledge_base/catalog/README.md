@@ -1,5 +1,7 @@
 # Catalog JSON 正式來源、明確語意與舊映射（C／D／E）
 
+**2026-12-14　背面分層**　依 [v2.1 分類表](../../Docs/specs/wardrobe-layering-v2.1.md)維護上身及外套的可選 `garmentStructure.construction`。省略代表無新增判斷依據。透視外套不得標為完整不透明長袖款式。
+
 2026-10-25：由 main `64870460e8a153a07baf953df0d6cf784ce2aca4` 切換。正式目錄為 `index.json` 指定順序的 56 份分類 JSON，共 1,050 筆。`schema.json`、`field_mapping.json`、`id_registry.json`、`legacy_mappings.json` 是管理文件，不是分類。manifest 繼續負責參考圖；不把圖片衍生鍵寫回來源。
 
 ## 服裝結構與可見細節（2026-12-13）

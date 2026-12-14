@@ -1,5 +1,9 @@
 # 新 session 入口與新增內容導引
 
+## 2026-12-14　背面穿搭入口
+
+先看[分層規格](specs/wardrobe-layering-v2.1.md)。查 garmentStructure.construction、wardrobeLayers.js、wardrobeProjection.js 及 wardrobeProseRecovery.js。沿用下方歷史矩陣，另跑 `node scripts/wardrobe_layers_acceptance.mjs` 比對原版與目前輸出。
+
 ## 2026-12-13　服裝、鏡位與模型來源
 
 先讀 [服裝 v2](specs/prompt-engine-wardrobe-v2.md)、[圖像生成前核對](specs/model-generation-preflight-v2.md) 及 [開發與測試紀錄](projects/prompt-engine-v2/progress.md)。開工前核對實際分支、遠端提交與其他 Session 修改。下列路徑自專案根目錄起算。
