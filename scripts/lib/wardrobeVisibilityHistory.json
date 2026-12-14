@@ -4249,6 +4249,59 @@
           ]
         }
       ]
+    },
+    {
+      "phase": "v2.1-9",
+      "base": "3ef9d96831cab1abfa85d5adff16c6a738501177",
+      "files": [
+        {
+          "path": "webapp/src/lib/engine.js",
+          "beforeHash": "4304f2590b2d6fc5222018a2ee0cf23bde3946bb60dfa8e7bceeffae679ca026",
+          "afterHash": "82af88ede8fa6afe4584474aa9fa45b576925dd2c6f1acd7335192013ddf70fb",
+          "afterBytes": 960446,
+          "edits": [
+            {
+              "line": 3918,
+              "before": [
+                "  const stylingText = isFullyClosedOpening(opening) && !outerwearStylingAllowsClosed(styling) ? '' : buildOuterwearStylingLeadText(styling, { minimal: minimalStyling });\n"
+              ],
+              "after": [
+                "  const stylingText = isFullyClosedOpening(opening) && !outerwearStylingAllowsClosed(styling) ? ''\n",
+                "    : outerwearItem.meta?.rearStyling || buildOuterwearStylingLeadText(styling, { minimal: minimalStyling });\n"
+              ]
+            },
+            {
+              "line": 9156,
+              "before": [
+                "  return projectWardrobeForView(wardrobe, context, extractWardrobeSlots(wardrobe), neutral);\n"
+              ],
+              "after": [
+                "  const preserveInnerLayer = hasTopLift(context) || hasAdjustedTop(context);\n",
+                "  return projectWardrobeForView(wardrobe, { ...context, preserveInnerLayer }, extractWardrobeSlots(wardrobe), neutral);\n"
+              ]
+            },
+            {
+              "line": 10631,
+              "before": [
+                "        addLine('Outerwear', projectWardrobeRole('outerwear', outerwearText));\n"
+              ],
+              "after": [
+                "        const combine = !completeDressText && wardrobeSlots.outerwear?.meta?.rearLayer && outerwearFirstTopText;\n",
+                "        addLine('Outerwear', combine || projectWardrobeRole('outerwear', outerwearText));\n"
+              ]
+            },
+            {
+              "line": 10634,
+              "before": [
+                "        addLine('Top', completeDressText ? '' : projectWardrobeRole('top', topText));\n"
+              ],
+              "after": [
+                "        addLine('Top', completeDressText || combine ? '' : projectWardrobeRole('top', topText));\n"
+              ]
+            }
+          ]
+        }
+      ]
     }
   ]
 }

@@ -3916,7 +3916,8 @@ function buildOuterwearColoredPrompt(outerwearItem, color = null, { fit = null, 
   const fitText = resolvedBase === null && fit && !isNoneLikeItem(fit) && !isSimpleOversizeFit
     ? normalizeWardrobePromptText(fit.en)
     : '';
-  const stylingText = isFullyClosedOpening(opening) && !outerwearStylingAllowsClosed(styling) ? '' : buildOuterwearStylingLeadText(styling, { minimal: minimalStyling });
+  const stylingText = isFullyClosedOpening(opening) && !outerwearStylingAllowsClosed(styling) ? ''
+    : outerwearItem.meta?.rearStyling || buildOuterwearStylingLeadText(styling, { minimal: minimalStyling });
   const patternText = pattern && !isNoneLikeItem(pattern) ? normalizeWardrobePromptText(pattern.en) : '';
   const openingText = isFullyClosedOpening(opening) ? projectedClosureText(outerwearItem, opening)
     : opening && !isNoneLikeItem(opening) ? normalizeWardrobePromptText(opening.en) : '';
@@ -9153,7 +9154,8 @@ function buildSpecialOutfitPrompt(item, palette = null) {
 // Project already-resolved sources only. The source wardrobe, colors and saved
 // selection remain intact; complete looks retain their lower pieces/accessories.
 function projectShootingWardrobe(wardrobe, context, neutral = false) {
-  return projectWardrobeForView(wardrobe, context, extractWardrobeSlots(wardrobe), neutral);
+  const preserveInnerLayer = hasTopLift(context) || hasAdjustedTop(context);
+  return projectWardrobeForView(wardrobe, { ...context, preserveInnerLayer }, extractWardrobeSlots(wardrobe), neutral);
 }
 
 function projectClosedOuterwearWardrobe(wardrobe) {
@@ -10627,9 +10629,10 @@ function buildStructuredPromptSections(context, character, wardrobe, wardrobeCol
     if (!hideWardrobeForFaceDetail) {
       const outerwearText = buildOuterwearWardrobePrompt(wardrobeSlots, wardrobeColors);
       if (usesPartialWardrobeProjection) {
-        addLine('Outerwear', projectWardrobeRole('outerwear', outerwearText));
+        const combine = !completeDressText && wardrobeSlots.outerwear?.meta?.rearLayer && outerwearFirstTopText;
+        addLine('Outerwear', combine || projectWardrobeRole('outerwear', outerwearText));
         addLine('Dress', projectWardrobeRole('dress', dressText));
-        addLine('Top', completeDressText ? '' : projectWardrobeRole('top', topText));
+        addLine('Top', completeDressText || combine ? '' : projectWardrobeRole('top', topText));
       } else {
         if (!usedOuterwearInMain) addLine('Outerwear', outerwearText);
         addLine('Dress', outerwearFirstDressText || dressText);

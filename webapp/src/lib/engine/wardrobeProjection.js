@@ -1,3 +1,4 @@
+import { rearLayerProjection } from './wardrobeLayers.js';
 import { detailVisibility } from './wardrobeView.js';
 import { isFullyClosedOpening, fullyClosedOuterwearText, closedInnerLayerIsVisible } from './outerwearClosure.js';
 import { outerwearStylingKind } from './outerwearStyling.js';
@@ -203,11 +204,12 @@ function coveredItems(slots, view, garmentById) {
 
 // Called after the physical closure and crop rules. Only renderer-owned copies
 // change. A neutral full-body reference retains all surfaces of the effective outfit.
-export function projectWardrobeForView(wardrobe, { wardrobeView, garmentById, subject }, slots, neutral = false) {
+export function projectWardrobeForView(wardrobe, { wardrobeView, garmentById, subject, preserveInnerLayer }, slots, neutral = false) {
   if (!garmentById) return wardrobe;
   const view = neutral ? null : wardrobeView;
   const replaced = replacedOutfitDetails(slots, garmentById);
   if (!view && !replaced.size) return wardrobe;
+  const layers = view && !preserveInnerLayer ? rearLayerProjection(slots, view, garmentById) : null;
   const covered = view && coveredItems(slots, view, garmentById);
   return wardrobe.map(item => {
     if (covered?.has(item)) return null;
@@ -215,6 +217,8 @@ export function projectWardrobeForView(wardrobe, { wardrobeView, garmentById, su
       const en = characterLayerForView(subject, item.meta.characterCardLayer, item.en);
       if (en !== item.en) return en ? { ...item, en } : null;
     }
-    return projectItem(item, garmentById(item.id), view, replaced.get(item));
+    const projected = projectItem(item, garmentById(item.id), view, replaced.get(item));
+    const apply = layers?.get(item);
+    return projected && apply ? apply(projected) : projected;
   }).filter(Boolean);
 }

@@ -47,7 +47,8 @@ export function resolveRearLayer(slots, role, view, garmentById) {
     return decide(topStyle.en && !length && !kind && lowNeck.has(profile) ? 'hem' : 'partial');
   }
   if (profile === 'shirt-collar') return decide('collar');
-  return decide(lowNeck.has(profile) ? 'hidden' : 'partial');
+  // Sleeve length alone cannot establish how high the inner neckline sits.
+  return decide(lowNeck.has(profile) && profile !== 'short-sleeves' ? 'hidden' : 'partial');
 }
 
 const slippedInner = {
@@ -58,11 +59,12 @@ const slippedInner = {
   strapless: 'strapless tube top with a straight upper edge across the back',
 };
 
-function projectInner(item, { visibility, profile }) {
+function projectInner(item, { visibility, profile, top }) {
   const fragment = visibility === 'hem' ? 'inner hem' : visibility === 'collar' ? 'shirt collar' : '';
   if (fragment) {
     const en = visibility === 'hem' ? 'narrow band of fabric below the outer hem at the waist'
-      : 'shirt collar just visible above the outer neckline';
+      : item === top ? 'shirt collar just visible above the outer neckline'
+        : item.en + ', only the shirt collar showing above the outer neckline';
     return { ...item, en, meta: { ...item.meta, projectedItemName: fragment } };
   }
   if (visibility === 'lower') return { ...item, en: item.en + ', visible below the cropped outer layer' };
@@ -73,7 +75,7 @@ function projectInner(item, { visibility, profile }) {
 }
 
 const shoulderLines = {
-  single: 'resting on one shoulder, the neckline sloping diagonally down to the opposite upper arm, both arms inside the long sleeves',
+  single: 'slipped down over one upper arm, the neckline rising diagonally to the covered opposite shoulder, both arms inside the long sleeves',
   double: 'slipped evenly off both shoulders around both upper arms, the folded neckline across the mid-back, both arms inside the long sleeves',
 };
 
