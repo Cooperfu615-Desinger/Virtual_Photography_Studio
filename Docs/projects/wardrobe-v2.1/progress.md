@@ -20,3 +20,11 @@ Grok 小樣本中 V4、V7、V8、V14 各四張的外套肩袖與背片均完整�
 | 8 交付 | 更新規範與可重現的引擎樣本，實圖另行驗證 |
 
 每階段核對推送版本與 CI 後再進下一階段。禁止重錄歷史、改寫收藏、額外部署及未授權推論。
+
+## 1　來源盤點
+
+階段 0 的 [00720d27 CI](https://github.com/Cooperfu615-Desinger/Virtual_Photography_Studio/actions/runs/49184949032) 通過。逐筆讀取 [上身](../../../knowledge_base/catalog/Wardrobe/上身-tops.json)、[外套](../../../knowledge_base/catalog/Wardrobe/外套-outerwear.json) 及[版型](../../../knowledge_base/catalog/Wardrobe/外套版型-outerwear-fit.json)，共 48、23、10 列，均含全無。外套排除退役四款後有 18 款，其中薄紗及蕾絲兩款沿用透視，毛呢大衣、風衣、長版襯衫已有長度。九個非空版型中三款不指定長度，三款至臀，三款至胸下。外套八個穿法選項包含全無。
+
+- 保留龐克風皮衣原 ID 尾段「龐克皮衣:3」。明確標註一般封閉背片與長袖，透視、退役及未知不據此推導。
+- 坦克背心和細肩帶分開。高領、帽、長袖、開放肩部或結構不明不視為完全遮住。襯衫有領線而無明確袖長，僅憑品名不能加袖口。
+- 接入點為 garmentStructure 索引、wardrobeProjection 的逐人渲染副本與 engine 的外套組裝。已解析衣襬、短版及開合有優先權。獨立全身照繞過鏡位投影。核對三份來源路徑和 git diff --check 通過。
