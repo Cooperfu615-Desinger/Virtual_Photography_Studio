@@ -613,3 +613,36 @@
 | **腰部配件 (Waist Accessories)** | 鉚釘皮革腰帶 | `decorative studded leather waist belt worn loosely around hips with metal studs and compact off-center buckle` | 以鉚釘與緊湊扣具增加街頭感，鬆掛於髖部作為服裝裝飾。 |
 | **腰部配件 (Waist Accessories)** | 肚臍環 | `round-cut diamond navel piercing at the belly button, clear circular gemstone, slim polished metal ring setting` | 以肚臍中央的小型圓形鑽石與細緻拋光金屬戒台為主，清楚呈現肚臍位置的精緻身體飾品。 |
 | **腰部配件 (Waist Accessories)** | 馬甲束腰 | `gothic black leather waist cincher, structured boning, front lace-up panel, silver buckle hardware, worn over clothing` | 黑色皮革哥德馬甲束腰，貼合腰部並穿在服裝外，以結構支撐骨、前方綁帶與銀色扣具呈現哥德風格；維持腰部配件的範圍，不延伸成胸衣、肩帶或完整上身。 |
+| **腰部配件 (Waist Accessories)** | 大圓環扣腰帶 | `waist belt fastened with one prominent circular metal buckle` | 大圓環扣腰帶，可選金屬色與表面。 |
+| **腰部配件 (Waist Accessories)** | 雙環扣腰帶 | `waist belt threaded back through two parallel metal rings` | 雙環扣腰帶，可選金屬色與表面。 |
+| **腰部配件 (Waist Accessories)** | 雙層細皮帶 | `two narrow parallel waist straps joined by a shared clasp` | 雙層細皮帶，可選金屬色與表面。 |
+| **腰部配件 (Waist Accessories)** | 雙排孔眼腰帶 | `waist belt with two rows of metal eyelets and twin prongs` | 雙排孔眼腰帶，可選金屬色與表面。 |
+| **腰部配件 (Waist Accessories)** | 西部雕花腰帶 | `western waist belt with an engraved oval buckle and engraved end cap` | 西部雕花腰帶，可選金屬色與表面。 |
+| **腰部配件 (Waist Accessories)** | 多扣式皮革腰封 | `structured waist cincher worn over clothing with three stacked buckles` | 多扣式皮革腰封，可選金屬色與表面。 |
+| **腰部配件 (Waist Accessories)** | 單層極細腰鍊 | `single strand of exceptionally fine metal links around the waist` | 單層極細腰鍊，可選金屬色與表面。 |
+| **腰部配件 (Waist Accessories)** | 扁平蛇骨腰鍊 | `slender flat snake chain wrapping the waist with closely fitted links` | 扁平蛇骨腰鍊，可選金屬色與表面。 |
+| **腰部配件 (Waist Accessories)** | 細緻盒子鏈腰鍊 | `delicate waist chain composed of tiny square box links` | 細緻盒子鏈腰鍊，可選金屬色與表面。 |
+| **腰部配件 (Waist Accessories)** | 交錯扭繩腰鍊 | `slim waist chain of finely twisted interwoven metal strands` | 交錯扭繩腰鍊，可選金屬色與表面。 |
+| **腰部配件 (Waist Accessories)** | 雙層素面腰鍊 | `two plain fine waist chains running in parallel arcs` | 雙層素面腰鍊，可選金屬色與表面。 |
+| **腰部配件 (Waist Accessories)** | 三層素面腰鍊 | `three plain fine waist chains in gently graduated arcs` | 三層素面腰鍊，可選金屬色與表面。 |
+| **腰部配件 (Waist Accessories)** | 單側垂墜腰鍊 | `fine waist chain with an extra draped loop at one hip` | 單側垂墜腰鍊，可選金屬色與表面。 |
+| **腰部配件 (Waist Accessories)** | 雙側垂墜腰鍊 | `fine waist chain forming a matching draped loop at each hip` | 雙側垂墜腰鍊，可選金屬色與表面。 |
+| **腰部配件 (Waist Accessories)** | V 字腰鍊 | `slender waist chain dipping into a shallow V shape` | V 字腰鍊，可選金屬色與表面。 |
+| **腰部配件 (Waist Accessories)** | 交叉腰鍊 | `two delicate waist chains intersecting in a single crossover` | 交叉腰鍊，可選金屬色與表面。 |
+| **腰部配件 (Waist Accessories)** | 不對稱多層腰鍊 | `fine layered waist chains arranged in unequal overlapping arcs` | 不對稱多層腰鍊，可選金屬色與表面。 |
+| **腰部配件 (Waist Accessories)** | 蝴蝶結腰鍊 | `delicate metal waist chain with a miniature bow-shaped link` | 蝴蝶結腰鍊，可選金屬色與表面。 |
+| **腰部配件 (Waist Accessories)** | 單側蝴蝶腰鍊 | `fine waist chain with one openwork metal butterfly link at one hip` | 單側蝴蝶腰鍊，可選金屬色與表面。 |
+| **腰部配件 (Waist Accessories)** | 愛心鎖扣腰鍊 | `delicate waist chain joined by a tiny heart-shaped padlock clasp` | 愛心鎖扣腰鍊，可選金屬色與表面。 |
+| **腰部配件 (Waist Accessories)** | 櫻桃吊墜腰鍊 | `slender metal waist chain with a pair of tiny sculpted cherries` | 櫻桃吊墜腰鍊，可選金屬色與表面。 |
+| **腰部配件 (Waist Accessories)** | 雙環相扣腰鍊 | `fine metal waist chain joined by two interlocking circular rings` | 雙環相扣腰鍊，可選金屬色與表面。 |
+| **腰部配件 (Waist Accessories)** | 十字吊墜腰鍊 | `delicate metal waist chain with a miniature cross charm` | 十字吊墜腰鍊，可選金屬色與表面。 |
+| **腰部配件 (Waist Accessories)** | 單層細褲鏈 | `single fine trouser chain clipped between existing belt eyelets` | 單層細褲鏈，使用雙排孔眼腰帶的既有掛點。 |
+| **腰部配件 (Waist Accessories)** | 單層粗褲鏈 | `single heavy curb-link trouser chain clipped between existing belt eyelets` | 單層粗褲鏈，使用雙排孔眼腰帶的既有掛點。 |
+| **腰部配件 (Waist Accessories)** | 雙層褲鏈 | `two parallel trouser chains draped between existing belt eyelets` | 雙層褲鏈，使用雙排孔眼腰帶的既有掛點。 |
+| **腰部配件 (Waist Accessories)** | 三層褲鏈 | `three graduated trouser chains draped between existing belt eyelets` | 三層褲鏈，使用雙排孔眼腰帶的既有掛點。 |
+| **腰部配件 (Waist Accessories)** | 粗細混合褲鏈 | `heavy and fine trouser chains sharing the same eyelet clips` | 粗細混合褲鏈，使用雙排孔眼腰帶的既有掛點。 |
+| **腰部配件 (Waist Accessories)** | 十字吊墜褲鏈 | `trouser chain with a cross pendant clipped between existing belt eyelets` | 十字吊墜褲鏈，使用雙排孔眼腰帶的既有掛點。 |
+| **腰部配件 (Waist Accessories)** | 愛心吊墜褲鏈 | `trouser chain with a heart charm clipped between existing belt eyelets` | 愛心吊墜褲鏈，使用雙排孔眼腰帶的既有掛點。 |
+| **腰部配件 (Waist Accessories)** | 鎖頭吊墜褲鏈 | `trouser chain with a padlock pendant clipped between existing belt eyelets` | 鎖頭吊墜褲鏈，使用雙排孔眼腰帶的既有掛點。 |
+| **腰部配件 (Waist Accessories)** | 多環連接褲鏈 | `trouser chain of linked circular rings clipped between existing belt eyelets` | 多環連接褲鏈，使用雙排孔眼腰帶的既有掛點。 |
+| **腰部配件 (Waist Accessories)** | 安全別針褲鏈 | `trouser chain with closed safety pin links between existing belt eyelets` | 安全別針褲鏈，使用雙排孔眼腰帶的既有掛點。 |

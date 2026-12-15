@@ -280,6 +280,567 @@
           }
         ]
       }
+    },
+    {
+      "id": "wardrobe:腰部配件-waist-accessories:large-ring-belt",
+      "legacyIds": [],
+      "zh": "大圓環扣腰帶",
+      "en": "waist belt fastened with one prominent circular metal buckle",
+      "desc": "大圓環扣腰帶，可選金屬色與表面。",
+      "meta": {
+        "semantic": {
+          "family": "neutral",
+          "tags": []
+        }
+      },
+      "garmentStructure": {
+        "region": "pelvis",
+        "layer": "accessory"
+      }
+    },
+    {
+      "id": "wardrobe:腰部配件-waist-accessories:double-ring-belt",
+      "legacyIds": [],
+      "zh": "雙環扣腰帶",
+      "en": "waist belt threaded back through two parallel metal rings",
+      "desc": "雙環扣腰帶，可選金屬色與表面。",
+      "meta": {
+        "semantic": {
+          "family": "neutral",
+          "tags": []
+        }
+      },
+      "garmentStructure": {
+        "region": "pelvis",
+        "layer": "accessory"
+      }
+    },
+    {
+      "id": "wardrobe:腰部配件-waist-accessories:twin-strap-belt",
+      "legacyIds": [],
+      "zh": "雙層細皮帶",
+      "en": "two narrow parallel waist straps joined by a shared clasp",
+      "desc": "雙層細皮帶，可選金屬色與表面。",
+      "meta": {
+        "semantic": {
+          "family": "neutral",
+          "tags": []
+        }
+      },
+      "garmentStructure": {
+        "region": "pelvis",
+        "layer": "accessory"
+      }
+    },
+    {
+      "id": "wardrobe:腰部配件-waist-accessories:eyelet-belt",
+      "legacyIds": [],
+      "zh": "雙排孔眼腰帶",
+      "en": "waist belt with two rows of metal eyelets and twin prongs",
+      "desc": "雙排孔眼腰帶，可選金屬色與表面。",
+      "meta": {
+        "semantic": {
+          "family": "neutral",
+          "tags": []
+        }
+      },
+      "garmentStructure": {
+        "region": "pelvis",
+        "layer": "accessory"
+      }
+    },
+    {
+      "id": "wardrobe:腰部配件-waist-accessories:western-belt",
+      "legacyIds": [],
+      "zh": "西部雕花腰帶",
+      "en": "western waist belt with an engraved oval buckle and engraved end cap",
+      "desc": "西部雕花腰帶，可選金屬色與表面。",
+      "meta": {
+        "semantic": {
+          "family": "neutral",
+          "tags": []
+        }
+      },
+      "garmentStructure": {
+        "region": "pelvis",
+        "layer": "accessory"
+      }
+    },
+    {
+      "id": "wardrobe:腰部配件-waist-accessories:multi-buckle-cincher",
+      "legacyIds": [],
+      "zh": "多扣式皮革腰封",
+      "en": "structured waist cincher worn over clothing with three stacked buckles",
+      "desc": "多扣式皮革腰封，可選金屬色與表面。",
+      "meta": {
+        "semantic": {
+          "family": "neutral",
+          "tags": []
+        }
+      },
+      "garmentStructure": {
+        "region": "pelvis",
+        "layer": "accessory"
+      }
+    },
+    {
+      "id": "wardrobe:腰部配件-waist-accessories:fine-waist-chain",
+      "legacyIds": [],
+      "zh": "單層極細腰鍊",
+      "en": "single strand of exceptionally fine metal links around the waist",
+      "desc": "單層極細腰鍊，可選金屬色與表面。",
+      "meta": {
+        "semantic": {
+          "family": "neutral",
+          "tags": []
+        }
+      },
+      "garmentStructure": {
+        "region": "pelvis",
+        "layer": "accessory"
+      }
+    },
+    {
+      "id": "wardrobe:腰部配件-waist-accessories:snake-waist-chain",
+      "legacyIds": [],
+      "zh": "扁平蛇骨腰鍊",
+      "en": "slender flat snake chain wrapping the waist with closely fitted links",
+      "desc": "扁平蛇骨腰鍊，可選金屬色與表面。",
+      "meta": {
+        "semantic": {
+          "family": "neutral",
+          "tags": []
+        }
+      },
+      "garmentStructure": {
+        "region": "pelvis",
+        "layer": "accessory"
+      }
+    },
+    {
+      "id": "wardrobe:腰部配件-waist-accessories:box-waist-chain",
+      "legacyIds": [],
+      "zh": "細緻盒子鏈腰鍊",
+      "en": "delicate waist chain composed of tiny square box links",
+      "desc": "細緻盒子鏈腰鍊，可選金屬色與表面。",
+      "meta": {
+        "semantic": {
+          "family": "neutral",
+          "tags": []
+        }
+      },
+      "garmentStructure": {
+        "region": "pelvis",
+        "layer": "accessory"
+      }
+    },
+    {
+      "id": "wardrobe:腰部配件-waist-accessories:rope-waist-chain",
+      "legacyIds": [],
+      "zh": "交錯扭繩腰鍊",
+      "en": "slim waist chain of finely twisted interwoven metal strands",
+      "desc": "交錯扭繩腰鍊，可選金屬色與表面。",
+      "meta": {
+        "semantic": {
+          "family": "neutral",
+          "tags": []
+        }
+      },
+      "garmentStructure": {
+        "region": "pelvis",
+        "layer": "accessory"
+      }
+    },
+    {
+      "id": "wardrobe:腰部配件-waist-accessories:double-waist-chain",
+      "legacyIds": [],
+      "zh": "雙層素面腰鍊",
+      "en": "two plain fine waist chains running in parallel arcs",
+      "desc": "雙層素面腰鍊，可選金屬色與表面。",
+      "meta": {
+        "semantic": {
+          "family": "neutral",
+          "tags": []
+        }
+      },
+      "garmentStructure": {
+        "region": "pelvis",
+        "layer": "accessory"
+      }
+    },
+    {
+      "id": "wardrobe:腰部配件-waist-accessories:triple-waist-chain",
+      "legacyIds": [],
+      "zh": "三層素面腰鍊",
+      "en": "three plain fine waist chains in gently graduated arcs",
+      "desc": "三層素面腰鍊，可選金屬色與表面。",
+      "meta": {
+        "semantic": {
+          "family": "neutral",
+          "tags": []
+        }
+      },
+      "garmentStructure": {
+        "region": "pelvis",
+        "layer": "accessory"
+      }
+    },
+    {
+      "id": "wardrobe:腰部配件-waist-accessories:single-swag",
+      "legacyIds": [],
+      "zh": "單側垂墜腰鍊",
+      "en": "fine waist chain with an extra draped loop at one hip",
+      "desc": "單側垂墜腰鍊，可選金屬色與表面。",
+      "meta": {
+        "semantic": {
+          "family": "neutral",
+          "tags": []
+        }
+      },
+      "garmentStructure": {
+        "region": "pelvis",
+        "layer": "accessory"
+      }
+    },
+    {
+      "id": "wardrobe:腰部配件-waist-accessories:twin-swags",
+      "legacyIds": [],
+      "zh": "雙側垂墜腰鍊",
+      "en": "fine waist chain forming a matching draped loop at each hip",
+      "desc": "雙側垂墜腰鍊，可選金屬色與表面。",
+      "meta": {
+        "semantic": {
+          "family": "neutral",
+          "tags": []
+        }
+      },
+      "garmentStructure": {
+        "region": "pelvis",
+        "layer": "accessory"
+      }
+    },
+    {
+      "id": "wardrobe:腰部配件-waist-accessories:v-waist-chain",
+      "legacyIds": [],
+      "zh": "V 字腰鍊",
+      "en": "slender waist chain dipping into a shallow V shape",
+      "desc": "V 字腰鍊，可選金屬色與表面。",
+      "meta": {
+        "semantic": {
+          "family": "neutral",
+          "tags": []
+        }
+      },
+      "garmentStructure": {
+        "region": "pelvis",
+        "layer": "accessory"
+      }
+    },
+    {
+      "id": "wardrobe:腰部配件-waist-accessories:cross-waist-chain",
+      "legacyIds": [],
+      "zh": "交叉腰鍊",
+      "en": "two delicate waist chains intersecting in a single crossover",
+      "desc": "交叉腰鍊，可選金屬色與表面。",
+      "meta": {
+        "semantic": {
+          "family": "neutral",
+          "tags": []
+        }
+      },
+      "garmentStructure": {
+        "region": "pelvis",
+        "layer": "accessory"
+      }
+    },
+    {
+      "id": "wardrobe:腰部配件-waist-accessories:uneven-waist-chain",
+      "legacyIds": [],
+      "zh": "不對稱多層腰鍊",
+      "en": "fine layered waist chains arranged in unequal overlapping arcs",
+      "desc": "不對稱多層腰鍊，可選金屬色與表面。",
+      "meta": {
+        "semantic": {
+          "family": "neutral",
+          "tags": []
+        }
+      },
+      "garmentStructure": {
+        "region": "pelvis",
+        "layer": "accessory"
+      }
+    },
+    {
+      "id": "wardrobe:腰部配件-waist-accessories:bow-waist-chain",
+      "legacyIds": [],
+      "zh": "蝴蝶結腰鍊",
+      "en": "delicate metal waist chain with a miniature bow-shaped link",
+      "desc": "蝴蝶結腰鍊，可選金屬色與表面。",
+      "meta": {
+        "semantic": {
+          "family": "neutral",
+          "tags": []
+        }
+      },
+      "garmentStructure": {
+        "region": "pelvis",
+        "layer": "accessory"
+      }
+    },
+    {
+      "id": "wardrobe:腰部配件-waist-accessories:butterfly-link",
+      "legacyIds": [],
+      "zh": "單側蝴蝶腰鍊",
+      "en": "fine waist chain with one openwork metal butterfly link at one hip",
+      "desc": "單側蝴蝶腰鍊，可選金屬色與表面。",
+      "meta": {
+        "semantic": {
+          "family": "neutral",
+          "tags": []
+        }
+      },
+      "garmentStructure": {
+        "region": "pelvis",
+        "layer": "accessory"
+      }
+    },
+    {
+      "id": "wardrobe:腰部配件-waist-accessories:heart-lock-waist",
+      "legacyIds": [],
+      "zh": "愛心鎖扣腰鍊",
+      "en": "delicate waist chain joined by a tiny heart-shaped padlock clasp",
+      "desc": "愛心鎖扣腰鍊，可選金屬色與表面。",
+      "meta": {
+        "semantic": {
+          "family": "neutral",
+          "tags": []
+        }
+      },
+      "garmentStructure": {
+        "region": "pelvis",
+        "layer": "accessory"
+      }
+    },
+    {
+      "id": "wardrobe:腰部配件-waist-accessories:cherry-waist",
+      "legacyIds": [],
+      "zh": "櫻桃吊墜腰鍊",
+      "en": "slender metal waist chain with a pair of tiny sculpted cherries",
+      "desc": "櫻桃吊墜腰鍊，可選金屬色與表面。",
+      "meta": {
+        "semantic": {
+          "family": "neutral",
+          "tags": []
+        }
+      },
+      "garmentStructure": {
+        "region": "pelvis",
+        "layer": "accessory"
+      }
+    },
+    {
+      "id": "wardrobe:腰部配件-waist-accessories:double-ring-waist",
+      "legacyIds": [],
+      "zh": "雙環相扣腰鍊",
+      "en": "fine metal waist chain joined by two interlocking circular rings",
+      "desc": "雙環相扣腰鍊，可選金屬色與表面。",
+      "meta": {
+        "semantic": {
+          "family": "neutral",
+          "tags": []
+        }
+      },
+      "garmentStructure": {
+        "region": "pelvis",
+        "layer": "accessory"
+      }
+    },
+    {
+      "id": "wardrobe:腰部配件-waist-accessories:cross-pendant-waist",
+      "legacyIds": [],
+      "zh": "十字吊墜腰鍊",
+      "en": "delicate metal waist chain with a miniature cross charm",
+      "desc": "十字吊墜腰鍊，可選金屬色與表面。",
+      "meta": {
+        "semantic": {
+          "family": "neutral",
+          "tags": []
+        }
+      },
+      "garmentStructure": {
+        "region": "pelvis",
+        "layer": "accessory"
+      }
+    },
+    {
+      "id": "wardrobe:腰部配件-waist-accessories:thin-trouser-chain",
+      "legacyIds": [],
+      "zh": "單層細褲鏈",
+      "en": "single fine trouser chain clipped between existing belt eyelets",
+      "desc": "單層細褲鏈，使用雙排孔眼腰帶的既有掛點。",
+      "meta": {
+        "semantic": {
+          "family": "neutral",
+          "tags": []
+        }
+      },
+      "garmentStructure": {
+        "region": "pelvis",
+        "layer": "accessory"
+      }
+    },
+    {
+      "id": "wardrobe:腰部配件-waist-accessories:heavy-trouser-chain",
+      "legacyIds": [],
+      "zh": "單層粗褲鏈",
+      "en": "single heavy curb-link trouser chain clipped between existing belt eyelets",
+      "desc": "單層粗褲鏈，使用雙排孔眼腰帶的既有掛點。",
+      "meta": {
+        "semantic": {
+          "family": "neutral",
+          "tags": []
+        }
+      },
+      "garmentStructure": {
+        "region": "pelvis",
+        "layer": "accessory"
+      }
+    },
+    {
+      "id": "wardrobe:腰部配件-waist-accessories:double-trouser-chain",
+      "legacyIds": [],
+      "zh": "雙層褲鏈",
+      "en": "two parallel trouser chains draped between existing belt eyelets",
+      "desc": "雙層褲鏈，使用雙排孔眼腰帶的既有掛點。",
+      "meta": {
+        "semantic": {
+          "family": "neutral",
+          "tags": []
+        }
+      },
+      "garmentStructure": {
+        "region": "pelvis",
+        "layer": "accessory"
+      }
+    },
+    {
+      "id": "wardrobe:腰部配件-waist-accessories:triple-trouser-chain",
+      "legacyIds": [],
+      "zh": "三層褲鏈",
+      "en": "three graduated trouser chains draped between existing belt eyelets",
+      "desc": "三層褲鏈，使用雙排孔眼腰帶的既有掛點。",
+      "meta": {
+        "semantic": {
+          "family": "neutral",
+          "tags": []
+        }
+      },
+      "garmentStructure": {
+        "region": "pelvis",
+        "layer": "accessory"
+      }
+    },
+    {
+      "id": "wardrobe:腰部配件-waist-accessories:mixed-trouser-chain",
+      "legacyIds": [],
+      "zh": "粗細混合褲鏈",
+      "en": "heavy and fine trouser chains sharing the same eyelet clips",
+      "desc": "粗細混合褲鏈，使用雙排孔眼腰帶的既有掛點。",
+      "meta": {
+        "semantic": {
+          "family": "neutral",
+          "tags": []
+        }
+      },
+      "garmentStructure": {
+        "region": "pelvis",
+        "layer": "accessory"
+      }
+    },
+    {
+      "id": "wardrobe:腰部配件-waist-accessories:cross-trouser-chain",
+      "legacyIds": [],
+      "zh": "十字吊墜褲鏈",
+      "en": "trouser chain with a cross pendant clipped between existing belt eyelets",
+      "desc": "十字吊墜褲鏈，使用雙排孔眼腰帶的既有掛點。",
+      "meta": {
+        "semantic": {
+          "family": "neutral",
+          "tags": []
+        }
+      },
+      "garmentStructure": {
+        "region": "pelvis",
+        "layer": "accessory"
+      }
+    },
+    {
+      "id": "wardrobe:腰部配件-waist-accessories:heart-trouser-chain",
+      "legacyIds": [],
+      "zh": "愛心吊墜褲鏈",
+      "en": "trouser chain with a heart charm clipped between existing belt eyelets",
+      "desc": "愛心吊墜褲鏈，使用雙排孔眼腰帶的既有掛點。",
+      "meta": {
+        "semantic": {
+          "family": "neutral",
+          "tags": []
+        }
+      },
+      "garmentStructure": {
+        "region": "pelvis",
+        "layer": "accessory"
+      }
+    },
+    {
+      "id": "wardrobe:腰部配件-waist-accessories:lock-trouser-chain",
+      "legacyIds": [],
+      "zh": "鎖頭吊墜褲鏈",
+      "en": "trouser chain with a padlock pendant clipped between existing belt eyelets",
+      "desc": "鎖頭吊墜褲鏈，使用雙排孔眼腰帶的既有掛點。",
+      "meta": {
+        "semantic": {
+          "family": "neutral",
+          "tags": []
+        }
+      },
+      "garmentStructure": {
+        "region": "pelvis",
+        "layer": "accessory"
+      }
+    },
+    {
+      "id": "wardrobe:腰部配件-waist-accessories:multi-ring-trouser-chain",
+      "legacyIds": [],
+      "zh": "多環連接褲鏈",
+      "en": "trouser chain of linked circular rings clipped between existing belt eyelets",
+      "desc": "多環連接褲鏈，使用雙排孔眼腰帶的既有掛點。",
+      "meta": {
+        "semantic": {
+          "family": "neutral",
+          "tags": []
+        }
+      },
+      "garmentStructure": {
+        "region": "pelvis",
+        "layer": "accessory"
+      }
+    },
+    {
+      "id": "wardrobe:腰部配件-waist-accessories:pin-trouser-chain",
+      "legacyIds": [],
+      "zh": "安全別針褲鏈",
+      "en": "trouser chain with closed safety pin links between existing belt eyelets",
+      "desc": "安全別針褲鏈，使用雙排孔眼腰帶的既有掛點。",
+      "meta": {
+        "semantic": {
+          "family": "neutral",
+          "tags": []
+        }
+      },
+      "garmentStructure": {
+        "region": "pelvis",
+        "layer": "accessory"
+      }
     }
   ]
 }

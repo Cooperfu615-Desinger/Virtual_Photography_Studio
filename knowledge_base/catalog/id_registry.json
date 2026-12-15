@@ -7990,6 +7990,270 @@
       "createdFrom": "93ae43c19a18adf17958588b4db31c85e3f5bbaa",
       "status": "active",
       "decisionRef": "Docs/specs/jewelry-accessories-system-v1.md"
+    },
+    {
+      "id": "wardrobe:腰部配件-waist-accessories:large-ring-belt",
+      "initialGroup": "wardrobe",
+      "initialCategory": "腰部配件 (Waist Accessories)",
+      "createdFrom": "f478ab450c2aa8e719243b44487eb4ae0ed8ee50",
+      "status": "active",
+      "decisionRef": "Docs/specs/jewelry-accessories-system-v1.md"
+    },
+    {
+      "id": "wardrobe:腰部配件-waist-accessories:double-ring-belt",
+      "initialGroup": "wardrobe",
+      "initialCategory": "腰部配件 (Waist Accessories)",
+      "createdFrom": "f478ab450c2aa8e719243b44487eb4ae0ed8ee50",
+      "status": "active",
+      "decisionRef": "Docs/specs/jewelry-accessories-system-v1.md"
+    },
+    {
+      "id": "wardrobe:腰部配件-waist-accessories:twin-strap-belt",
+      "initialGroup": "wardrobe",
+      "initialCategory": "腰部配件 (Waist Accessories)",
+      "createdFrom": "f478ab450c2aa8e719243b44487eb4ae0ed8ee50",
+      "status": "active",
+      "decisionRef": "Docs/specs/jewelry-accessories-system-v1.md"
+    },
+    {
+      "id": "wardrobe:腰部配件-waist-accessories:eyelet-belt",
+      "initialGroup": "wardrobe",
+      "initialCategory": "腰部配件 (Waist Accessories)",
+      "createdFrom": "f478ab450c2aa8e719243b44487eb4ae0ed8ee50",
+      "status": "active",
+      "decisionRef": "Docs/specs/jewelry-accessories-system-v1.md"
+    },
+    {
+      "id": "wardrobe:腰部配件-waist-accessories:western-belt",
+      "initialGroup": "wardrobe",
+      "initialCategory": "腰部配件 (Waist Accessories)",
+      "createdFrom": "f478ab450c2aa8e719243b44487eb4ae0ed8ee50",
+      "status": "active",
+      "decisionRef": "Docs/specs/jewelry-accessories-system-v1.md"
+    },
+    {
+      "id": "wardrobe:腰部配件-waist-accessories:multi-buckle-cincher",
+      "initialGroup": "wardrobe",
+      "initialCategory": "腰部配件 (Waist Accessories)",
+      "createdFrom": "f478ab450c2aa8e719243b44487eb4ae0ed8ee50",
+      "status": "active",
+      "decisionRef": "Docs/specs/jewelry-accessories-system-v1.md"
+    },
+    {
+      "id": "wardrobe:腰部配件-waist-accessories:fine-waist-chain",
+      "initialGroup": "wardrobe",
+      "initialCategory": "腰部配件 (Waist Accessories)",
+      "createdFrom": "f478ab450c2aa8e719243b44487eb4ae0ed8ee50",
+      "status": "active",
+      "decisionRef": "Docs/specs/jewelry-accessories-system-v1.md"
+    },
+    {
+      "id": "wardrobe:腰部配件-waist-accessories:snake-waist-chain",
+      "initialGroup": "wardrobe",
+      "initialCategory": "腰部配件 (Waist Accessories)",
+      "createdFrom": "f478ab450c2aa8e719243b44487eb4ae0ed8ee50",
+      "status": "active",
+      "decisionRef": "Docs/specs/jewelry-accessories-system-v1.md"
+    },
+    {
+      "id": "wardrobe:腰部配件-waist-accessories:box-waist-chain",
+      "initialGroup": "wardrobe",
+      "initialCategory": "腰部配件 (Waist Accessories)",
+      "createdFrom": "f478ab450c2aa8e719243b44487eb4ae0ed8ee50",
+      "status": "active",
+      "decisionRef": "Docs/specs/jewelry-accessories-system-v1.md"
+    },
+    {
+      "id": "wardrobe:腰部配件-waist-accessories:rope-waist-chain",
+      "initialGroup": "wardrobe",
+      "initialCategory": "腰部配件 (Waist Accessories)",
+      "createdFrom": "f478ab450c2aa8e719243b44487eb4ae0ed8ee50",
+      "status": "active",
+      "decisionRef": "Docs/specs/jewelry-accessories-system-v1.md"
+    },
+    {
+      "id": "wardrobe:腰部配件-waist-accessories:double-waist-chain",
+      "initialGroup": "wardrobe",
+      "initialCategory": "腰部配件 (Waist Accessories)",
+      "createdFrom": "f478ab450c2aa8e719243b44487eb4ae0ed8ee50",
+      "status": "active",
+      "decisionRef": "Docs/specs/jewelry-accessories-system-v1.md"
+    },
+    {
+      "id": "wardrobe:腰部配件-waist-accessories:triple-waist-chain",
+      "initialGroup": "wardrobe",
+      "initialCategory": "腰部配件 (Waist Accessories)",
+      "createdFrom": "f478ab450c2aa8e719243b44487eb4ae0ed8ee50",
+      "status": "active",
+      "decisionRef": "Docs/specs/jewelry-accessories-system-v1.md"
+    },
+    {
+      "id": "wardrobe:腰部配件-waist-accessories:single-swag",
+      "initialGroup": "wardrobe",
+      "initialCategory": "腰部配件 (Waist Accessories)",
+      "createdFrom": "f478ab450c2aa8e719243b44487eb4ae0ed8ee50",
+      "status": "active",
+      "decisionRef": "Docs/specs/jewelry-accessories-system-v1.md"
+    },
+    {
+      "id": "wardrobe:腰部配件-waist-accessories:twin-swags",
+      "initialGroup": "wardrobe",
+      "initialCategory": "腰部配件 (Waist Accessories)",
+      "createdFrom": "f478ab450c2aa8e719243b44487eb4ae0ed8ee50",
+      "status": "active",
+      "decisionRef": "Docs/specs/jewelry-accessories-system-v1.md"
+    },
+    {
+      "id": "wardrobe:腰部配件-waist-accessories:v-waist-chain",
+      "initialGroup": "wardrobe",
+      "initialCategory": "腰部配件 (Waist Accessories)",
+      "createdFrom": "f478ab450c2aa8e719243b44487eb4ae0ed8ee50",
+      "status": "active",
+      "decisionRef": "Docs/specs/jewelry-accessories-system-v1.md"
+    },
+    {
+      "id": "wardrobe:腰部配件-waist-accessories:cross-waist-chain",
+      "initialGroup": "wardrobe",
+      "initialCategory": "腰部配件 (Waist Accessories)",
+      "createdFrom": "f478ab450c2aa8e719243b44487eb4ae0ed8ee50",
+      "status": "active",
+      "decisionRef": "Docs/specs/jewelry-accessories-system-v1.md"
+    },
+    {
+      "id": "wardrobe:腰部配件-waist-accessories:uneven-waist-chain",
+      "initialGroup": "wardrobe",
+      "initialCategory": "腰部配件 (Waist Accessories)",
+      "createdFrom": "f478ab450c2aa8e719243b44487eb4ae0ed8ee50",
+      "status": "active",
+      "decisionRef": "Docs/specs/jewelry-accessories-system-v1.md"
+    },
+    {
+      "id": "wardrobe:腰部配件-waist-accessories:bow-waist-chain",
+      "initialGroup": "wardrobe",
+      "initialCategory": "腰部配件 (Waist Accessories)",
+      "createdFrom": "f478ab450c2aa8e719243b44487eb4ae0ed8ee50",
+      "status": "active",
+      "decisionRef": "Docs/specs/jewelry-accessories-system-v1.md"
+    },
+    {
+      "id": "wardrobe:腰部配件-waist-accessories:butterfly-link",
+      "initialGroup": "wardrobe",
+      "initialCategory": "腰部配件 (Waist Accessories)",
+      "createdFrom": "f478ab450c2aa8e719243b44487eb4ae0ed8ee50",
+      "status": "active",
+      "decisionRef": "Docs/specs/jewelry-accessories-system-v1.md"
+    },
+    {
+      "id": "wardrobe:腰部配件-waist-accessories:heart-lock-waist",
+      "initialGroup": "wardrobe",
+      "initialCategory": "腰部配件 (Waist Accessories)",
+      "createdFrom": "f478ab450c2aa8e719243b44487eb4ae0ed8ee50",
+      "status": "active",
+      "decisionRef": "Docs/specs/jewelry-accessories-system-v1.md"
+    },
+    {
+      "id": "wardrobe:腰部配件-waist-accessories:cherry-waist",
+      "initialGroup": "wardrobe",
+      "initialCategory": "腰部配件 (Waist Accessories)",
+      "createdFrom": "f478ab450c2aa8e719243b44487eb4ae0ed8ee50",
+      "status": "active",
+      "decisionRef": "Docs/specs/jewelry-accessories-system-v1.md"
+    },
+    {
+      "id": "wardrobe:腰部配件-waist-accessories:double-ring-waist",
+      "initialGroup": "wardrobe",
+      "initialCategory": "腰部配件 (Waist Accessories)",
+      "createdFrom": "f478ab450c2aa8e719243b44487eb4ae0ed8ee50",
+      "status": "active",
+      "decisionRef": "Docs/specs/jewelry-accessories-system-v1.md"
+    },
+    {
+      "id": "wardrobe:腰部配件-waist-accessories:cross-pendant-waist",
+      "initialGroup": "wardrobe",
+      "initialCategory": "腰部配件 (Waist Accessories)",
+      "createdFrom": "f478ab450c2aa8e719243b44487eb4ae0ed8ee50",
+      "status": "active",
+      "decisionRef": "Docs/specs/jewelry-accessories-system-v1.md"
+    },
+    {
+      "id": "wardrobe:腰部配件-waist-accessories:thin-trouser-chain",
+      "initialGroup": "wardrobe",
+      "initialCategory": "腰部配件 (Waist Accessories)",
+      "createdFrom": "f478ab450c2aa8e719243b44487eb4ae0ed8ee50",
+      "status": "active",
+      "decisionRef": "Docs/specs/jewelry-accessories-system-v1.md"
+    },
+    {
+      "id": "wardrobe:腰部配件-waist-accessories:heavy-trouser-chain",
+      "initialGroup": "wardrobe",
+      "initialCategory": "腰部配件 (Waist Accessories)",
+      "createdFrom": "f478ab450c2aa8e719243b44487eb4ae0ed8ee50",
+      "status": "active",
+      "decisionRef": "Docs/specs/jewelry-accessories-system-v1.md"
+    },
+    {
+      "id": "wardrobe:腰部配件-waist-accessories:double-trouser-chain",
+      "initialGroup": "wardrobe",
+      "initialCategory": "腰部配件 (Waist Accessories)",
+      "createdFrom": "f478ab450c2aa8e719243b44487eb4ae0ed8ee50",
+      "status": "active",
+      "decisionRef": "Docs/specs/jewelry-accessories-system-v1.md"
+    },
+    {
+      "id": "wardrobe:腰部配件-waist-accessories:triple-trouser-chain",
+      "initialGroup": "wardrobe",
+      "initialCategory": "腰部配件 (Waist Accessories)",
+      "createdFrom": "f478ab450c2aa8e719243b44487eb4ae0ed8ee50",
+      "status": "active",
+      "decisionRef": "Docs/specs/jewelry-accessories-system-v1.md"
+    },
+    {
+      "id": "wardrobe:腰部配件-waist-accessories:mixed-trouser-chain",
+      "initialGroup": "wardrobe",
+      "initialCategory": "腰部配件 (Waist Accessories)",
+      "createdFrom": "f478ab450c2aa8e719243b44487eb4ae0ed8ee50",
+      "status": "active",
+      "decisionRef": "Docs/specs/jewelry-accessories-system-v1.md"
+    },
+    {
+      "id": "wardrobe:腰部配件-waist-accessories:cross-trouser-chain",
+      "initialGroup": "wardrobe",
+      "initialCategory": "腰部配件 (Waist Accessories)",
+      "createdFrom": "f478ab450c2aa8e719243b44487eb4ae0ed8ee50",
+      "status": "active",
+      "decisionRef": "Docs/specs/jewelry-accessories-system-v1.md"
+    },
+    {
+      "id": "wardrobe:腰部配件-waist-accessories:heart-trouser-chain",
+      "initialGroup": "wardrobe",
+      "initialCategory": "腰部配件 (Waist Accessories)",
+      "createdFrom": "f478ab450c2aa8e719243b44487eb4ae0ed8ee50",
+      "status": "active",
+      "decisionRef": "Docs/specs/jewelry-accessories-system-v1.md"
+    },
+    {
+      "id": "wardrobe:腰部配件-waist-accessories:lock-trouser-chain",
+      "initialGroup": "wardrobe",
+      "initialCategory": "腰部配件 (Waist Accessories)",
+      "createdFrom": "f478ab450c2aa8e719243b44487eb4ae0ed8ee50",
+      "status": "active",
+      "decisionRef": "Docs/specs/jewelry-accessories-system-v1.md"
+    },
+    {
+      "id": "wardrobe:腰部配件-waist-accessories:multi-ring-trouser-chain",
+      "initialGroup": "wardrobe",
+      "initialCategory": "腰部配件 (Waist Accessories)",
+      "createdFrom": "f478ab450c2aa8e719243b44487eb4ae0ed8ee50",
+      "status": "active",
+      "decisionRef": "Docs/specs/jewelry-accessories-system-v1.md"
+    },
+    {
+      "id": "wardrobe:腰部配件-waist-accessories:pin-trouser-chain",
+      "initialGroup": "wardrobe",
+      "initialCategory": "腰部配件 (Waist Accessories)",
+      "createdFrom": "f478ab450c2aa8e719243b44487eb4ae0ed8ee50",
+      "status": "active",
+      "decisionRef": "Docs/specs/jewelry-accessories-system-v1.md"
     }
   ]
 }

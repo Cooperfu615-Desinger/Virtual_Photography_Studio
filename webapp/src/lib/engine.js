@@ -1,3 +1,4 @@
+import { newWaist, projectWaist, waistCatalog, waistSlots } from './engine/jewelryWaist.js';
 import { jewelryOptions } from './engine/jewelryOptions.js';
 import { neckCatalog, neckSlots, newNeck, resolveLayers } from './engine/jewelryLayers.js';
 import { newEarring, projectEars, resolveEars } from './engine/earrings.js';
@@ -6957,19 +6958,24 @@ function buildWardrobe(context, locks, catalog) {
     }
     return person;
   };
+  const layerCache = new Map();
   const customizedLayers = (role,items,kind) => {
     const person = wearerSettings(role);
-    const slots = neckSlots;
-    if (kind !== 'neckAccessory' || !slots.some(k=>person?.[k])) return;
+    const waist = kind==='waistAccessory';
+    const slots = waist ? waistSlots : neckSlots;
+    if (!slots.some(k=>person?.[k])) return;
+    const key = role + kind;
+    if (layerCache.has(key)) return layerCache.get(key);
     const suffix = role === 'single' ? '' : ':' + role.toLowerCase();
     const neckCovered = pieces.some(p=>['wardrobe:上身-tops:高領針織上衣:11',
       'wardrobe:頭部配件-head-accessories:耳罩式耳機-掛在脖子上:2'].some(id=>p.id===id+suffix));
     const blocked = neckCovered ? ['neck1'] : [];
     const {piece,result} = resolveLayers(person,items,random,SHARED_COLOR_OPTIONS.filter(c=>c.id!=='none'),
-      slots,neckCatalog(items),blocked);
+      slots,waist ? waistCatalog(items) : neckCatalog(items),blocked);
     for (const slot of slots) if (result[slot]) {
       context.resolvedJewelry[role][slot] = {...person[slot],...result[slot]};
     }
+    layerCache.set(key,piece || null);
     return piece || null;
   };
   const customizedEars = (role, items) => {
@@ -6989,6 +6995,14 @@ function buildWardrobe(context, locks, catalog) {
     const categoryItems = getByKey(catalog.catalog.wardrobe, categoryKey);
     const lockedValue = locks?.[lockKey];
 
+    if (categoryKey === '腰部配件 (Waist Accessories)') {
+      if (context.subject.count === 2 && ['A','B'].some(r=>waistSlots.some(k=>context.rawLocks?.jewelry?.[r]?.[k]))) return null;
+      const piece = context.subject.count===2 ? undefined : customizedLayers('single',categoryItems,'waistAccessory');
+      if (piece !== undefined) {
+        if (piece) addPiece(piece);
+        return piece;
+      }
+    }
     if (categoryKey === '頸部 (Neck Accessories)') {
       if (context.subject.count === 2 && ['A','B'].some(r=>neckSlots.some(k=>context.rawLocks?.jewelry?.[r]?.[k]))) return null;
       const piece = context.subject.count===2 ? undefined : customizedLayers('single',categoryItems,'neckAccessory');
@@ -7027,7 +7041,7 @@ function buildWardrobe(context, locks, catalog) {
 
     const candidates = categoryItems.filter(
       (item) =>
-        !newEarring(item.id) && !newNeck(item.id) &&
+        !newEarring(item.id) && !newNeck(item.id) && !newWaist(item.id) &&
         !isFullyClosedOpening(item) &&
         (categoryKey !== '外套穿法 (Outerwear Styling)' || item.meta?.randomEligible !== false) &&
         item.id !== LACE_BLINDFOLD_ID &&
@@ -7052,7 +7066,7 @@ function buildWardrobe(context, locks, catalog) {
   const addRoleLockedPiece = (categoryKey, lockKey, role, layerSlot) => {
     if (isSpecialOutfitRole(role)) return null;
     const categoryItems = getByKey(catalog.catalog.wardrobe, categoryKey);
-    if (['earrings','neckAccessory'].includes(layerSlot)) {
+    if (['earrings','neckAccessory','waistAccessory'].includes(layerSlot)) {
       const piece = layerSlot === 'earrings' ? customizedEars(role.toUpperCase(), categoryItems)
         : customizedLayers(role.toUpperCase(),categoryItems,layerSlot);
       if (piece !== undefined) {
@@ -7101,7 +7115,7 @@ function buildWardrobe(context, locks, catalog) {
       if (item && !isNoneLikeItem(item)) addPiece(item);
     }
   }
-  if (locks?.waistAccessoryId) {
+  if (locks?.waistAccessoryId || (context.subject.count===1 && waistSlots.some(k=>context.rawLocks?.jewelry?.single?.[k]))) {
     maybePick('腰部配件 (Waist Accessories)', 1, () => true, { allowNoneWhenUnlocked: true });
   }
   if (context.subject.count === 2) {
@@ -9242,6 +9256,7 @@ function buildSpecialOutfitPrompt(item, palette = null) {
 // selection remain intact; complete looks retain their lower pieces/accessories.
 function projectShootingWardrobe(wardrobe, context, neutral = false) {
   const preserveInnerLayer = hasTopLift(context) || hasAdjustedTop(context);
+  if (wardrobe.some(item=>item.meta?.waistParts)) wardrobe = projectWaist(wardrobe,neutral ? null : context.wardrobeView,extractWardrobeSlots(wardrobe));
   if (!neutral) wardrobe = projectEars(wardrobe, context.wardrobeView);
   return projectWardrobeForView(wardrobe, { ...context, preserveInnerLayer }, extractWardrobeSlots(wardrobe), neutral);
 }

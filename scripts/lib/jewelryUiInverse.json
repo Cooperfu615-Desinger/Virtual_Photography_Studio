@@ -2,8 +2,8 @@
   {
     "path": "webapp/src/components/Page1Workspace.jsx",
     "beforeHash": "15289ca8437fe41ce7e518db14979a3c905be376300db71e340d9322ff6c1b1e",
-    "afterHash": "1bd01597e2f2c2b241f2be9bb3e6753d221e8cdd66cf50f2bab1898cfdaa2d79",
-    "afterBytes": 128527,
+    "afterHash": "2a79a3820b21df27b508b242bb0a3c15ceddd3e3f8d0971a1e2233da419b263b",
+    "afterBytes": 128456,
     "edits": [
       {
         "line": 0,
@@ -20,7 +20,7 @@
         "after": [
           "      {group.id === 'jewelry' && fields.some(c=>c.key==='earrings'+role+'Id') &&\n",
           "        <JewelryEditor locks={wardrobeLocks} controls={lockControls} role={role} updateLocks={updateLocks} disabled={allDisabled}/>}\n",
-          "      {fields.length ? renderControlGrid(fields.filter(c=>group.id!=='jewelry' || !['earrings'+role+'Id','neckAccessory'+role+'Id'].includes(c.key)), true) : <p className=\"wardrobe-card-note\">目前由完整造型管理，請先解除完整造型再調整。</p>}\n"
+          "      {fields.length ? group.id==='jewelry' ? null : renderControlGrid(fields, true) : <p className=\"wardrobe-card-note\">目前由完整造型管理，請先解除完整造型再調整。</p>}\n"
         ]
       }
     ]

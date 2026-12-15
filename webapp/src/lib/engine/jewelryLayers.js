@@ -1,3 +1,4 @@
+import { waistText } from './jewelryWaist.js';
 import { historicalJewelry, resolveJewelry } from './jewelryState.js';
 import { jewelryOptions } from './jewelryOptions.js';
 
@@ -110,13 +111,19 @@ export function resolveLayers(person,items,random,colors,slots,catalog,blocked=[
   const {resolved,issues} = resolveJewelry({single:{...raw,shared:person.shared}},catalog,random,colors);
   const result = resolved.single;
   const parts = [];
+  const waistParts = [];
   let source;
   for (const slot of slots) {
     const value = result[slot];
     const item = catalog.find(row=>row.id===value?.id);
     if (!item || (item.occupies || [slot]).some(k=>blocked.includes(k))) continue;
     source ??= items.find(o=>o.id===item.id);
-    parts.push(layerText(item,value,colors,slot));
+    if (neckSlots.includes(slot)) parts.push(layerText(item,value,colors,slot));
+    else {
+      const text = waistText(item,value,colors,slot);
+      waistParts.push({id:item.id,slot,text,value,type:item.type});
+      parts.push(text);
+    }
   }
-  return {issues,result,piece:source && {...source,en:parts.join('; '),meta:{...source.meta,jewelry:true}}};
+  return {issues,result,piece:source && {...source,en:parts.join('; '),meta:{...source.meta,jewelry:true,waistParts:waistParts.length?waistParts:undefined}}};
 }

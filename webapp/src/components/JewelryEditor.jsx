@@ -1,9 +1,10 @@
+import { waistCatalog, waistOptions, waistLabels, waistSlots } from '../lib/engine/jewelryWaist.js';
 import { neckCatalog, neckSlots, layerOptions } from '../lib/engine/jewelryLayers.js';
 import { earCatalog, earPairs, earSizes } from '../lib/engine/earrings.js';
 import { jewelryFields, jewelryOptions } from '../lib/engine/jewelryOptions.js';
 import './JewelryEditor.css';
 
-const labels = {pendant:'吊墜尺寸',chain:'鏈條粗細',width:'頸圈寬度',metal:'金屬色', finish:'表面', gem:'寶石色', pearl:'珍珠色', color:'其他配色', material:'材質', size:'尺寸', id:'款式'};
+const labels = {rise:'高度',fit:'貼合',side:'側別',drop:'垂掛',pendant:'吊墜尺寸',chain:'鏈條粗細',width:'頸圈寬度',metal:'金屬色', finish:'表面', gem:'寶石色', pearl:'珍珠色', color:'其他配色', material:'材質', size:'尺寸', id:'款式'};
 const shared = ['metal','gem','pearl','color','finish'];
 const none = {id:'none'};
 const random = {id:'random'};
@@ -42,7 +43,8 @@ export default function JewelryEditor({locks,controls,role,updateLocks,disabled}
   const pair = person.pair!==false;
   const frozen = Boolean(left.locked?.length || right.locked?.length);
   const options = {...jewelryOptions,size:earSizes,color:controls.find(c=>c.key==='topColorId')?.options.filter(o=>o.id!=='none') || [],id:items};
-  for (const [k,list] of Object.entries(layerOptions)) options[k] = list.map((zh,i)=>({zh,id:String(i+1)}));
+  for (const [k,list] of Object.entries({...layerOptions,...waistOptions})) options[k] = list.map((zh,i)=>({zh,id:String(i+1)}));
+  const waist = waistCatalog(controls.find(c=>c.key==='waistAccessory'+role+'Id')?.options || []);
   const neck = neckCatalog(controls.find(c=>c.key==='neckAccessory'+role+'Id')?.options || []);
   const save = patch=>updateLocks(prev=>({...prev,jewelry:{...prev.jewelry,[who]:{...person,...patch}}}));
   const inherit = item=>Object.fromEntries([...shared.map(k=>[k,'shared']), ...Object.entries(item)]);
@@ -90,7 +92,9 @@ export default function JewelryEditor({locks,controls,role,updateLocks,disabled}
     function update(slot,next) {
       save({...values,[slot]:next});
     }
+    const missingAnchor = values.pants && values.pants.id!=='none' && !values.belt.id.endsWith(':eyelet-belt');
     return <details><summary>{title} · {occupied.size}/{slots.length} {slots.map(slot=>selected(values[slot].id)?.zh || (values[slot].id==='random'?'隨機':'')).filter(Boolean).join('、')}</summary>
+      {missingAnchor && <p role="status">褲鏈需要已確認的掛點。搭配雙排孔眼腰帶可使用，其他搭配保留選擇。</p>}
       <div className="jewel-columns">{slots.map((slot,index)=>{
         const value = values[slot];
         const shape = selected(value.id);
@@ -125,5 +129,6 @@ export default function JewelryEditor({locks,controls,role,updateLocks,disabled}
       <div className="jewel-columns">{ear('left',pair?'雙耳':'左耳',left)}{!pair && ear('right','右耳',right)}</div>
     </details>
     {layerGroup('頸部','neckAccessory',neckSlots,neck,['L1 貼頸','L2 鎖骨','L3 胸前'])}
+    {layerGroup('腰身','waistAccessory',waistSlots,waist,waistLabels)}
   </fieldset>;
 }
