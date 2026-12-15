@@ -1,0 +1,430 @@
+{
+  "earrings": [
+    {
+      "id": "wardrobe:耳環-earrings:全無:0",
+      "zh": "全無",
+      "en": "no earrings, clean ear styling",
+      "legacyIds": [
+        "wardrobe:耳環-earrings:全無:0"
+      ]
+    },
+    {
+      "id": "wardrobe:耳環-earrings:小型金屬耳環:1",
+      "zh": "小型金屬耳環",
+      "en": "small metallic earring detail, subtle understated jewelry styling",
+      "legacyIds": [
+        "wardrobe:耳環-earrings:小型金屬耳環:1"
+      ]
+    },
+    {
+      "id": "wardrobe:耳環-earrings:珍珠耳釘:2",
+      "zh": "珍珠耳釘",
+      "en": "small pearl stud earring detail, soft understated pearl accent",
+      "legacyIds": [
+        "wardrobe:耳環-earrings:珍珠耳釘:2"
+      ]
+    },
+    {
+      "id": "wardrobe:耳環-earrings:水滴寶石耳墜:3",
+      "zh": "水滴寶石耳墜",
+      "en": "small teardrop gemstone earring detail, delicate understated sparkle",
+      "legacyIds": [
+        "wardrobe:耳環-earrings:水滴寶石耳墜:3"
+      ]
+    },
+    {
+      "id": "wardrobe:耳環-earrings:雕塑感金屬耳圈:4",
+      "zh": "雕塑感金屬耳圈",
+      "en": "small sculptural hoop earring detail, subtle polished metal accent",
+      "legacyIds": [
+        "wardrobe:耳環-earrings:雕塑感金屬耳圈:4"
+      ]
+    },
+    {
+      "id": "wardrobe:耳環-earrings:十字垂墜耳環:5",
+      "zh": "十字垂墜耳環",
+      "en": "small cross earring detail, subtle gothic-inspired accessory accent",
+      "legacyIds": [
+        "wardrobe:耳環-earrings:十字垂墜耳環:5"
+      ]
+    },
+    {
+      "id": "wardrobe:耳環-earrings:中型光滑金屬圈耳環:6",
+      "zh": "中型光滑金屬圈耳環",
+      "en": "medium smooth hoop earrings, clean polished metal circular silhouette, versatile jewelry accent",
+      "legacyIds": [
+        "wardrobe:耳環-earrings:中型光滑金屬圈耳環:6"
+      ]
+    },
+    {
+      "id": "wardrobe:耳環-earrings:長條幾何耳墜:7",
+      "zh": "長條幾何耳墜",
+      "en": "slim geometric drop earrings, elongated rectangular metal pendant shapes, clean modern jewelry accent",
+      "legacyIds": [
+        "wardrobe:耳環-earrings:長條幾何耳墜:7"
+      ]
+    },
+    {
+      "id": "wardrobe:耳環-earrings:耳骨夾:8",
+      "zh": "耳骨夾",
+      "en": "minimal metal ear cuff, small curved cuff fitted along the outer ear cartilage, subtle jewelry accent",
+      "legacyIds": [
+        "wardrobe:耳環-earrings:耳骨夾:8"
+      ]
+    },
+    {
+      "id": "wardrobe:耳環-earrings:細鏈條耳墜:9",
+      "zh": "細鏈條耳墜",
+      "en": "fine chain drop earrings, delicate metal chains hanging from the earlobes, understated movement",
+      "legacyIds": [
+        "wardrobe:耳環-earrings:細鏈條耳墜:9"
+      ]
+    }
+  ],
+  "neckAccessory": [
+    {
+      "id": "wardrobe:頸部-neck-accessories:全無:0",
+      "zh": "全無",
+      "en": "no neck accessories, open neckline styling",
+      "legacyIds": [
+        "wardrobe:頸部-neck-accessories:全無:0"
+      ]
+    },
+    {
+      "id": "wardrobe:頸部-neck-accessories:金屬細頸圈:1",
+      "zh": "金屬細頸圈",
+      "en": "slim metal choker detail, subtle close-fitting neck accent",
+      "legacyIds": [
+        "wardrobe:頸部-neck-accessories:金屬細頸圈:1"
+      ]
+    },
+    {
+      "id": "wardrobe:頸部-neck-accessories:雕塑感金屬頸圈:2",
+      "zh": "雕塑感金屬頸圈",
+      "en": "sculptural metal collar detail, subtle polished neck accent",
+      "legacyIds": [
+        "wardrobe:頸部-neck-accessories:雕塑感金屬頸圈:2"
+      ]
+    },
+    {
+      "id": "wardrobe:頸部-neck-accessories:多條層疊的金項鏈:3",
+      "zh": "多條層疊的金項鍊",
+      "en": "layered gold necklace detail, subtle stacked chain accent",
+      "legacyIds": [
+        "wardrobe:頸部-neck-accessories:多條層疊的金項鏈:3"
+      ]
+    },
+    {
+      "id": "wardrobe:頸部-neck-accessories:多條層疊的珍珠項鍊:4",
+      "zh": "多條層疊的珍珠項鍊",
+      "en": "layered pearl necklace detail, soft understated pearl accent",
+      "legacyIds": [
+        "wardrobe:頸部-neck-accessories:多條層疊的珍珠項鍊:4"
+      ]
+    },
+    {
+      "id": "wardrobe:頸部-neck-accessories:單圈珍珠項鍊:5",
+      "zh": "單圈珍珠項鍊",
+      "en": "single-strand pearl necklace detail, subtle classic pearl accent",
+      "legacyIds": [
+        "wardrobe:頸部-neck-accessories:單圈珍珠項鍊:5"
+      ]
+    },
+    {
+      "id": "wardrobe:頸部-neck-accessories:多條層疊的水晶項鍊與頸鏈:6",
+      "zh": "多條層疊的水晶項鍊與頸鏈",
+      "en": "layered crystal necklace detail, subtle reflective neck accent",
+      "legacyIds": [
+        "wardrobe:頸部-neck-accessories:多條層疊的水晶項鍊與頸鏈:6"
+      ]
+    },
+    {
+      "id": "wardrobe:頸部-neck-accessories:水滴寶石吊墜項鍊:7",
+      "zh": "水滴寶石吊墜項鍊",
+      "en": "small teardrop pendant necklace detail, delicate understated jewel accent",
+      "legacyIds": [
+        "wardrobe:頸部-neck-accessories:水滴寶石吊墜項鍊:7"
+      ]
+    },
+    {
+      "id": "wardrobe:頸部-neck-accessories:復古浮雕墜飾頸鍊:8",
+      "zh": "復古浮雕墜飾頸鍊",
+      "en": "vintage cameo pendant detail, subtle antique-inspired neck accent",
+      "legacyIds": [
+        "wardrobe:頸部-neck-accessories:復古浮雕墜飾頸鍊:8"
+      ]
+    },
+    {
+      "id": "wardrobe:頸部-neck-accessories:皮質扣環頸鏈:9",
+      "zh": "皮質扣環頸鏈",
+      "en": "thin leather buckle choker detail, narrow slim leather strap around the neck, subtle edgy neck accent",
+      "legacyIds": [
+        "wardrobe:頸部-neck-accessories:皮質扣環頸鏈:9"
+      ]
+    },
+    {
+      "id": "wardrobe:頸部-neck-accessories:緞帶頸圈:10",
+      "zh": "緞帶頸圈",
+      "en": "ribbon choker detail, soft understated neck accent",
+      "legacyIds": [
+        "wardrobe:頸部-neck-accessories:緞帶頸圈:10"
+      ]
+    },
+    {
+      "id": "wardrobe:頸部-neck-accessories:蕾絲緞帶頸圈:11",
+      "zh": "蕾絲緞帶頸圈",
+      "en": "lace ribbon choker detail, subtle romantic neck accent",
+      "legacyIds": [
+        "wardrobe:頸部-neck-accessories:蕾絲緞帶頸圈:11"
+      ]
+    },
+    {
+      "id": "wardrobe:頸部-neck-accessories:絲絨蝴蝶結頸圈:12",
+      "zh": "絲絨蝴蝶結頸圈",
+      "en": "velvet bow choker detail, subtle vintage ribbon accent",
+      "legacyIds": [
+        "wardrobe:頸部-neck-accessories:絲絨蝴蝶結頸圈:12"
+      ]
+    },
+    {
+      "id": "wardrobe:頸部-neck-accessories:鎖骨細金屬鏈:13",
+      "zh": "鎖骨細金屬鏈",
+      "en": "delicate collarbone chain detail, subtle metallic neck accent",
+      "legacyIds": [
+        "wardrobe:頸部-neck-accessories:鎖骨細金屬鏈:13"
+      ]
+    },
+    {
+      "id": "wardrobe:頸部-neck-accessories:細鍊鎖頭吊墜項鍊:14",
+      "zh": "細鍊鎖頭吊墜項鍊",
+      "en": "small lock pendant necklace detail, understated edgy neck accent",
+      "legacyIds": [
+        "wardrobe:頸部-neck-accessories:細鍊鎖頭吊墜項鍊:14"
+      ]
+    },
+    {
+      "id": "wardrobe:頸部-neck-accessories:十字吊墜層疊頸鏈:15",
+      "zh": "十字吊墜層疊頸鏈",
+      "en": "layered cross pendant necklace detail, subtle gothic-inspired neck accent",
+      "legacyIds": [
+        "wardrobe:頸部-neck-accessories:十字吊墜層疊頸鏈:15"
+      ]
+    },
+    {
+      "id": "wardrobe:頸部-neck-accessories:鑽石網球項鍊:16",
+      "zh": "鑽石網球項鍊",
+      "en": "diamond tennis necklace detail, subtle luxury neck accent",
+      "legacyIds": [
+        "wardrobe:頸部-neck-accessories:鑽石網球項鍊:16"
+      ]
+    },
+    {
+      "id": "wardrobe:頸部-neck-accessories:街頭風格金項鏈:17",
+      "zh": "街頭風格金項鍊",
+      "en": "short gold curb-link necklace worn around the base of the neck at collarbone level, understated streetwear jewelry",
+      "legacyIds": [
+        "wardrobe:頸部-neck-accessories:街頭風格金項鏈:17"
+      ]
+    },
+    {
+      "id": "wardrobe:頸部-neck-accessories:細領帶:18",
+      "zh": "細領帶",
+      "en": "slim necktie detail, narrow straight tie hanging from the collar",
+      "legacyIds": [
+        "wardrobe:頸部-neck-accessories:細領帶:18"
+      ]
+    },
+    {
+      "id": "wardrobe:頸部-neck-accessories:波洛領帶:19",
+      "zh": "波洛領帶",
+      "en": "bolo tie detail, slim cord necktie with small metal tips",
+      "legacyIds": [
+        "wardrobe:頸部-neck-accessories:波洛領帶:19"
+      ]
+    },
+    {
+      "id": "wardrobe:頸部-neck-accessories:串珠頸鏈:20",
+      "zh": "串珠頸鏈",
+      "en": "beaded choker detail, short strand of small beads fitted around the neck",
+      "legacyIds": [
+        "wardrobe:頸部-neck-accessories:串珠頸鏈:20"
+      ]
+    },
+    {
+      "id": "wardrobe:頸部-neck-accessories:銀色粗鏈項鍊:21",
+      "zh": "銀色粗鏈項鍊",
+      "en": "thick silver chain necklace, substantial linked metal chain, understated street accessory",
+      "legacyIds": [
+        "wardrobe:頸部-neck-accessories:銀色粗鏈項鍊:21"
+      ]
+    },
+    {
+      "id": "wardrobe:頸部-neck-accessories:y字垂墜項鍊:22",
+      "zh": "Y字垂墜項鍊",
+      "en": "Y-drop lariat necklace, fine chain descending to a single central drop, delicate neck accessory",
+      "legacyIds": [
+        "wardrobe:頸部-neck-accessories:y字垂墜項鍊:22"
+      ]
+    },
+    {
+      "id": "wardrobe:頸部-neck-accessories:圓形徽章吊墜項鍊:23",
+      "zh": "圓形徽章吊墜項鍊",
+      "en": "round medallion pendant necklace, simple circular metal pendant on a fine chain, understated vintage accessory",
+      "legacyIds": [
+        "wardrobe:頸部-neck-accessories:圓形徽章吊墜項鍊:23"
+      ]
+    },
+    {
+      "id": "wardrobe:頸部-neck-accessories:鑰匙吊墜項鍊:24",
+      "zh": "鑰匙吊墜項鍊",
+      "en": "small key pendant necklace, fine chain with a simple metal key charm, understated vintage accessory",
+      "legacyIds": [
+        "wardrobe:頸部-neck-accessories:鑰匙吊墜項鍊:24"
+      ]
+    },
+    {
+      "id": "wardrobe:頸部-neck-accessories:皮革-o-環頸圈:25",
+      "zh": "皮革 O 環頸圈",
+      "en": "thin leather O-ring choker, narrow leather strap with a small metal O-ring, subtle edgy neck accent",
+      "legacyIds": [
+        "wardrobe:頸部-neck-accessories:皮革-o-環頸圈:25"
+      ]
+    },
+    {
+      "id": "wardrobe:頸部-neck-accessories:金屬狗牌項鍊:26",
+      "zh": "金屬狗牌項鍊",
+      "en": "metal dog tag necklace, rectangular identification tag pendant on a fine chain, understated utilitarian accessory",
+      "legacyIds": [
+        "wardrobe:頸部-neck-accessories:金屬狗牌項鍊:26"
+      ]
+    },
+    {
+      "id": "wardrobe:頸部-neck-accessories:彩色切面珠短項鍊:27",
+      "zh": "彩色切面珠短項鍊",
+      "en": "short necklace of small faceted multicolored glass beads, subtle colorful neck accent",
+      "legacyIds": [
+        "wardrobe:頸部-neck-accessories:彩色切面珠短項鍊:27"
+      ]
+    },
+    {
+      "id": "wardrobe:頸部-neck-accessories:單顆圓形晶石吊墜項鍊:28",
+      "zh": "單顆圓形晶石吊墜項鍊",
+      "en": "fine chain necklace with a single round clear crystal pendant, understated sparkle",
+      "legacyIds": [
+        "wardrobe:頸部-neck-accessories:單顆圓形晶石吊墜項鍊:28"
+      ]
+    },
+    {
+      "id": "wardrobe:頸部-neck-accessories:四葉草吊墜項鍊:29",
+      "zh": "四葉草吊墜項鍊",
+      "en": "fine chain necklace with a small four-leaf clover pendant, subtle everyday accent",
+      "legacyIds": [
+        "wardrobe:頸部-neck-accessories:四葉草吊墜項鍊:29"
+      ]
+    },
+    {
+      "id": "wardrobe:頸部-neck-accessories:銀色鯨尾吊墜項鍊:30",
+      "zh": "銀色鯨尾吊墜項鍊",
+      "en": "fine silver chain necklace with a small silver whale-tail pendant, understated ocean-inspired detail",
+      "legacyIds": [
+        "wardrobe:頸部-neck-accessories:銀色鯨尾吊墜項鍊:30"
+      ]
+    }
+  ],
+  "waistAccessory": [
+    {
+      "id": "wardrobe:腰部配件-waist-accessories:全無:0",
+      "zh": "全無",
+      "en": "no waist accessories, clean waist styling",
+      "legacyIds": [
+        "wardrobe:腰部配件-waist-accessories:全無:0"
+      ]
+    },
+    {
+      "id": "wardrobe:腰部配件-waist-accessories:細版皮革腰帶:1",
+      "zh": "細版皮革腰帶",
+      "en": "decorative slim leather waist belt worn loosely around hips with a simple off-center buckle",
+      "legacyIds": [
+        "wardrobe:腰部配件-waist-accessories:細版皮革腰帶:1"
+      ]
+    },
+    {
+      "id": "wardrobe:腰部配件-waist-accessories:寬版皮革腰帶:2",
+      "zh": "寬版皮革腰帶",
+      "en": "decorative wide leather waist belt worn loosely around hips with a structured off-center buckle",
+      "legacyIds": [
+        "wardrobe:腰部配件-waist-accessories:寬版皮革腰帶:2"
+      ]
+    },
+    {
+      "id": "wardrobe:腰部配件-waist-accessories:雙層銀鏈水晶腰鍊:3",
+      "zh": "雙層銀鏈水晶腰鍊",
+      "en": "two-layer silver waist chain around the waist and upper hips, two delicate fine-link strands at slightly different heights, irregular pale blue translucent stone accents along one strand",
+      "legacyIds": [
+        "wardrobe:腰部配件-waist-accessories:雙層銀鏈水晶腰鍊:3"
+      ],
+      "legacyPromptAliases": [
+        "two-layer silver waist chain, two delicate fine-link strands at slightly different heights, irregular pale blue translucent stone accents along one strand, layered jewelry around the waist and upper hips"
+      ]
+    },
+    {
+      "id": "wardrobe:腰部配件-waist-accessories:金色細鏈鑽石腰鍊:4",
+      "zh": "金色細鏈鑽石腰鍊",
+      "en": "delicate gold waist chain, fine links with evenly spaced tiny clear diamond-like gemstone accents, subtly sparkling around the waist and upper hips",
+      "legacyIds": [
+        "wardrobe:腰部配件-waist-accessories:金色細鏈鑽石腰鍊:4"
+      ],
+      "legacyPromptAliases": [
+        "delicate gold waist chain, fine linked chain with evenly spaced tiny clear diamond-like gemstone accents, subtle sparkling jewelry worn around the waist and upper hips"
+      ]
+    },
+    {
+      "id": "wardrobe:腰部配件-waist-accessories:雙層銀鏈愛心腰鍊:5",
+      "zh": "雙層銀鏈愛心腰鍊",
+      "en": "double-layer silver waist chain, two parallel fine chains with evenly spaced polished round bead accents, a small centered heart charm at the front, delicate jewelry around the waist and hips",
+      "legacyIds": [
+        "wardrobe:腰部配件-waist-accessories:雙層銀鏈愛心腰鍊:5"
+      ]
+    },
+    {
+      "id": "wardrobe:腰部配件-waist-accessories:愛心垂墜銀腰鍊:6",
+      "zh": "愛心垂墜銀腰鍊",
+      "en": "silver heart-charm waist chain, multiple open heart motifs spaced across the front, a short vertical chain hanging from the center heart and ending in a smaller heart pendant, delicate jewelry around the waist and upper hips",
+      "legacyIds": [
+        "wardrobe:腰部配件-waist-accessories:愛心垂墜銀腰鍊:6"
+      ]
+    },
+    {
+      "id": "wardrobe:腰部配件-waist-accessories:銀色水鑽蝴蝶腰鏈:7",
+      "zh": "銀色水鑽蝴蝶腰鍊",
+      "en": "silver rhinestone butterfly waist chain, two delicate silver strands draped at slightly different heights, with multiple small rhinestone butterfly charms spaced across the low waist and upper hips, worn above low-rise bottoms",
+      "legacyIds": [
+        "wardrobe:腰部配件-waist-accessories:銀色水鑽蝴蝶腰鏈:7"
+      ]
+    },
+    {
+      "id": "wardrobe:腰部配件-waist-accessories:鉚釘皮革腰帶:8",
+      "zh": "鉚釘皮革腰帶",
+      "en": "decorative studded leather waist belt worn loosely around hips with metal studs and compact off-center buckle",
+      "legacyIds": [
+        "wardrobe:腰部配件-waist-accessories:鉚釘皮革腰帶:8"
+      ]
+    },
+    {
+      "id": "wardrobe:腰部配件-waist-accessories:肚臍環:9",
+      "zh": "肚臍環",
+      "en": "round-cut diamond navel piercing at the belly button, clear circular gemstone, slim polished metal ring setting",
+      "legacyIds": [
+        "wardrobe:腰部配件-waist-accessories:肚臍環:9"
+      ]
+    },
+    {
+      "id": "wardrobe:腰部配件-waist-accessories:馬甲束腰:10",
+      "zh": "馬甲束腰",
+      "en": "gothic black leather waist cincher, structured boning, front lace-up panel, silver buckle hardware, worn over clothing",
+      "legacyIds": [
+        "wardrobe:腰部配件-waist-accessories:馬甲束腰:10"
+      ]
+    }
+  ]
+}
