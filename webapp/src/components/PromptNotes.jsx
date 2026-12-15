@@ -4,7 +4,7 @@ import { createPromptNotesStore, MAX_PROMPT_NOTES, noteAppendixPatch } from '../
 
 const notebook = createPromptNotesStore();
 
-export default function PromptNotes({ customText, canApply, onApply, onCopy }) {
+export default function PromptNotes({ customText, canApply, onApply, onCopy, editorId = 'page1-note-text' }) {
   const { notes, activeIndex, saveFailed } = useSyncExternalStore(notebook.subscribe, notebook.getSnapshot);
   const editor = useRef(null);
   const text = notes[activeIndex];
@@ -47,7 +47,7 @@ export default function PromptNotes({ customText, canApply, onApply, onCopy }) {
         )}
       </div>
       <div className="page1-notes-actions">
-        <label htmlFor="page1-note-text">筆記內容</label>
+        <label htmlFor={editorId}>筆記內容</label>
         <button
           type="button" className="page1-notes-copy" aria-label="複製筆記" title="複製筆記"
           disabled={!text} onClick={() => onCopy('已複製筆記', text)}
@@ -59,7 +59,7 @@ export default function PromptNotes({ customText, canApply, onApply, onCopy }) {
         </button>
       </div>
       <textarea
-        id="page1-note-text" className="text-input" rows={4} ref={editor} value={text}
+        id={editorId} className="text-input" rows={4} ref={editor} value={text}
         placeholder="記錄想法或常用文字。按「帶入附加」才會套用到 Prompt。"
         onChange={event => notebook.edit(event.target.value)}
       />

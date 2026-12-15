@@ -96,6 +96,17 @@ try {
     assert.ok(await queue.isDisabled() && await generate.isDisabled());
     await page.getByText(/參考人物需要/).waitFor();
     await inspect('requires-reference');
+    const notes = page.locator('.dll-draft-notes');
+    await notes.locator('summary').click();
+    assert.equal(await notes.locator('#dll-appendix').inputValue(), note);
+    await notes.locator('#dll-note-text').fill('DLL only');
+    page.once('dialog', dialog => dialog.accept());
+    await button('帶入附加').click();
+    assert.equal(await prompt.inputValue(), original.slice(0, -note.length) + 'DLL only');
+    assert.ok(await queue.isDisabled() && await generate.isDisabled());
+    await notes.locator('#dll-appendix').fill(note);
+    await notes.locator('summary').click();
+    assert.equal(await prompt.inputValue(), original);
     await select('模型', 'comfySeedream55');
     await page.getByText(/進階設定 · 背景/).click();
     const attachments = await page.evaluate(() => ['blue', 'teal'].map(color => {
@@ -150,7 +161,11 @@ try {
     await sources.click();
     await select('Prompt 來源', 'ai');
     await page.locator('.dll-writing-field select').selectOption('1.1');
+    await notes.locator('summary').click();
+    await button('帶入附加').click();
+    assert.match(await prompt.inputValue(), /DLL only .*--v /);
     await onlyText.check();
+    assert.ok((await prompt.inputValue()).endsWith('DLL only'));
     assert.doesNotMatch(await prompt.inputValue(), /--v /);
     await onlyText.uncheck();
     assert.match(await prompt.inputValue(), /--v /);

@@ -1,3 +1,5 @@
+import DllDraftNotes from './DllDraftNotes.jsx';
+import { composeDraftAppendix } from '../lib/dllDraftAppendix.js';
 import DllGenerationReview from './DllGenerationReview.jsx';
 import { reviewGeneration } from '../lib/dllGenerationReview.js';
 import { editedContext, projectDllPrompt } from '../lib/dllPromptReview.js';
@@ -175,6 +177,7 @@ export default function DllPicProPanel({
   const custom = promptMode !== 'source';
   const directInput = promptMode === 'direct';
   const [customPrompt, setCustomPrompt] = useState(initialSettings.customPrompt || '');
+  const [draftAppendix, setDraftAppendix] = useState(initialSettings.draftAppendix);
   const [projection, setProjection] = useState(initialSettings.projection || {});
   const promptInput = useRef(null);
   const [seed, setSeed] = useState(initialSettings.seed ?? '');
@@ -265,15 +268,22 @@ export default function DllPicProPanel({
   const writingVersion = writingTexts?.[preferredVersion] ? preferredVersion : storedVersion || '';
   const chosenProjection = projection.id === selectedSource?.id ? projection : {};
   const source = projectDllPrompt(selectedSource, writingVersion, chosenProjection);
-  const selectedPrompt = full && custom ? customPrompt : source.text;
-  const promptContext = custom ? editedContext(selectedPrompt, directInput ? null
+  const original = full && custom ? customPrompt : source.text;
+  const appendix = full && composeDraftAppendix(original, custom ? null : selectedSource?.origin, draftAppendix);
+  const selectedPrompt = full ? appendix.text : original;
+  const context = custom ? editedContext(original, directInput ? null
     : selectedSource?.origin || selectedSource?.promptContext) : source.context;
+  const promptContext = full ? { ...context, customAppendix: appendix.active } : context;
   const draftLabel = full && draftSourceLabel({ mode: promptMode, workspace: workspaceId, sourceId: selectedSource?.id,
     text: selectedPrompt, version: writingVersion, rawSources: rawWorkbenchSources, previewSources: fullWorkspacePromptSources });
   const sourceAspectRatio = directInput ? undefined : selectedSource?.aspectRatio;
   const isAspectRatioLocked = Boolean(sourceAspectRatio && selectedSource?.lockAspectRatio);
   const editPrompt = value => {
-    setCustomPrompt(value);
+    // Preserve a known note only while its exact trailing block survives editing.
+    const block = '\n\n' + appendix.note + appendix.suffix;
+    const keep = appendix.active && value.endsWith(block) && value.slice(0, -block.length).trim();
+    setDraftAppendix(keep ? appendix.note : undefined);
+    setCustomPrompt(keep ? value.slice(0, -block.length) + appendix.suffix : value);
     setPromptMode(mode => value && mode !== 'direct' ? 'edited' : 'direct');
   };
   const clearPrompt = () => {
@@ -282,6 +292,8 @@ export default function DllPicProPanel({
   };
   const chooseWorkspaceSource = id => {
     if (custom && customPrompt.trim() && !window.confirm('帶入新來源將取代目前自訂 Prompt，確定帶入？')) return;
+    if (!custom && draftAppendix?.trim() && !window.confirm('切換來源將取代本次自訂附加，確定切換？')) return;
+    setDraftAppendix(undefined);
     setSelectedSourceId(id);
     setProjection({});
     setPromptMode('source');
@@ -298,7 +310,7 @@ export default function DllPicProPanel({
     lockAspectRatio: !directInput && Boolean(selectedSource?.lockAspectRatio),
   });
   const review = reviewGeneration(snapshot());
-  const draftSignature = JSON.stringify({ sources: promptSources, projection, modelKey, loraStrength, selectedSourceId, aspectRatio, resolution: activeResolution, count, thinkingMode, ...(isFlux31 ? { flux31Mode } : {}), ...(is55 ? { ...seedreamSettings, referenceImages: undefined } : {}), ...(is26 ? openaiSettings : {}), quality, custom, customPrompt, directInput, seed: isFlux31 ? '' : seed, workspaceId });
+  const draftSignature = JSON.stringify({ sources: promptSources, draftAppendix, projection, modelKey, loraStrength, selectedSourceId, aspectRatio, resolution: activeResolution, count, thinkingMode, ...(isFlux31 ? { flux31Mode } : {}), ...(is55 ? { ...seedreamSettings, referenceImages: undefined } : {}), ...(is26 ? openaiSettings : {}), quality, custom, customPrompt, directInput, seed: isFlux31 ? '' : seed, workspaceId });
   useEffect(() => { if (full && shared.ready) dllWorkspace.draft({ ...JSON.parse(draftSignature), faceReference, ...(is55 ? { referenceImages: seedreamSettings.referenceImages } : {}) }); }, [full, shared.ready, draftSignature, faceReference, is55, seedreamSettings.referenceImages]);
   const isAspectRatioSupported = isDllPicAspectRatioSupported(modelKey, aspectRatio);
   const invalidLockedSize = (is55 && isAspectRatioLocked && activeResolution === 'custom') || is26 && isAspectRatioLocked && (['auto', 'custom'].includes(activeResolution) || openaiSettings.outputFormat === 'gif');
@@ -543,6 +555,7 @@ export default function DllPicProPanel({
             const { value, selectionStart, selectionEnd } = event.currentTarget;
             if (!directInput && selectionStart === 0 && selectionEnd === value.length && event.clipboardData.getData('text/plain')) {
               // Keep the current value in place for the browser's native paste and undo.
+              setDraftAppendix(undefined);
               setCustomPrompt(value);
               setPromptMode('direct');
             }
@@ -563,7 +576,7 @@ export default function DllPicProPanel({
               </div>
               {onBringSources && <button type="button" className="dll-text-button" onClick={onBringSources}>帶入{sourceWorkspace || 'Prompt 工作台'}來源</button>}
               {onBringSources && (!sourceWorkspace || sourceWorkspace === 'Prompt 工作台') && <p className="dll-pic-model-note">重新帶入會使用工作台當前預覽，包含生效中的附加。</p>}
-              {promptMode === 'edited' && selectedSource?.value && <button type="button" className="dll-text-button" onClick={() => setPromptMode('source')}>還原來源文字</button>}
+              {promptMode === 'edited' && selectedSource?.value && <button type="button" className="dll-text-button" onClick={() => { setDraftAppendix(undefined); setPromptMode('source'); }}>還原來源文字</button>}
             </div>
           </details>
           <button type="button" className="dll-text-button" aria-expanded={promptExpanded} aria-controls="dll-full-prompt" onClick={() => setPromptExpanded(value => !value)}>
@@ -571,6 +584,7 @@ export default function DllPicProPanel({
           </button>
         </div>
       </div>
+      <DllDraftNotes appendix={appendix} onChange={setDraftAppendix} />
     </section>
   );
 

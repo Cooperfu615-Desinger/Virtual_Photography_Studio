@@ -4434,6 +4434,140 @@
           ]
         }
       ]
+    },
+    {
+      "base": "60cd0b3d0a6fb51c5e614c94d5e3f13a30853a5c",
+      "files": [
+        {
+          "path": "webapp/src/components/DllPicProPanel.jsx",
+          "beforeHash": "bf2e4dc175a8b0edfb1a60ad3caac9878a56cec9575735110c4131040c57fe01",
+          "afterHash": "6c4217b66d583f65294ee664298571b287d5df369bfd763a5bd8fad9582324b7",
+          "afterBytes": 52651,
+          "edits": [
+            {
+              "line": 0,
+              "before": [],
+              "after": [
+                "import DllDraftNotes from './DllDraftNotes.jsx';\n",
+                "import { composeDraftAppendix } from '../lib/dllDraftAppendix.js';\n"
+              ]
+            },
+            {
+              "line": 179,
+              "before": [],
+              "after": [
+                "  const [draftAppendix, setDraftAppendix] = useState(initialSettings.draftAppendix);\n"
+              ]
+            },
+            {
+              "line": 270,
+              "before": [
+                "  const selectedPrompt = full && custom ? customPrompt : source.text;\n",
+                "  const promptContext = custom ? editedContext(selectedPrompt, directInput ? null\n"
+              ],
+              "after": [
+                "  const original = full && custom ? customPrompt : source.text;\n",
+                "  const appendix = full && composeDraftAppendix(original, custom ? null : selectedSource?.origin, draftAppendix);\n",
+                "  const selectedPrompt = full ? appendix.text : original;\n",
+                "  const context = custom ? editedContext(original, directInput ? null\n"
+              ]
+            },
+            {
+              "line": 275,
+              "before": [],
+              "after": [
+                "  const promptContext = full ? { ...context, customAppendix: appendix.active } : context;\n"
+              ]
+            },
+            {
+              "line": 281,
+              "before": [
+                "    setCustomPrompt(value);\n"
+              ],
+              "after": [
+                "    // Preserve a known note only while its exact trailing block survives editing.\n",
+                "    const block = '\\n\\n' + appendix.note + appendix.suffix;\n",
+                "    const keep = appendix.active && value.endsWith(block) && value.slice(0, -block.length).trim();\n",
+                "    setDraftAppendix(keep ? appendix.note : undefined);\n",
+                "    setCustomPrompt(keep ? value.slice(0, -block.length) + appendix.suffix : value);\n"
+              ]
+            },
+            {
+              "line": 294,
+              "before": [],
+              "after": [
+                "    if (!custom && draftAppendix?.trim() && !window.confirm('切換來源將取代本次自訂附加，確定切換？')) return;\n",
+                "    setDraftAppendix(undefined);\n"
+              ]
+            },
+            {
+              "line": 312,
+              "before": [
+                "  const draftSignature = JSON.stringify({ sources: promptSources, projection, modelKey, loraStrength, selectedSourceId, aspectRatio, resolution: activeResolution, count, thinkingMode, ...(isFlux31 ? { flux31Mode } : {}), ...(is55 ? { ...seedreamSettings, referenceImages: undefined } : {}), ...(is26 ? openaiSettings : {}), quality, custom, customPrompt, directInput, seed: isFlux31 ? '' : seed, workspaceId });\n"
+              ],
+              "after": [
+                "  const draftSignature = JSON.stringify({ sources: promptSources, draftAppendix, projection, modelKey, loraStrength, selectedSourceId, aspectRatio, resolution: activeResolution, count, thinkingMode, ...(isFlux31 ? { flux31Mode } : {}), ...(is55 ? { ...seedreamSettings, referenceImages: undefined } : {}), ...(is26 ? openaiSettings : {}), quality, custom, customPrompt, directInput, seed: isFlux31 ? '' : seed, workspaceId });\n"
+              ]
+            },
+            {
+              "line": 557,
+              "before": [],
+              "after": [
+                "              setDraftAppendix(undefined);\n"
+              ]
+            },
+            {
+              "line": 578,
+              "before": [
+                "              {promptMode === 'edited' && selectedSource?.value && <button type=\"button\" className=\"dll-text-button\" onClick={() => setPromptMode('source')}>還原來源文字</button>}\n"
+              ],
+              "after": [
+                "              {promptMode === 'edited' && selectedSource?.value && <button type=\"button\" className=\"dll-text-button\" onClick={() => { setDraftAppendix(undefined); setPromptMode('source'); }}>還原來源文字</button>}\n"
+              ]
+            },
+            {
+              "line": 586,
+              "before": [],
+              "after": [
+                "      <DllDraftNotes appendix={appendix} onChange={setDraftAppendix} />\n"
+              ]
+            }
+          ]
+        },
+        {
+          "path": "webapp/src/components/DllPicWorkspace.jsx",
+          "beforeHash": "b15baf13c679cdc633503862e7b9abf555508f0777b62f983d648006dc522ae1",
+          "afterHash": "ece884c7e9956f6ca398fad1bec14ef86d6326bc465532777e7379d014023c8a",
+          "afterBytes": 31055,
+          "edits": [
+            {
+              "line": 113,
+              "before": [],
+              "after": [
+                "    if (!draft.custom && draft.draftAppendix?.trim() && !window.confirm('帶入新來源將取代本次自訂附加，確定帶入？')) return;\n"
+              ]
+            },
+            {
+              "line": 116,
+              "before": [
+                "    applyDraft({ ...draft, ...incoming?.settings, sources, workspaceId, projection: {}, custom: false, customPrompt: '', directInput: false });\n"
+              ],
+              "after": [
+                "    applyDraft({ ...draft, ...incoming?.settings, sources, workspaceId, projection: {}, draftAppendix: undefined, custom: false, customPrompt: '', directInput: false });\n"
+              ]
+            },
+            {
+              "line": 121,
+              "before": [
+                "      projection: {}, custom: false, customPrompt: '', directInput: false });\n"
+              ],
+              "after": [
+                "      projection: {}, draftAppendix: undefined, custom: false, customPrompt: '', directInput: false });\n"
+              ]
+            }
+          ]
+        }
+      ]
     }
   ]
 }

@@ -111,14 +111,15 @@ function ImageSession({ state, workbenchSources, rawWorkbenchSources, incoming, 
   const applyDraft = next => { dllWorkspace.draft(next); setRevision(value => value + 1); setMobile('settings'); };
   const bringSources = () => {
     if (draft.custom && draft.customPrompt && !window.confirm('帶入新來源將取代目前自訂 Prompt，確定帶入？')) return;
+    if (!draft.custom && draft.draftAppendix?.trim() && !window.confirm('帶入新來源將取代本次自訂附加，確定帶入？')) return;
     const workspaceId = incoming?.workspaceId || 'Prompt 工作台';
     const sources = workspaceId === 'Prompt 工作台' ? workbenchSources : incoming.sources || rawWorkbenchSources;
-    applyDraft({ ...draft, ...incoming?.settings, sources, workspaceId, projection: {}, custom: false, customPrompt: '', directInput: false });
+    applyDraft({ ...draft, ...incoming?.settings, sources, workspaceId, projection: {}, draftAppendix: undefined, custom: false, customPrompt: '', directInput: false });
   };
   const useCurrentOriginal = () => {
     if (!window.confirm('要換成工作台目前的人物與場景原文嗎？本次會取消附加，工作台的設定仍會保留。')) return;
     applyDraft({ ...draft, sources: rawWorkbenchSources, workspaceId: 'Prompt 工作台',
-      projection: {}, custom: false, customPrompt: '', directInput: false });
+      projection: {}, draftAppendix: undefined, custom: false, customPrompt: '', directInput: false });
   };
   const run = async work => { setError(''); try { await work(); } catch (e) { setError(e.message); } };
   const openUploadUpscale = () => {

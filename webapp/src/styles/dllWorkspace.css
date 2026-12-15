@@ -226,3 +226,18 @@
 .dll-drawer-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 18px; }
 .dll-drawer-heading h2 { margin: 0; font-size: 19px; }
 .dll-drawer-close { width: 44px; min-height: 44px; }
+
+.dll-draft-notes { min-width: 0; font-size: 13px; color: var(--text-secondary); }
+.dll-draft-notes summary { cursor: pointer; padding-block: 6px; }
+.dll-draft-notes .page1-appendix-and-notes { margin-top: 8px; }
+.dll-draft-notes textarea { box-sizing: border-box; width: 100%; resize: vertical; min-height: 110px; }
+.dll-draft-notes .page1-appendix-toolbar textarea { flex: 1; }
+.dll-draft-notes > [role="status"]:not(:empty) { display: block; margin-top: 8px; }
+
+@container (min-width: 448px) {
+  .dll-draft-notes .page1-appendix-toolbar,
+  .dll-draft-notes .page1-notes { grid-column: auto; padding: 10px; }
+  .dll-draft-notes .page1-notes-apply svg { transform: none; }
+  .dll-draft-notes .page1-notes-actions { flex-wrap: wrap; }
+  .dll-draft-notes .page1-notes-switcher button { padding-inline: 3px; }
+}
