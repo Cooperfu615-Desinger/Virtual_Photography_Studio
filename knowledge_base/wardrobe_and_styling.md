@@ -569,6 +569,39 @@
 | **頸部 (Neck Accessories)** | 單顆圓形晶石吊墜項鍊 | `fine chain necklace with a single round clear crystal pendant, understated sparkle` | 細鏈中央垂掛一顆圓形透明晶石，與水滴形寶石吊墜區隔。 |
 | **頸部 (Neck Accessories)** | 四葉草吊墜項鍊 | `fine chain necklace with a small four-leaf clover pendant, subtle everyday accent` | 以細鏈搭配小型四葉草輪廓吊墜，適合日常穿搭。 |
 | **頸部 (Neck Accessories)** | 銀色鯨尾吊墜項鍊 | `fine silver chain necklace with a small silver whale-tail pendant, understated ocean-inspired detail` | 細銀鏈搭配小型銀色鯨尾輪廓吊墜，保持清楚造型與低調存在感。 |
+| **頸部 (Neck Accessories)** | 方形單石吊墜項鍊 | `fine necklace with a single square-cut stone pendant in a four-prong mount` | 方形單石吊墜項鍊，可選鎖骨、胸前位置。 |
+| **頸部 (Neck Accessories)** | 橫向細棒項鍊 | `horizontal slender bar necklace suspended at both ends near the collarbones` | 橫向細棒項鍊，可選鎖骨位置。 |
+| **頸部 (Neck Accessories)** | 垂直細棒項鍊 | `vertical slim bar pendant suspended from a centered chain link` | 垂直細棒項鍊，可選鎖骨、胸前位置。 |
+| **頸部 (Neck Accessories)** | 雙環相扣項鍊 | `necklace with two interlocking circular rings on a continuous chain` | 雙環相扣項鍊，可選鎖骨、胸前位置。 |
+| **頸部 (Neck Accessories)** | 鏤空圓環吊墜項鍊 | `necklace with a single open circle pendant on a central bail` | 鏤空圓環吊墜項鍊，可選鎖骨、胸前位置。 |
+| **頸部 (Neck Accessories)** | 微珠間隔細鏈 | `fine necklace with evenly spaced tiny beads along the chain` | 微珠間隔細鏈，可選貼頸、鎖骨、胸前位置。 |
+| **頸部 (Neck Accessories)** | 立體愛心吊墜項鍊 | `necklace with a rounded heart pendant on a narrow bail` | 立體愛心吊墜項鍊，可選鎖骨、胸前位置。 |
+| **頸部 (Neck Accessories)** | 鏤空愛心吊墜項鍊 | `necklace with a delicate open heart outline suspended at the center` | 鏤空愛心吊墜項鍊，可選鎖骨、胸前位置。 |
+| **頸部 (Neck Accessories)** | 蝴蝶吊墜項鍊 | `necklace with a butterfly pendant with delicately spread wings` | 蝴蝶吊墜項鍊，可選鎖骨、胸前位置。 |
+| **頸部 (Neck Accessories)** | 蝴蝶結吊墜項鍊 | `necklace with a small tied bow pendant and two tapered ends` | 蝴蝶結吊墜項鍊，可選鎖骨、胸前位置。 |
+| **頸部 (Neck Accessories)** | 櫻桃吊墜項鍊 | `collarbone necklace with a paired cherry pendant and tiny leaves` | 櫻桃吊墜項鍊，可選鎖骨位置。 |
+| **頸部 (Neck Accessories)** | 愛心鎖扣項鍊 | `heart-shaped padlock pendant necklace with a curved shackle` | 愛心鎖扣項鍊，可選鎖骨、胸前位置。 |
+| **頸部 (Neck Accessories)** | 寬版素面頸圈 | `wide plain band choker closely following the neck contour` | 寬版素面頸圈，可選貼頸位置。 |
+| **頸部 (Neck Accessories)** | 雙帶式頸圈 | `two parallel choker bands separated by a narrow gap` | 雙帶式頸圈，可選貼頸位置。 |
+| **頸部 (Neck Accessories)** | 前置方扣頸圈 | `fitted choker with a square metal buckle at the front` | 前置方扣頸圈，可選貼頸位置。 |
+| **頸部 (Neck Accessories)** | 愛心環頸圈 | `fitted choker band with a heart-shaped open front connector` | 愛心環頸圈，可選貼頸位置。 |
+| **頸部 (Neck Accessories)** | 中央寶石頸圈 | `metal band choker with a centrally mounted oval stone` | 中央寶石頸圈，可選貼頸位置。 |
+| **頸部 (Neck Accessories)** | 垂珠頸圈 | `slim choker with one tiny round bead beneath its center` | 垂珠頸圈，可選貼頸位置。 |
+| **頸部 (Neck Accessories)** | 鉚釘頸圈 | `close-fitting choker with a row of evenly spaced metal studs` | 鉚釘頸圈，可選貼頸位置。 |
+| **頸部 (Neck Accessories)** | 金屬網狀頸圈 | `flexible woven metal mesh choker with smooth bound edges` | 金屬網狀頸圈，可選貼頸位置。 |
+| **頸部 (Neck Accessories)** | 雙垂墜長鏈項鍊 | `long necklace with two separate hanging strands of unequal length` | 雙垂墜長鏈項鍊，可選胸前位置。 |
+| **頸部 (Neck Accessories)** | 金屬流蘇長項鍊 | `long necklace ending in a tassel of fine metal strands` | 金屬流蘇長項鍊，可選胸前位置。 |
+| **頸部 (Neck Accessories)** | 長鏈單珠項鍊 | `long chain necklace carrying a single tiny round bead` | 長鏈單珠項鍊，可選胸前位置。 |
+| **頸部 (Neck Accessories)** | 倒三角垂墜項鍊 | `collarbone necklace forming an inverted triangle across the upper chest` | 倒三角垂墜項鍊，同時占用鎖骨、胸前位置。 |
+| **頸部 (Neck Accessories)** | 前側交叉鏈項鍊 | `two chain strands crossing from the collarbones toward the chest` | 前側交叉鏈項鍊，同時占用鎖骨、胸前位置。 |
+| **頸部 (Neck Accessories)** | 骷髏吊墜項鍊 | `chain necklace with a sculpted skull pendant and recessed eyes` | 骷髏吊墜項鍊，可選鎖骨、胸前位置。 |
+| **頸部 (Neck Accessories)** | 蛇形項鍊 | `curved snake necklace with a tapered tail and sculpted head` | 蛇形項鍊，可選貼頸、鎖骨位置。 |
+| **頸部 (Neck Accessories)** | 尖錐頸圈 | `choker with evenly spaced short conical metal spikes` | 尖錐頸圈，可選貼頸位置。 |
+| **頸部 (Neck Accessories)** | 安全別針項鍊 | `collarbone chain necklace featuring a closed safety pin clasp` | 安全別針項鍊，可選鎖骨位置。 |
+| **頸部 (Neck Accessories)** | 雙扣環鏈式頸圈 | `chain choker joined with two prominent circular clasps` | 雙扣環鏈式頸圈，可選貼頸位置。 |
+| **頸部 (Neck Accessories)** | 細版絲巾頸帶 | `narrow folded scarf wrapped snugly around the neck` | 細版絲巾頸帶，可選貼頸位置。 |
+| **頸部 (Neck Accessories)** | 長尾蝴蝶結頸帶 | `ribbon choker tied in a bow with long tails reaching the collarbones` | 長尾蝴蝶結頸帶，可選貼頸位置。 |
+| **頸部 (Neck Accessories)** | 金屬鏈條領帶 | `metal chain necktie with a compact knot and tapered chest-length panel` | 金屬鏈條領帶，同時占用貼頸、鎖骨、胸前位置。 |
 | **腰部配件 (Waist Accessories)** | 全無 | `no waist accessories, clean waist styling` | 不加腰部配件，讓服裝腰線維持簡潔。 |
 | **腰部配件 (Waist Accessories)** | 細版皮革腰帶 | `decorative slim leather waist belt worn loosely around hips with a simple off-center buckle` | 以細版皮革腰帶與簡潔扣具為主，鬆掛於髖部作為日常穿搭裝飾。 |
 | **腰部配件 (Waist Accessories)** | 寬版皮革腰帶 | `decorative wide leather waist belt worn loosely around hips with a structured off-center buckle` | 以較寬的皮革腰帶與結構化扣具為主，鬆掛於髖部作為穿搭裝飾，不刻意收緊腰線。 |

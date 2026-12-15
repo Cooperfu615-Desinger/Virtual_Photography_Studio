@@ -1,8 +1,9 @@
+import { neckCatalog, neckSlots, layerOptions } from '../lib/engine/jewelryLayers.js';
 import { earCatalog, earPairs, earSizes } from '../lib/engine/earrings.js';
 import { jewelryFields, jewelryOptions } from '../lib/engine/jewelryOptions.js';
 import './JewelryEditor.css';
 
-const labels = {metal:'金屬色', finish:'表面', gem:'寶石色', pearl:'珍珠色', color:'其他配色', material:'材質', size:'尺寸', id:'款式'};
+const labels = {pendant:'吊墜尺寸',chain:'鏈條粗細',width:'頸圈寬度',metal:'金屬色', finish:'表面', gem:'寶石色', pearl:'珍珠色', color:'其他配色', material:'材質', size:'尺寸', id:'款式'};
 const shared = ['metal','gem','pearl','color','finish'];
 const none = {id:'none'};
 const random = {id:'random'};
@@ -41,25 +42,28 @@ export default function JewelryEditor({locks,controls,role,updateLocks,disabled}
   const pair = person.pair!==false;
   const frozen = Boolean(left.locked?.length || right.locked?.length);
   const options = {...jewelryOptions,size:earSizes,color:controls.find(c=>c.key==='topColorId')?.options.filter(o=>o.id!=='none') || [],id:items};
+  for (const [k,list] of Object.entries(layerOptions)) options[k] = list.map((zh,i)=>({zh,id:String(i+1)}));
+  const neck = neckCatalog(controls.find(c=>c.key==='neckAccessory'+role+'Id')?.options || []);
   const save = patch=>updateLocks(prev=>({...prev,jewelry:{...prev.jewelry,[who]:{...person,...patch}}}));
   const inherit = item=>Object.fromEntries([...shared.map(k=>[k,'shared']), ...Object.entries(item)]);
   const set = (l,r=l,same=true)=>save({left:inherit(l),right:inherit(r),pair:same});
   const name = value=>get(value.id)?.zh || (value.id==='none'?'全無':'隨機');
-  function fields(slot,value,keys,item) {
+  function fields(slot,value,keys,item,choices=items,onLayer) {
     function change(field,next) {
       const updated = {...value,[field]:next};
       if (field==='id' && next!==value.id) {
-        const shape = get(next);
+        const shape = choices.find(o=>o.id===next);
         if (!shape?.materials.includes(value.material)) delete updated.material;
-        if (!shape?.sizes.includes(value.size)) delete updated.size;
+        if (!shape?.sizes?.includes(value.size)) delete updated.size;
         if (shape) for (const k of shared) updated[k] ??= 'shared';
       }
-      if (slot==='shared') save({shared:updated});
+      if (onLayer) onLayer(inherit(updated));
+      else if (slot==='shared') save({shared:updated});
       else if (slot==='left') set(updated,pair?updated:right,pair);
       else set(left,updated,false);
     }
     return keys.map(field=>{
-      const rows = field==='material' ? options.material.filter(o=>item.materials.includes(o.id))
+      const rows = field==='id' ? choices : field==='material' ? options.material.filter(o=>item.materials.includes(o.id))
         : field==='size' ? options.size.filter(o=>item.sizes.includes(o.id)) : options[field];
       const restricted = value.locked?.some(k=>k!=='id');
       const valid = field==='id' && restricted ? rows.filter(o=>o.id===value.id) : rows;
@@ -73,6 +77,37 @@ export default function JewelryEditor({locks,controls,role,updateLocks,disabled}
     const material = item?.materials.includes(value.material) ? value.material : item?.materials[0];
     const keys = item ? jewelryFields(item,material) : [];
     return <fieldset><legend>{title}</legend>{fields(slot,value,['id',...keys],item)}</fieldset>;
+  }
+  function layerGroup(title,legacyKey,slots,catalog,slotNames) {
+    const selected = getId=>catalog.find(o=>o.id===getId);
+    const old = selected(locks[legacyKey+role+'Id']);
+    const values = Object.fromEntries(slots.map(k=>[k,person[k] || (old?.slots[0]===k ? {id:old.id} : none)]));
+    const occupied = new Map();
+    for (const slot of slots) {
+      const shape = selected(values[slot].id);
+      if (shape) for (const target of shape.occupies || [slot]) occupied.set(target,slot);
+    }
+    function update(slot,next) {
+      save({...values,[slot]:next});
+    }
+    return <details><summary>{title} · {occupied.size}/{slots.length} {slots.map(slot=>selected(values[slot].id)?.zh || (values[slot].id==='random'?'隨機':'')).filter(Boolean).join('、')}</summary>
+      <div className="jewel-columns">{slots.map((slot,index)=>{
+        const value = values[slot];
+        const shape = selected(value.id);
+        const owner = occupied.get(slot);
+        if(owner && owner!==slot) return <p key={slot}>{slotNames[index]} · 已由{selected(values[owner].id)?.zh}占用</p>;
+        const rows = catalog.filter(o=>o.slots.includes(slot) && (!o.hidden || o.id===value.id)
+          && (o.occupies || [slot]).every(k=>!occupied.has(k) || occupied.get(k)===slot));
+        const material = shape?.materials.includes(value.material) ? value.material : shape?.materials[0];
+        const keys = shape ? [...jewelryFields(shape,material),...Object.keys(shape.controls)] : [];
+        return <fieldset key={slot}><legend>{slotNames[index]}</legend>
+          {fields(slot,value,['id',...keys],shape,rows,next=>update(slot,next))}
+          {shape?.slots.length>1 && shape.slots.map(k=>k!==slot && <button type="button" key={k}
+            disabled={Boolean(value.locked?.length || occupied.has(k) || values[k].locked?.length)}
+            onClick={()=>save({...values,[slot]:none,[k]:value})}>移到{slotNames[slots.indexOf(k)]}</button>)}
+        </fieldset>;
+      })}</div>
+    </details>;
   }
   const actions = [
     ['全無',()=>set(none)], ['雙耳相同',()=>set(left)], ['僅左',()=>set(left,none,false)],
@@ -89,5 +124,6 @@ export default function JewelryEditor({locks,controls,role,updateLocks,disabled}
       }}><option value="">左右耳預設</option>{earPairs.map(p=><option key={p.zh}>{p.zh}</option>)}</select>
       <div className="jewel-columns">{ear('left',pair?'雙耳':'左耳',left)}{!pair && ear('right','右耳',right)}</div>
     </details>
+    {layerGroup('頸部','neckAccessory',neckSlots,neck,['L1 貼頸','L2 鎖骨','L3 胸前'])}
   </fieldset>;
 }

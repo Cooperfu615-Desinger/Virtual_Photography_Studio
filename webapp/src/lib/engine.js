@@ -1,3 +1,5 @@
+import { jewelryOptions } from './engine/jewelryOptions.js';
+import { neckCatalog, neckSlots, newNeck, resolveLayers } from './engine/jewelryLayers.js';
 import { newEarring, projectEars, resolveEars } from './engine/earrings.js';
 import {readStudio,resolveStudio,ownsPerformance} from './engine/duoStudio.js';
 import {pairViews,cameraText} from './engine/duoCamera.js';
@@ -6945,8 +6947,33 @@ function buildWardrobe(context, locks, catalog) {
     const core = accessoryCorePhrase(item);
     return Boolean(core) && pieces.some((piece) => piece !== item && String(piece?.en || '').toLowerCase().includes(core));
   };
+  const wearerSettings = role => {
+    const person = context.resolvedJewelry?.[role];
+    if (!person?.shared) return person;
+    for (const [field,value] of Object.entries(person.shared)) {
+      if (value !== 'random') continue;
+      const pool = field==='color' ? SHARED_COLOR_OPTIONS.filter(c=>c.id!=='none') : jewelryOptions[field];
+      if (Array.isArray(pool)) person.shared[field] = sampleItem(pool).id;
+    }
+    return person;
+  };
+  const customizedLayers = (role,items,kind) => {
+    const person = wearerSettings(role);
+    const slots = neckSlots;
+    if (kind !== 'neckAccessory' || !slots.some(k=>person?.[k])) return;
+    const suffix = role === 'single' ? '' : ':' + role.toLowerCase();
+    const neckCovered = pieces.some(p=>['wardrobe:上身-tops:高領針織上衣:11',
+      'wardrobe:頭部配件-head-accessories:耳罩式耳機-掛在脖子上:2'].some(id=>p.id===id+suffix));
+    const blocked = neckCovered ? ['neck1'] : [];
+    const {piece,result} = resolveLayers(person,items,random,SHARED_COLOR_OPTIONS.filter(c=>c.id!=='none'),
+      slots,neckCatalog(items),blocked);
+    for (const slot of slots) if (result[slot]) {
+      context.resolvedJewelry[role][slot] = {...person[slot],...result[slot]};
+    }
+    return piece || null;
+  };
   const customizedEars = (role, items) => {
-    const person = context.rawLocks?.jewelry?.[role];
+    const person = wearerSettings(role);
     if (!person?.left && !person?.right) return;
     const {piece,result} = resolveEars(person, items, random, SHARED_COLOR_OPTIONS.filter(c=>c.id !== 'none'));
 
@@ -6962,6 +6989,14 @@ function buildWardrobe(context, locks, catalog) {
     const categoryItems = getByKey(catalog.catalog.wardrobe, categoryKey);
     const lockedValue = locks?.[lockKey];
 
+    if (categoryKey === '頸部 (Neck Accessories)') {
+      if (context.subject.count === 2 && ['A','B'].some(r=>neckSlots.some(k=>context.rawLocks?.jewelry?.[r]?.[k]))) return null;
+      const piece = context.subject.count===2 ? undefined : customizedLayers('single',categoryItems,'neckAccessory');
+      if (piece !== undefined) {
+        if (piece) addPiece(piece);
+        return piece;
+      }
+    }
     if (categoryKey === '耳環 (Earrings)') {
       if (context.subject.count === 2 && ['A','B'].some(r=>context.rawLocks?.jewelry?.[r]?.left || context.rawLocks?.jewelry?.[r]?.right)) return null;
       const earrings = context.subject.count === 2 ? undefined : customizedEars('single', categoryItems);
@@ -6992,7 +7027,7 @@ function buildWardrobe(context, locks, catalog) {
 
     const candidates = categoryItems.filter(
       (item) =>
-        !newEarring(item.id) &&
+        !newEarring(item.id) && !newNeck(item.id) &&
         !isFullyClosedOpening(item) &&
         (categoryKey !== '外套穿法 (Outerwear Styling)' || item.meta?.randomEligible !== false) &&
         item.id !== LACE_BLINDFOLD_ID &&
@@ -7017,8 +7052,9 @@ function buildWardrobe(context, locks, catalog) {
   const addRoleLockedPiece = (categoryKey, lockKey, role, layerSlot) => {
     if (isSpecialOutfitRole(role)) return null;
     const categoryItems = getByKey(catalog.catalog.wardrobe, categoryKey);
-    if (layerSlot === 'earrings') {
-      const piece = customizedEars(role.toUpperCase(), categoryItems);
+    if (['earrings','neckAccessory'].includes(layerSlot)) {
+      const piece = layerSlot === 'earrings' ? customizedEars(role.toUpperCase(), categoryItems)
+        : customizedLayers(role.toUpperCase(),categoryItems,layerSlot);
       if (piece !== undefined) {
         if (!piece) return null;
         const cloned = cloneWardrobePieceForRole(piece,role,layerSlot);
@@ -7552,6 +7588,7 @@ function buildWardrobe(context, locks, catalog) {
       return item.id === `wardrobe:${token}:${targetId}` || item.id.startsWith(`wardrobe:${token}:${targetId}:`);
     };
     const keepExplicitCloseupWardrobeItem = (item) => {
+      if (item?.meta?.jewelry) return true;
       if (!item || isNoneLikeItem(item)) return false;
       if (item.meta?.tags?.includes('accessory_small')) return true;
       if (specialOutfitPieces.some((piece) => matchesCloseupItem(item, piece.id))) return true;
@@ -7585,12 +7622,14 @@ function buildWardrobe(context, locks, catalog) {
       addRoleLockedPiece(WARDROBE_EYEWEAR_COLOR_CATEGORY, 'eyewearAColorId', 'a', 'eyewearColor');
       addRoleLockedPiece(WARDROBE_EYEWEAR_PLACEMENT_CATEGORY, 'eyewearAPlacementId', 'a', 'eyewearPlacement');
       addRoleLockedPiece('耳環 (Earrings)', 'earringsAId', 'a', 'earrings');
+      if (context.rawLocks?.jewelry?.A) addRoleLockedPiece('頸部 (Neck Accessories)', 'neckAccessoryAId', 'a', 'neckAccessory');
       addRoleLockedPiece('頭部配件 (Head Accessories)', 'headAccessoryBId', 'b', 'headAccessory');
       ensureRoleHeadAccessoryForColor('b', 'headAccessoryBId', 'headAccessoryBColorId');
       addRoleLockedPiece(WARDROBE_EYEWEAR_CATEGORY, 'eyewearBId', 'b', 'eyewear');
       addRoleLockedPiece(WARDROBE_EYEWEAR_COLOR_CATEGORY, 'eyewearBColorId', 'b', 'eyewearColor');
       addRoleLockedPiece(WARDROBE_EYEWEAR_PLACEMENT_CATEGORY, 'eyewearBPlacementId', 'b', 'eyewearPlacement');
       addRoleLockedPiece('耳環 (Earrings)', 'earringsBId', 'b', 'earrings');
+      if (context.rawLocks?.jewelry?.B) addRoleLockedPiece('頸部 (Neck Accessories)', 'neckAccessoryBId', 'b', 'neckAccessory');
     }
     if (!hasDuoAccessoryLock) {
       maybePick('頭部配件 (Head Accessories)', hasSingleHeadAccessoryColorLock ? 1 : 0.28, compatibleHeadAccessory, { allowNoneWhenUnlocked: true });
@@ -7623,7 +7662,7 @@ function buildWardrobe(context, locks, catalog) {
       }
       if (locks?.legwearId) maybePick('襪類 (Legwear)', 1, () => true, { allowNoneWhenUnlocked: true });
       if (locks?.shoesId) maybePick('鞋款 (Shoes)', 1, () => true, { allowNoneWhenUnlocked: true });
-      if (locks?.neckAccessoryId) maybePick('頸部 (Neck Accessories)', 1, () => true, { allowNoneWhenUnlocked: true });
+      if (locks?.neckAccessoryId || neckSlots.some(k=>context.rawLocks?.jewelry?.single?.[k])) maybePick('頸部 (Neck Accessories)', 1, () => true, { allowNoneWhenUnlocked: true });
     }
     // Resolve an explicit top surface selection before the close-up early
     // return so chest/full-body derivatives share it too. Never randomize here.

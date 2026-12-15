@@ -7726,6 +7726,270 @@
       "createdFrom": "d1d90c3e0b76ba99649e7787c588d1b71baf55cb",
       "status": "active",
       "decisionRef": "Docs/specs/jewelry-accessories-system-v1.md"
+    },
+    {
+      "id": "wardrobe:頸部-neck-accessories:square-gem-pendant",
+      "initialGroup": "wardrobe",
+      "initialCategory": "頸部 (Neck Accessories)",
+      "createdFrom": "93ae43c19a18adf17958588b4db31c85e3f5bbaa",
+      "status": "active",
+      "decisionRef": "Docs/specs/jewelry-accessories-system-v1.md"
+    },
+    {
+      "id": "wardrobe:頸部-neck-accessories:horizontal-bar",
+      "initialGroup": "wardrobe",
+      "initialCategory": "頸部 (Neck Accessories)",
+      "createdFrom": "93ae43c19a18adf17958588b4db31c85e3f5bbaa",
+      "status": "active",
+      "decisionRef": "Docs/specs/jewelry-accessories-system-v1.md"
+    },
+    {
+      "id": "wardrobe:頸部-neck-accessories:vertical-bar",
+      "initialGroup": "wardrobe",
+      "initialCategory": "頸部 (Neck Accessories)",
+      "createdFrom": "93ae43c19a18adf17958588b4db31c85e3f5bbaa",
+      "status": "active",
+      "decisionRef": "Docs/specs/jewelry-accessories-system-v1.md"
+    },
+    {
+      "id": "wardrobe:頸部-neck-accessories:interlocking-rings",
+      "initialGroup": "wardrobe",
+      "initialCategory": "頸部 (Neck Accessories)",
+      "createdFrom": "93ae43c19a18adf17958588b4db31c85e3f5bbaa",
+      "status": "active",
+      "decisionRef": "Docs/specs/jewelry-accessories-system-v1.md"
+    },
+    {
+      "id": "wardrobe:頸部-neck-accessories:open-circle",
+      "initialGroup": "wardrobe",
+      "initialCategory": "頸部 (Neck Accessories)",
+      "createdFrom": "93ae43c19a18adf17958588b4db31c85e3f5bbaa",
+      "status": "active",
+      "decisionRef": "Docs/specs/jewelry-accessories-system-v1.md"
+    },
+    {
+      "id": "wardrobe:頸部-neck-accessories:station-beads",
+      "initialGroup": "wardrobe",
+      "initialCategory": "頸部 (Neck Accessories)",
+      "createdFrom": "93ae43c19a18adf17958588b4db31c85e3f5bbaa",
+      "status": "active",
+      "decisionRef": "Docs/specs/jewelry-accessories-system-v1.md"
+    },
+    {
+      "id": "wardrobe:頸部-neck-accessories:heart-pendant",
+      "initialGroup": "wardrobe",
+      "initialCategory": "頸部 (Neck Accessories)",
+      "createdFrom": "93ae43c19a18adf17958588b4db31c85e3f5bbaa",
+      "status": "active",
+      "decisionRef": "Docs/specs/jewelry-accessories-system-v1.md"
+    },
+    {
+      "id": "wardrobe:頸部-neck-accessories:heart-outline",
+      "initialGroup": "wardrobe",
+      "initialCategory": "頸部 (Neck Accessories)",
+      "createdFrom": "93ae43c19a18adf17958588b4db31c85e3f5bbaa",
+      "status": "active",
+      "decisionRef": "Docs/specs/jewelry-accessories-system-v1.md"
+    },
+    {
+      "id": "wardrobe:頸部-neck-accessories:butterfly-pendant",
+      "initialGroup": "wardrobe",
+      "initialCategory": "頸部 (Neck Accessories)",
+      "createdFrom": "93ae43c19a18adf17958588b4db31c85e3f5bbaa",
+      "status": "active",
+      "decisionRef": "Docs/specs/jewelry-accessories-system-v1.md"
+    },
+    {
+      "id": "wardrobe:頸部-neck-accessories:bow-pendant",
+      "initialGroup": "wardrobe",
+      "initialCategory": "頸部 (Neck Accessories)",
+      "createdFrom": "93ae43c19a18adf17958588b4db31c85e3f5bbaa",
+      "status": "active",
+      "decisionRef": "Docs/specs/jewelry-accessories-system-v1.md"
+    },
+    {
+      "id": "wardrobe:頸部-neck-accessories:cherries",
+      "initialGroup": "wardrobe",
+      "initialCategory": "頸部 (Neck Accessories)",
+      "createdFrom": "93ae43c19a18adf17958588b4db31c85e3f5bbaa",
+      "status": "active",
+      "decisionRef": "Docs/specs/jewelry-accessories-system-v1.md"
+    },
+    {
+      "id": "wardrobe:頸部-neck-accessories:heart-lock",
+      "initialGroup": "wardrobe",
+      "initialCategory": "頸部 (Neck Accessories)",
+      "createdFrom": "93ae43c19a18adf17958588b4db31c85e3f5bbaa",
+      "status": "active",
+      "decisionRef": "Docs/specs/jewelry-accessories-system-v1.md"
+    },
+    {
+      "id": "wardrobe:頸部-neck-accessories:plain-band",
+      "initialGroup": "wardrobe",
+      "initialCategory": "頸部 (Neck Accessories)",
+      "createdFrom": "93ae43c19a18adf17958588b4db31c85e3f5bbaa",
+      "status": "active",
+      "decisionRef": "Docs/specs/jewelry-accessories-system-v1.md"
+    },
+    {
+      "id": "wardrobe:頸部-neck-accessories:twin-band",
+      "initialGroup": "wardrobe",
+      "initialCategory": "頸部 (Neck Accessories)",
+      "createdFrom": "93ae43c19a18adf17958588b4db31c85e3f5bbaa",
+      "status": "active",
+      "decisionRef": "Docs/specs/jewelry-accessories-system-v1.md"
+    },
+    {
+      "id": "wardrobe:頸部-neck-accessories:square-buckle",
+      "initialGroup": "wardrobe",
+      "initialCategory": "頸部 (Neck Accessories)",
+      "createdFrom": "93ae43c19a18adf17958588b4db31c85e3f5bbaa",
+      "status": "active",
+      "decisionRef": "Docs/specs/jewelry-accessories-system-v1.md"
+    },
+    {
+      "id": "wardrobe:頸部-neck-accessories:heart-ring",
+      "initialGroup": "wardrobe",
+      "initialCategory": "頸部 (Neck Accessories)",
+      "createdFrom": "93ae43c19a18adf17958588b4db31c85e3f5bbaa",
+      "status": "active",
+      "decisionRef": "Docs/specs/jewelry-accessories-system-v1.md"
+    },
+    {
+      "id": "wardrobe:頸部-neck-accessories:center-stone",
+      "initialGroup": "wardrobe",
+      "initialCategory": "頸部 (Neck Accessories)",
+      "createdFrom": "93ae43c19a18adf17958588b4db31c85e3f5bbaa",
+      "status": "active",
+      "decisionRef": "Docs/specs/jewelry-accessories-system-v1.md"
+    },
+    {
+      "id": "wardrobe:頸部-neck-accessories:pearl-drop",
+      "initialGroup": "wardrobe",
+      "initialCategory": "頸部 (Neck Accessories)",
+      "createdFrom": "93ae43c19a18adf17958588b4db31c85e3f5bbaa",
+      "status": "active",
+      "decisionRef": "Docs/specs/jewelry-accessories-system-v1.md"
+    },
+    {
+      "id": "wardrobe:頸部-neck-accessories:stud-band",
+      "initialGroup": "wardrobe",
+      "initialCategory": "頸部 (Neck Accessories)",
+      "createdFrom": "93ae43c19a18adf17958588b4db31c85e3f5bbaa",
+      "status": "active",
+      "decisionRef": "Docs/specs/jewelry-accessories-system-v1.md"
+    },
+    {
+      "id": "wardrobe:頸部-neck-accessories:mesh-band",
+      "initialGroup": "wardrobe",
+      "initialCategory": "頸部 (Neck Accessories)",
+      "createdFrom": "93ae43c19a18adf17958588b4db31c85e3f5bbaa",
+      "status": "active",
+      "decisionRef": "Docs/specs/jewelry-accessories-system-v1.md"
+    },
+    {
+      "id": "wardrobe:頸部-neck-accessories:twin-drop",
+      "initialGroup": "wardrobe",
+      "initialCategory": "頸部 (Neck Accessories)",
+      "createdFrom": "93ae43c19a18adf17958588b4db31c85e3f5bbaa",
+      "status": "active",
+      "decisionRef": "Docs/specs/jewelry-accessories-system-v1.md"
+    },
+    {
+      "id": "wardrobe:頸部-neck-accessories:chain-tassel",
+      "initialGroup": "wardrobe",
+      "initialCategory": "頸部 (Neck Accessories)",
+      "createdFrom": "93ae43c19a18adf17958588b4db31c85e3f5bbaa",
+      "status": "active",
+      "decisionRef": "Docs/specs/jewelry-accessories-system-v1.md"
+    },
+    {
+      "id": "wardrobe:頸部-neck-accessories:single-bead",
+      "initialGroup": "wardrobe",
+      "initialCategory": "頸部 (Neck Accessories)",
+      "createdFrom": "93ae43c19a18adf17958588b4db31c85e3f5bbaa",
+      "status": "active",
+      "decisionRef": "Docs/specs/jewelry-accessories-system-v1.md"
+    },
+    {
+      "id": "wardrobe:頸部-neck-accessories:triangle-drape",
+      "initialGroup": "wardrobe",
+      "initialCategory": "頸部 (Neck Accessories)",
+      "createdFrom": "93ae43c19a18adf17958588b4db31c85e3f5bbaa",
+      "status": "active",
+      "decisionRef": "Docs/specs/jewelry-accessories-system-v1.md"
+    },
+    {
+      "id": "wardrobe:頸部-neck-accessories:crossed-front",
+      "initialGroup": "wardrobe",
+      "initialCategory": "頸部 (Neck Accessories)",
+      "createdFrom": "93ae43c19a18adf17958588b4db31c85e3f5bbaa",
+      "status": "active",
+      "decisionRef": "Docs/specs/jewelry-accessories-system-v1.md"
+    },
+    {
+      "id": "wardrobe:頸部-neck-accessories:skull-charm",
+      "initialGroup": "wardrobe",
+      "initialCategory": "頸部 (Neck Accessories)",
+      "createdFrom": "93ae43c19a18adf17958588b4db31c85e3f5bbaa",
+      "status": "active",
+      "decisionRef": "Docs/specs/jewelry-accessories-system-v1.md"
+    },
+    {
+      "id": "wardrobe:頸部-neck-accessories:snake-collar",
+      "initialGroup": "wardrobe",
+      "initialCategory": "頸部 (Neck Accessories)",
+      "createdFrom": "93ae43c19a18adf17958588b4db31c85e3f5bbaa",
+      "status": "active",
+      "decisionRef": "Docs/specs/jewelry-accessories-system-v1.md"
+    },
+    {
+      "id": "wardrobe:頸部-neck-accessories:spike-choker",
+      "initialGroup": "wardrobe",
+      "initialCategory": "頸部 (Neck Accessories)",
+      "createdFrom": "93ae43c19a18adf17958588b4db31c85e3f5bbaa",
+      "status": "active",
+      "decisionRef": "Docs/specs/jewelry-accessories-system-v1.md"
+    },
+    {
+      "id": "wardrobe:頸部-neck-accessories:safety-pin",
+      "initialGroup": "wardrobe",
+      "initialCategory": "頸部 (Neck Accessories)",
+      "createdFrom": "93ae43c19a18adf17958588b4db31c85e3f5bbaa",
+      "status": "active",
+      "decisionRef": "Docs/specs/jewelry-accessories-system-v1.md"
+    },
+    {
+      "id": "wardrobe:頸部-neck-accessories:double-clasp",
+      "initialGroup": "wardrobe",
+      "initialCategory": "頸部 (Neck Accessories)",
+      "createdFrom": "93ae43c19a18adf17958588b4db31c85e3f5bbaa",
+      "status": "active",
+      "decisionRef": "Docs/specs/jewelry-accessories-system-v1.md"
+    },
+    {
+      "id": "wardrobe:頸部-neck-accessories:scarf-band",
+      "initialGroup": "wardrobe",
+      "initialCategory": "頸部 (Neck Accessories)",
+      "createdFrom": "93ae43c19a18adf17958588b4db31c85e3f5bbaa",
+      "status": "active",
+      "decisionRef": "Docs/specs/jewelry-accessories-system-v1.md"
+    },
+    {
+      "id": "wardrobe:頸部-neck-accessories:long-bow",
+      "initialGroup": "wardrobe",
+      "initialCategory": "頸部 (Neck Accessories)",
+      "createdFrom": "93ae43c19a18adf17958588b4db31c85e3f5bbaa",
+      "status": "active",
+      "decisionRef": "Docs/specs/jewelry-accessories-system-v1.md"
+    },
+    {
+      "id": "wardrobe:頸部-neck-accessories:chain-tie",
+      "initialGroup": "wardrobe",
+      "initialCategory": "頸部 (Neck Accessories)",
+      "createdFrom": "93ae43c19a18adf17958588b4db31c85e3f5bbaa",
+      "status": "active",
+      "decisionRef": "Docs/specs/jewelry-accessories-system-v1.md"
     }
   ]
 }

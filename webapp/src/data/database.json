@@ -16890,6 +16890,595 @@
         "legacyIds": [
           "wardrobe:頸部-neck-accessories:銀色鯨尾吊墜項鍊:30"
         ]
+      },
+      {
+        "zh": "方形單石吊墜項鍊",
+        "en": "fine necklace with a single square-cut stone pendant in a four-prong mount",
+        "desc": "方形單石吊墜項鍊，可選鎖骨、胸前位置。",
+        "meta": {
+          "semantic": {
+            "family": "neutral",
+            "tags": [
+              "accessory_small"
+            ]
+          }
+        },
+        "garmentStructure": {
+          "region": "neck",
+          "layer": "accessory"
+        },
+        "stableId": "wardrobe:頸部-neck-accessories:square-gem-pendant",
+        "legacyIds": []
+      },
+      {
+        "zh": "橫向細棒項鍊",
+        "en": "horizontal slender bar necklace suspended at both ends near the collarbones",
+        "desc": "橫向細棒項鍊，可選鎖骨位置。",
+        "meta": {
+          "semantic": {
+            "family": "neutral",
+            "tags": [
+              "accessory_small"
+            ]
+          }
+        },
+        "garmentStructure": {
+          "region": "neck",
+          "layer": "accessory"
+        },
+        "stableId": "wardrobe:頸部-neck-accessories:horizontal-bar",
+        "legacyIds": []
+      },
+      {
+        "zh": "垂直細棒項鍊",
+        "en": "vertical slim bar pendant suspended from a centered chain link",
+        "desc": "垂直細棒項鍊，可選鎖骨、胸前位置。",
+        "meta": {
+          "semantic": {
+            "family": "neutral",
+            "tags": [
+              "accessory_small"
+            ]
+          }
+        },
+        "garmentStructure": {
+          "region": "neck",
+          "layer": "accessory"
+        },
+        "stableId": "wardrobe:頸部-neck-accessories:vertical-bar",
+        "legacyIds": []
+      },
+      {
+        "zh": "雙環相扣項鍊",
+        "en": "necklace with two interlocking circular rings on a continuous chain",
+        "desc": "雙環相扣項鍊，可選鎖骨、胸前位置。",
+        "meta": {
+          "semantic": {
+            "family": "neutral",
+            "tags": [
+              "accessory_small"
+            ]
+          }
+        },
+        "garmentStructure": {
+          "region": "neck",
+          "layer": "accessory"
+        },
+        "stableId": "wardrobe:頸部-neck-accessories:interlocking-rings",
+        "legacyIds": []
+      },
+      {
+        "zh": "鏤空圓環吊墜項鍊",
+        "en": "necklace with a single open circle pendant on a central bail",
+        "desc": "鏤空圓環吊墜項鍊，可選鎖骨、胸前位置。",
+        "meta": {
+          "semantic": {
+            "family": "neutral",
+            "tags": [
+              "accessory_small"
+            ]
+          }
+        },
+        "garmentStructure": {
+          "region": "neck",
+          "layer": "accessory"
+        },
+        "stableId": "wardrobe:頸部-neck-accessories:open-circle",
+        "legacyIds": []
+      },
+      {
+        "zh": "微珠間隔細鏈",
+        "en": "fine necklace with evenly spaced tiny beads along the chain",
+        "desc": "微珠間隔細鏈，可選貼頸、鎖骨、胸前位置。",
+        "meta": {
+          "semantic": {
+            "family": "neutral",
+            "tags": []
+          }
+        },
+        "garmentStructure": {
+          "region": "neck",
+          "layer": "accessory"
+        },
+        "stableId": "wardrobe:頸部-neck-accessories:station-beads",
+        "legacyIds": []
+      },
+      {
+        "zh": "立體愛心吊墜項鍊",
+        "en": "necklace with a rounded heart pendant on a narrow bail",
+        "desc": "立體愛心吊墜項鍊，可選鎖骨、胸前位置。",
+        "meta": {
+          "semantic": {
+            "family": "neutral",
+            "tags": [
+              "accessory_small"
+            ]
+          }
+        },
+        "garmentStructure": {
+          "region": "neck",
+          "layer": "accessory"
+        },
+        "stableId": "wardrobe:頸部-neck-accessories:heart-pendant",
+        "legacyIds": []
+      },
+      {
+        "zh": "鏤空愛心吊墜項鍊",
+        "en": "necklace with a delicate open heart outline suspended at the center",
+        "desc": "鏤空愛心吊墜項鍊，可選鎖骨、胸前位置。",
+        "meta": {
+          "semantic": {
+            "family": "neutral",
+            "tags": [
+              "accessory_small"
+            ]
+          }
+        },
+        "garmentStructure": {
+          "region": "neck",
+          "layer": "accessory"
+        },
+        "stableId": "wardrobe:頸部-neck-accessories:heart-outline",
+        "legacyIds": []
+      },
+      {
+        "zh": "蝴蝶吊墜項鍊",
+        "en": "necklace with a butterfly pendant with delicately spread wings",
+        "desc": "蝴蝶吊墜項鍊，可選鎖骨、胸前位置。",
+        "meta": {
+          "semantic": {
+            "family": "neutral",
+            "tags": [
+              "accessory_small"
+            ]
+          }
+        },
+        "garmentStructure": {
+          "region": "neck",
+          "layer": "accessory"
+        },
+        "stableId": "wardrobe:頸部-neck-accessories:butterfly-pendant",
+        "legacyIds": []
+      },
+      {
+        "zh": "蝴蝶結吊墜項鍊",
+        "en": "necklace with a small tied bow pendant and two tapered ends",
+        "desc": "蝴蝶結吊墜項鍊，可選鎖骨、胸前位置。",
+        "meta": {
+          "semantic": {
+            "family": "neutral",
+            "tags": [
+              "accessory_small"
+            ]
+          }
+        },
+        "garmentStructure": {
+          "region": "neck",
+          "layer": "accessory"
+        },
+        "stableId": "wardrobe:頸部-neck-accessories:bow-pendant",
+        "legacyIds": []
+      },
+      {
+        "zh": "櫻桃吊墜項鍊",
+        "en": "collarbone necklace with a paired cherry pendant and tiny leaves",
+        "desc": "櫻桃吊墜項鍊，可選鎖骨位置。",
+        "meta": {
+          "semantic": {
+            "family": "neutral",
+            "tags": [
+              "accessory_small"
+            ]
+          }
+        },
+        "garmentStructure": {
+          "region": "neck",
+          "layer": "accessory"
+        },
+        "stableId": "wardrobe:頸部-neck-accessories:cherries",
+        "legacyIds": []
+      },
+      {
+        "zh": "愛心鎖扣項鍊",
+        "en": "heart-shaped padlock pendant necklace with a curved shackle",
+        "desc": "愛心鎖扣項鍊，可選鎖骨、胸前位置。",
+        "meta": {
+          "semantic": {
+            "family": "neutral",
+            "tags": [
+              "accessory_small"
+            ]
+          }
+        },
+        "garmentStructure": {
+          "region": "neck",
+          "layer": "accessory"
+        },
+        "stableId": "wardrobe:頸部-neck-accessories:heart-lock",
+        "legacyIds": []
+      },
+      {
+        "zh": "寬版素面頸圈",
+        "en": "wide plain band choker closely following the neck contour",
+        "desc": "寬版素面頸圈，可選貼頸位置。",
+        "meta": {
+          "semantic": {
+            "family": "neutral",
+            "tags": []
+          }
+        },
+        "garmentStructure": {
+          "region": "neck",
+          "layer": "accessory"
+        },
+        "stableId": "wardrobe:頸部-neck-accessories:plain-band",
+        "legacyIds": []
+      },
+      {
+        "zh": "雙帶式頸圈",
+        "en": "two parallel choker bands separated by a narrow gap",
+        "desc": "雙帶式頸圈，可選貼頸位置。",
+        "meta": {
+          "semantic": {
+            "family": "neutral",
+            "tags": []
+          }
+        },
+        "garmentStructure": {
+          "region": "neck",
+          "layer": "accessory"
+        },
+        "stableId": "wardrobe:頸部-neck-accessories:twin-band",
+        "legacyIds": []
+      },
+      {
+        "zh": "前置方扣頸圈",
+        "en": "fitted choker with a square metal buckle at the front",
+        "desc": "前置方扣頸圈，可選貼頸位置。",
+        "meta": {
+          "semantic": {
+            "family": "neutral",
+            "tags": []
+          }
+        },
+        "garmentStructure": {
+          "region": "neck",
+          "layer": "accessory"
+        },
+        "stableId": "wardrobe:頸部-neck-accessories:square-buckle",
+        "legacyIds": []
+      },
+      {
+        "zh": "愛心環頸圈",
+        "en": "fitted choker band with a heart-shaped open front connector",
+        "desc": "愛心環頸圈，可選貼頸位置。",
+        "meta": {
+          "semantic": {
+            "family": "neutral",
+            "tags": []
+          }
+        },
+        "garmentStructure": {
+          "region": "neck",
+          "layer": "accessory"
+        },
+        "stableId": "wardrobe:頸部-neck-accessories:heart-ring",
+        "legacyIds": []
+      },
+      {
+        "zh": "中央寶石頸圈",
+        "en": "metal band choker with a centrally mounted oval stone",
+        "desc": "中央寶石頸圈，可選貼頸位置。",
+        "meta": {
+          "semantic": {
+            "family": "neutral",
+            "tags": []
+          }
+        },
+        "garmentStructure": {
+          "region": "neck",
+          "layer": "accessory"
+        },
+        "stableId": "wardrobe:頸部-neck-accessories:center-stone",
+        "legacyIds": []
+      },
+      {
+        "zh": "垂珠頸圈",
+        "en": "slim choker with one tiny round bead beneath its center",
+        "desc": "垂珠頸圈，可選貼頸位置。",
+        "meta": {
+          "semantic": {
+            "family": "neutral",
+            "tags": []
+          }
+        },
+        "garmentStructure": {
+          "region": "neck",
+          "layer": "accessory"
+        },
+        "stableId": "wardrobe:頸部-neck-accessories:pearl-drop",
+        "legacyIds": []
+      },
+      {
+        "zh": "鉚釘頸圈",
+        "en": "close-fitting choker with a row of evenly spaced metal studs",
+        "desc": "鉚釘頸圈，可選貼頸位置。",
+        "meta": {
+          "semantic": {
+            "family": "neutral",
+            "tags": []
+          }
+        },
+        "garmentStructure": {
+          "region": "neck",
+          "layer": "accessory"
+        },
+        "stableId": "wardrobe:頸部-neck-accessories:stud-band",
+        "legacyIds": []
+      },
+      {
+        "zh": "金屬網狀頸圈",
+        "en": "flexible woven metal mesh choker with smooth bound edges",
+        "desc": "金屬網狀頸圈，可選貼頸位置。",
+        "meta": {
+          "semantic": {
+            "family": "neutral",
+            "tags": []
+          }
+        },
+        "garmentStructure": {
+          "region": "neck",
+          "layer": "accessory"
+        },
+        "stableId": "wardrobe:頸部-neck-accessories:mesh-band",
+        "legacyIds": []
+      },
+      {
+        "zh": "雙垂墜長鏈項鍊",
+        "en": "long necklace with two separate hanging strands of unequal length",
+        "desc": "雙垂墜長鏈項鍊，可選胸前位置。",
+        "meta": {
+          "semantic": {
+            "family": "neutral",
+            "tags": []
+          }
+        },
+        "garmentStructure": {
+          "region": "neck",
+          "layer": "accessory"
+        },
+        "stableId": "wardrobe:頸部-neck-accessories:twin-drop",
+        "legacyIds": []
+      },
+      {
+        "zh": "金屬流蘇長項鍊",
+        "en": "long necklace ending in a tassel of fine metal strands",
+        "desc": "金屬流蘇長項鍊，可選胸前位置。",
+        "meta": {
+          "semantic": {
+            "family": "neutral",
+            "tags": []
+          }
+        },
+        "garmentStructure": {
+          "region": "neck",
+          "layer": "accessory"
+        },
+        "stableId": "wardrobe:頸部-neck-accessories:chain-tassel",
+        "legacyIds": []
+      },
+      {
+        "zh": "長鏈單珠項鍊",
+        "en": "long chain necklace carrying a single tiny round bead",
+        "desc": "長鏈單珠項鍊，可選胸前位置。",
+        "meta": {
+          "semantic": {
+            "family": "neutral",
+            "tags": []
+          }
+        },
+        "garmentStructure": {
+          "region": "neck",
+          "layer": "accessory"
+        },
+        "stableId": "wardrobe:頸部-neck-accessories:single-bead",
+        "legacyIds": []
+      },
+      {
+        "zh": "倒三角垂墜項鍊",
+        "en": "collarbone necklace forming an inverted triangle across the upper chest",
+        "desc": "倒三角垂墜項鍊，同時占用鎖骨、胸前位置。",
+        "meta": {
+          "semantic": {
+            "family": "neutral",
+            "tags": []
+          }
+        },
+        "garmentStructure": {
+          "region": "neck",
+          "layer": "accessory"
+        },
+        "stableId": "wardrobe:頸部-neck-accessories:triangle-drape",
+        "legacyIds": []
+      },
+      {
+        "zh": "前側交叉鏈項鍊",
+        "en": "two chain strands crossing from the collarbones toward the chest",
+        "desc": "前側交叉鏈項鍊，同時占用鎖骨、胸前位置。",
+        "meta": {
+          "semantic": {
+            "family": "neutral",
+            "tags": []
+          }
+        },
+        "garmentStructure": {
+          "region": "neck",
+          "layer": "accessory"
+        },
+        "stableId": "wardrobe:頸部-neck-accessories:crossed-front",
+        "legacyIds": []
+      },
+      {
+        "zh": "骷髏吊墜項鍊",
+        "en": "chain necklace with a sculpted skull pendant and recessed eyes",
+        "desc": "骷髏吊墜項鍊，可選鎖骨、胸前位置。",
+        "meta": {
+          "semantic": {
+            "family": "neutral",
+            "tags": [
+              "edgy_accessory"
+            ]
+          }
+        },
+        "garmentStructure": {
+          "region": "neck",
+          "layer": "accessory"
+        },
+        "stableId": "wardrobe:頸部-neck-accessories:skull-charm",
+        "legacyIds": []
+      },
+      {
+        "zh": "蛇形項鍊",
+        "en": "curved snake necklace with a tapered tail and sculpted head",
+        "desc": "蛇形項鍊，可選貼頸、鎖骨位置。",
+        "meta": {
+          "semantic": {
+            "family": "neutral",
+            "tags": []
+          }
+        },
+        "garmentStructure": {
+          "region": "neck",
+          "layer": "accessory"
+        },
+        "stableId": "wardrobe:頸部-neck-accessories:snake-collar",
+        "legacyIds": []
+      },
+      {
+        "zh": "尖錐頸圈",
+        "en": "choker with evenly spaced short conical metal spikes",
+        "desc": "尖錐頸圈，可選貼頸位置。",
+        "meta": {
+          "semantic": {
+            "family": "neutral",
+            "tags": [
+              "edgy_accessory"
+            ]
+          }
+        },
+        "garmentStructure": {
+          "region": "neck",
+          "layer": "accessory"
+        },
+        "stableId": "wardrobe:頸部-neck-accessories:spike-choker",
+        "legacyIds": []
+      },
+      {
+        "zh": "安全別針項鍊",
+        "en": "collarbone chain necklace featuring a closed safety pin clasp",
+        "desc": "安全別針項鍊，可選鎖骨位置。",
+        "meta": {
+          "semantic": {
+            "family": "neutral",
+            "tags": [
+              "edgy_accessory"
+            ]
+          }
+        },
+        "garmentStructure": {
+          "region": "neck",
+          "layer": "accessory"
+        },
+        "stableId": "wardrobe:頸部-neck-accessories:safety-pin",
+        "legacyIds": []
+      },
+      {
+        "zh": "雙扣環鏈式頸圈",
+        "en": "chain choker joined with two prominent circular clasps",
+        "desc": "雙扣環鏈式頸圈，可選貼頸位置。",
+        "meta": {
+          "semantic": {
+            "family": "neutral",
+            "tags": []
+          }
+        },
+        "garmentStructure": {
+          "region": "neck",
+          "layer": "accessory"
+        },
+        "stableId": "wardrobe:頸部-neck-accessories:double-clasp",
+        "legacyIds": []
+      },
+      {
+        "zh": "細版絲巾頸帶",
+        "en": "narrow folded scarf wrapped snugly around the neck",
+        "desc": "細版絲巾頸帶，可選貼頸位置。",
+        "meta": {
+          "semantic": {
+            "family": "neutral",
+            "tags": []
+          }
+        },
+        "garmentStructure": {
+          "region": "neck",
+          "layer": "accessory"
+        },
+        "stableId": "wardrobe:頸部-neck-accessories:scarf-band",
+        "legacyIds": []
+      },
+      {
+        "zh": "長尾蝴蝶結頸帶",
+        "en": "ribbon choker tied in a bow with long tails reaching the collarbones",
+        "desc": "長尾蝴蝶結頸帶，可選貼頸位置。",
+        "meta": {
+          "semantic": {
+            "family": "neutral",
+            "tags": []
+          }
+        },
+        "garmentStructure": {
+          "region": "neck",
+          "layer": "accessory"
+        },
+        "stableId": "wardrobe:頸部-neck-accessories:long-bow",
+        "legacyIds": []
+      },
+      {
+        "zh": "金屬鏈條領帶",
+        "en": "metal chain necktie with a compact knot and tapered chest-length panel",
+        "desc": "金屬鏈條領帶，同時占用貼頸、鎖骨、胸前位置。",
+        "meta": {
+          "semantic": {
+            "family": "neutral",
+            "tags": []
+          }
+        },
+        "garmentStructure": {
+          "region": "neck",
+          "layer": "accessory"
+        },
+        "stableId": "wardrobe:頸部-neck-accessories:chain-tie",
+        "legacyIds": []
       }
     ],
     "腰部配件 (Waist Accessories)": [
