@@ -4568,6 +4568,40 @@
           ]
         }
       ]
+    },
+    {
+      "base": "28f6d04c697f3997e6cabd08608001883e20ade0",
+      "files": [
+        {
+          "path": "webapp/src/lib/engine.js",
+          "beforeHash": "e905a6e4077ebfac2dfa4036edf4f2fa56c25d4d0cc7136e3154ab99a460ec25",
+          "afterHash": "bbb478faf2e45bf14fb2945ea77d5ae47b720c9ecc5b404638a0597b54b4c16c",
+          "afterBytes": 962660,
+          "edits": [
+            {
+              "line": 3419,
+              "before": [],
+              "after": [
+                "  if (rawLocks?.jewelry) normalized.jewelry = structuredClone(rawLocks.jewelry);\n"
+              ]
+            },
+            {
+              "line": 17084,
+              "before": [],
+              "after": [
+                "  if (context.rawLocks.jewelry) snapshot.jewelry = structuredClone(context.rawLocks.jewelry);\n"
+              ]
+            },
+            {
+              "line": 17160,
+              "before": [],
+              "after": [
+                "  if (prompt.selection?.jewelry) base.jewelry = structuredClone(prompt.selection.jewelry);\n"
+              ]
+            }
+          ]
+        }
+      ]
     }
   ]
 }

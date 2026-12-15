@@ -13,3 +13,7 @@
 ## Phase 1　共用控制資料
 
 jewelryOptions.js 依現有共用配色控制模式維護材質、色票及適用欄位，無穿戴單品或 catalog 變更，尚未接入畫面。聚焦 2/2，lint、build 通過。npm test 兩次 2721/2722，webappTestRunner.test.js:133 子程序在 15 秒附近失敗；獨跑目前及基準均 10/10。從 webapp 使用原執行器 node ../scripts/run_webapp_tests.mjs --test-concurrency=4 src/lib/*.test.js src/lib/engine/*.test.js src/features/*/*.test.js，未改時限，2722/2722 通過。
+
+## Phase 2　解析與回填基礎
+
+新增人物隔離、共用抽選、個別覆寫、鎖定、占用及舊 ID 分流函式。normalizeLocks、selection、buildLocksFromPrompt 僅有新結構時複製。尚未啟用款式、UI 或改寫輸出。原始 49 筆歷史資料測試及 6 項聚焦測試通過。新增三行 snapshot 處理造成歷史回放失敗，追加 wardrobeVisibilityHistory 的精確逆向差異後，原 Git blob 及未知修改檢查通過。四路完整測試 2728/2728、test:prompt-quality 1011/1011、200 strict、lint、build 通過。隔離 Chromium 四尺寸六區載入無溢位及破圖，無真實收藏操作。這是基礎冒煙驗證，新增操作待各分類驗收。

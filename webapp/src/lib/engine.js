@@ -3417,6 +3417,7 @@ function applyOuterwearOpeningLegacyLockMigration(normalizedLocks, rawLocks, con
 
 export function normalizeLocks(rawLocks = {}, controls = getLockControls()) {
   const normalized = createEmptyLocks();
+  if (rawLocks?.jewelry) normalized.jewelry = structuredClone(rawLocks.jewelry);
 
   Object.entries(rawLocks || {}).forEach(([key, value]) => {
     if (!LOCK_KEYS.has(key)) return;
@@ -17081,6 +17082,7 @@ function buildSelectionSnapshot(context, wardrobe, wardrobeColors, character, li
   if (context.legacyPhoneConflict?.propId) resolvedSelection.propId = context.legacyPhoneConflict.propId;
   if (isPhoneProp(context.rawLocks.propId) || context.rawLocks.orbitId === COMPANION_ORBIT_ID) resolvedSelection.orbitId = context.rawLocks.orbitId;
   const snapshot = createSelectionSnapshot(LOCK_DEFINITIONS, resolvedSelection);
+  if (context.rawLocks.jewelry) snapshot.jewelry = structuredClone(context.rawLocks.jewelry);
   Object.assign(snapshot, normalizeMidjourneyParameterSettings(context.locks));
   Object.assign(snapshot, normalizeSubjectFraming(context.rawLocks));
   if (isOutdoorWall(context.location?.id) && context.location.id === context.locks?.locationId && resolveWallColor(context.locks)) snapshot.wallColorId = context.locks.wallColorId;
@@ -17156,6 +17158,7 @@ function buildSelectionSnapshot(context, wardrobe, wardrobeColors, character, li
 
 export function buildLocksFromPrompt(prompt, keepKeys = []) {
   const base = createEmptyLocks();
+  if (prompt.selection?.jewelry) base.jewelry = structuredClone(prompt.selection.jewelry);
   REQUIRED_LOCK_KEYS.forEach((key) => {
     base[key] = prompt.selection?.[key] || base[key];
   });
