@@ -47,6 +47,15 @@ const rows = [
   ['wardrobe:腰部配件-waist-accessories:lock-trouser-chain', 'metal', 'pants', ''],
   ['wardrobe:腰部配件-waist-accessories:multi-ring-trouser-chain', 'metal', 'pants', ''],
   ['wardrobe:腰部配件-waist-accessories:pin-trouser-chain', 'metal', 'pants', ''],
+  ['wardrobe:腰部配件-waist-accessories:tiny-ball-navel', 'metal', 'navel', ''],
+  ['wardrobe:腰部配件-waist-accessories:twin-ball-navel', 'metal', 'navel', ''],
+  ['wardrobe:腰部配件-waist-accessories:twin-stone-navel', 'diamond gem crystal', 'navel', ''],
+  ['wardrobe:腰部配件-waist-accessories:fine-hoop-navel', 'metal', 'navel', ''],
+  ['wardrobe:腰部配件-waist-accessories:captive-ball-navel', 'metal', 'navel', ''],
+  ['wardrobe:腰部配件-waist-accessories:teardrop-navel', 'gem diamond crystal', 'navel', ''],
+  ['wardrobe:腰部配件-waist-accessories:square-navel', 'gem diamond crystal', 'navel', ''],
+  ['wardrobe:腰部配件-waist-accessories:oval-navel', 'cabochon opal gem', 'navel', ''],
+  ['wardrobe:腰部配件-waist-accessories:trio-navel', 'diamond gem crystal', 'navel', ''],
 ];
 const added = new Set(rows.map(r=>r[0]));
 export const newWaist = id=>added.has(id);
@@ -82,7 +91,12 @@ export function waistText(item,value,colors,slot) {
   if (slot==='pants') {
     return phrase([metal,text,mode('side'),mode('drop')]);
   }
-  if (slot==='navel') return phrase([metal,text]);
+  if (slot==='navel') {
+    if (item.legacy) return phrase(['tiny round-cut',word('gem') || 'clear',word('material'),
+      'navel piercing in a slim',word('finish') || 'polished',word('metal') || 'metal','ring setting']);
+    const inset = value.material==='metal' ? '' : 'with a 2–4 mm '+main+' inset';
+    return phrase([metal,text,inset]);
+  }
   if (item.legacy) {
     if (metal) text=text.replace(/\b(gold|silver) /g,'');
     if (mode('rise')) text=text.replace(/ (around the waist and (?:upper )?hips|across the low waist and upper hips)|, worn above low-rise bottoms/g,'');
@@ -102,6 +116,17 @@ function longCoat(slots,role,view) {
     || ['rear','rear-quarter','profile'].includes(view?.pelvis?.aspect));
 }
 
+const abdomenTops = new Set(['wardrobe:上身-tops:高領連身上衣:12','wardrobe:上身-tops:長版襯衫:2',
+  'wardrobe:上身-tops:長版寬鬆麻花針織毛衣:13','wardrobe:上身-tops:馬甲上衣:36']);
+function abdomenCovered(slots,suffix) {
+  const rise = slots['bottomRise'+suffix];
+  if (/:high-rise(?::[ab])?$/.test(rise?.id || '') && !rise.meta?.suppressedBottomRise) return true;
+  const fit = slots['top'+suffix+'Fit'];
+  if (fit?.meta?.topFit?.length==='underbust' || /:underbust-/.test(fit?.id || '')) return false;
+  const top = slots['top'+suffix];
+  return abdomenTops.has(top?.id?.replace(/:[ab]$/,''));
+}
+
 export function projectWaist(wardrobe,view,slots={}) {
   if (!wardrobe.some(o=>o.meta?.waistParts)) return wardrobe;
   return wardrobe.flatMap(item=>{
@@ -115,6 +140,8 @@ export function projectWaist(wardrobe,view,slots={}) {
       if (part.slot==='pants' && current && ['1','2'].includes(part.value.side)
         && detailVisibility(current,{region:'pelvis',location:part.value.side==='1'?'left':'right'})==='hidden') return false;
       if (part.slot==='pants' && !parts.some(p=>p.id.endsWith(':eyelet-belt'))) return false;
+      if (part.slot==='navel' && (abdomenCovered(slots,role.toUpperCase()) ||
+        parts.some(p=>p.id.endsWith(':multi-buckle-cincher') || p.id.endsWith(':馬甲束腰:10')))) return false;
       if (part.slot==='navel' && current && detailVisibility(current,{region:'pelvis',location:'front'})==='hidden') return false;
       return true;
     });

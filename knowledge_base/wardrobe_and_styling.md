@@ -646,3 +646,12 @@
 | **腰部配件 (Waist Accessories)** | 鎖頭吊墜褲鏈 | `trouser chain with a padlock pendant clipped between existing belt eyelets` | 鎖頭吊墜褲鏈，使用雙排孔眼腰帶的既有掛點。 |
 | **腰部配件 (Waist Accessories)** | 多環連接褲鏈 | `trouser chain of linked circular rings clipped between existing belt eyelets` | 多環連接褲鏈，使用雙排孔眼腰帶的既有掛點。 |
 | **腰部配件 (Waist Accessories)** | 安全別針褲鏈 | `trouser chain with closed safety pin links between existing belt eyelets` | 安全別針褲鏈，使用雙排孔眼腰帶的既有掛點。 |
+| **腰部配件 (Waist Accessories)** | 極簡金屬珠肚臍釘 | `tiny low-profile single metal ball navel stud` | 極簡金屬珠肚臍釘，可選金屬色與表面。 |
+| **腰部配件 (Waist Accessories)** | 雙珠弧形肚臍釘 | `miniature curved navel bar with two tiny metal ball ends` | 雙珠弧形肚臍釘，可選金屬色與表面。 |
+| **腰部配件 (Waist Accessories)** | 雙石弧形肚臍釘 | `miniature curved navel bar with two tiny flush-set stones` | 雙石弧形肚臍釘，可選金屬色與表面。 |
+| **腰部配件 (Waist Accessories)** | 細圓環肚臍環 | `tiny fine wire navel hoop hugging the navel rim` | 細圓環肚臍環，可選金屬色與表面。 |
+| **腰部配件 (Waist Accessories)** | 單珠環形肚臍環 | `tiny navel hoop with one miniature captive metal bead` | 單珠環形肚臍環，可選金屬色與表面。 |
+| **腰部配件 (Waist Accessories)** | 水滴寶石肚臍釘 | `tiny teardrop-cut navel stud in a low-profile bezel` | 水滴寶石肚臍釘，可選金屬色與表面。 |
+| **腰部配件 (Waist Accessories)** | 方形寶石肚臍釘 | `tiny square-cut navel stud in a low-profile setting` | 方形寶石肚臍釘，可選金屬色與表面。 |
+| **腰部配件 (Waist Accessories)** | 橢圓寶石肚臍釘 | `tiny oval navel stud with a slim flush bezel` | 橢圓寶石肚臍釘，可選金屬色與表面。 |
+| **腰部配件 (Waist Accessories)** | 三連寶石肚臍釘 | `miniature low-profile navel stud with three pinhead stones` | 三連寶石肚臍釘，可選金屬色與表面。 |

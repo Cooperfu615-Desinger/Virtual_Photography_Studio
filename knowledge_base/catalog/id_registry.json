@@ -8254,6 +8254,78 @@
       "createdFrom": "f478ab450c2aa8e719243b44487eb4ae0ed8ee50",
       "status": "active",
       "decisionRef": "Docs/specs/jewelry-accessories-system-v1.md"
+    },
+    {
+      "id": "wardrobe:腰部配件-waist-accessories:tiny-ball-navel",
+      "initialGroup": "wardrobe",
+      "initialCategory": "腰部配件 (Waist Accessories)",
+      "createdFrom": "a06d2fab198ed18402f564076198da44ec148e5e",
+      "status": "active",
+      "decisionRef": "Docs/specs/jewelry-accessories-system-v1.md"
+    },
+    {
+      "id": "wardrobe:腰部配件-waist-accessories:twin-ball-navel",
+      "initialGroup": "wardrobe",
+      "initialCategory": "腰部配件 (Waist Accessories)",
+      "createdFrom": "a06d2fab198ed18402f564076198da44ec148e5e",
+      "status": "active",
+      "decisionRef": "Docs/specs/jewelry-accessories-system-v1.md"
+    },
+    {
+      "id": "wardrobe:腰部配件-waist-accessories:twin-stone-navel",
+      "initialGroup": "wardrobe",
+      "initialCategory": "腰部配件 (Waist Accessories)",
+      "createdFrom": "a06d2fab198ed18402f564076198da44ec148e5e",
+      "status": "active",
+      "decisionRef": "Docs/specs/jewelry-accessories-system-v1.md"
+    },
+    {
+      "id": "wardrobe:腰部配件-waist-accessories:fine-hoop-navel",
+      "initialGroup": "wardrobe",
+      "initialCategory": "腰部配件 (Waist Accessories)",
+      "createdFrom": "a06d2fab198ed18402f564076198da44ec148e5e",
+      "status": "active",
+      "decisionRef": "Docs/specs/jewelry-accessories-system-v1.md"
+    },
+    {
+      "id": "wardrobe:腰部配件-waist-accessories:captive-ball-navel",
+      "initialGroup": "wardrobe",
+      "initialCategory": "腰部配件 (Waist Accessories)",
+      "createdFrom": "a06d2fab198ed18402f564076198da44ec148e5e",
+      "status": "active",
+      "decisionRef": "Docs/specs/jewelry-accessories-system-v1.md"
+    },
+    {
+      "id": "wardrobe:腰部配件-waist-accessories:teardrop-navel",
+      "initialGroup": "wardrobe",
+      "initialCategory": "腰部配件 (Waist Accessories)",
+      "createdFrom": "a06d2fab198ed18402f564076198da44ec148e5e",
+      "status": "active",
+      "decisionRef": "Docs/specs/jewelry-accessories-system-v1.md"
+    },
+    {
+      "id": "wardrobe:腰部配件-waist-accessories:square-navel",
+      "initialGroup": "wardrobe",
+      "initialCategory": "腰部配件 (Waist Accessories)",
+      "createdFrom": "a06d2fab198ed18402f564076198da44ec148e5e",
+      "status": "active",
+      "decisionRef": "Docs/specs/jewelry-accessories-system-v1.md"
+    },
+    {
+      "id": "wardrobe:腰部配件-waist-accessories:oval-navel",
+      "initialGroup": "wardrobe",
+      "initialCategory": "腰部配件 (Waist Accessories)",
+      "createdFrom": "a06d2fab198ed18402f564076198da44ec148e5e",
+      "status": "active",
+      "decisionRef": "Docs/specs/jewelry-accessories-system-v1.md"
+    },
+    {
+      "id": "wardrobe:腰部配件-waist-accessories:trio-navel",
+      "initialGroup": "wardrobe",
+      "initialCategory": "腰部配件 (Waist Accessories)",
+      "createdFrom": "a06d2fab198ed18402f564076198da44ec148e5e",
+      "status": "active",
+      "decisionRef": "Docs/specs/jewelry-accessories-system-v1.md"
     }
   ]
 }

@@ -841,6 +841,186 @@
         "region": "pelvis",
         "layer": "accessory"
       }
+    },
+    {
+      "id": "wardrobe:腰部配件-waist-accessories:tiny-ball-navel",
+      "legacyIds": [],
+      "zh": "極簡金屬珠肚臍釘",
+      "en": "tiny low-profile single metal ball navel stud",
+      "desc": "極簡金屬珠肚臍釘，可選金屬色與表面。",
+      "meta": {
+        "semantic": {
+          "family": "neutral",
+          "tags": [
+            "accessory_small"
+          ]
+        }
+      },
+      "garmentStructure": {
+        "region": "pelvis",
+        "layer": "accessory",
+        "location": "front"
+      }
+    },
+    {
+      "id": "wardrobe:腰部配件-waist-accessories:twin-ball-navel",
+      "legacyIds": [],
+      "zh": "雙珠弧形肚臍釘",
+      "en": "miniature curved navel bar with two tiny metal ball ends",
+      "desc": "雙珠弧形肚臍釘，可選金屬色與表面。",
+      "meta": {
+        "semantic": {
+          "family": "neutral",
+          "tags": [
+            "accessory_small"
+          ]
+        }
+      },
+      "garmentStructure": {
+        "region": "pelvis",
+        "layer": "accessory",
+        "location": "front"
+      }
+    },
+    {
+      "id": "wardrobe:腰部配件-waist-accessories:twin-stone-navel",
+      "legacyIds": [],
+      "zh": "雙石弧形肚臍釘",
+      "en": "miniature curved navel bar with two tiny flush-set stones",
+      "desc": "雙石弧形肚臍釘，可選金屬色與表面。",
+      "meta": {
+        "semantic": {
+          "family": "neutral",
+          "tags": [
+            "accessory_small"
+          ]
+        }
+      },
+      "garmentStructure": {
+        "region": "pelvis",
+        "layer": "accessory",
+        "location": "front"
+      }
+    },
+    {
+      "id": "wardrobe:腰部配件-waist-accessories:fine-hoop-navel",
+      "legacyIds": [],
+      "zh": "細圓環肚臍環",
+      "en": "tiny fine wire navel hoop hugging the navel rim",
+      "desc": "細圓環肚臍環，可選金屬色與表面。",
+      "meta": {
+        "semantic": {
+          "family": "neutral",
+          "tags": [
+            "accessory_small"
+          ]
+        }
+      },
+      "garmentStructure": {
+        "region": "pelvis",
+        "layer": "accessory",
+        "location": "front"
+      }
+    },
+    {
+      "id": "wardrobe:腰部配件-waist-accessories:captive-ball-navel",
+      "legacyIds": [],
+      "zh": "單珠環形肚臍環",
+      "en": "tiny navel hoop with one miniature captive metal bead",
+      "desc": "單珠環形肚臍環，可選金屬色與表面。",
+      "meta": {
+        "semantic": {
+          "family": "neutral",
+          "tags": [
+            "accessory_small"
+          ]
+        }
+      },
+      "garmentStructure": {
+        "region": "pelvis",
+        "layer": "accessory",
+        "location": "front"
+      }
+    },
+    {
+      "id": "wardrobe:腰部配件-waist-accessories:teardrop-navel",
+      "legacyIds": [],
+      "zh": "水滴寶石肚臍釘",
+      "en": "tiny teardrop-cut navel stud in a low-profile bezel",
+      "desc": "水滴寶石肚臍釘，可選金屬色與表面。",
+      "meta": {
+        "semantic": {
+          "family": "neutral",
+          "tags": [
+            "accessory_small"
+          ]
+        }
+      },
+      "garmentStructure": {
+        "region": "pelvis",
+        "layer": "accessory",
+        "location": "front"
+      }
+    },
+    {
+      "id": "wardrobe:腰部配件-waist-accessories:square-navel",
+      "legacyIds": [],
+      "zh": "方形寶石肚臍釘",
+      "en": "tiny square-cut navel stud in a low-profile setting",
+      "desc": "方形寶石肚臍釘，可選金屬色與表面。",
+      "meta": {
+        "semantic": {
+          "family": "neutral",
+          "tags": [
+            "accessory_small"
+          ]
+        }
+      },
+      "garmentStructure": {
+        "region": "pelvis",
+        "layer": "accessory",
+        "location": "front"
+      }
+    },
+    {
+      "id": "wardrobe:腰部配件-waist-accessories:oval-navel",
+      "legacyIds": [],
+      "zh": "橢圓寶石肚臍釘",
+      "en": "tiny oval navel stud with a slim flush bezel",
+      "desc": "橢圓寶石肚臍釘，可選金屬色與表面。",
+      "meta": {
+        "semantic": {
+          "family": "neutral",
+          "tags": [
+            "accessory_small"
+          ]
+        }
+      },
+      "garmentStructure": {
+        "region": "pelvis",
+        "layer": "accessory",
+        "location": "front"
+      }
+    },
+    {
+      "id": "wardrobe:腰部配件-waist-accessories:trio-navel",
+      "legacyIds": [],
+      "zh": "三連寶石肚臍釘",
+      "en": "miniature low-profile navel stud with three pinhead stones",
+      "desc": "三連寶石肚臍釘，可選金屬色與表面。",
+      "meta": {
+        "semantic": {
+          "family": "neutral",
+          "tags": [
+            "accessory_small"
+          ]
+        }
+      },
+      "garmentStructure": {
+        "region": "pelvis",
+        "layer": "accessory",
+        "location": "front"
+      }
     }
   ]
 }

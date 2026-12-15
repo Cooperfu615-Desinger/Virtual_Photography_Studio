@@ -34,3 +34,26 @@ test('separate coverage of cincher and fine chain behind long coat',()=>{
   assert.match(result.en,/cincher/);
   assert.doesNotMatch(result.en,/waist chain/);
 });
+
+test('ten fixed-scale navel settings retain miniature cues across applicable public versions',()=>{
+  const studs=catalog.filter(item=>item.slots[0]==='navel');
+  assert.equal(studs.length,10);
+  const orbitId=getLockControls().find(c=>c.key==='orbitId').options[1].id;
+  for (const stud of studs) {
+    assert.equal(stud.controls.size,undefined);
+    const [prompt]=generatePrompts(1,{orbitId,jewelry:{single:{navel:{id:stud.id}}}},[],{random:()=>.42});
+    assert.equal(prompt.selection.jewelry.single.navel.id,stud.id);
+    for(const text of [prompt.grokPrompt,prompt.zImagePrompt,prompt.midjourneyPrompt,prompt.nanoBananaPrompt,
+      prompt.extraPrompts.find(x=>x.id==='full-body-character').text]){
+      assert.match(text,/(tiny|miniature)[^.;]{0,95}navel/i,stud.id);
+    }
+  }
+});
+test('rear and high waist cover the navel without removing the front selection',()=>{
+  const {piece}=resolveLayers({navel:choice('肚臍環:9')},items,Math.random,[],waistSlots,catalog);
+  assert.match(piece.en,/tiny round-cut clear diamond navel piercing in a slim polished metal ring setting/);
+  assert.deepEqual(projectWaist([piece],{pelvis:{aspect:'rear'}}),[]);
+  assert.deepEqual(projectWaist([piece],null,{bottomRise:{id:'wardrobe:下身腰線-bottom-rise:high-rise'}}),[]);
+  assert.equal(projectWaist([piece],null)[0].en,piece.en);
+  assert.equal(items.find(o=>o.id===piece.id).en,'round-cut diamond navel piercing at the belly button, clear circular gemstone, slim polished metal ring setting');
+});

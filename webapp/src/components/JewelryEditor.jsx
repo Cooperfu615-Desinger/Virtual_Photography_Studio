@@ -105,6 +105,7 @@ export default function JewelryEditor({locks,controls,role,updateLocks,disabled}
         const material = shape?.materials.includes(value.material) ? value.material : shape?.materials[0];
         const keys = shape ? [...jewelryFields(shape,material),...Object.keys(shape.controls)] : [];
         return <fieldset key={slot}><legend>{slotNames[index]}</legend>
+          {slot==='navel' && shape && <small>微型飾品 · 固定比例</small>}
           {fields(slot,value,['id',...keys],shape,rows,next=>update(slot,next))}
           {shape?.slots.length>1 && shape.slots.map(k=>k!==slot && <button type="button" key={k}
             disabled={Boolean(value.locked?.length || occupied.has(k) || values[k].locked?.length)}
