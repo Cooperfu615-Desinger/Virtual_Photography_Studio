@@ -1,3 +1,4 @@
+import JewelryPreview from './JewelryPreview.jsx';
 import { waistCatalog, waistOptions, waistLabels, waistSlots } from '../lib/engine/jewelryWaist.js';
 import { neckCatalog, neckSlots, layerOptions } from '../lib/engine/jewelryLayers.js';
 import { earCatalog, earPairs, earSizes } from '../lib/engine/earrings.js';
@@ -70,6 +71,10 @@ export default function JewelryEditor({locks,controls,role,updateLocks,disabled}
       const allowed = item?.controls?.[field];
       const restricted = value.locked?.some(k=>k!=='id');
       const valid = field==='id' && restricted ? rows.filter(o=>o.id===value.id) : allowed ? rows.filter(o=>allowed.includes(o.id)) : rows;
+      if (field==='id') return <div key={field}>
+        <JewelryPreview item={item || value} disabled={Boolean(value.locked?.length)} options={valid} onSelect={id=>change('id',id)}/>
+        <Picker field={field} options={valid} value={value} change={change}/>
+      </div>;
       const control = <Picker field={field} options={valid} value={value} change={change}
         inherit={slot!=='shared' && shared.includes(field)}/>;
       return field==='finish' ? <details key={field}><summary>進階表面</summary>{control}</details> : <div key={field}>{control}</div>;
