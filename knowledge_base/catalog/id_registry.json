@@ -8326,6 +8326,150 @@
       "createdFrom": "a06d2fab198ed18402f564076198da44ec148e5e",
       "status": "active",
       "decisionRef": "Docs/specs/jewelry-accessories-system-v1.md"
+    },
+    {
+      "id": "wardrobe:腰部配件-waist-accessories:fine-y-body",
+      "initialGroup": "wardrobe",
+      "initialCategory": "腰部配件 (Waist Accessories)",
+      "createdFrom": "e65deb43d3cec69ed2e15dc7ce38ad57642f05e2",
+      "status": "active",
+      "decisionRef": "Docs/specs/jewelry-accessories-system-v1.md"
+    },
+    {
+      "id": "wardrobe:腰部配件-waist-accessories:double-y-body",
+      "initialGroup": "wardrobe",
+      "initialCategory": "腰部配件 (Waist Accessories)",
+      "createdFrom": "e65deb43d3cec69ed2e15dc7ce38ad57642f05e2",
+      "status": "active",
+      "decisionRef": "Docs/specs/jewelry-accessories-system-v1.md"
+    },
+    {
+      "id": "wardrobe:腰部配件-waist-accessories:center-ring-body",
+      "initialGroup": "wardrobe",
+      "initialCategory": "腰部配件 (Waist Accessories)",
+      "createdFrom": "e65deb43d3cec69ed2e15dc7ce38ad57642f05e2",
+      "status": "active",
+      "decisionRef": "Docs/specs/jewelry-accessories-system-v1.md"
+    },
+    {
+      "id": "wardrobe:腰部配件-waist-accessories:heart-body",
+      "initialGroup": "wardrobe",
+      "initialCategory": "腰部配件 (Waist Accessories)",
+      "createdFrom": "e65deb43d3cec69ed2e15dc7ce38ad57642f05e2",
+      "status": "active",
+      "decisionRef": "Docs/specs/jewelry-accessories-system-v1.md"
+    },
+    {
+      "id": "wardrobe:腰部配件-waist-accessories:butterfly-body",
+      "initialGroup": "wardrobe",
+      "initialCategory": "腰部配件 (Waist Accessories)",
+      "createdFrom": "e65deb43d3cec69ed2e15dc7ce38ad57642f05e2",
+      "status": "active",
+      "decisionRef": "Docs/specs/jewelry-accessories-system-v1.md"
+    },
+    {
+      "id": "wardrobe:腰部配件-waist-accessories:x-body",
+      "initialGroup": "wardrobe",
+      "initialCategory": "腰部配件 (Waist Accessories)",
+      "createdFrom": "e65deb43d3cec69ed2e15dc7ce38ad57642f05e2",
+      "status": "active",
+      "decisionRef": "Docs/specs/jewelry-accessories-system-v1.md"
+    },
+    {
+      "id": "wardrobe:腰部配件-waist-accessories:side-arc-body",
+      "initialGroup": "wardrobe",
+      "initialCategory": "腰部配件 (Waist Accessories)",
+      "createdFrom": "e65deb43d3cec69ed2e15dc7ce38ad57642f05e2",
+      "status": "active",
+      "decisionRef": "Docs/specs/jewelry-accessories-system-v1.md"
+    },
+    {
+      "id": "wardrobe:腰部配件-waist-accessories:triangle-body",
+      "initialGroup": "wardrobe",
+      "initialCategory": "腰部配件 (Waist Accessories)",
+      "createdFrom": "e65deb43d3cec69ed2e15dc7ce38ad57642f05e2",
+      "status": "active",
+      "decisionRef": "Docs/specs/jewelry-accessories-system-v1.md"
+    },
+    {
+      "id": "wardrobe:腰部配件-waist-accessories:rib-body",
+      "initialGroup": "wardrobe",
+      "initialCategory": "腰部配件 (Waist Accessories)",
+      "createdFrom": "e65deb43d3cec69ed2e15dc7ce38ad57642f05e2",
+      "status": "active",
+      "decisionRef": "Docs/specs/jewelry-accessories-system-v1.md"
+    },
+    {
+      "id": "wardrobe:腰部配件-waist-accessories:diagonal-body",
+      "initialGroup": "wardrobe",
+      "initialCategory": "腰部配件 (Waist Accessories)",
+      "createdFrom": "e65deb43d3cec69ed2e15dc7ce38ad57642f05e2",
+      "status": "active",
+      "decisionRef": "Docs/specs/jewelry-accessories-system-v1.md"
+    },
+    {
+      "id": "wardrobe:腰部配件-waist-accessories:diamond-body",
+      "initialGroup": "wardrobe",
+      "initialCategory": "腰部配件 (Waist Accessories)",
+      "createdFrom": "e65deb43d3cec69ed2e15dc7ce38ad57642f05e2",
+      "status": "active",
+      "decisionRef": "Docs/specs/jewelry-accessories-system-v1.md"
+    },
+    {
+      "id": "wardrobe:腰部配件-waist-accessories:double-v-body",
+      "initialGroup": "wardrobe",
+      "initialCategory": "腰部配件 (Waist Accessories)",
+      "createdFrom": "e65deb43d3cec69ed2e15dc7ce38ad57642f05e2",
+      "status": "active",
+      "decisionRef": "Docs/specs/jewelry-accessories-system-v1.md"
+    },
+    {
+      "id": "wardrobe:腰部配件-waist-accessories:hip-thigh-body",
+      "initialGroup": "wardrobe",
+      "initialCategory": "腰部配件 (Waist Accessories)",
+      "createdFrom": "e65deb43d3cec69ed2e15dc7ce38ad57642f05e2",
+      "status": "active",
+      "decisionRef": "Docs/specs/jewelry-accessories-system-v1.md"
+    },
+    {
+      "id": "wardrobe:腰部配件-waist-accessories:both-thigh-body",
+      "initialGroup": "wardrobe",
+      "initialCategory": "腰部配件 (Waist Accessories)",
+      "createdFrom": "e65deb43d3cec69ed2e15dc7ce38ad57642f05e2",
+      "status": "active",
+      "decisionRef": "Docs/specs/jewelry-accessories-system-v1.md"
+    },
+    {
+      "id": "wardrobe:腰部配件-waist-accessories:shoulder-body",
+      "initialGroup": "wardrobe",
+      "initialCategory": "腰部配件 (Waist Accessories)",
+      "createdFrom": "e65deb43d3cec69ed2e15dc7ce38ad57642f05e2",
+      "status": "active",
+      "decisionRef": "Docs/specs/jewelry-accessories-system-v1.md"
+    },
+    {
+      "id": "wardrobe:腰部配件-waist-accessories:one-shoulder-body",
+      "initialGroup": "wardrobe",
+      "initialCategory": "腰部配件 (Waist Accessories)",
+      "createdFrom": "e65deb43d3cec69ed2e15dc7ce38ad57642f05e2",
+      "status": "active",
+      "decisionRef": "Docs/specs/jewelry-accessories-system-v1.md"
+    },
+    {
+      "id": "wardrobe:腰部配件-waist-accessories:rear-y-body",
+      "initialGroup": "wardrobe",
+      "initialCategory": "腰部配件 (Waist Accessories)",
+      "createdFrom": "e65deb43d3cec69ed2e15dc7ce38ad57642f05e2",
+      "status": "active",
+      "decisionRef": "Docs/specs/jewelry-accessories-system-v1.md"
+    },
+    {
+      "id": "wardrobe:腰部配件-waist-accessories:rear-swag-body",
+      "initialGroup": "wardrobe",
+      "initialCategory": "腰部配件 (Waist Accessories)",
+      "createdFrom": "e65deb43d3cec69ed2e15dc7ce38ad57642f05e2",
+      "status": "active",
+      "decisionRef": "Docs/specs/jewelry-accessories-system-v1.md"
     }
   ]
 }

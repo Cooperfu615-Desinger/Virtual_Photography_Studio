@@ -4,9 +4,10 @@ import { historicalJewelry } from './jewelryState.js';
 import { jewelryOptions } from './jewelryOptions.js';
 import { detailVisibility } from './wardrobeView.js';
 
-export const waistSlots = ['belt','waist','pants','navel'];
-export const waistLabels = ['腰帶／腰封','腰鍊','褲鏈','肚臍'];
+export const waistSlots = ['belt','waist','pants','navel','body'];
+export const waistLabels = ['腰帶／腰封','腰鍊','褲鏈','肚臍','身體鍊'];
 const modes = {
+  placement: [['貼身','against the skin'],['衣物外層','over the clothing']],
   rise: [['高腰','high on the waist'],['自然腰線','at the natural waist'],['低腰','below the waist'],['髖部','at hip level']],
   fit: [['貼合','closely fitted'],['自然','naturally draped'],['微鬆','slightly loose'],['鬆垂','loosely draped']],
   side: [['左側',"on the wearer's left"],['右側',"on the wearer's right"],['雙側','on both sides']],
@@ -56,6 +57,24 @@ const rows = [
   ['wardrobe:腰部配件-waist-accessories:square-navel', 'gem diamond crystal', 'navel', ''],
   ['wardrobe:腰部配件-waist-accessories:oval-navel', 'cabochon opal gem', 'navel', ''],
   ['wardrobe:腰部配件-waist-accessories:trio-navel', 'diamond gem crystal', 'navel', ''],
+  ['wardrobe:腰部配件-waist-accessories:fine-y-body', 'metal', 'body', 'front'],
+  ['wardrobe:腰部配件-waist-accessories:double-y-body', 'metal', 'body', 'front'],
+  ['wardrobe:腰部配件-waist-accessories:center-ring-body', 'metal', 'body', 'front'],
+  ['wardrobe:腰部配件-waist-accessories:heart-body', 'metal crystal gem', 'body', 'front'],
+  ['wardrobe:腰部配件-waist-accessories:butterfly-body', 'metal crystal', 'body', 'front'],
+  ['wardrobe:腰部配件-waist-accessories:x-body', 'metal', 'body', 'front'],
+  ['wardrobe:腰部配件-waist-accessories:side-arc-body', 'metal', 'body', 'wrap'],
+  ['wardrobe:腰部配件-waist-accessories:triangle-body', 'metal', 'body', 'front'],
+  ['wardrobe:腰部配件-waist-accessories:rib-body', 'metal', 'body', 'wrap'],
+  ['wardrobe:腰部配件-waist-accessories:diagonal-body', 'metal', 'body', 'single'],
+  ['wardrobe:腰部配件-waist-accessories:diamond-body', 'metal', 'body', 'abdomen'],
+  ['wardrobe:腰部配件-waist-accessories:double-v-body', 'metal', 'body', 'abdomen'],
+  ['wardrobe:腰部配件-waist-accessories:hip-thigh-body', 'metal', 'body', 'leg'],
+  ['wardrobe:腰部配件-waist-accessories:both-thigh-body', 'metal', 'body', 'legs'],
+  ['wardrobe:腰部配件-waist-accessories:shoulder-body', 'metal', 'body', 'shoulders'],
+  ['wardrobe:腰部配件-waist-accessories:one-shoulder-body', 'metal', 'body', 'arm'],
+  ['wardrobe:腰部配件-waist-accessories:rear-y-body', 'metal crystal', 'body', 'rear'],
+  ['wardrobe:腰部配件-waist-accessories:rear-swag-body', 'metal', 'body', 'rear'],
 ];
 const added = new Set(rows.map(r=>r[0]));
 export const newWaist = id=>added.has(id);
@@ -63,7 +82,12 @@ const vintage = ['leather pebbled suede patent distressed snake croc','leather p
   'crystal gem','diamond gem','metal','metal','rhinestone crystal','leather patent distressed','diamond gem','leather patent velvet'];
 function shape(item,materials,slot,type) {
   const keys = slot==='waist' ? ['rise','fit'] : slot==='pants' ? ['side','drop'] : [];
+  if (slot==='body') {
+    keys.push('placement','fit');
+    if (['leg','arm','single'].includes(type)) keys.push('side');
+  }
   const controls = Object.fromEntries(keys.map(k=>[k,modes[k].map((_,i)=>String(i+1))]));
+  if (slot==='body' && controls.side) controls.side=['1','2'];
   return {...item,materials:materials.split(' '),slots:[slot],type,controls,metal:true,
     zh:item.zh.replace(/銀色|金色/g,'').replace('銀鏈','金屬鏈').replace('銀腰','金屬腰')};
 }
@@ -84,6 +108,7 @@ export function waistText(item,value,colors,slot) {
   const metal = phrase([word('finish'),word('metal')]);
   const main = value.material==='metal' ? '' : phrase([word('color'),word('gem'),word('material')]);
   let text = item.en;
+  if (slot==='body') return phrase([metal,text,mode('side'),mode('placement'),mode('fit'),main && 'with a tiny '+main+' accent']);
   if (slot==='belt') {
     text = text.replace(/(?:black )?leather /,'');
     return phrase([main,text,metal && 'with '+metal+' hardware']);
@@ -127,6 +152,44 @@ function abdomenCovered(slots,suffix) {
   return abdomenTops.has(top?.id?.replace(/:[ab]$/,''));
 }
 
+function bodySegments(part) {
+  const torso = ['torso','front'];
+  const waist = ['pelvis','front'];
+  const side = {1:'left',2:'right'}[part.value.side] || 'side';
+  switch (part.type) {
+    case 'leg': return [['pelvis',side],['legs',side]];
+    case 'legs': return [['pelvis','wrap'],['legs','wrap']];
+    case 'arm': return [['torso',side]];
+    case 'single': return [['torso',side],waist];
+    case 'shoulders': return [['torso','wrap']];
+    case 'rear': return [['neck','back'],['torso','back']];
+    case 'abdomen': return [waist];
+    case 'wrap': return [['torso','wrap'],['pelvis','wrap']];
+    default: return [['neck','front'],torso,waist];
+  }
+}
+
+function visibleBody(part,view,slots,suffix,coat) {
+  const outer = part.value.placement==='2';
+  if (coat && !outer) return '';
+  const skin = part.value.placement==='1';
+  const coverage = abdomenCovered(slots,suffix);
+  const top = slots['top'+suffix];
+  const segments = bodySegments(part);
+  const visible = segments.filter(([region,location])=>{
+    if (view && detailVisibility(view,{region,location})==='hidden') return false;
+    if (!skin) return true;
+    if (region==='pelvis') return !coverage;
+    if (region==='legs') return !slots['pants'+suffix]?.id?.includes('長褲');
+    return !abdomenTops.has(top?.id?.replace(/:[ab]$/,'')) && !top?.id?.includes('高領針織上衣');
+  });
+  if (!visible.length) return '';
+  if (visible.length===segments.length) return part.text;
+  const areas = {neck:'neckline',torso:'torso',pelvis:'waist',legs:'thigh'};
+  const metal = ['finish','metal'].map(k=>jewelryOptions[k].find(row=>row.id===part.value[k])?.en).filter(Boolean).join(' ');
+  return [metal,'fine body chain along the',visible.map(([region])=>areas[region]).join(' and ')].filter(Boolean).join(' ');
+}
+
 export function projectWaist(wardrobe,view,slots={}) {
   if (!wardrobe.some(o=>o.meta?.waistParts)) return wardrobe;
   return wardrobe.flatMap(item=>{
@@ -135,7 +198,9 @@ export function projectWaist(wardrobe,view,slots={}) {
     const role = item.meta.wardrobeRole || '';
     const current = view?.roles?.[role.toUpperCase()] || view;
     const covered = longCoat(slots,role.toUpperCase(),current);
-    const visible=parts.filter(part=>{
+    const visible=parts.map(part=>part.slot==='body' ?
+      {...part,text:visibleBody(part,current,slots,role.toUpperCase(),covered)} : part).filter(part=>{
+      if (part.slot==='body') return Boolean(part.text);
       if (covered && !part.id.endsWith(':multi-buckle-cincher') && !part.id.endsWith(':馬甲束腰:10')) return false;
       if (part.slot==='pants' && current && ['1','2'].includes(part.value.side)
         && detailVisibility(current,{region:'pelvis',location:part.value.side==='1'?'left':'right'})==='hidden') return false;

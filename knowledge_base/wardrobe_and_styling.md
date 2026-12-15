@@ -655,3 +655,21 @@
 | **腰部配件 (Waist Accessories)** | 方形寶石肚臍釘 | `tiny square-cut navel stud in a low-profile setting` | 方形寶石肚臍釘，可選金屬色與表面。 |
 | **腰部配件 (Waist Accessories)** | 橢圓寶石肚臍釘 | `tiny oval navel stud with a slim flush bezel` | 橢圓寶石肚臍釘，可選金屬色與表面。 |
 | **腰部配件 (Waist Accessories)** | 三連寶石肚臍釘 | `miniature low-profile navel stud with three pinhead stones` | 三連寶石肚臍釘，可選金屬色與表面。 |
+| **腰部配件 (Waist Accessories)** | 極細 Y 字身體鍊 | `fine Y-shaped body chain connecting neckline to waist` | 極細 Y 字身體鍊，可選金屬色與表面。 |
+| **腰部配件 (Waist Accessories)** | 雙層 Y 字身體鍊 | `two nested Y-shaped body chains connecting neckline to waist` | 雙層 Y 字身體鍊，可選金屬色與表面。 |
+| **腰部配件 (Waist Accessories)** | 中央圓環身體鍊 | `fine body chain linking neck and waist through a small central ring` | 中央圓環身體鍊，可選金屬色與表面。 |
+| **腰部配件 (Waist Accessories)** | 愛心吊墜身體鍊 | `delicate neck-to-waist body chain with a tiny heart pendant` | 愛心吊墜身體鍊，可選金屬色與表面。 |
+| **腰部配件 (Waist Accessories)** | 蝴蝶吊墜身體鍊 | `fine neck-to-waist body chain with a tiny butterfly pendant` | 蝴蝶吊墜身體鍊，可選金屬色與表面。 |
+| **腰部配件 (Waist Accessories)** | X 字交叉身體鍊 | `fine body chains crossing diagonally over the torso from shoulders to waist` | X 字交叉身體鍊，可選金屬色與表面。 |
+| **腰部配件 (Waist Accessories)** | 雙側弧形身體鍊 | `fine body chain draping in arcs along both sides of the torso` | 雙側弧形身體鍊，可選金屬色與表面。 |
+| **腰部配件 (Waist Accessories)** | 三角形身體鍊 | `fine triangular body chain linking both shoulders to the center waist` | 三角形身體鍊，可選金屬色與表面。 |
+| **腰部配件 (Waist Accessories)** | 多層肋骨身體鍊 | `layered fine body chains tracing the ribcage in graduated arcs` | 多層肋骨身體鍊，可選金屬色與表面。 |
+| **腰部配件 (Waist Accessories)** | 單肩斜跨身體鍊 | `fine diagonal body chain from one shoulder to the opposite hip` | 單肩斜跨身體鍊，可選金屬色與表面。 |
+| **腰部配件 (Waist Accessories)** | 腹部菱形身體鍊 | `fine body chain forming a diamond outline across the abdomen` | 腹部菱形身體鍊，可選金屬色與表面。 |
+| **腰部配件 (Waist Accessories)** | 腹部雙 V 字身體鍊 | `fine body chains forming two nested chevrons across the abdomen` | 腹部雙 V 字身體鍊，可選金屬色與表面。 |
+| **腰部配件 (Waist Accessories)** | 單側髖部腿鍊 | `fine body chain connecting one hip to a matching thigh loop` | 單側髖部腿鍊，可選金屬色與表面。 |
+| **腰部配件 (Waist Accessories)** | 雙側髖部腿鍊 | `fine body chains linking both hips to matching thigh loops` | 雙側髖部腿鍊，可選金屬色與表面。 |
+| **腰部配件 (Waist Accessories)** | 雙肩垂掛鍊 | `fine shoulder chains draped symmetrically around both upper arms` | 雙肩垂掛鍊，可選金屬色與表面。 |
+| **腰部配件 (Waist Accessories)** | 單肩多層垂掛鍊 | `layered fine chains cascading from one shoulder around the upper arm` | 單肩多層垂掛鍊，可選金屬色與表面。 |
+| **腰部配件 (Waist Accessories)** | 背部 Y 字垂墜鍊 | `fine Y-shaped body chain cascading down the back from the nape` | 背部 Y 字垂墜鍊，可選金屬色與表面。 |
+| **腰部配件 (Waist Accessories)** | 背部多層弧形鍊 | `fine body chains forming layered arcs across the back between shoulders` | 背部多層弧形鍊，可選金屬色與表面。 |

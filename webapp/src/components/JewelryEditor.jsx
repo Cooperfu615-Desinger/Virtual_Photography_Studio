@@ -4,7 +4,7 @@ import { earCatalog, earPairs, earSizes } from '../lib/engine/earrings.js';
 import { jewelryFields, jewelryOptions } from '../lib/engine/jewelryOptions.js';
 import './JewelryEditor.css';
 
-const labels = {rise:'高度',fit:'貼合',side:'側別',drop:'垂掛',pendant:'吊墜尺寸',chain:'鏈條粗細',width:'頸圈寬度',metal:'金屬色', finish:'表面', gem:'寶石色', pearl:'珍珠色', color:'其他配色', material:'材質', size:'尺寸', id:'款式'};
+const labels = {placement:'穿戴層次',rise:'高度',fit:'貼合',side:'側別',drop:'垂掛',pendant:'吊墜尺寸',chain:'鏈條粗細',width:'頸圈寬度',metal:'金屬色', finish:'表面', gem:'寶石色', pearl:'珍珠色', color:'其他配色', material:'材質', size:'尺寸', id:'款式'};
 const shared = ['metal','gem','pearl','color','finish'];
 const none = {id:'none'};
 const random = {id:'random'};
@@ -67,8 +67,9 @@ export default function JewelryEditor({locks,controls,role,updateLocks,disabled}
     return keys.map(field=>{
       const rows = field==='id' ? choices : field==='material' ? options.material.filter(o=>item.materials.includes(o.id))
         : field==='size' ? options.size.filter(o=>item.sizes.includes(o.id)) : options[field];
+      const allowed = item?.controls?.[field];
       const restricted = value.locked?.some(k=>k!=='id');
-      const valid = field==='id' && restricted ? rows.filter(o=>o.id===value.id) : rows;
+      const valid = field==='id' && restricted ? rows.filter(o=>o.id===value.id) : allowed ? rows.filter(o=>allowed.includes(o.id)) : rows;
       const control = <Picker field={field} options={valid} value={value} change={change}
         inherit={slot!=='shared' && shared.includes(field)}/>;
       return field==='finish' ? <details key={field}><summary>進階表面</summary>{control}</details> : <div key={field}>{control}</div>;

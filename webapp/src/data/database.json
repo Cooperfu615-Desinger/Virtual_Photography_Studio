@@ -18501,6 +18501,312 @@
         },
         "stableId": "wardrobe:腰部配件-waist-accessories:trio-navel",
         "legacyIds": []
+      },
+      {
+        "zh": "極細 Y 字身體鍊",
+        "en": "fine Y-shaped body chain connecting neckline to waist",
+        "desc": "極細 Y 字身體鍊，可選金屬色與表面。",
+        "meta": {
+          "semantic": {
+            "family": "neutral",
+            "tags": []
+          }
+        },
+        "garmentStructure": {
+          "region": "pelvis",
+          "layer": "accessory"
+        },
+        "stableId": "wardrobe:腰部配件-waist-accessories:fine-y-body",
+        "legacyIds": []
+      },
+      {
+        "zh": "雙層 Y 字身體鍊",
+        "en": "two nested Y-shaped body chains connecting neckline to waist",
+        "desc": "雙層 Y 字身體鍊，可選金屬色與表面。",
+        "meta": {
+          "semantic": {
+            "family": "neutral",
+            "tags": []
+          }
+        },
+        "garmentStructure": {
+          "region": "pelvis",
+          "layer": "accessory"
+        },
+        "stableId": "wardrobe:腰部配件-waist-accessories:double-y-body",
+        "legacyIds": []
+      },
+      {
+        "zh": "中央圓環身體鍊",
+        "en": "fine body chain linking neck and waist through a small central ring",
+        "desc": "中央圓環身體鍊，可選金屬色與表面。",
+        "meta": {
+          "semantic": {
+            "family": "neutral",
+            "tags": []
+          }
+        },
+        "garmentStructure": {
+          "region": "pelvis",
+          "layer": "accessory"
+        },
+        "stableId": "wardrobe:腰部配件-waist-accessories:center-ring-body",
+        "legacyIds": []
+      },
+      {
+        "zh": "愛心吊墜身體鍊",
+        "en": "delicate neck-to-waist body chain with a tiny heart pendant",
+        "desc": "愛心吊墜身體鍊，可選金屬色與表面。",
+        "meta": {
+          "semantic": {
+            "family": "neutral",
+            "tags": []
+          }
+        },
+        "garmentStructure": {
+          "region": "pelvis",
+          "layer": "accessory"
+        },
+        "stableId": "wardrobe:腰部配件-waist-accessories:heart-body",
+        "legacyIds": []
+      },
+      {
+        "zh": "蝴蝶吊墜身體鍊",
+        "en": "fine neck-to-waist body chain with a tiny butterfly pendant",
+        "desc": "蝴蝶吊墜身體鍊，可選金屬色與表面。",
+        "meta": {
+          "semantic": {
+            "family": "neutral",
+            "tags": []
+          }
+        },
+        "garmentStructure": {
+          "region": "pelvis",
+          "layer": "accessory"
+        },
+        "stableId": "wardrobe:腰部配件-waist-accessories:butterfly-body",
+        "legacyIds": []
+      },
+      {
+        "zh": "X 字交叉身體鍊",
+        "en": "fine body chains crossing diagonally over the torso from shoulders to waist",
+        "desc": "X 字交叉身體鍊，可選金屬色與表面。",
+        "meta": {
+          "semantic": {
+            "family": "neutral",
+            "tags": []
+          }
+        },
+        "garmentStructure": {
+          "region": "pelvis",
+          "layer": "accessory"
+        },
+        "stableId": "wardrobe:腰部配件-waist-accessories:x-body",
+        "legacyIds": []
+      },
+      {
+        "zh": "雙側弧形身體鍊",
+        "en": "fine body chain draping in arcs along both sides of the torso",
+        "desc": "雙側弧形身體鍊，可選金屬色與表面。",
+        "meta": {
+          "semantic": {
+            "family": "neutral",
+            "tags": []
+          }
+        },
+        "garmentStructure": {
+          "region": "pelvis",
+          "layer": "accessory"
+        },
+        "stableId": "wardrobe:腰部配件-waist-accessories:side-arc-body",
+        "legacyIds": []
+      },
+      {
+        "zh": "三角形身體鍊",
+        "en": "fine triangular body chain linking both shoulders to the center waist",
+        "desc": "三角形身體鍊，可選金屬色與表面。",
+        "meta": {
+          "semantic": {
+            "family": "neutral",
+            "tags": []
+          }
+        },
+        "garmentStructure": {
+          "region": "pelvis",
+          "layer": "accessory"
+        },
+        "stableId": "wardrobe:腰部配件-waist-accessories:triangle-body",
+        "legacyIds": []
+      },
+      {
+        "zh": "多層肋骨身體鍊",
+        "en": "layered fine body chains tracing the ribcage in graduated arcs",
+        "desc": "多層肋骨身體鍊，可選金屬色與表面。",
+        "meta": {
+          "semantic": {
+            "family": "neutral",
+            "tags": []
+          }
+        },
+        "garmentStructure": {
+          "region": "pelvis",
+          "layer": "accessory"
+        },
+        "stableId": "wardrobe:腰部配件-waist-accessories:rib-body",
+        "legacyIds": []
+      },
+      {
+        "zh": "單肩斜跨身體鍊",
+        "en": "fine diagonal body chain from one shoulder to the opposite hip",
+        "desc": "單肩斜跨身體鍊，可選金屬色與表面。",
+        "meta": {
+          "semantic": {
+            "family": "neutral",
+            "tags": []
+          }
+        },
+        "garmentStructure": {
+          "region": "pelvis",
+          "layer": "accessory"
+        },
+        "stableId": "wardrobe:腰部配件-waist-accessories:diagonal-body",
+        "legacyIds": []
+      },
+      {
+        "zh": "腹部菱形身體鍊",
+        "en": "fine body chain forming a diamond outline across the abdomen",
+        "desc": "腹部菱形身體鍊，可選金屬色與表面。",
+        "meta": {
+          "semantic": {
+            "family": "neutral",
+            "tags": []
+          }
+        },
+        "garmentStructure": {
+          "region": "pelvis",
+          "layer": "accessory"
+        },
+        "stableId": "wardrobe:腰部配件-waist-accessories:diamond-body",
+        "legacyIds": []
+      },
+      {
+        "zh": "腹部雙 V 字身體鍊",
+        "en": "fine body chains forming two nested chevrons across the abdomen",
+        "desc": "腹部雙 V 字身體鍊，可選金屬色與表面。",
+        "meta": {
+          "semantic": {
+            "family": "neutral",
+            "tags": []
+          }
+        },
+        "garmentStructure": {
+          "region": "pelvis",
+          "layer": "accessory"
+        },
+        "stableId": "wardrobe:腰部配件-waist-accessories:double-v-body",
+        "legacyIds": []
+      },
+      {
+        "zh": "單側髖部腿鍊",
+        "en": "fine body chain connecting one hip to a matching thigh loop",
+        "desc": "單側髖部腿鍊，可選金屬色與表面。",
+        "meta": {
+          "semantic": {
+            "family": "neutral",
+            "tags": []
+          }
+        },
+        "garmentStructure": {
+          "region": "pelvis",
+          "layer": "accessory"
+        },
+        "stableId": "wardrobe:腰部配件-waist-accessories:hip-thigh-body",
+        "legacyIds": []
+      },
+      {
+        "zh": "雙側髖部腿鍊",
+        "en": "fine body chains linking both hips to matching thigh loops",
+        "desc": "雙側髖部腿鍊，可選金屬色與表面。",
+        "meta": {
+          "semantic": {
+            "family": "neutral",
+            "tags": []
+          }
+        },
+        "garmentStructure": {
+          "region": "pelvis",
+          "layer": "accessory"
+        },
+        "stableId": "wardrobe:腰部配件-waist-accessories:both-thigh-body",
+        "legacyIds": []
+      },
+      {
+        "zh": "雙肩垂掛鍊",
+        "en": "fine shoulder chains draped symmetrically around both upper arms",
+        "desc": "雙肩垂掛鍊，可選金屬色與表面。",
+        "meta": {
+          "semantic": {
+            "family": "neutral",
+            "tags": []
+          }
+        },
+        "garmentStructure": {
+          "region": "pelvis",
+          "layer": "accessory"
+        },
+        "stableId": "wardrobe:腰部配件-waist-accessories:shoulder-body",
+        "legacyIds": []
+      },
+      {
+        "zh": "單肩多層垂掛鍊",
+        "en": "layered fine chains cascading from one shoulder around the upper arm",
+        "desc": "單肩多層垂掛鍊，可選金屬色與表面。",
+        "meta": {
+          "semantic": {
+            "family": "neutral",
+            "tags": []
+          }
+        },
+        "garmentStructure": {
+          "region": "pelvis",
+          "layer": "accessory"
+        },
+        "stableId": "wardrobe:腰部配件-waist-accessories:one-shoulder-body",
+        "legacyIds": []
+      },
+      {
+        "zh": "背部 Y 字垂墜鍊",
+        "en": "fine Y-shaped body chain cascading down the back from the nape",
+        "desc": "背部 Y 字垂墜鍊，可選金屬色與表面。",
+        "meta": {
+          "semantic": {
+            "family": "neutral",
+            "tags": []
+          }
+        },
+        "garmentStructure": {
+          "region": "pelvis",
+          "layer": "accessory"
+        },
+        "stableId": "wardrobe:腰部配件-waist-accessories:rear-y-body",
+        "legacyIds": []
+      },
+      {
+        "zh": "背部多層弧形鍊",
+        "en": "fine body chains forming layered arcs across the back between shoulders",
+        "desc": "背部多層弧形鍊，可選金屬色與表面。",
+        "meta": {
+          "semantic": {
+            "family": "neutral",
+            "tags": []
+          }
+        },
+        "garmentStructure": {
+          "region": "pelvis",
+          "layer": "accessory"
+        },
+        "stableId": "wardrobe:腰部配件-waist-accessories:rear-swag-body",
+        "legacyIds": []
       }
     ]
   },

@@ -57,3 +57,35 @@ test('rear and high waist cover the navel without removing the front selection',
   assert.equal(projectWaist([piece],null)[0].en,piece.en);
   assert.equal(items.find(o=>o.id===piece.id).en,'round-cut diamond navel piercing at the belly button, clear circular gemstone, slim polished metal ring setting');
 });
+
+test('six pilot body chains respect torso and pelvis direction independently',()=>{
+  const facing=aspect=>({aspect});
+  const front={torso:facing('front'),pelvis:facing('front')};
+  const back={torso:facing('rear'),pelvis:facing('rear')};
+  for (const slug of ['fine-y-body','center-ring-body','x-body','diagonal-body','hip-thigh-body','rear-y-body']){
+    const {piece}=resolveLayers({body:choice(slug)},items,Math.random,[],waistSlots,catalog);
+    assert.equal(projectWaist([piece],front).length,slug==='rear-y-body'?0:1);
+    assert.equal(projectWaist([piece],null)[0].en,piece.en);
+    if (slug==='rear-y-body') assert.equal(projectWaist([piece],back).length,1);
+    if (slug==='fine-y-body') {
+      assert.equal(projectWaist([piece],back).length,0);
+      const [partial]=projectWaist([piece],{...front,pelvis:back.pelvis});
+      assert.match(partial.en,/neckline and torso/);
+      assert.doesNotMatch(partial.en,/waist/);
+    }
+  }
+});
+
+test('all body chains support two wearing modes, compatible sides and selected finishes',()=>{
+  const styles=catalog.filter(row=>row.slots[0]==='body');
+  assert.equal(styles.length,18);
+  for (const shape of styles) for (const placement of ['1','2']){
+    const body={id:shape.id,placement,metal:'silver',finish:'polished',side:'random',fit:'random'};
+    const {piece,result,issues}=resolveLayers({body},items,()=>.99,[],waistSlots,catalog);
+    assert.deepEqual(issues,[]);
+    assert.equal(result.body.side,shape.controls.side?'2':undefined);
+    assert.match(piece.en,/highly polished silver/);
+    assert.match(piece.en,placement==='2'?/over the clothing/:/against the skin/);
+    assert.doesNotMatch(piece.en,/pearl|undefined|random/);
+  }
+});
