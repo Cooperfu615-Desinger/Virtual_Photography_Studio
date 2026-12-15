@@ -1,3 +1,4 @@
+import { applyJewelryPanelAction } from '../lib/engine/jewelryState.js';
 import JewelryEditor from './JewelryEditor.jsx';
 import DuoStudio from './DuoStudio.jsx';
 import StudioDialog from './StudioDialog';
@@ -1645,7 +1646,7 @@ export default function Page1Workspace({ workspace, actions, importDialog, openS
     return <section key={group.id} className={`wardrobe-editor-card wardrobe-editor-card--${group.id}${active ? ' wardrobe-editor-card-active' : ''}`} aria-label={`${prefix}${group.label}`}>
       <h4>{group.label}{selected ? <span> · {selected}</span> : null}</h4>
       {group.id === 'jewelry' && fields.some(c=>c.key==='earrings'+role+'Id') &&
-        <JewelryEditor locks={wardrobeLocks} controls={lockControls} role={role} updateLocks={updateLocks} disabled={allDisabled}/>}
+        <JewelryEditor preview={previewPrompt?.selection} locks={wardrobeLocks} controls={lockControls} role={role} updateLocks={updateLocks} disabled={allDisabled}/>}
       {fields.length ? group.id==='jewelry' ? null : renderControlGrid(fields, true) : <p className="wardrobe-card-note">目前由完整造型管理，請先解除完整造型再調整。</p>}
       {legacyDressPalette ? <div className="legacy-dress-palette">
         <p className="wardrobe-card-note" role="status">保留的連身配色：{legacyDressPalette.zh}。上半部：{legacyDressPalette.topColor.zh}；下擺：{legacyDressPalette.bottomColor.zh}。</p>
@@ -1910,7 +1911,11 @@ export default function Page1Workspace({ workspace, actions, importDialog, openS
   };
 
   const handleSetAllNone = () => {
-    updateLocks((previousLocks) => ({ ...buildAllNoneLocks(lockControls, previousLocks), captureMode: 'standard' }), {
+    updateLocks((previousLocks) => {
+      const cleared = { ...buildAllNoneLocks(lockControls, previousLocks), captureMode: 'standard' };
+      if (!previousLocks.jewelry) return cleared;
+      return applyJewelryPanelAction({...cleared,jewelry:previousLocks.jewelry},lockControls.map(c=>c.key),false);
+    }, {
       discardSupineSceneRestore: true,
     });
     showToast?.('一般選項已全部設為全無');

@@ -32,7 +32,7 @@ function Picker({field, value, options, inherit, change}) {
   </div>;
 }
 
-export default function JewelryEditor({locks,controls,role,updateLocks,disabled}) {
+export default function JewelryEditor({preview,locks,controls,role,updateLocks,disabled}) {
   const key = 'earrings'+role+'Id';
   const who = role || 'single';
   const person = locks.jewelry?.[who] || {};
@@ -50,13 +50,28 @@ export default function JewelryEditor({locks,controls,role,updateLocks,disabled}
   const save = patch=>updateLocks(prev=>({...prev,jewelry:{...prev.jewelry,[who]:{...person,...patch}}}));
   const inherit = item=>Object.fromEntries([...shared.map(k=>[k,'shared']), ...Object.entries(item)]);
   const set = (l,r=l,same=true)=>save({left:inherit(l),right:inherit(r),pair:same});
-  const name = value=>get(value.id)?.zh || (value.id==='none'?'全無':'隨機');
+  const resolved = preview?.jewelry?.[who] || {};
+  function effective(slot,value) {
+    if (value.id!=='random') return resolved[slot]?.id===value.id ? resolved[slot] : value;
+    if (resolved[slot]?.id) return resolved[slot];
+    return items.some(o=>o.slots.includes(slot)) && preview?.[key] ? {id:preview[key]} : value;
+  }
+  function name(slot,value,catalog=items) {
+    const actual=effective(slot,value);
+    const shape=catalog.find(o=>o.id===actual.id);
+    if (!shape) return value.id==='none'?'全無':'隨機';
+    const colors=['metal','gem','pearl','color'].map(k=>options[k].find(o=>o.id===actual[k])?.zh).filter(Boolean);
+    return [value.id==='random'?'隨機選中':'',shape.zh,...colors].filter(Boolean).join(' · ');
+  }
   function fields(slot,value,keys,item,choices=items,onLayer) {
     function change(field,next) {
       const updated = {...value,[field]:next};
       if (field==='id' && next!==value.id) {
         const shape = choices.find(o=>o.id===next);
-        if (!shape?.materials.includes(value.material)) delete updated.material;
+        if (!shape?.materials.includes(value.material) && !['random','original'].includes(value.material)) delete updated.material;
+        for (const k of Object.keys({...layerOptions,...waistOptions})) {
+          if (!shape?.controls?.[k]?.includes(value[k])) delete updated[k];
+        }
         if (!shape?.sizes?.includes(value.size)) delete updated.size;
         if (shape) for (const k of shared) updated[k] ??= 'shared';
       }
@@ -72,7 +87,7 @@ export default function JewelryEditor({locks,controls,role,updateLocks,disabled}
       const restricted = value.locked?.some(k=>k!=='id');
       const valid = field==='id' && restricted ? rows.filter(o=>o.id===value.id) : allowed ? rows.filter(o=>allowed.includes(o.id)) : rows;
       if (field==='id') return <div key={field}>
-        <JewelryPreview item={item || value} disabled={Boolean(value.locked?.length)} options={valid} onSelect={id=>change('id',id)}/>
+        <JewelryPreview item={item || choices.find(o=>o.id===effective(slot,value).id) || value} disabled={Boolean(value.locked?.length)} options={valid} onSelect={id=>change('id',id)}/>
         <Picker field={field} options={valid} value={value} change={change}/>
       </div>;
       const control = <Picker field={field} options={valid} value={value} change={change}
@@ -89,23 +104,24 @@ export default function JewelryEditor({locks,controls,role,updateLocks,disabled}
   function layerGroup(title,legacyKey,slots,catalog,slotNames) {
     const selected = getId=>catalog.find(o=>o.id===getId);
     const old = selected(locks[legacyKey+role+'Id']);
+    const auto = !old && !locks[legacyKey+role+'Id'] && !slots.some(k=>person[k]) && selected(preview?.[legacyKey+role+'Id']);
     const values = Object.fromEntries(slots.map(k=>[k,person[k] || (old?.slots[0]===k ? {id:old.id} : none)]));
     const occupied = new Map();
     for (const slot of slots) {
-      const shape = selected(values[slot].id);
+      const shape = selected(effective(slot,values[slot]).id);
       if (shape) for (const target of shape.occupies || [slot]) occupied.set(target,slot);
     }
     function update(slot,next) {
       save({...values,[slot]:next});
     }
     const missingAnchor = values.pants && values.pants.id!=='none' && !values.belt.id.endsWith(':eyelet-belt');
-    return <details><summary>{title} · {occupied.size}/{slots.length} {slots.map(slot=>selected(values[slot].id)?.zh || (values[slot].id==='random'?'隨機':'')).filter(Boolean).join('、')}</summary>
+    return <details><summary>{title} · {auto ? (auto.occupies?.length || 1) : occupied.size}/{slots.length} {auto ? '隨機選中 · '+auto.zh : slots.map(k=>values[k].id==='none'?'':name(k,values[k],catalog)).filter(Boolean).join('、')}</summary>
       {missingAnchor && <p role="status">褲鏈需要已確認的掛點。搭配雙排孔眼腰帶可使用，其他搭配保留選擇。</p>}
       <div className="jewel-columns">{slots.map((slot,index)=>{
         const value = values[slot];
         const shape = selected(value.id);
         const owner = occupied.get(slot);
-        if(owner && owner!==slot) return <p key={slot}>{slotNames[index]} · 已由{selected(values[owner].id)?.zh}占用</p>;
+        if(owner && owner!==slot) return <p key={slot}>{slotNames[index]} · 已由{selected(effective(owner,values[owner]).id)?.zh}占用</p>;
         const rows = catalog.filter(o=>o.slots.includes(slot) && (!o.hidden || o.id===value.id)
           && (o.occupies || [slot]).every(k=>!occupied.has(k) || occupied.get(k)===slot));
         const material = shape?.materials.includes(value.material) ? value.material : shape?.materials[0];
@@ -127,7 +143,7 @@ export default function JewelryEditor({locks,controls,role,updateLocks,disabled}
   ];
   return <fieldset disabled={disabled} className="jewelry-editor">
     <details><summary>共用材質與配色</summary><div className="jewel-columns">{fields('shared',person.shared || {},shared)}</div></details>
-    <details><summary>耳環 · {pair?'雙耳 '+name(left):'左 '+name(left)+' ／ 右 '+name(right)}</summary>
+    <details><summary>耳環 · {pair?'雙耳 '+name('left',left):'左 '+name('left',left)+' ／ 右 '+name('right',right)}</summary>
       <div className="jewel-actions">{actions.map(([label,action])=><button key={label} type="button" disabled={frozen} onClick={action}>{label}</button>)}</div>
       <select aria-label="左右耳預設" disabled={frozen} value="" onChange={e=>{
         const preset=earPairs.find(p=>p.zh===e.target.value);

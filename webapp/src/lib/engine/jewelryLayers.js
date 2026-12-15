@@ -63,6 +63,7 @@ function controls(flags) {
 }
 const hide = new Set(['wardrobe:頸部-neck-accessories:復古浮雕墜飾頸鍊:8','wardrobe:頸部-neck-accessories:波洛領帶:19']);
 const added = new Set(neckRows.map(row=>row[0]));
+export const historicalNeckOnly = id=>hide.has(id);
 export const newNeck = id=>added.has(id);
 
 export function neckCatalog(items) {

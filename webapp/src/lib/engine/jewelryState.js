@@ -159,3 +159,26 @@ export function historicalJewelry(groups) {
     }];
   }));
 }
+
+// A bulk operation affects only its wearer's requested positions. A field
+// lock also protects the style that makes that field meaningful.
+export function applyJewelryPanelAction(locks, keys, randomize) {
+  if (!locks.jewelry) return locks;
+  const jewelry = structuredClone(locks.jewelry);
+  const positions = {earrings:['left','right'],neckAccessory:['neck1','neck2','neck3'],
+    waistAccessory:['belt','waist','pants','navel','body']};
+  for (const role of roles) {
+    const person = jewelry[role];
+    if (!person) continue;
+    for (const [key,parts] of Object.entries(positions)) {
+      if (!keys.includes(key+(role==='single'?'':role)+'Id')) continue;
+      for (const slot of parts) {
+        const current = person[slot];
+        if (!current || current.locked?.length) continue;
+        const active = current.id && current.id!=='none';
+        person[slot] = randomize && active ? {id:'random',metal:'shared',finish:'shared',gem:'shared',pearl:'shared',color:'shared'} : {id:'none'};
+      }
+    }
+  }
+  return {...locks,jewelry};
+}

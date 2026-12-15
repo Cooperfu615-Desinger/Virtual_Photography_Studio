@@ -53,10 +53,36 @@ function generateBatch(engine, scenario) {
   return { draws, prompts };
 }
 
-// Compare each effective selection to the actual original, with the only
-// permitted removals being the redundant automatic pair and its own color.
+// §7 jewelry v1 excludes two automatic choices. Verify the exact former
+// selection and full-body prose at the five reviewed positions. Saved inputs
+// still pass all original readback checks.
+const cameoId = 'wardrobe:頸部-neck-accessories:復古浮雕墜飾頸鍊:8';
+const boloId = 'wardrobe:頸部-neck-accessories:波洛領帶:19';
+const cameo = 'vintage cameo pendant detail, subtle antique-inspired neck accent';
+const bolo = 'bolo tie detail, slim cord necktie with small metal tips';
+const stud = 'small metallic earring detail, subtle understated jewelry styling';
+const necklaceChanges = new Map([
+  ['audit 100', [cameoId, 'She wears '+cameo+'. ', '']],
+  ['audit 197', [cameoId, stud+'; and '+cameo, 'and '+stud]],
+  ['1700000000000-000109', [cameoId, 'She wears '+cameo+'. ', '']],
+  ['1700000000000-000092', [cameoId, '; and '+cameo, '']],
+  ['1700000000000-000063', [boloId, 'She wears '+bolo+'. ', '']],
+]);
+function expectedReference(label, text) {
+  const change = necklaceChanges.get(label);
+  if (!change) return text;
+  const [,before,after] = change;
+  assert.equal(text.split(before).length, 2, label);
+  return text.replace(before,after);
+}
+
 function compareSelection(before, after, removed, label) {
   const expected = { ...before };
+  if (necklaceChanges.has(label)) {
+    assert.equal(before.neckAccessoryId,necklaceChanges.get(label)[0]);
+    if (label.startsWith('audit ')) expected.neckAccessoryId = '';
+    else delete expected.neckAccessoryId;
+  }
   if (removed) {
     for (const key of [removed + 'Id', removed + 'ColorId']) {
       assert.ok(before[key], label + '/' + key);
@@ -95,8 +121,13 @@ function compareAudit(old, matrix) {
         assert.equal(p.structured.Wardrobe.length, n.structured.Wardrobe.length + 1);
         assert.deepEqual(n.structured.Wardrobe, p.structured.Wardrobe.filter(o => o.id !== p.selection[key]));
       } else {
-        assert.deepEqual(n.structured.Wardrobe, p.structured.Wardrobe);
-        assert.equal(after[count - 1].outputs['full-body-character'], before[count - 1].outputs['full-body-character']);
+        const label = 'audit ' + count;
+        const oldNeck = necklaceChanges.get(label)?.[0];
+        if (oldNeck) assert.ok(!scenario.locks.neckAccessoryId);
+        const expected = oldNeck ? p.structured.Wardrobe.filter(o=>o.id!==oldNeck) : p.structured.Wardrobe;
+        assert.equal(p.structured.Wardrobe.length-expected.length,oldNeck ? 1 : 0);
+        assert.deepEqual(n.structured.Wardrobe, expected);
+        assert.equal(after[count - 1].outputs['full-body-character'], expectedReference(label,before[count - 1].outputs['full-body-character']));
       }
     }
   }
@@ -146,9 +177,9 @@ function compareLibrary(old, oldCodec, previous) {
       assert.doesNotMatch(value, /,\s*,|, and ,|\bundefined\b|\[object Object\]/i);
       if (oldText[key] !== value) counts[key] = (counts[key] || 0) + 1;
     }
-    if (!slot) assert.equal(text['full-body-character'], oldText['full-body-character']);
+    if (!slot) assert.equal(text['full-body-character'], expectedReference(id,oldText['full-body-character']));
   }
-  assert.equal(counts['full-body-character'], changes.size);
+  assert.equal(counts['full-body-character'], changes.size + 3);
   return { cards: payloads.length, outputs: payloads.length * 7, changes: [...changes], changedTexts: counts };
 }
 

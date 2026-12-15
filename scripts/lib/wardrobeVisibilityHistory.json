@@ -14299,6 +14299,86 @@
           ]
         }
       ]
+    },
+    {
+      "base": "41baa462aeedc5cb61224ec88b29b3a3a119ec40",
+      "files": [
+        {
+          "path": "webapp/src/lib/engine.js",
+          "beforeHash": "6867b7d1c6c9e50a491bf619c3ad59671c9c93e3ad4274350e0c855cfc64c560",
+          "afterHash": "2ded1846074fe14dcbf2f88594bbe01807b84d142e131655ffc3d6b8dd6d1a24",
+          "afterBytes": 968146,
+          "edits": [
+            {
+              "line": 2,
+              "before": [
+                "import { neckCatalog, neckSlots, newNeck, resolveLayers } from './engine/jewelryLayers.js';\n"
+              ],
+              "after": [
+                "import { historicalNeckOnly, neckCatalog, neckSlots, newNeck, resolveLayers } from './engine/jewelryLayers.js';\n"
+              ]
+            },
+            {
+              "line": 6970,
+              "before": [],
+              "after": [
+                "      'wardrobe:上身-tops:高領連身上衣:12','wardrobe:上身-tops:維多利亞高領蕾絲襯衫:24',\n"
+              ]
+            },
+            {
+              "line": 7063,
+              "before": [],
+              "after": [
+                "    // Leave historical ID selection intact. Hidden menu positions yield no jewelry.\n",
+                "    if (historicalNeckOnly(picked.id)) return null;\n"
+              ]
+            },
+            {
+              "line": 11880,
+              "before": [
+                "  const identityText = parts.join(', ');\n"
+              ],
+              "after": [
+                "  const hasJewelry = ['earrings','neckAccessory'].some(key=>wardrobeSlots[key+suffix]?.meta?.jewelry);\n",
+                "  const identityText = hasJewelry ? parts.join(', ').replace(/^with /i,'') : parts.join(', ');\n"
+              ]
+            }
+          ]
+        },
+        {
+          "path": "webapp/src/lib/page1SectionRandom.js",
+          "beforeHash": "12a74a16a82aeb2da3ea5fbb1a15e440371aaddc3f777e1982cb88095b7105a6",
+          "afterHash": "d175b7a92465a77cb2b27f174f1e7709a0b6d145feebc7270a07c9f8ee4c75ff",
+          "afterBytes": 4996,
+          "edits": [
+            {
+              "line": 0,
+              "before": [],
+              "after": [
+                "import { applyJewelryPanelAction } from './engine/jewelryState.js';\n"
+              ]
+            },
+            {
+              "line": 96,
+              "before": [
+                "  return next;\n"
+              ],
+              "after": [
+                "  return applyJewelryPanelAction(next, keys, true);\n"
+              ]
+            },
+            {
+              "line": 128,
+              "before": [
+                "  return next;\n"
+              ],
+              "after": [
+                "  return applyJewelryPanelAction(next, keys, false);\n"
+              ]
+            }
+          ]
+        }
+      ]
     }
   ]
 }

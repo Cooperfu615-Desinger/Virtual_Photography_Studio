@@ -1,3 +1,4 @@
+import { applyJewelryPanelAction } from './engine/jewelryState.js';
 import { RETIRED_POSE_COMPOSER_KEYS } from '../features/page1/retiredPoseLocks.js';
 import {
   PAGE1_SINGLE_COMPLETE_LOOK_STATE_KEYS,
@@ -93,7 +94,7 @@ export function randomizeLockKeys(locks, keys, defaultLocks = {}, controls = [])
       : '';
   });
 
-  return next;
+  return applyJewelryPanelAction(next, keys, true);
 }
 
 export function randomizePage1WardrobePanelLocks(
@@ -125,5 +126,5 @@ export function setLockKeysToNone(locks, keys, controls = []) {
     next[key] = getNoneOrDefaultValue(control, fallback);
   });
 
-  return next;
+  return applyJewelryPanelAction(next, keys, false);
 }

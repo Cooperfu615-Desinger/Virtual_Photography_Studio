@@ -1,6 +1,6 @@
 import { newWaist, projectWaist, waistCatalog, waistSlots } from './engine/jewelryWaist.js';
 import { jewelryOptions } from './engine/jewelryOptions.js';
-import { neckCatalog, neckSlots, newNeck, resolveLayers } from './engine/jewelryLayers.js';
+import { historicalNeckOnly, neckCatalog, neckSlots, newNeck, resolveLayers } from './engine/jewelryLayers.js';
 import { newEarring, projectEars, resolveEars } from './engine/earrings.js';
 import {readStudio,resolveStudio,ownsPerformance} from './engine/duoStudio.js';
 import {pairViews,cameraText} from './engine/duoCamera.js';
@@ -6968,6 +6968,7 @@ function buildWardrobe(context, locks, catalog) {
     if (layerCache.has(key)) return layerCache.get(key);
     const suffix = role === 'single' ? '' : ':' + role.toLowerCase();
     const neckCovered = pieces.some(p=>['wardrobe:上身-tops:高領針織上衣:11',
+      'wardrobe:上身-tops:高領連身上衣:12','wardrobe:上身-tops:維多利亞高領蕾絲襯衫:24',
       'wardrobe:頭部配件-head-accessories:耳罩式耳機-掛在脖子上:2'].some(id=>p.id===id+suffix));
     const blocked = neckCovered ? ['neck1'] : [];
     const {piece,result} = resolveLayers(person,items,random,SHARED_COLOR_OPTIONS.filter(c=>c.id!=='none'),
@@ -7060,6 +7061,8 @@ function buildWardrobe(context, locks, catalog) {
       if (others.length === 0) return null;
       picked = sampleItem(others);
     }
+    // Leave historical ID selection intact. Hidden menu positions yield no jewelry.
+    if (historicalNeckOnly(picked.id)) return null;
     addPiece(picked);
     return picked;
   };
@@ -11875,7 +11878,8 @@ function buildGptDuoRoleSubjectText(role, characterSlots, wardrobeSlots, wardrob
     buildHeadAccessoryPrompt(wardrobeSlots[`headAccessory${suffix}`], wardrobeColors?.[`headAccessory${suffix}Color`]),
     buildRoleSubjectAccessoryPrompt(wardrobeSlots, role),
   ].map((part) => cleanGptDuoRoleSubjectPart(part, roleNumber)).filter(Boolean);
-  const identityText = parts.join(', ');
+  const hasJewelry = ['earrings','neckAccessory'].some(key=>wardrobeSlots[key+suffix]?.meta?.jewelry);
+  const identityText = hasJewelry ? parts.join(', ').replace(/^with /i,'') : parts.join(', ');
   const wardrobeText = role === 'a' ? wardrobeRoleTexts.woman1 : wardrobeRoleTexts.woman2;
   const sentences = [
     identityText ? `Has ${ensureTerminalPeriod(identityText)}` : '',
