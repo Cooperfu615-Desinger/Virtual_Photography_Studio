@@ -7,6 +7,7 @@ import assert from 'node:assert/strict';
 import review from './studioUpgradeHistory.json' with { type: 'json' };
 import { preWardrobeVisibilitySource } from './wardrobeVisibilityReplay.mjs';
 
+import jewelryEdits from './jewelryUiInverse.json' with { type: 'json' };
 import duoEdits from './duoStudioInverse.json' with { type: 'json' };
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
@@ -20,18 +21,19 @@ const clearChanges = new Map([
 ]);
 
 export function preStudioSource(path, source) {
-  // Reverse only the reviewed duo UI and optional snapshot field. Unknown
-  // inputs flow into the prior checks unchanged, including same-size edits.
-  const duo = duoEdits.find(item => item.path === path);
-  if (duo && Buffer.byteLength(source) === duo.afterBytes && hash(source) === duo.afterHash) {
-    const lines = source.toString().match(/[^\n]*\n|[^\n]+$/g);
-    for (const { line, before, after } of [...duo.edits].reverse()) {
-      assert.deepEqual(lines.slice(line, line + after.length), after);
-      lines.splice(line, after.length, ...before);
+  // Restore reviewed UI revisions newest first. Unrecognized bytes pass through.
+  for (const records of [jewelryEdits, duoEdits]) {
+    const duo = records.find(item => item.path === path);
+    if (duo && Buffer.byteLength(source) === duo.afterBytes && hash(source) === duo.afterHash) {
+      const lines = source.toString().match(/[^\n]*\n|[^\n]+$/g);
+      for (const { line, before, after } of [...duo.edits].reverse()) {
+        assert.deepEqual(lines.slice(line, line + after.length), after);
+        lines.splice(line, after.length, ...before);
+      }
+      const restored = lines.join('');
+      assert.equal(hash(restored), duo.beforeHash);
+      source = Buffer.isBuffer(source) ? Buffer.from(restored) : restored;
     }
-    const restored = lines.join('');
-    assert.equal(hash(restored), duo.beforeHash);
-    source = Buffer.isBuffer(source) ? Buffer.from(restored) : restored;
   }
   source = preWardrobeVisibilitySource(path, source);
   const entry = review.files.find(file => file.path === path);

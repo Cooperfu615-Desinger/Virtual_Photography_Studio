@@ -39,6 +39,7 @@ def before_new_outfit(result):
                 assert row['status'] == 'within'
                 row.update(words=c.word_count(historical), sourceSha256=c.digest(historical))
     shirts = json.loads((c.ROOT/'scripts/lib/openButtonShirtTopsHistory.json').read_text())['reportRows']
+    shirts.update(json.loads((c.ROOT/"scripts/lib/jewelryCatalogHistory.json").read_text()))
     for added_id in [NEW_OUTFIT, COMPANION_ORBIT, 'locations:生活感室內-indoor-lifestyle:indoor-lawson-store', 'locations:城市與社群感-urban-social-snapshots:outdoor-lawson-storefront', *shirts]:
         added = [row for row in result['rows'] if row['id'] == added_id]
         if added:

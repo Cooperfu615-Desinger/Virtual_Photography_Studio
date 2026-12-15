@@ -17,3 +17,7 @@ jewelryOptions.js 依現有共用配色控制模式維護材質、色票及適�
 ## Phase 2　解析與回填基礎
 
 新增人物隔離、共用抽選、個別覆寫、鎖定、占用及舊 ID 分流函式。normalizeLocks、selection、buildLocksFromPrompt 僅有新結構時複製。尚未啟用款式、UI 或改寫輸出。原始 49 筆歷史資料測試及 6 項聚焦測試通過。新增三行 snapshot 處理造成歷史回放失敗，追加 wardrobeVisibilityHistory 的精確逆向差異後，原 Git blob 及未知修改檢查通過。四路完整測試 2728/2728、test:prompt-quality 1011/1011、200 strict、lint、build 通過。隔離 Chromium 四尺寸六區載入無溢位及破圖，無真實收藏操作。這是基礎冒煙驗證，新增操作待各分類驗收。
+
+## Phase 3　耳環
+
+原有 9 款和新增 30 款，12 組左右搭配。共用配色、材質、尺寸、耳罩與頭部側向投影已接通。縮圖跟隨 Phase 8。新增目錄數量按 jewelryCatalogHistory 逐筆核對，歷史範圍仍獨立驗證，未重錄基準。以 d1d90c3e0b76ba99649e7787c588d1b71baf55cb 驗證 registry，嚴格目錄、33 項工具測試、153 Python、lint、build、1011 Prompt 品質、200 strict 及穿搭離線矩陣通過。測試期間追加投影造成共用快照身份變更，停止修改後完整四路重跑 2732/2732。歷史 4584 組另加 240 組，合計 62712 份文字。隔離 Chromium 1440、1920、768、390 六區載入、耳環甜心蝴蝶結搭配無頁面橫溢。完整互動、鎖定衝突、雙主題、跨工作區回填與縮圖留在整合驗收。

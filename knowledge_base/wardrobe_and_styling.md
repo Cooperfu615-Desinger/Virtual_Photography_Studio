@@ -498,6 +498,36 @@
 | **耳環 (Earrings)** | 長條幾何耳墜 | `slim geometric drop earrings, elongated rectangular metal pendant shapes, clean modern jewelry accent` | 以細長矩形或幾何片狀垂墜為主，與水滴寶石造型區隔。 |
 | **耳環 (Earrings)** | 耳骨夾 | `minimal metal ear cuff, small curved cuff fitted along the outer ear cartilage, subtle jewelry accent` | 以貼合外耳耳骨的簡約金屬耳夾為主，不強調大型垂墜。 |
 | **耳環 (Earrings)** | 細鏈條耳墜 | `fine chain drop earrings, delicate metal chains hanging from the earlobes, understated movement` | 以細金屬鏈從耳垂自然垂下，增加輕微動態感但保持日常可搭配性。 |
+| **耳環 (Earrings)** | 圓形單石耳釘 | `round brilliant-cut solitaire stud earrings in tiny four-prong settings` | 圓形單石耳釘，可搭配不同金屬色與表面處理。 |
+| **耳環 (Earrings)** | 方形單石耳釘 | `square-cut solitaire stud earrings with four corner prongs` | 方形單石耳釘，可搭配不同金屬色與表面處理。 |
+| **耳環 (Earrings)** | 三角形耳釘 | `flat triangular stud earrings with clean edges` | 三角形耳釘，可搭配不同金屬色與表面處理。 |
+| **耳環 (Earrings)** | 極細棒狀耳釘 | `short slender bar studs lying flat against the earlobes` | 極細棒狀耳釘，可搭配不同金屬色與表面處理。 |
+| **耳環 (Earrings)** | 圓盤耳釘 | `flat circular disc stud earrings with smooth edges` | 圓盤耳釘，可搭配不同金屬色與表面處理。 |
+| **耳環 (Earrings)** | 三連珠耳釘 | `three tiny beads clustered in a triangle on each stud` | 三連珠耳釘，可搭配不同金屬色與表面處理。 |
+| **耳環 (Earrings)** | 貼耳小圈耳環 | `small snug hoops hugging the lower earlobes` | 貼耳小圈耳環，可搭配不同金屬色與表面處理。 |
+| **耳環 (Earrings)** | 大型纖細圓圈耳環 | `large circular hoop earrings made of thin wire` | 大型纖細圓圈耳環，可搭配不同金屬色與表面處理。 |
+| **耳環 (Earrings)** | 粗版厚圓圈耳環 | `thick rounded tubular hoop earrings` | 粗版厚圓圈耳環，可搭配不同金屬色與表面處理。 |
+| **耳環 (Earrings)** | 扭轉麻花耳圈 | `hoop earrings with two twisted metal strands` | 扭轉麻花耳圈，可搭配不同金屬色與表面處理。 |
+| **耳環 (Earrings)** | 橢圓形耳圈 | `vertically elongated oval hoop earrings` | 橢圓形耳圈，可搭配不同金屬色與表面處理。 |
+| **耳環 (Earrings)** | 方形幾何耳圈 | `square hoop earrings with softly rounded corners` | 方形幾何耳圈，可搭配不同金屬色與表面處理。 |
+| **耳環 (Earrings)** | 立體愛心耳釘 | `rounded three-dimensional heart stud earrings` | 立體愛心耳釘，可搭配不同金屬色與表面處理。 |
+| **耳環 (Earrings)** | 鏤空愛心耳環 | `open heart earrings with delicate outline frames` | 鏤空愛心耳環，可搭配不同金屬色與表面處理。 |
+| **耳環 (Earrings)** | 蝴蝶耳釘 | `butterfly stud earrings with delicate spread wings` | 蝴蝶耳釘，可搭配不同金屬色與表面處理。 |
+| **耳環 (Earrings)** | 蝴蝶結耳環 | `bow earrings with a central knot and two tapered tails` | 蝴蝶結耳環，可搭配不同金屬色與表面處理。 |
+| **耳環 (Earrings)** | 櫻桃垂墜耳環 | `twin cherry drop earrings with tiny leaves` | 櫻桃垂墜耳環，可搭配不同金屬色與表面處理。 |
+| **耳環 (Earrings)** | 愛心鎖扣耳環 | `heart-shaped padlock earrings on short hoops` | 愛心鎖扣耳環，可搭配不同金屬色與表面處理。 |
+| **耳環 (Earrings)** | 單珠垂墜耳環 | `short chain earrings with one tiny round bead each` | 單珠垂墜耳環，可搭配不同金屬色與表面處理。 |
+| **耳環 (Earrings)** | 三連珠耳墜 | `three tiny round beads hanging vertically from each earlobe` | 三連珠耳墜，可搭配不同金屬色與表面處理。 |
+| **耳環 (Earrings)** | 瀑布式耳環 | `cascading earrings with graduated rows of fine sparkling chains` | 瀑布式耳環，可搭配不同金屬色與表面處理。 |
+| **耳環 (Earrings)** | 長流蘇耳環 | `long tassel earrings with dense slender strands` | 長流蘇耳環，可搭配不同金屬色與表面處理。 |
+| **耳環 (Earrings)** | 吊燈式耳環 | `tiered chandelier earrings with delicate branching drops` | 吊燈式耳環，可搭配不同金屬色與表面處理。 |
+| **耳環 (Earrings)** | 耳圈吊珠耳環 | `hoop earrings with a small round bead suspended below each hoop` | 耳圈吊珠耳環，可搭配不同金屬色與表面處理。 |
+| **耳環 (Earrings)** | 骷髏耳釘 | `sculpted miniature skull stud earrings` | 骷髏耳釘，可搭配不同金屬色與表面處理。 |
+| **耳環 (Earrings)** | 尖錐垂墜耳環 | `slender tapered cone drop earrings` | 尖錐垂墜耳環，可搭配不同金屬色與表面處理。 |
+| **耳環 (Earrings)** | 蛇形耳環 | `curved serpentine earrings with coiled detailing` | 蛇形耳環，可搭配不同金屬色與表面處理。 |
+| **耳環 (Earrings)** | 蜘蛛耳環 | `spider earrings with eight slender legs and a raised center` | 蜘蛛耳環，可搭配不同金屬色與表面處理。 |
+| **耳環 (Earrings)** | 安全別針耳環 | `closed safety pin earrings with a rounded clasp` | 安全別針耳環，可搭配不同金屬色與表面處理。 |
+| **耳環 (Earrings)** | 耳骨連鏈耳環 | `fine chain earrings linking upper ear cuffs to earlobe studs` | 耳骨連鏈耳環，可搭配不同金屬色與表面處理。 |
 | **鼻部穿孔 (Nose Piercings)** | 全無 | `no nose piercing` | 不加鼻部穿孔飾品。 |
 | **鼻部穿孔 (Nose Piercings)** | 小型鼻釘 | `a tiny silver stud piercing on one nostril` | 單側鼻翼配戴小型銀色鼻釘，位置清楚但保持低調。 |
 | **鼻部穿孔 (Nose Piercings)** | 單側鼻翼細環 | `a slim silver hoop piercing through one nostril` | 單側鼻翼配戴細窄銀色圓環。 |

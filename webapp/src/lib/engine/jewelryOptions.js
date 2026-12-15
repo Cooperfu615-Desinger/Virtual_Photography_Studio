@@ -71,6 +71,6 @@ export function jewelryFields(shape, material) {
   if (material === 'pearl') fields.push('pearl');
   else if (['rhinestone','diamond','gem','cabochon','crystal','clear-crystal'].includes(material)) fields.push('gem');
   else if (!metallic && material !== 'nacre') fields.push('color');
-  if (shape.sizes?.length && !shape.fixedSize && !['pearl','beads'].includes(material)) fields.push('size');
+  if (shape.sizes?.length && !shape.fixedSize && (shape.sizeFrame || !['pearl','beads'].includes(material))) fields.push('size');
   return fields;
 }

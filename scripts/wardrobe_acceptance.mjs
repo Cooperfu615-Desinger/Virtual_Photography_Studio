@@ -156,8 +156,12 @@ function checkSweep() {
   const summary = JSON.parse(execFileSync(process.execPath,
     [join(root, 'scripts/wardrobe_visibility_sweep.mjs')], { encoding: 'utf8' }));
   const reference = original('sweep');
+  const additions = Object.keys(JSON.parse(readFileSync(join(root,'scripts/lib/jewelryCatalogHistory.json'),'utf8'))).length;
+  assert.equal(summary.rows,reference.rows + 8 * additions);
+  assert.equal(summary.outputCount,reference.outputCount + 104 * additions);
+  assert.equal(summary.catalog,reference.catalog + additions);
   for (const key of ['rows', 'outputCount', 'selectionsAndRandom', 'catalog', 'profiles', 'counts']) {
-    assert.deepEqual(summary[key], reference[key], key);
+    assert.deepEqual(summary.historical[key], reference[key], key);
   }
   return { cases: summary.rows, outputs: summary.outputCount, catalog: summary.catalog, profiles: summary.profiles };
 }

@@ -1,3 +1,4 @@
+import { newEarring, projectEars, resolveEars } from './engine/earrings.js';
 import {readStudio,resolveStudio,ownsPerformance} from './engine/duoStudio.js';
 import {pairViews,cameraText} from './engine/duoCamera.js';
 import { isPhoneProp, phoneCaptureStatus, migratePhoneCaptureLocks, COMPANION_ORBIT_ID } from './engine/phoneCapture.js';
@@ -6944,11 +6945,31 @@ function buildWardrobe(context, locks, catalog) {
     const core = accessoryCorePhrase(item);
     return Boolean(core) && pieces.some((piece) => piece !== item && String(piece?.en || '').toLowerCase().includes(core));
   };
+  const customizedEars = (role, items) => {
+    const person = context.rawLocks?.jewelry?.[role];
+    if (!person?.left && !person?.right) return;
+    const {piece,result} = resolveEars(person, items, random, SHARED_COLOR_OPTIONS.filter(c=>c.id !== 'none'));
+
+    for (const side of ['left','right']) {
+      if (result[side]) context.resolvedJewelry[role][side] = {...person[side],...result[side]};
+    }
+    const cups = 'wardrobe:頭部配件-head-accessories:耳罩式耳機-戴在頭上:1';
+    const suffix = role === 'single' ? '' : ':' + role.toLowerCase();
+    return pieces.some(item=>item.id===cups+suffix) ? null : piece || null;
+  };
   const maybePick = (categoryKey, probability = 1, extraPredicate = () => true, { allowNoneWhenUnlocked = false } = {}) => {
     const lockKey = categoryLockMap[categoryKey];
     const categoryItems = getByKey(catalog.catalog.wardrobe, categoryKey);
     const lockedValue = locks?.[lockKey];
 
+    if (categoryKey === '耳環 (Earrings)') {
+      if (context.subject.count === 2 && ['A','B'].some(r=>context.rawLocks?.jewelry?.[r]?.left || context.rawLocks?.jewelry?.[r]?.right)) return null;
+      const earrings = context.subject.count === 2 ? undefined : customizedEars('single', categoryItems);
+      if (earrings !== undefined) {
+        if (earrings) addPiece(earrings);
+        return earrings;
+      }
+    }
     if (Array.isArray(lockedValue) && lockedValue.length > 0) {
       const lockedItems = lockedValue.map((id) => findById(categoryItems, id)).filter(Boolean);
       const noneItem = lockedItems.find((item) => isNoneLikeItem(item));
@@ -6971,6 +6992,7 @@ function buildWardrobe(context, locks, catalog) {
 
     const candidates = categoryItems.filter(
       (item) =>
+        !newEarring(item.id) &&
         !isFullyClosedOpening(item) &&
         (categoryKey !== '外套穿法 (Outerwear Styling)' || item.meta?.randomEligible !== false) &&
         item.id !== LACE_BLINDFOLD_ID &&
@@ -6995,6 +7017,15 @@ function buildWardrobe(context, locks, catalog) {
   const addRoleLockedPiece = (categoryKey, lockKey, role, layerSlot) => {
     if (isSpecialOutfitRole(role)) return null;
     const categoryItems = getByKey(catalog.catalog.wardrobe, categoryKey);
+    if (layerSlot === 'earrings') {
+      const piece = customizedEars(role.toUpperCase(), categoryItems);
+      if (piece !== undefined) {
+        if (!piece) return null;
+        const cloned = cloneWardrobePieceForRole(piece,role,layerSlot);
+        addPiece(cloned);
+        return cloned;
+      }
+    }
     const lockedValue = locks?.[lockKey];
     if (!lockedValue) return null;
     const lockedItem = findById(categoryItems, lockedValue);
@@ -9172,6 +9203,7 @@ function buildSpecialOutfitPrompt(item, palette = null) {
 // selection remain intact; complete looks retain their lower pieces/accessories.
 function projectShootingWardrobe(wardrobe, context, neutral = false) {
   const preserveInnerLayer = hasTopLift(context) || hasAdjustedTop(context);
+  if (!neutral) wardrobe = projectEars(wardrobe, context.wardrobeView);
   return projectWardrobeForView(wardrobe, { ...context, preserveInnerLayer }, extractWardrobeSlots(wardrobe), neutral);
 }
 
@@ -16189,7 +16221,7 @@ function buildNaturalMjWardrobe(promptModel, role = '', tagged = false) {
         names.push(`${composeWearableColorPrompt(item.en.replace(` ${LOW_SLUNG_OVERALLS_WEARING}`, ''), wardrobeColors[`bottom${colorSuffix}Color`]).replace(/,\s*/g, ' ')} ${LOW_SLUNG_OVERALLS_WEARING}`);
       } else {
         const color = wardrobeColors[`${wardrobeRole}${colorSuffix}Color`];
-        const name = tagged ? taggedName(item, color, wardrobeRole, colorSuffix) : projectedItemName(item);
+        const name = item.meta?.jewelry ? item.en : tagged ? taggedName(item, color, wardrobeRole, colorSuffix) : projectedItemName(item);
         names.push(name);
       }
       if (item.meta?.underlayer) {
@@ -17082,7 +17114,7 @@ function buildSelectionSnapshot(context, wardrobe, wardrobeColors, character, li
   if (context.legacyPhoneConflict?.propId) resolvedSelection.propId = context.legacyPhoneConflict.propId;
   if (isPhoneProp(context.rawLocks.propId) || context.rawLocks.orbitId === COMPANION_ORBIT_ID) resolvedSelection.orbitId = context.rawLocks.orbitId;
   const snapshot = createSelectionSnapshot(LOCK_DEFINITIONS, resolvedSelection);
-  if (context.rawLocks.jewelry) snapshot.jewelry = structuredClone(context.rawLocks.jewelry);
+  if (context.rawLocks.jewelry) snapshot.jewelry = structuredClone(context.resolvedJewelry || context.rawLocks.jewelry);
   Object.assign(snapshot, normalizeMidjourneyParameterSettings(context.locks));
   Object.assign(snapshot, normalizeSubjectFraming(context.rawLocks));
   if (isOutdoorWall(context.location?.id) && context.location.id === context.locks?.locationId && resolveWallColor(context.locks)) snapshot.wallColorId = context.locks.wallColorId;
@@ -17617,6 +17649,7 @@ function generateSinglePrompt(index, inputLocks, runtime, runtimeOptions = {}) {
   const cardWardrobeMode = getCharacterCardWardrobeMode(effectiveLocks);
   let preCropWardrobe = null;
   if (runtimeOptions.experimentalGrok7 !== false) context.onGrokImaginePreCropWardrobe = items => { preCropWardrobe = items; };
+  if (context.rawLocks?.jewelry) context.resolvedJewelry = structuredClone(context.rawLocks.jewelry);
   const rawPage1Wardrobe = importedCapturePerson ? [] : isDedicatedSpecialSubject(subject) || (isCharacterProfileSubject(subject) && cardWardrobeMode === 'full-default')
     ? []
     : buildWardrobe({ ...context, locks: outfitLocks }, outfitLocks, runtime);

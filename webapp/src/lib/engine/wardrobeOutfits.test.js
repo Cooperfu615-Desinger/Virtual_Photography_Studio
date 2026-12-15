@@ -1,3 +1,4 @@
+import jewelry from '../../../../scripts/lib/jewelryCatalogHistory.json' with {type:'json'};
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { wardrobeLocks, renderWardrobe, wardrobeAngles, wardrobeAuditCases, summarizeWardrobeAudit }
@@ -28,8 +29,8 @@ test('every selectable garment has a reviewed surface or is a dedicated fit, tin
       structured++;
     }
   }
-  assert.equal(active, 516);
-  assert.equal(structured, 493);
+  assert.equal(active - Object.keys(jewelry).length, 516);
+  assert.equal(structured - Object.keys(jewelry).length, 493);
 });
 
 test('front and modified card recipes stay intact, only exact rear layers are projected', () => {

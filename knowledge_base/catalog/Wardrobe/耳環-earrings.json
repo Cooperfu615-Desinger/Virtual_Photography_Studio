@@ -213,6 +213,552 @@
         "region": "head",
         "layer": "accessory"
       }
+    },
+    {
+      "id": "wardrobe:耳環-earrings:round-solitaire",
+      "legacyIds": [],
+      "zh": "圓形單石耳釘",
+      "en": "round brilliant-cut solitaire stud earrings in tiny four-prong settings",
+      "desc": "圓形單石耳釘，可搭配不同金屬色與表面處理。",
+      "meta": {
+        "semantic": {
+          "family": "neutral",
+          "tags": [
+            "accessory_small"
+          ]
+        }
+      },
+      "garmentStructure": {
+        "region": "head",
+        "layer": "accessory"
+      }
+    },
+    {
+      "id": "wardrobe:耳環-earrings:square-solitaire",
+      "legacyIds": [],
+      "zh": "方形單石耳釘",
+      "en": "square-cut solitaire stud earrings with four corner prongs",
+      "desc": "方形單石耳釘，可搭配不同金屬色與表面處理。",
+      "meta": {
+        "semantic": {
+          "family": "neutral",
+          "tags": [
+            "accessory_small"
+          ]
+        }
+      },
+      "garmentStructure": {
+        "region": "head",
+        "layer": "accessory"
+      }
+    },
+    {
+      "id": "wardrobe:耳環-earrings:triangle-stud",
+      "legacyIds": [],
+      "zh": "三角形耳釘",
+      "en": "flat triangular stud earrings with clean edges",
+      "desc": "三角形耳釘，可搭配不同金屬色與表面處理。",
+      "meta": {
+        "semantic": {
+          "family": "neutral",
+          "tags": [
+            "accessory_small"
+          ]
+        }
+      },
+      "garmentStructure": {
+        "region": "head",
+        "layer": "accessory"
+      }
+    },
+    {
+      "id": "wardrobe:耳環-earrings:bar-stud",
+      "legacyIds": [],
+      "zh": "極細棒狀耳釘",
+      "en": "short slender bar studs lying flat against the earlobes",
+      "desc": "極細棒狀耳釘，可搭配不同金屬色與表面處理。",
+      "meta": {
+        "semantic": {
+          "family": "neutral",
+          "tags": [
+            "accessory_small"
+          ]
+        }
+      },
+      "garmentStructure": {
+        "region": "head",
+        "layer": "accessory"
+      }
+    },
+    {
+      "id": "wardrobe:耳環-earrings:disc-stud",
+      "legacyIds": [],
+      "zh": "圓盤耳釘",
+      "en": "flat circular disc stud earrings with smooth edges",
+      "desc": "圓盤耳釘，可搭配不同金屬色與表面處理。",
+      "meta": {
+        "semantic": {
+          "family": "neutral",
+          "tags": []
+        }
+      },
+      "garmentStructure": {
+        "region": "head",
+        "layer": "accessory"
+      }
+    },
+    {
+      "id": "wardrobe:耳環-earrings:trio-stud",
+      "legacyIds": [],
+      "zh": "三連珠耳釘",
+      "en": "three tiny beads clustered in a triangle on each stud",
+      "desc": "三連珠耳釘，可搭配不同金屬色與表面處理。",
+      "meta": {
+        "semantic": {
+          "family": "neutral",
+          "tags": [
+            "accessory_small"
+          ]
+        }
+      },
+      "garmentStructure": {
+        "region": "head",
+        "layer": "accessory"
+      }
+    },
+    {
+      "id": "wardrobe:耳環-earrings:huggie",
+      "legacyIds": [],
+      "zh": "貼耳小圈耳環",
+      "en": "small snug hoops hugging the lower earlobes",
+      "desc": "貼耳小圈耳環，可搭配不同金屬色與表面處理。",
+      "meta": {
+        "semantic": {
+          "family": "neutral",
+          "tags": [
+            "accessory_small"
+          ]
+        }
+      },
+      "garmentStructure": {
+        "region": "head",
+        "layer": "accessory"
+      }
+    },
+    {
+      "id": "wardrobe:耳環-earrings:large-wire-hoop",
+      "legacyIds": [],
+      "zh": "大型纖細圓圈耳環",
+      "en": "large circular hoop earrings made of thin wire",
+      "desc": "大型纖細圓圈耳環，可搭配不同金屬色與表面處理。",
+      "meta": {
+        "semantic": {
+          "family": "neutral",
+          "tags": []
+        }
+      },
+      "garmentStructure": {
+        "region": "head",
+        "layer": "accessory"
+      }
+    },
+    {
+      "id": "wardrobe:耳環-earrings:tube-hoop",
+      "legacyIds": [],
+      "zh": "粗版厚圓圈耳環",
+      "en": "thick rounded tubular hoop earrings",
+      "desc": "粗版厚圓圈耳環，可搭配不同金屬色與表面處理。",
+      "meta": {
+        "semantic": {
+          "family": "neutral",
+          "tags": []
+        }
+      },
+      "garmentStructure": {
+        "region": "head",
+        "layer": "accessory"
+      }
+    },
+    {
+      "id": "wardrobe:耳環-earrings:twist-hoop",
+      "legacyIds": [],
+      "zh": "扭轉麻花耳圈",
+      "en": "hoop earrings with two twisted metal strands",
+      "desc": "扭轉麻花耳圈，可搭配不同金屬色與表面處理。",
+      "meta": {
+        "semantic": {
+          "family": "neutral",
+          "tags": []
+        }
+      },
+      "garmentStructure": {
+        "region": "head",
+        "layer": "accessory"
+      }
+    },
+    {
+      "id": "wardrobe:耳環-earrings:oval-hoop",
+      "legacyIds": [],
+      "zh": "橢圓形耳圈",
+      "en": "vertically elongated oval hoop earrings",
+      "desc": "橢圓形耳圈，可搭配不同金屬色與表面處理。",
+      "meta": {
+        "semantic": {
+          "family": "neutral",
+          "tags": []
+        }
+      },
+      "garmentStructure": {
+        "region": "head",
+        "layer": "accessory"
+      }
+    },
+    {
+      "id": "wardrobe:耳環-earrings:square-hoop",
+      "legacyIds": [],
+      "zh": "方形幾何耳圈",
+      "en": "square hoop earrings with softly rounded corners",
+      "desc": "方形幾何耳圈，可搭配不同金屬色與表面處理。",
+      "meta": {
+        "semantic": {
+          "family": "neutral",
+          "tags": []
+        }
+      },
+      "garmentStructure": {
+        "region": "head",
+        "layer": "accessory"
+      }
+    },
+    {
+      "id": "wardrobe:耳環-earrings:puffy-heart",
+      "legacyIds": [],
+      "zh": "立體愛心耳釘",
+      "en": "rounded three-dimensional heart stud earrings",
+      "desc": "立體愛心耳釘，可搭配不同金屬色與表面處理。",
+      "meta": {
+        "semantic": {
+          "family": "neutral",
+          "tags": [
+            "accessory_small"
+          ]
+        }
+      },
+      "garmentStructure": {
+        "region": "head",
+        "layer": "accessory"
+      }
+    },
+    {
+      "id": "wardrobe:耳環-earrings:open-heart",
+      "legacyIds": [],
+      "zh": "鏤空愛心耳環",
+      "en": "open heart earrings with delicate outline frames",
+      "desc": "鏤空愛心耳環，可搭配不同金屬色與表面處理。",
+      "meta": {
+        "semantic": {
+          "family": "neutral",
+          "tags": []
+        }
+      },
+      "garmentStructure": {
+        "region": "head",
+        "layer": "accessory"
+      }
+    },
+    {
+      "id": "wardrobe:耳環-earrings:butterfly-stud",
+      "legacyIds": [],
+      "zh": "蝴蝶耳釘",
+      "en": "butterfly stud earrings with delicate spread wings",
+      "desc": "蝴蝶耳釘，可搭配不同金屬色與表面處理。",
+      "meta": {
+        "semantic": {
+          "family": "neutral",
+          "tags": []
+        }
+      },
+      "garmentStructure": {
+        "region": "head",
+        "layer": "accessory"
+      }
+    },
+    {
+      "id": "wardrobe:耳環-earrings:bow-earring",
+      "legacyIds": [],
+      "zh": "蝴蝶結耳環",
+      "en": "bow earrings with a central knot and two tapered tails",
+      "desc": "蝴蝶結耳環，可搭配不同金屬色與表面處理。",
+      "meta": {
+        "semantic": {
+          "family": "neutral",
+          "tags": []
+        }
+      },
+      "garmentStructure": {
+        "region": "head",
+        "layer": "accessory"
+      }
+    },
+    {
+      "id": "wardrobe:耳環-earrings:cherry-drop",
+      "legacyIds": [],
+      "zh": "櫻桃垂墜耳環",
+      "en": "twin cherry drop earrings with tiny leaves",
+      "desc": "櫻桃垂墜耳環，可搭配不同金屬色與表面處理。",
+      "meta": {
+        "semantic": {
+          "family": "neutral",
+          "tags": []
+        }
+      },
+      "garmentStructure": {
+        "region": "head",
+        "layer": "accessory"
+      }
+    },
+    {
+      "id": "wardrobe:耳環-earrings:heart-lock",
+      "legacyIds": [],
+      "zh": "愛心鎖扣耳環",
+      "en": "heart-shaped padlock earrings on short hoops",
+      "desc": "愛心鎖扣耳環，可搭配不同金屬色與表面處理。",
+      "meta": {
+        "semantic": {
+          "family": "neutral",
+          "tags": [
+            "accessory_small"
+          ]
+        }
+      },
+      "garmentStructure": {
+        "region": "head",
+        "layer": "accessory"
+      }
+    },
+    {
+      "id": "wardrobe:耳環-earrings:bead-drop",
+      "legacyIds": [],
+      "zh": "單珠垂墜耳環",
+      "en": "short chain earrings with one tiny round bead each",
+      "desc": "單珠垂墜耳環，可搭配不同金屬色與表面處理。",
+      "meta": {
+        "semantic": {
+          "family": "neutral",
+          "tags": [
+            "accessory_small"
+          ]
+        }
+      },
+      "garmentStructure": {
+        "region": "head",
+        "layer": "accessory"
+      }
+    },
+    {
+      "id": "wardrobe:耳環-earrings:three-bead-drop",
+      "legacyIds": [],
+      "zh": "三連珠耳墜",
+      "en": "three tiny round beads hanging vertically from each earlobe",
+      "desc": "三連珠耳墜，可搭配不同金屬色與表面處理。",
+      "meta": {
+        "semantic": {
+          "family": "neutral",
+          "tags": [
+            "accessory_small"
+          ]
+        }
+      },
+      "garmentStructure": {
+        "region": "head",
+        "layer": "accessory"
+      }
+    },
+    {
+      "id": "wardrobe:耳環-earrings:cascade-drop",
+      "legacyIds": [],
+      "zh": "瀑布式耳環",
+      "en": "cascading earrings with graduated rows of fine sparkling chains",
+      "desc": "瀑布式耳環，可搭配不同金屬色與表面處理。",
+      "meta": {
+        "semantic": {
+          "family": "neutral",
+          "tags": [
+            "ornate"
+          ]
+        }
+      },
+      "garmentStructure": {
+        "region": "head",
+        "layer": "accessory"
+      }
+    },
+    {
+      "id": "wardrobe:耳環-earrings:tassel-drop",
+      "legacyIds": [],
+      "zh": "長流蘇耳環",
+      "en": "long tassel earrings with dense slender strands",
+      "desc": "長流蘇耳環，可搭配不同金屬色與表面處理。",
+      "meta": {
+        "semantic": {
+          "family": "neutral",
+          "tags": [
+            "ornate"
+          ]
+        }
+      },
+      "garmentStructure": {
+        "region": "head",
+        "layer": "accessory"
+      }
+    },
+    {
+      "id": "wardrobe:耳環-earrings:chandelier-drop",
+      "legacyIds": [],
+      "zh": "吊燈式耳環",
+      "en": "tiered chandelier earrings with delicate branching drops",
+      "desc": "吊燈式耳環，可搭配不同金屬色與表面處理。",
+      "meta": {
+        "semantic": {
+          "family": "neutral",
+          "tags": [
+            "ornate"
+          ]
+        }
+      },
+      "garmentStructure": {
+        "region": "head",
+        "layer": "accessory"
+      }
+    },
+    {
+      "id": "wardrobe:耳環-earrings:beaded-hoop",
+      "legacyIds": [],
+      "zh": "耳圈吊珠耳環",
+      "en": "hoop earrings with a small round bead suspended below each hoop",
+      "desc": "耳圈吊珠耳環，可搭配不同金屬色與表面處理。",
+      "meta": {
+        "semantic": {
+          "family": "neutral",
+          "tags": []
+        }
+      },
+      "garmentStructure": {
+        "region": "head",
+        "layer": "accessory"
+      }
+    },
+    {
+      "id": "wardrobe:耳環-earrings:skull-stud",
+      "legacyIds": [],
+      "zh": "骷髏耳釘",
+      "en": "sculpted miniature skull stud earrings",
+      "desc": "骷髏耳釘，可搭配不同金屬色與表面處理。",
+      "meta": {
+        "semantic": {
+          "family": "neutral",
+          "tags": [
+            "edgy_accessory"
+          ]
+        }
+      },
+      "garmentStructure": {
+        "region": "head",
+        "layer": "accessory"
+      }
+    },
+    {
+      "id": "wardrobe:耳環-earrings:cone-drop",
+      "legacyIds": [],
+      "zh": "尖錐垂墜耳環",
+      "en": "slender tapered cone drop earrings",
+      "desc": "尖錐垂墜耳環，可搭配不同金屬色與表面處理。",
+      "meta": {
+        "semantic": {
+          "family": "neutral",
+          "tags": [
+            "edgy_accessory"
+          ]
+        }
+      },
+      "garmentStructure": {
+        "region": "head",
+        "layer": "accessory"
+      }
+    },
+    {
+      "id": "wardrobe:耳環-earrings:snake-earring",
+      "legacyIds": [],
+      "zh": "蛇形耳環",
+      "en": "curved serpentine earrings with coiled detailing",
+      "desc": "蛇形耳環，可搭配不同金屬色與表面處理。",
+      "meta": {
+        "semantic": {
+          "family": "neutral",
+          "tags": []
+        }
+      },
+      "garmentStructure": {
+        "region": "head",
+        "layer": "accessory"
+      }
+    },
+    {
+      "id": "wardrobe:耳環-earrings:spider-earring",
+      "legacyIds": [],
+      "zh": "蜘蛛耳環",
+      "en": "spider earrings with eight slender legs and a raised center",
+      "desc": "蜘蛛耳環，可搭配不同金屬色與表面處理。",
+      "meta": {
+        "semantic": {
+          "family": "neutral",
+          "tags": [
+            "edgy_accessory"
+          ]
+        }
+      },
+      "garmentStructure": {
+        "region": "head",
+        "layer": "accessory"
+      }
+    },
+    {
+      "id": "wardrobe:耳環-earrings:safety-pin",
+      "legacyIds": [],
+      "zh": "安全別針耳環",
+      "en": "closed safety pin earrings with a rounded clasp",
+      "desc": "安全別針耳環，可搭配不同金屬色與表面處理。",
+      "meta": {
+        "semantic": {
+          "family": "neutral",
+          "tags": [
+            "edgy_accessory"
+          ]
+        }
+      },
+      "garmentStructure": {
+        "region": "head",
+        "layer": "accessory"
+      }
+    },
+    {
+      "id": "wardrobe:耳環-earrings:cuff-chain",
+      "legacyIds": [],
+      "zh": "耳骨連鏈耳環",
+      "en": "fine chain earrings linking upper ear cuffs to earlobe studs",
+      "desc": "耳骨連鏈耳環，可搭配不同金屬色與表面處理。",
+      "meta": {
+        "semantic": {
+          "family": "neutral",
+          "tags": [
+            "accessory_small"
+          ]
+        }
+      },
+      "garmentStructure": {
+        "region": "head",
+        "layer": "accessory"
+      }
     }
   ]
 }

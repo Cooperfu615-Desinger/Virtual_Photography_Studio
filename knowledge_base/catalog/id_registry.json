@@ -7486,6 +7486,246 @@
       "createdFrom": "d20ad74d19c29c34252f8825528432d83625b888",
       "status": "active",
       "decisionRef": "Docs/specs/lace-blindfold-eyewear-v1.md"
+    },
+    {
+      "id": "wardrobe:耳環-earrings:round-solitaire",
+      "initialGroup": "wardrobe",
+      "initialCategory": "耳環 (Earrings)",
+      "createdFrom": "d1d90c3e0b76ba99649e7787c588d1b71baf55cb",
+      "status": "active",
+      "decisionRef": "Docs/specs/jewelry-accessories-system-v1.md"
+    },
+    {
+      "id": "wardrobe:耳環-earrings:square-solitaire",
+      "initialGroup": "wardrobe",
+      "initialCategory": "耳環 (Earrings)",
+      "createdFrom": "d1d90c3e0b76ba99649e7787c588d1b71baf55cb",
+      "status": "active",
+      "decisionRef": "Docs/specs/jewelry-accessories-system-v1.md"
+    },
+    {
+      "id": "wardrobe:耳環-earrings:triangle-stud",
+      "initialGroup": "wardrobe",
+      "initialCategory": "耳環 (Earrings)",
+      "createdFrom": "d1d90c3e0b76ba99649e7787c588d1b71baf55cb",
+      "status": "active",
+      "decisionRef": "Docs/specs/jewelry-accessories-system-v1.md"
+    },
+    {
+      "id": "wardrobe:耳環-earrings:bar-stud",
+      "initialGroup": "wardrobe",
+      "initialCategory": "耳環 (Earrings)",
+      "createdFrom": "d1d90c3e0b76ba99649e7787c588d1b71baf55cb",
+      "status": "active",
+      "decisionRef": "Docs/specs/jewelry-accessories-system-v1.md"
+    },
+    {
+      "id": "wardrobe:耳環-earrings:disc-stud",
+      "initialGroup": "wardrobe",
+      "initialCategory": "耳環 (Earrings)",
+      "createdFrom": "d1d90c3e0b76ba99649e7787c588d1b71baf55cb",
+      "status": "active",
+      "decisionRef": "Docs/specs/jewelry-accessories-system-v1.md"
+    },
+    {
+      "id": "wardrobe:耳環-earrings:trio-stud",
+      "initialGroup": "wardrobe",
+      "initialCategory": "耳環 (Earrings)",
+      "createdFrom": "d1d90c3e0b76ba99649e7787c588d1b71baf55cb",
+      "status": "active",
+      "decisionRef": "Docs/specs/jewelry-accessories-system-v1.md"
+    },
+    {
+      "id": "wardrobe:耳環-earrings:huggie",
+      "initialGroup": "wardrobe",
+      "initialCategory": "耳環 (Earrings)",
+      "createdFrom": "d1d90c3e0b76ba99649e7787c588d1b71baf55cb",
+      "status": "active",
+      "decisionRef": "Docs/specs/jewelry-accessories-system-v1.md"
+    },
+    {
+      "id": "wardrobe:耳環-earrings:large-wire-hoop",
+      "initialGroup": "wardrobe",
+      "initialCategory": "耳環 (Earrings)",
+      "createdFrom": "d1d90c3e0b76ba99649e7787c588d1b71baf55cb",
+      "status": "active",
+      "decisionRef": "Docs/specs/jewelry-accessories-system-v1.md"
+    },
+    {
+      "id": "wardrobe:耳環-earrings:tube-hoop",
+      "initialGroup": "wardrobe",
+      "initialCategory": "耳環 (Earrings)",
+      "createdFrom": "d1d90c3e0b76ba99649e7787c588d1b71baf55cb",
+      "status": "active",
+      "decisionRef": "Docs/specs/jewelry-accessories-system-v1.md"
+    },
+    {
+      "id": "wardrobe:耳環-earrings:twist-hoop",
+      "initialGroup": "wardrobe",
+      "initialCategory": "耳環 (Earrings)",
+      "createdFrom": "d1d90c3e0b76ba99649e7787c588d1b71baf55cb",
+      "status": "active",
+      "decisionRef": "Docs/specs/jewelry-accessories-system-v1.md"
+    },
+    {
+      "id": "wardrobe:耳環-earrings:oval-hoop",
+      "initialGroup": "wardrobe",
+      "initialCategory": "耳環 (Earrings)",
+      "createdFrom": "d1d90c3e0b76ba99649e7787c588d1b71baf55cb",
+      "status": "active",
+      "decisionRef": "Docs/specs/jewelry-accessories-system-v1.md"
+    },
+    {
+      "id": "wardrobe:耳環-earrings:square-hoop",
+      "initialGroup": "wardrobe",
+      "initialCategory": "耳環 (Earrings)",
+      "createdFrom": "d1d90c3e0b76ba99649e7787c588d1b71baf55cb",
+      "status": "active",
+      "decisionRef": "Docs/specs/jewelry-accessories-system-v1.md"
+    },
+    {
+      "id": "wardrobe:耳環-earrings:puffy-heart",
+      "initialGroup": "wardrobe",
+      "initialCategory": "耳環 (Earrings)",
+      "createdFrom": "d1d90c3e0b76ba99649e7787c588d1b71baf55cb",
+      "status": "active",
+      "decisionRef": "Docs/specs/jewelry-accessories-system-v1.md"
+    },
+    {
+      "id": "wardrobe:耳環-earrings:open-heart",
+      "initialGroup": "wardrobe",
+      "initialCategory": "耳環 (Earrings)",
+      "createdFrom": "d1d90c3e0b76ba99649e7787c588d1b71baf55cb",
+      "status": "active",
+      "decisionRef": "Docs/specs/jewelry-accessories-system-v1.md"
+    },
+    {
+      "id": "wardrobe:耳環-earrings:butterfly-stud",
+      "initialGroup": "wardrobe",
+      "initialCategory": "耳環 (Earrings)",
+      "createdFrom": "d1d90c3e0b76ba99649e7787c588d1b71baf55cb",
+      "status": "active",
+      "decisionRef": "Docs/specs/jewelry-accessories-system-v1.md"
+    },
+    {
+      "id": "wardrobe:耳環-earrings:bow-earring",
+      "initialGroup": "wardrobe",
+      "initialCategory": "耳環 (Earrings)",
+      "createdFrom": "d1d90c3e0b76ba99649e7787c588d1b71baf55cb",
+      "status": "active",
+      "decisionRef": "Docs/specs/jewelry-accessories-system-v1.md"
+    },
+    {
+      "id": "wardrobe:耳環-earrings:cherry-drop",
+      "initialGroup": "wardrobe",
+      "initialCategory": "耳環 (Earrings)",
+      "createdFrom": "d1d90c3e0b76ba99649e7787c588d1b71baf55cb",
+      "status": "active",
+      "decisionRef": "Docs/specs/jewelry-accessories-system-v1.md"
+    },
+    {
+      "id": "wardrobe:耳環-earrings:heart-lock",
+      "initialGroup": "wardrobe",
+      "initialCategory": "耳環 (Earrings)",
+      "createdFrom": "d1d90c3e0b76ba99649e7787c588d1b71baf55cb",
+      "status": "active",
+      "decisionRef": "Docs/specs/jewelry-accessories-system-v1.md"
+    },
+    {
+      "id": "wardrobe:耳環-earrings:bead-drop",
+      "initialGroup": "wardrobe",
+      "initialCategory": "耳環 (Earrings)",
+      "createdFrom": "d1d90c3e0b76ba99649e7787c588d1b71baf55cb",
+      "status": "active",
+      "decisionRef": "Docs/specs/jewelry-accessories-system-v1.md"
+    },
+    {
+      "id": "wardrobe:耳環-earrings:three-bead-drop",
+      "initialGroup": "wardrobe",
+      "initialCategory": "耳環 (Earrings)",
+      "createdFrom": "d1d90c3e0b76ba99649e7787c588d1b71baf55cb",
+      "status": "active",
+      "decisionRef": "Docs/specs/jewelry-accessories-system-v1.md"
+    },
+    {
+      "id": "wardrobe:耳環-earrings:cascade-drop",
+      "initialGroup": "wardrobe",
+      "initialCategory": "耳環 (Earrings)",
+      "createdFrom": "d1d90c3e0b76ba99649e7787c588d1b71baf55cb",
+      "status": "active",
+      "decisionRef": "Docs/specs/jewelry-accessories-system-v1.md"
+    },
+    {
+      "id": "wardrobe:耳環-earrings:tassel-drop",
+      "initialGroup": "wardrobe",
+      "initialCategory": "耳環 (Earrings)",
+      "createdFrom": "d1d90c3e0b76ba99649e7787c588d1b71baf55cb",
+      "status": "active",
+      "decisionRef": "Docs/specs/jewelry-accessories-system-v1.md"
+    },
+    {
+      "id": "wardrobe:耳環-earrings:chandelier-drop",
+      "initialGroup": "wardrobe",
+      "initialCategory": "耳環 (Earrings)",
+      "createdFrom": "d1d90c3e0b76ba99649e7787c588d1b71baf55cb",
+      "status": "active",
+      "decisionRef": "Docs/specs/jewelry-accessories-system-v1.md"
+    },
+    {
+      "id": "wardrobe:耳環-earrings:beaded-hoop",
+      "initialGroup": "wardrobe",
+      "initialCategory": "耳環 (Earrings)",
+      "createdFrom": "d1d90c3e0b76ba99649e7787c588d1b71baf55cb",
+      "status": "active",
+      "decisionRef": "Docs/specs/jewelry-accessories-system-v1.md"
+    },
+    {
+      "id": "wardrobe:耳環-earrings:skull-stud",
+      "initialGroup": "wardrobe",
+      "initialCategory": "耳環 (Earrings)",
+      "createdFrom": "d1d90c3e0b76ba99649e7787c588d1b71baf55cb",
+      "status": "active",
+      "decisionRef": "Docs/specs/jewelry-accessories-system-v1.md"
+    },
+    {
+      "id": "wardrobe:耳環-earrings:cone-drop",
+      "initialGroup": "wardrobe",
+      "initialCategory": "耳環 (Earrings)",
+      "createdFrom": "d1d90c3e0b76ba99649e7787c588d1b71baf55cb",
+      "status": "active",
+      "decisionRef": "Docs/specs/jewelry-accessories-system-v1.md"
+    },
+    {
+      "id": "wardrobe:耳環-earrings:snake-earring",
+      "initialGroup": "wardrobe",
+      "initialCategory": "耳環 (Earrings)",
+      "createdFrom": "d1d90c3e0b76ba99649e7787c588d1b71baf55cb",
+      "status": "active",
+      "decisionRef": "Docs/specs/jewelry-accessories-system-v1.md"
+    },
+    {
+      "id": "wardrobe:耳環-earrings:spider-earring",
+      "initialGroup": "wardrobe",
+      "initialCategory": "耳環 (Earrings)",
+      "createdFrom": "d1d90c3e0b76ba99649e7787c588d1b71baf55cb",
+      "status": "active",
+      "decisionRef": "Docs/specs/jewelry-accessories-system-v1.md"
+    },
+    {
+      "id": "wardrobe:耳環-earrings:safety-pin",
+      "initialGroup": "wardrobe",
+      "initialCategory": "耳環 (Earrings)",
+      "createdFrom": "d1d90c3e0b76ba99649e7787c588d1b71baf55cb",
+      "status": "active",
+      "decisionRef": "Docs/specs/jewelry-accessories-system-v1.md"
+    },
+    {
+      "id": "wardrobe:耳環-earrings:cuff-chain",
+      "initialGroup": "wardrobe",
+      "initialCategory": "耳環 (Earrings)",
+      "createdFrom": "d1d90c3e0b76ba99649e7787c588d1b71baf55cb",
+      "status": "active",
+      "decisionRef": "Docs/specs/jewelry-accessories-system-v1.md"
     }
   ]
 }

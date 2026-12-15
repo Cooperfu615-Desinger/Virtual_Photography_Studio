@@ -1,5 +1,6 @@
 // Extended LOCAL audit. Pass --rows for JSONL output, with summary on stderr.
 // Includes the combined preset/dress menu as well as the historic dress key.
+import jewelry from './lib/jewelryCatalogHistory.json' with {type:'json'};
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
@@ -16,6 +17,8 @@ const targets = new Set([...catalog.values()].filter(item => item.zh !== '全無
 const profiles = new Set();
 const covered = new Set();
 const counts = {};
+const historicalCounts = {};
+const additions = new Set();
 const draws = [];
 const texts = createHash('sha256');
 let outputCount = 0;
@@ -61,12 +64,18 @@ for (const { key, options } of getLockControls()) {
       draws.push([id, row.d, row.selection, row.rng]);
       texts.update(JSON.stringify(outputs));
       counts[key] = (counts[key] || 0) + 1;
+      if (Object.hasOwn(jewelry,id)) additions.add(id);
+      else historicalCounts[key] = (historicalCounts[key] || 0) + 1;
       outputCount += Object.keys(outputs).length;
       if (detailed) console.log(JSON.stringify(row));
     }
   }
 }
 assert.deepEqual([...targets].filter(id => !covered.has(id)), [], 'Unexercised active wardrobe IDs');
+assert.deepEqual([...additions].sort(), Object.keys(jewelry).sort());
+const previous = draws.filter(([id])=>!additions.has(id));
+const historical = {rows:previous.length, outputCount:previous.length*13, selectionsAndRandom:hash(previous),
+  catalog:covered.size-additions.size, profiles:profiles.size, counts:historicalCounts};
 const report = { rows: draws.length, outputCount, selectionsAndRandom: hash(draws), texts: texts.digest('hex'),
-  catalog: covered.size, profiles: profiles.size, counts };
+  catalog: covered.size, profiles: profiles.size, counts, historical };
 (detailed ? console.error : console.log)(JSON.stringify(report, null, 2));

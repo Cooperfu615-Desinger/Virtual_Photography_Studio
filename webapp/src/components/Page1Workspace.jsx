@@ -1,3 +1,4 @@
+import JewelryEditor from './JewelryEditor.jsx';
 import DuoStudio from './DuoStudio.jsx';
 import StudioDialog from './StudioDialog';
 import { applyWritingVersions, WRITING_VERSIONS } from '../lib/promptWritingVersions.js';
@@ -1643,7 +1644,9 @@ export default function Page1Workspace({ workspace, actions, importDialog, openS
     const paired = !gestureOwnsTop && !gestureOwnsBottom && ['top', 'bottom'].includes(group.id) && getControlOptionLabel(lockControls, paletteKey, wardrobeLocks[paletteKey]);
     return <section key={group.id} className={`wardrobe-editor-card wardrobe-editor-card--${group.id}${active ? ' wardrobe-editor-card-active' : ''}`} aria-label={`${prefix}${group.label}`}>
       <h4>{group.label}{selected ? <span> · {selected}</span> : null}</h4>
-      {fields.length ? renderControlGrid(fields, true) : <p className="wardrobe-card-note">目前由完整造型管理，請先解除完整造型再調整。</p>}
+      {group.id === 'jewelry' && fields.some(c=>c.key==='earrings'+role+'Id') &&
+        <JewelryEditor locks={wardrobeLocks} controls={lockControls} role={role} updateLocks={updateLocks} disabled={allDisabled}/>}
+      {fields.length ? renderControlGrid(fields.filter(c=>group.id!=='jewelry' || c.key!=='earrings'+role+'Id'), true) : <p className="wardrobe-card-note">目前由完整造型管理，請先解除完整造型再調整。</p>}
       {legacyDressPalette ? <div className="legacy-dress-palette">
         <p className="wardrobe-card-note" role="status">保留的連身配色：{legacyDressPalette.zh}。上半部：{legacyDressPalette.topColor.zh}；下擺：{legacyDressPalette.bottomColor.zh}。</p>
         <p className="wardrobe-card-note">此配色優先於連身配色；改款式或連身配色時會解除。</p>
