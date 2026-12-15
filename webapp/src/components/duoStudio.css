@@ -1,0 +1,7 @@
+.pair-tools { padding: 14px; margin: 10px 0; border: 1px solid var(--border-muted); border-radius: 14px; background: var(--surface-subtle); color: var(--text-primary); font-size: 14px; overflow-wrap: anywhere }
+.pair-tools summary { cursor:pointer; font-weight:600; color:var(--text-label) }
+.pair-tools p, .pair-tools small { color:var(--text-secondary); line-height:1.6 }
+.pair-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(165px,100%),1fr)); gap:12px; margin:14px 0 }
+.pair-grid label { display:grid; gap:6px; min-width:0; color:var(--text-label); font-size:13px }
+.pair-grid select { width:100%; min-width:0; padding:9px; border-radius:9px; border:1px solid var(--border-muted); background:var(--surface-control); color:var(--text-primary); font:inherit }
+.pair-actions { display:flex; flex-wrap:wrap; gap:8px; margin-top:12px }

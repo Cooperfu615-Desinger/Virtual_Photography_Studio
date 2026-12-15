@@ -1,3 +1,5 @@
+import {readStudio,resolveStudio,ownsPerformance} from './engine/duoStudio.js';
+import {pairViews,cameraText} from './engine/duoCamera.js';
 import { isPhoneProp, phoneCaptureStatus, migratePhoneCaptureLocks, COMPANION_ORBIT_ID } from './engine/phoneCapture.js';
 import { createGarmentIndex } from './engine/garmentStructure.js';
 import { resolveOutfitLayers } from './engine/outfitLayers.js';
@@ -3595,6 +3597,8 @@ export function normalizeLocks(rawLocks = {}, controls = getLockControls()) {
   }
   Object.assign(normalizedWithLegacyColors, normalizeUnderlayers(rawLocks, controls));
   Object.assign(normalizedWithLegacyColors, normalizeSubjectFraming(rawLocks));
+  const studio = readStudio(rawLocks.duoStudio);
+  if (studio) normalizedWithLegacyColors.duoStudio = studio;
   return normalizeAccessoryConflicts(normalizedWithLegacyColors, controls);
 }
 
@@ -6558,6 +6562,10 @@ function buildCharacter(context, catalog) {
   }
 
   if (context.subject.count === 2) {
+    if (ownsPerformance(context.duoStudio)) {
+      character.push(buildDuoPoseItem({id:'directed',zh:context.duoLabel,en:context.duoDirection}));
+      return character;
+    }
     const duoExpressionOption = context.locks?.duoExpressionId
       ? getDuoExpressionOption(context.locks.duoExpressionId)
       : sampleNonNone(
@@ -6577,6 +6585,14 @@ function buildCharacter(context, catalog) {
   if (context.subject.count > 1) {
     const duoPoseOption = pickPreviewAwareOption(DUO_POSE_OPTIONS, context.locks?.duoPoseId, ['duoPoseId']);
     const duoPoseBaseOption = pickPreviewAwareOption(DUO_POSE_BASE_OPTIONS, context.locks?.duoPoseBaseId, ['duoPoseBaseId']);
+    if (context.duoDirection) {
+      const existing = [duoPoseOption,duoPoseBaseOption].filter(item=>item && !isNoneLikeItem(item));
+      context.duoDirection = [...existing.map(item=>item.en),context.duoDirection].join('. ');
+      character.push(buildDuoPoseItem({id:'directed',zh:context.duoLabel,en:context.duoDirection}));
+      context.resolvedDuoPose = duoPoseOption?.id;
+      context.resolvedDuoBase = duoPoseBaseOption?.id;
+      return character;
+    }
     const duoPoseItem = buildDuoPoseItem(duoPoseOption);
     if (duoPoseItem && !isNoneLikeItem(duoPoseItem)) {
       character.push(duoPoseItem);
@@ -11819,6 +11835,7 @@ function buildGptDuoPoseAndCompositionText(valuesByLabel, context) {
   const angle = stripTerminalPromptPunctuation(firstStructuredValue(valuesByLabel, ['Angle']));
   const orbit = stripTerminalPromptPunctuation(firstStructuredValue(valuesByLabel, ['Orbit Angle']));
   const viewpoint = [angle, orbit].filter(Boolean).join(', ');
+  if (context.duoDirection) return context.duoDirection;
   const framingText = buildGptDuoFlexibleFramingText(context);
 
   return [
@@ -15017,7 +15034,7 @@ function renderAiDuoPrompt(valuesByLabel, context, wardrobe, wardrobeColors, { a
     applyDefaultEthnicity('Two 20-year-old adult women.', context.defaultEthnicity),
     woman1 ? ensureTerminalPeriod(`First woman, ${woman1}`) : '',
     woman2 ? ensureTerminalPeriod(`Second woman, ${woman2}`) : '',
-    buildAiDuoDirectSentence(buildAiDuoPoseText(valuesByLabel)),
+    buildAiDuoDirectSentence(context.duoDirection || buildAiDuoPoseText(valuesByLabel)),
     buildAiDuoDirectSentence(buildAiDuoSceneText(valuesByLabel)),
     buildAiDuoDirectSentence(buildAiDuoLightingText(valuesByLabel)),
     buildAiDuoDirectSentence(buildAiDuoCameraLookText(valuesByLabel, context, { adaptation })),
@@ -16337,7 +16354,7 @@ function renderMainNaturalMidjourney(promptModel, sceneMirrorReflectionText, sub
       subjectFramingPrompt(subjectFraming, { compact: true }),
     ].filter(Boolean).join(' '),
     subject: buildNaturalMjSubject(promptModel),
-    pose: duo ? buildAiDuoDirectSentence(buildAiDuoPoseText(valuesByLabel)) : buildAiFreedomPoseSentence(context, character),
+    pose: duo ? buildAiDuoDirectSentence(context.duoDirection || buildAiDuoPoseText(valuesByLabel)) : buildAiFreedomPoseSentence(context, character),
     wardrobe: buildMainMjWardrobeSentence(promptModel, duo),
     scene: [buildAiFreedomSceneWithLightingSentence(valuesByLabel, context), naturalSentence(sceneMirrorReflectionText)].filter(Boolean).join(' '),
     imaging: [naturalSentence(style), optics, naturalSentence(film)].filter(Boolean).join(' '),
@@ -16724,14 +16741,14 @@ function buildPrompts(context, character, wardrobe, wardrobeColors, lightDirecti
     && !mainContext.characterProfilePrompt && !isFixedCompositionSetActive(mainContext.fixedCompositionSet)
     && !(ambientPose?.meta?.poseBaseId === 'lying' && ambientPose?.meta?.poseOrientationId === 'lying-supine'
       && (ambientAnchor?.meta?.supineSurfaceLed === true || ambientPose?.meta?.supineGroundOnly === true));
-  const ambientLightDescription = ambientEligible ? resolveAmbientLightDescription(mainContext.lighting) : null;
+  const ambientLightDescription = ambientEligible || mainContext.duoStudio ? resolveAmbientLightDescription(mainContext.lighting) : null;
   const ambientValues = new Map(promptModel.valuesByLabel);
   if (ambientLightDescription) ambientValues.set('Ambient Light Conditions', [`${renderAmbientLightDescription(ambientLightDescription)}.`]);
   const ambientPromptModel = ambientLightDescription
     ? { ...promptModel, valuesByLabel: ambientValues, ambientLightDescription } : promptModel;
   // GPT keeps full source and section order; only reviewed Scene/Lighting
   // visibility is projected. Never pass this renderer-local view to Z/MJ.
-  const gptPromptModel = ambientEligible ? projectGptSceneLightingModel(ambientPromptModel) : ambientPromptModel;
+  const gptPromptModel = ambientEligible || mainContext.duoStudio ? projectGptSceneLightingModel(ambientPromptModel) : ambientPromptModel;
   const sceneMirrorReflectionText = ambientEligible
     ? buildBathroomVanityMirrorReflectionText(mainContext)
     : '';
@@ -17552,6 +17569,13 @@ function generateSinglePrompt(index, inputLocks, runtime, runtimeOptions = {}) {
     importedCapturePerson,
     captureComposition: resolveCaptureComposition(capture.profile, compositionVisibility.bucket),
   });
+  const studio = subject.count === 2 && !capture && !isFixedCompositionSetActive(fixedCompositionSet) && readStudio(locks.duoStudio);
+  if (studio) {
+    const direction = resolveStudio(studio);
+    context.duoStudio = studio;
+    context.duoDirection = [direction.text, cameraText(context.angle?.zh, compositionVisibility.bucket)].filter(Boolean).join(' ');
+    context.duoLabel = direction.label;
+  }
   const character = buildCharacter(context, runtime.catalog);
   const resolvedPose = extractCharacterSlots(character).poseComposer;
   context.lawsonPosition = resolveLawsonScenePosition({
@@ -17610,6 +17634,8 @@ function generateSinglePrompt(index, inputLocks, runtime, runtimeOptions = {}) {
   context.wardrobe = wardrobe;
   context.garmentById = runtime.garmentById;
   context.wardrobeView = resolveWardrobeView(context, resolvedPose?.meta);
+  const views = studio && pairViews(studio);
+  if (views) context.wardrobeView = {...context.wardrobeView, roles:views};
   if (context.poseResolution.applyWardrobeGesture) {
     context.poseResolution.applyWardrobeGesture(extractWardrobeSlots(wardrobe));
   }
@@ -17679,6 +17705,14 @@ function generateSinglePrompt(index, inputLocks, runtime, runtimeOptions = {}) {
       'Lens & Imaging': [context.lens, context.aperture, context.shutter, context.opticalEffect, context.film].filter(Boolean),
     },
   };
+  if (studio) {
+    prompt.selection.duoStudio = studio;
+    if (context.duoDirection) {
+      prompt.selection.duoPoseId = context.resolvedDuoPose || locks.duoPoseId || '';
+      prompt.selection.duoPoseBaseId = context.resolvedDuoBase || locks.duoPoseBaseId || '';
+      if (ownsPerformance(studio)) prompt.selection.duoExpressionId = locks.duoExpressionId || '';
+    }
+  }
   if (runtimeOptions.experimentalGrok7 !== false) {
     const preCropPage1 = preCropWardrobe ? appendLockedPage1FillersForCharacterCardLayers(
       filterPage1WardrobeForCharacterCardLayers(preCropWardrobe, cardLayers), cardLayers, effectiveLocks, lockControls,

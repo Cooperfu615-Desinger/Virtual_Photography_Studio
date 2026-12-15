@@ -99,7 +99,7 @@ function projectCoat(item, visibility) {
 export function rearLayerProjection(slots, view, garmentById) {
   const changes = new Map();
   for (const role of ['', 'A', 'B']) {
-    const layer = resolveRearLayer(slots, role, view, garmentById);
+    const layer = resolveRearLayer(slots, role, view.roles?.[role] || view, garmentById);
     if (!layer || layer.top.meta?.underlayer) continue;
     const { visibility, top, coat } = layer;
     changes.set(coat, item => projectCoat(item, visibility));

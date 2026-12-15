@@ -185,9 +185,10 @@ const fromBehindOrSide = part => ['rear', 'rear-quarter', 'profile'].includes(pa
 
 // Work with the selected wearer's resolved layers. Partial overlap is not
 // enough to remove an entire accessory or a print from an exposed shoulder.
-function coveredItems(slots, view, garmentById) {
+function coveredItems(slots, sharedView, garmentById) {
   const covered = new Set();
   for (const role of ['', 'A', 'B']) {
+    const view = sharedView.roles?.[role] || sharedView;
     const coat = slots[`outerwear${role}`];
     const model = coat?.meta?.outerwear;
     if (!model || model.retired || closedInnerLayerIsVisible(coat)) continue;
@@ -224,7 +225,8 @@ export function projectWardrobeForView(wardrobe, { wardrobeView, garmentById, su
       const en = characterLayerForView(subject, item.meta.characterCardLayer, item.en);
       if (en !== item.en) return en ? { ...item, en } : null;
     }
-    const projected = projectItem(item, garmentById(item.id), view, replaced.get(item));
+    const role = view?.roles && item.id?.match(/:([ab])$/)?.[1].toUpperCase();
+    const projected = projectItem(item, garmentById(item.id), view?.roles?.[role] || view, replaced.get(item));
     const apply = layers?.get(item);
     return projected && apply ? apply(projected) : projected;
   }).filter(Boolean);

@@ -47,9 +47,10 @@ function safeJson(text) {
 function validateSelection(selection, controls) {
   const defaults = normalizeLocks(createEmptyLocks(), controls);
   // Manual support fields are optional. Every original v1 key remains required.
-  keys(selection, [...Object.keys(defaults), ...OPTIONAL_MIDJOURNEY_KEYS, 'indoorSeatId', 'indoorLeanId', 'indoorKneelId', 'lawsonPositionMode', 'wallColorId', ...underlayerKeys,
+  keys(selection, [...Object.keys(defaults), 'duoStudio', ...OPTIONAL_MIDJOURNEY_KEYS, 'indoorSeatId', 'indoorLeanId', 'indoorKneelId', 'lawsonPositionMode', 'wallColorId', ...underlayerKeys,
     ...SUBJECT_FRAMING_CONTROLS.map(control => control.key)], Object.keys(defaults));
   for (const [key, value] of Object.entries(selection)) {
+    if (key === 'duoStudio' && record(value)) continue; // validated by normalized equality below
     // Optional F fields are type/range checked by the normalization comparison below.
     if (OPTIONAL_MIDJOURNEY_KEYS.includes(key)) continue;
     if (key === 'mjAspectRatio' && isMidjourneyAspectRatio(value)) continue;

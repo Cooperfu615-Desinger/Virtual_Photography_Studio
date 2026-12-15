@@ -1,3 +1,4 @@
+import DuoStudio from './DuoStudio.jsx';
 import StudioDialog from './StudioDialog';
 import { applyWritingVersions, WRITING_VERSIONS } from '../lib/promptWritingVersions.js';
 import { indoorSeatingModel, indoorSeatLockId } from '../lib/engine/indoorSeating.js';
@@ -2048,6 +2049,8 @@ export default function Page1Workspace({ workspace, actions, importDialog, openS
                 );
               })}
             </div> : null}
+            {isDuoMode && !captureActive && !fixedCompositionSetActive && ['pose','photography','character','wardrobe'].includes(activeSection) &&
+              <DuoStudio key={activeSection} section={activeSection} locks={locks} updateLocks={updateLocks} />}
             {captureActive && ['pose','scene','photography'].includes(activeSection) ? <p className="context-note">觀察式抓拍接管本區的有效輸出；以下原選值保留，切回一般拍攝後恢復。</p> : null}
             {importedCaptureActive && ['character', 'wardrobe'].includes(activeSection) ? <p className="context-note">人物與穿搭使用已匯入的全身角色照。請回一般拍攝調整，再重新匯入。</p> : null}
             {captureActive && ['pose','scene'].includes(activeSection) || importedCaptureActive && ['character', 'wardrobe'].includes(activeSection) ? <fieldset className="capture-owned-fields" disabled>{renderEditorPanel()}</fieldset> : renderEditorPanel()}

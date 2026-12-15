@@ -4302,6 +4302,138 @@
           ]
         }
       ]
+    },
+    {
+      "phase": "duo-v2-camera",
+      "base": "38cb29da5d01fc8768588636b5ec1072bc01667e",
+      "files": [
+        {
+          "path": "webapp/src/lib/engine.js",
+          "beforeHash": "82af88ede8fa6afe4584474aa9fa45b576925dd2c6f1acd7335192013ddf70fb",
+          "afterHash": "e905a6e4077ebfac2dfa4036edf4f2fa56c25d4d0cc7136e3154ab99a460ec25",
+          "afterBytes": 962394,
+          "edits": [
+            {
+              "line": 0,
+              "before": [],
+              "after": [
+                "import {readStudio,resolveStudio,ownsPerformance} from './engine/duoStudio.js';\n",
+                "import {pairViews,cameraText} from './engine/duoCamera.js';\n"
+              ]
+            },
+            {
+              "line": 3599,
+              "before": [],
+              "after": [
+                "  const studio = readStudio(rawLocks.duoStudio);\n",
+                "  if (studio) normalizedWithLegacyColors.duoStudio = studio;\n"
+              ]
+            },
+            {
+              "line": 6564,
+              "before": [],
+              "after": [
+                "    if (ownsPerformance(context.duoStudio)) {\n",
+                "      character.push(buildDuoPoseItem({id:'directed',zh:context.duoLabel,en:context.duoDirection}));\n",
+                "      return character;\n",
+                "    }\n"
+              ]
+            },
+            {
+              "line": 6587,
+              "before": [],
+              "after": [
+                "    if (context.duoDirection) {\n",
+                "      const existing = [duoPoseOption,duoPoseBaseOption].filter(item=>item && !isNoneLikeItem(item));\n",
+                "      context.duoDirection = [...existing.map(item=>item.en),context.duoDirection].join('. ');\n",
+                "      character.push(buildDuoPoseItem({id:'directed',zh:context.duoLabel,en:context.duoDirection}));\n",
+                "      context.resolvedDuoPose = duoPoseOption?.id;\n",
+                "      context.resolvedDuoBase = duoPoseBaseOption?.id;\n",
+                "      return character;\n",
+                "    }\n"
+              ]
+            },
+            {
+              "line": 11837,
+              "before": [],
+              "after": [
+                "  if (context.duoDirection) return context.duoDirection;\n"
+              ]
+            },
+            {
+              "line": 15036,
+              "before": [
+                "    buildAiDuoDirectSentence(buildAiDuoPoseText(valuesByLabel)),\n"
+              ],
+              "after": [
+                "    buildAiDuoDirectSentence(context.duoDirection || buildAiDuoPoseText(valuesByLabel)),\n"
+              ]
+            },
+            {
+              "line": 16356,
+              "before": [
+                "    pose: duo ? buildAiDuoDirectSentence(buildAiDuoPoseText(valuesByLabel)) : buildAiFreedomPoseSentence(context, character),\n"
+              ],
+              "after": [
+                "    pose: duo ? buildAiDuoDirectSentence(context.duoDirection || buildAiDuoPoseText(valuesByLabel)) : buildAiFreedomPoseSentence(context, character),\n"
+              ]
+            },
+            {
+              "line": 16743,
+              "before": [
+                "  const ambientLightDescription = ambientEligible ? resolveAmbientLightDescription(mainContext.lighting) : null;\n"
+              ],
+              "after": [
+                "  const ambientLightDescription = ambientEligible || mainContext.duoStudio ? resolveAmbientLightDescription(mainContext.lighting) : null;\n"
+              ]
+            },
+            {
+              "line": 16750,
+              "before": [
+                "  const gptPromptModel = ambientEligible ? projectGptSceneLightingModel(ambientPromptModel) : ambientPromptModel;\n"
+              ],
+              "after": [
+                "  const gptPromptModel = ambientEligible || mainContext.duoStudio ? projectGptSceneLightingModel(ambientPromptModel) : ambientPromptModel;\n"
+              ]
+            },
+            {
+              "line": 17571,
+              "before": [],
+              "after": [
+                "  const studio = subject.count === 2 && !capture && !isFixedCompositionSetActive(fixedCompositionSet) && readStudio(locks.duoStudio);\n",
+                "  if (studio) {\n",
+                "    const direction = resolveStudio(studio);\n",
+                "    context.duoStudio = studio;\n",
+                "    context.duoDirection = [direction.text, cameraText(context.angle?.zh, compositionVisibility.bucket)].filter(Boolean).join(' ');\n",
+                "    context.duoLabel = direction.label;\n",
+                "  }\n"
+              ]
+            },
+            {
+              "line": 17636,
+              "before": [],
+              "after": [
+                "  const views = studio && pairViews(studio);\n",
+                "  if (views) context.wardrobeView = {...context.wardrobeView, roles:views};\n"
+              ]
+            },
+            {
+              "line": 17707,
+              "before": [],
+              "after": [
+                "  if (studio) {\n",
+                "    prompt.selection.duoStudio = studio;\n",
+                "    if (context.duoDirection) {\n",
+                "      prompt.selection.duoPoseId = context.resolvedDuoPose || locks.duoPoseId || '';\n",
+                "      prompt.selection.duoPoseBaseId = context.resolvedDuoBase || locks.duoPoseBaseId || '';\n",
+                "      if (ownsPerformance(studio)) prompt.selection.duoExpressionId = locks.duoExpressionId || '';\n",
+                "    }\n",
+                "  }\n"
+              ]
+            }
+          ]
+        }
+      ]
     }
   ]
 }
