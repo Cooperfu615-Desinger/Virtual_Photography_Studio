@@ -1,0 +1,36 @@
+import {keys, keyFor, changePerformance, readPerformance, resolvePerformance} from './performanceState.js';
+import {gestureFitsAction} from './gazeGesture.js';
+
+export const noneExpression = 'character:表情-facial-expression:無額外表情:0';
+export function catalogFor(controls) {
+  return Object.fromEntries(keys.map(k=>{
+    const original = controls.find(c=>c.key===keyFor(k,'single'))?.options || [];
+    const items = original.filter(o=>!['none','random',noneExpression].includes(o.id)).map((o,i)=>({...o,original:true,group:'經典',code:'L'+String(i+1).padStart(2,'0')}));
+    return [k,[{id:'none',zh:k==='expression'?'無額外表情':'全無',group:'基本'},{id:'random',zh:'隨機',group:'基本'},...items]];
+  }));
+}
+export function modelFor(locks,role,catalog,context={}) {
+  const state = readPerformance(locks,role);
+  const item = {},rules = {};
+  for(const k of keys) {
+    if(state[k].id===noneExpression) state[k]={...state[k],id:'none'};
+    const option = item[k] = catalog[k].find(o=>o.id===state[k].id);
+    const rule=rules[k]={};
+    if (!option) rule.reason='找不到原項目';
+    else if (context.fixed && ['gesture','prop'].includes(k) || context.action?.ownsExpression && k==='expression') rule.reason='由動作決定';
+    else if (k==='gesture' && role==='single' && option.original && !gestureFitsAction(option,context.action)) rule.reason='此姿勢不支援';
+    if (k==='expression') rule.closed=option?.id.endsWith('eyes-closed-enjoyment');
+  }
+  return {state,item,rules,...resolvePerformance(state,rules)};
+}
+export function changeModel(locks,role,patch,catalog,pool) {
+  const next=changePerformance(locks,role,patch,pool);
+  for(const k of Object.keys(patch)) {
+    if (role!=='single' && k!=='expression') continue;
+    const {id}=next.performance[role][k];
+    const classic = catalog[k].find(o=>o.id===id)?.original;
+    next[keyFor(k,role)] = classic ? id : id==='random' ? (k==='expression'?'':'random') : k==='expression' ? noneExpression : 'none';
+    if(k==='prop') next.captureStyleId='standard';
+  }
+  return next;
+}

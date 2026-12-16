@@ -3421,6 +3421,7 @@ function applyOuterwearOpeningLegacyLockMigration(normalizedLocks, rawLocks, con
 
 export function normalizeLocks(rawLocks = {}, controls = getLockControls()) {
   const normalized = createEmptyLocks();
+  if (rawLocks?.performance?.version === 2) normalized.performance = structuredClone(rawLocks.performance);
   if (rawLocks?.jewelry) normalized.jewelry = structuredClone(rawLocks.jewelry);
 
   Object.entries(rawLocks || {}).forEach(([key, value]) => {

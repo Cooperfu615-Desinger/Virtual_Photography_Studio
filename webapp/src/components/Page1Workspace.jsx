@@ -1,3 +1,4 @@
+import PerformanceEditor from './PerformanceEditor.jsx';
 import { applyJewelryPanelAction } from '../lib/engine/jewelryState.js';
 import JewelryEditor from './JewelryEditor.jsx';
 import DuoStudio from './DuoStudio.jsx';
@@ -1786,6 +1787,7 @@ export default function Page1Workspace({ workspace, actions, importDialog, openS
     </div>
   );
 
+  const [performanceReturn,setPerformanceReturn]=useState(null);
   const renderPoseControls = () => (
     <div className="control-section page1-pose-controls">
       <div className="control-section-header">
@@ -1807,6 +1809,8 @@ export default function Page1Workspace({ workspace, actions, importDialog, openS
         <div className="context-note">指定動作「{selectedSpecifiedAction.zh}」已保留，暫由固定場景人物位置接管；取消接管後恢復。</div>
       ) : null}
       {selectedSpecifiedAction && !fixedScenePosition && specifiedActionCameraConflict ? <div className="context-note specified-action-context-note"><span>指定動作「{selectedSpecifiedAction.zh}」暫停：{specifiedActionCameraConflict}。E 區選值已保留；調整鏡位後恢復動作，目前使用原本姿勢。</span><button type="button" className="secondary" onClick={() => updateLocks(prev => ({...prev, specifiedActionId: 'none', actionPoseCardId: ''}))}>取消指定動作</button></div> : null}
+      <PerformanceEditor locks={locks} controls={lockControls} duo={isDuoMode} context={{action:activeSpecifiedAction,fixed:fixedScenePosition}} updateLocks={updateLocks}
+        back={performanceReturn} wardrobe={info=>{setPerformanceReturn(info);setActiveSection('wardrobe');setActiveSubpanels(p=>({...p,wardrobe:'accessories'}))}}/>
       {renderControlGrid((resolvedActiveSubpanel?.keys || []).filter(key => key !== 'specifiedActionId')
         .map(key => characterLockControls.find(control => control.key === key)).filter(Boolean))}
     </div>
@@ -2059,6 +2063,7 @@ export default function Page1Workspace({ workspace, actions, importDialog, openS
             </div> : null}
             {isDuoMode && !captureActive && !fixedCompositionSetActive && ['pose','photography','character','wardrobe'].includes(activeSection) &&
               <DuoStudio key={activeSection} section={activeSection} locks={locks} updateLocks={updateLocks} />}
+            {performanceReturn && activeSection==='wardrobe' && <button type="button" className="secondary" onClick={()=>setActiveSection('pose')}>返回神情姿態搭配</button>}
             {captureActive && ['pose','scene','photography'].includes(activeSection) ? <p className="context-note">觀察式抓拍接管本區的有效輸出；以下原選值保留，切回一般拍攝後恢復。</p> : null}
             {importedCaptureActive && ['character', 'wardrobe'].includes(activeSection) ? <p className="context-note">人物與穿搭使用已匯入的全身角色照。請回一般拍攝調整，再重新匯入。</p> : null}
             {captureActive && ['pose','scene'].includes(activeSection) || importedCaptureActive && ['character', 'wardrobe'].includes(activeSection) ? <fieldset className="capture-owned-fields" disabled>{renderEditorPanel()}</fieldset> : renderEditorPanel()}
