@@ -122,9 +122,10 @@ export function propRule(o,s,locks,role,context,rule){
     rule.side='right';
   }
   if(o.code==='L08')rule.side='right';
+  if([all.view[1],all.eye[1]].includes(s.use))rule.contact='eyes';
   if([all.sip,all.straw,all.eat,all.apply].some(a=>a[1]===s.use)||o.code==='L08'||o.code==='L01'&&!s.use)rule.contact='mouth';
   if([all.both,all.cheek,all.type].some(a=>a[1]===s.use)||o.code==='C09')rule.both=true;
-  if(s.source==='worn'&&!present(locks[(o.code==='G03'?'hat':'eyewear')+(role==='single'?'':role)+'Id']))rule.reason='需要 C 的穿戴物件';
+  if(s.source==='worn'&&!present(locks[(o.code==='G03'?'headAccessory':'eyewear')+(role==='single'?'':role)+'Id']))rule.reason='需要 C 的穿戴物件';
   if(context.action?.hands?.mode && context.action.hands.mode!=='free'&&!o.original)rule.reason='指定動作使用手部';
   if(s.strap==='strapless'&&s.use===all.strap[1]||s.open==='closed'&&s.use===all.read[1]||s.open==='folded'&&[all.up[1],all.fan[1]].includes(s.use)) rule.reason='使用方式與款式衝突';
   if(s.strap && locks.jewelry?.[role]?.neck1)rule.note='留意背帶與頸飾重疊';
@@ -133,5 +134,7 @@ export function propText(o,s){
   const defs=propFields(o,s);
   delete defs.source;
   const attrs=words(defs,s).map(v=>v===s.accent?'secondary color '+v:v);
-  return [usedHand(s)+' holding '+o.object,...attrs].join(', ');
+  const noun=/^[aeiou]/.test(o.object)?'an ':'a ';
+  const plural=['sunglasses','glasses','wired earbuds'].includes(o.object);
+  return [usedHand(s)+' holding '+(plural?'':noun)+o.object,...attrs].join(', ');
 }

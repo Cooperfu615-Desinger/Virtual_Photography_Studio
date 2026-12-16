@@ -7,7 +7,8 @@ export function readPerformance(locks, role = 'single') {
   return Object.fromEntries(keys.map(k => {
     const value = saved?.[k];
     const id = locks[keyFor(k,role)];
-    return [k, value && typeof value.id === 'string' ? value : {id:id || 'none'}];
+    const fallback = k==='expression' && role==='single' && id==='' ? 'random':'none';
+    return [k, value && typeof value.id === 'string' ? value : {id:id || fallback}];
   }));
 }
 export function changePerformance(locks, role, patch, pool = 'manual') {
@@ -50,6 +51,7 @@ export function resolvePerformance(state, rules = {}) {
   }
   // Allocate required sides first when a flexible hand can move out of the way.
   const pair = order.filter(k=>active[k] && ['gesture','prop'].includes(k));
+  if(pair.length===2&&pair.every(k=>state[k].locked)&&rules.previous?.[pair[1]]&&!rules.previous?.[pair[0]])pair.reverse();
   const required = k => rules[k]?.side || (sides.includes(state[k].hand) ? state[k].hand : '');
   for (const k of pair) {
     if (!active[k]) continue;

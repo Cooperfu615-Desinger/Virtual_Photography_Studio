@@ -1,8 +1,10 @@
+import {directPair} from './duoDirection.js';
+import {actions} from './duoActions.js';
 import {gazes,gazeRule,gazeFields,gazeTargetRule} from './performanceGaze.js';
 import {heads,headFields,headRule} from './performanceHead.js';
 import {expressions,expressionFields,expressionRule} from './performanceExpressions.js';
 import {props,propFields,propRule} from './performanceProps.js';
-import {gestures,gestureFields,gestureRule} from './performanceGestures.js';
+import {gestures,gestureFields,gestureRule,independentHand} from './performanceGestures.js';
 import {keys, keyFor, changePerformance, readPerformance, resolvePerformance} from './performanceState.js';
 import {gestureFitsAction} from './gazeGesture.js';
 
@@ -33,6 +35,26 @@ export function modelFor(locks,role,catalog,context={}) {
     if(k==='expression' && option?.code) expressionRule(option,state[k],locks,role,{...context,controls:catalog.controls},rule);
   }
   if(item.prop?.id.startsWith('selfie-') && !rules.prop.reason) rules.gesture.reason='手機自拍使用手部';
+  if(role!=='single'){
+    const d=locks.duoStudio||{};
+    const {owned}=directPair(d,actions.find(a=>a.id===d.action));
+    for(const [part,key] of Object.entries({gesture:'hand',prop:'hand',head:'head',gaze:'gaze',expression:'face'})){
+      if(owned.includes(key+role)||d[key+role]) rules[part].reason='雙人互動已指定此部位';
+    }
+  }
+  if(state.expression.id==='random'&&role!=='single')rules.expression.reason='請使用雙人原有隨機或擴充隨機';
+  if(context.action?.ownsHead)rules.head.reason=rules.gaze.reason='由動作決定';
+  if(rules.expression.reason)rules.expression.closed=false;
+  if(state.prop.use==='viewfinder to the right eye'&&(state.expression.eyes==='right eye winking'||rules.expression.closed))rules.prop.reason='右眼無法使用觀景窗';
+  if(item.head?.code && !item.head.original && item.gaze?.id==='gaze-down' && rules.head.angles?.pitch>0){
+    const lose=state.gaze.locked||(!state.head.locked&&state.gaze.order>state.head.order)?'head':'gaze';
+    rules[lose].reason='抬頭與低頭衝突';
+  }
+  if(state.gesture.id==='gesture-v2-g06'&&state.prop.source==='worn')rules.gesture.reason='眼鏡已取下';
+  if(item.prop?.original && !state.prop.use && ['L06','L12'].includes(item.prop.code))rules.prop.both=true;
+  if(item.prop?.code==='L11'&&state.prop.source!=='separate'&&/全無|^none$/.test(locks.eyewearId))rules.prop.reason='需要眼鏡';
+  if(item.gesture?.original && !independentHand(item.gesture)&&item.prop?.code) rules.gesture.both=true;
+  rules.previous=locks.performance?.previous?.[role];
   const first=resolvePerformance(state,rules);
   gazeTargetRule(item.gaze,first.active.prop&&item.prop,state.prop,rules.gaze);
   return {state,item,rules,...resolvePerformance(state,rules)};
@@ -40,11 +62,16 @@ export function modelFor(locks,role,catalog,context={}) {
 export function changeModel(locks,role,patch,catalog,pool) {
   const next=changePerformance(locks,role,patch,pool);
   for(const k of Object.keys(patch)) {
-    if (role!=='single' && k!=='expression') continue;
+    if (role!=='single'||!('id' in patch[k])) continue;
     const {id}=next.performance[role][k];
     const classic = k==='expression' && id!=='none' && id!=='random'||catalog[k].find(o=>o.id===id)?.original;
     next[keyFor(k,role)] = classic ? id : id==='random' ? (k==='expression'?'':'random') : k==='expression' ? noneExpression : 'none';
     if(k==='prop') next.captureStyleId='standard';
+  }
+  if(Object.values(patch).some(v=>v.locked)){
+    const s=readPerformance(locks,role);
+    const winners=Object.fromEntries(keys.filter(k=>s[k].locked&&s[k].id!=='none').map(k=>[k,true]));
+    next.performance.previous={...locks.performance?.previous,[role]:winners};
   }
   return next;
 }
@@ -55,4 +82,18 @@ export function fieldsFor(k,o,s) {
   if(k==='head' && o?.code) return headFields(o,s);
   if(k==='gaze' && o?.code) return gazeFields(o,s);
   return {};
+}
+
+// Only explicit edits in the classic controls replace a saved B2 entry.
+// A wardrobe/pose transition is not an edit to its paused dependents.
+export function syncClassic(prev,next,changed,controls) {
+  if(!prev.performance?.single||next.subjectCount==='2')return next;
+  const patch={};
+  for(const k of keys){
+    const key=keyFor(k,'single');
+    if(!changed.includes(key))continue;
+    if(prev.performance.single[k]?.locked)next[key]=prev[key];
+    else patch[k]={id:next[key]===noneExpression?'none':next[key]||'random'};
+  }
+  return Object.keys(patch).length?changeModel(next,'single',patch,catalogFor(controls),'classic'):next;
 }

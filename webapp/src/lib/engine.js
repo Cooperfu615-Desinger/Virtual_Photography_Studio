@@ -1,3 +1,4 @@
+import {preparePerformance,projectedDirection,renderDirection,projectHead} from './engine/performanceProjection.js';
 import { newWaist, projectWaist, waistCatalog, waistSlots } from './engine/jewelryWaist.js';
 import { jewelryOptions } from './engine/jewelryOptions.js';
 import { historicalNeckOnly, neckCatalog, neckSlots, newNeck, resolveLayers } from './engine/jewelryLayers.js';
@@ -16405,7 +16406,7 @@ function buildNaturalMjSubject(promptModel) {
   }
   const facialItem = extractCharacterSlots(character).facialFeatures;
   const face = [compactPromptClauses(facialItem?.mj?.face || value('Facial Features'), 3),
-    expressionHasReviewedEyesAndMouth(slots.expression?.id)
+    (context.performance?.single?.active.expression || expressionHasReviewedEyesAndMouth(slots.expression?.id))
       ? value('Expression') : compactPromptClauses(value('Expression'), 1)].filter(Boolean).join(', ');
   const hair = [compactPromptClauses(value('Hairstyle'), 1), compactPromptClauses(value('Hair Styling State'), 1), compactPromptClauses(value('Hair Color'), 1)].filter(Boolean).join(', ');
   const specialSource = value('Special Outfit') || buildSpecialOutfitPrompt(extractWardrobeSlots(wardrobe).specialOutfit);
@@ -16860,7 +16861,7 @@ function buildPrompts(context, character, wardrobe, wardrobeColors, lightDirecti
     subjectFramingText: subjectFramingPrompt(cameraPriorityFraming, { compact: true }),
   });
   const midjourneyPrompt = appendMidjourneyParameterTail(
-    polishPublicPromptText(renderMainNaturalMidjourney(promptModel, sceneMirrorReflectionText, subjectFraming)),
+    polishPublicPromptText(renderDirection(renderMainNaturalMidjourney(promptModel, sceneMirrorReflectionText, subjectFraming),context)),
     {
       ...context.locks,
       aspectRatio: context.aspectRatio.id,
@@ -16901,11 +16902,11 @@ function buildPrompts(context, character, wardrobe, wardrobeColors, lightDirecti
   // Repair assembly punctuation only; visual content is unchanged.
   return {
     midjourneyPrompt,
-    grokPrompt: polishPublicPromptText(grokPrompt),
-    zImagePrompt: polishPublicPromptText(zImagePrompt),
-    chestUpPortraitPrompt: polishPublicPromptText(chestUpPortraitPrompt),
-    fullBodyCharacterPrompt: polishPublicPromptText(fullBodyCharacterPrompt),
-    nanoBananaPrompt: polishPublicPromptText(nanoBananaPrompt),
+    grokPrompt: polishPublicPromptText(renderDirection(grokPrompt,context)),
+    zImagePrompt: polishPublicPromptText(renderDirection(zImagePrompt,context)),
+    chestUpPortraitPrompt: polishPublicPromptText(renderDirection(chestUpPortraitPrompt,context,true)),
+    fullBodyCharacterPrompt: polishPublicPromptText(renderDirection(fullBodyCharacterPrompt,context)),
+    nanoBananaPrompt: polishPublicPromptText(renderDirection(nanoBananaPrompt,context)),
   };
 }
 
@@ -17271,7 +17272,8 @@ function generateSinglePrompt(index, inputLocks, runtime, runtimeOptions = {}) {
   // other resolution, so the result, snapshot and Saved Card all name it.
   const locks = capture ? requestedLocks : resolveRandomSpecifiedAction(requestedLocks, random, { cameraControls: lockControls });
   const importedCapturePerson = capture ? activeImportedPerson(locks) : null;
-  const generationLocks = capture ? captureEffectiveLocks(locks) : locks;
+  const performancePlan = preparePerformance(locks,lockControls);
+  const generationLocks = capture ? captureEffectiveLocks(locks) : performancePlan.locks;
   const previewRerollExclusions = buildPreviewRerollExclusions(runtimeOptions.excludePreviousSelection);
   const withPreviewExclusions = (picker, lockedId, exclusionKeys) => (candidates, pickerRandom) => {
     const shouldExcludePrevious = !lockedId || isRandomLockValue(lockedId);
@@ -17670,7 +17672,20 @@ function generateSinglePrompt(index, inputLocks, runtime, runtimeOptions = {}) {
     context.duoDirection = [direction.text, cameraText(context.angle?.zh, compositionVisibility.bucket)].filter(Boolean).join(' ');
     context.duoLabel = direction.label;
   }
+  context.performance = performancePlan;
+  for (const [role,n] of [['A',1],['B',2]]) {
+    const text=projectedDirection(performancePlan[role],null,false,true);
+    if (text) {
+      context.duoDirection=[context.duoDirection,'Woman '+n+': '+text+'.'].filter(Boolean).join(' ');
+      context.duoLabel ||= '雙人神情姿態';
+    }
+  }
   const character = buildCharacter(context, runtime.catalog);
+  const customExpression=performancePlan.single?.fragments.expression;
+  if (customExpression) {
+    const old=extractCharacterSlots(character).expression;
+    if (old) character[character.indexOf(old)]={...old,en:customExpression};
+  }
   const resolvedPose = extractCharacterSlots(character).poseComposer;
   context.lawsonPosition = resolveLawsonScenePosition({
     locationName: location?.zh,
@@ -17728,7 +17743,7 @@ function generateSinglePrompt(index, inputLocks, runtime, runtimeOptions = {}) {
   }
   context.wardrobe = wardrobe;
   context.garmentById = runtime.garmentById;
-  context.wardrobeView = resolveWardrobeView(context, resolvedPose?.meta);
+  context.wardrobeView = projectHead(resolveWardrobeView(context, resolvedPose?.meta),performancePlan.single);
   const views = studio && pairViews(studio);
   if (views) context.wardrobeView = {...context.wardrobeView, roles:views};
   if (context.poseResolution.applyWardrobeGesture) {

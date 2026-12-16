@@ -1,3 +1,4 @@
+import {randomPerformance} from '../lib/engine/performanceProjection.js';
 import {pairs} from '../lib/engine/performanceGaze.js';
 import HeadPreview from './HeadPreview.jsx'; import {useState,useEffect,useRef} from 'react';
 import {sections,keys,swapPerformance} from '../lib/engine/performanceState.js';
@@ -15,13 +16,14 @@ export default function PerformanceEditor({locks,controls,duo,context,updateLock
   const [query,search]=useState(back?.query || '');
   const [group,filter]=useState(back?.group || '');
   const [all,showAll]=useState(false);
+  const [message,notice]=useState('');
   const [zoom,enlarge]=useState(null);
   const dialog=useRef(), grid=useRef();
   const catalog=catalogFor(controls);
   const model=modelFor(locks,role,catalog,context);
   const {state,item,active,paused,notes,rules}=model;
   const apply=(patch,pool)=>updateLocks(prev=>changeModel(prev,role,patch,catalog,pool));
-  const choose=(k)=>{setPart(k);search('');filter('');enlarge(null)};
+  const choose=(k)=>{notice('');setPart(k);search('');filter('');enlarge(null)};
   const toggle=k=><button type="button" aria-label={sections[k]+'鎖定'} aria-pressed={!!state[k].locked} onClick={()=>apply({[k]:{locked:!state[k].locked}})}>{state[k].locked?'已鎖定':'鎖定'}</button>;
   const tabs=duo && <div className="bp-tabs">{['A','B'].map((r,i)=><button type="button" key={r} aria-pressed={r===role} onClick={()=>setPerson(r)}>人物 {i+1}</button>)}</div>;
   const details=part && state[part];
@@ -50,6 +52,11 @@ export default function PerformanceEditor({locks,controls,duo,context,updateLock
       {part && <><header><strong>神情姿態 / {sections[part]}</strong><button type="button" onClick={()=>choose('')}>完成</button></header>
       <div className="bp-main">
         <nav>{tabs}{keys.map(k=><button type="button" key={k} aria-pressed={part===k} onClick={()=>choose(k)}>{sections[k]}{paused[k]?' · 暫停':''}</button>)}
+          {role==='single' && <button type="button" onClick={()=>apply(Object.fromEntries(keys.filter(k=>!state[k].locked).map(k=>[k,{id:'random'}])),'classic')}>經典隨機</button>}
+          <button type="button" onClick={()=>{
+            const next=randomPerformance(locks,role,catalog,context);
+            updateLocks(()=>next);
+          }}>擴充隨機</button>
           <button type="button" onClick={()=>apply(Object.fromEntries(keys.filter(k=>!state[k].locked).map(k=>[k,{id:'none'}])))}>清除未鎖定</button></nav>
         <section ref={grid} key={part}>
           <div className="bp-tools"><input type="search" placeholder="搜尋名稱或編號" aria-label="搜尋圖鑑" value={query} onChange={e=>search(e.target.value)}/>
@@ -58,9 +65,13 @@ export default function PerformanceEditor({locks,controls,duo,context,updateLock
           {['head','gaze'].includes(part) && <div className="bp-pairs">
             <select aria-label="頭眼搭配" value="" onChange={e=>{
               const pair=pairs[e.target.value];
-              if(pair)apply({head:pair.head,gaze:pair.gaze});
+              if(pair){
+                const parts=['head','gaze'].filter(k=>!state[k].locked);
+                notice(parts.length?'已套用 '+parts.map(k=>sections[k]).join('、'):'兩項皆已鎖定');
+                if(parts.length)apply({head:pair.head,gaze:pair.gaze});
+              }
             }}><option value="">頭眼快速搭配</option>{pairs.map((p,i)=><option key={p.zh} value={i}>Q{String(i+1).padStart(2,'0')} {p.zh}</option>)}</select>
-            {(state.head.locked||state.gaze.locked)&&<small>已鎖定項目將略過</small>}
+            <small aria-live="polite">{message}</small>{(state.head.locked||state.gaze.locked)&&<small>已鎖定項目將略過</small>}
           </div>}
           <div className={'bp-grid '+(part==='gaze'&&(!group||group==='自由方向')?'bp-nine':'')}>{listing.map(o=><div key={o.id}>
             <button type="button" aria-pressed={o.id===details.id} disabled={!!details.locked} onClick={()=>edit({id:o.id})}><Preview option={o}/>{o.code} {o.zh}{o.reason && <small data-paused="true">{o.reason}</small>}</button>

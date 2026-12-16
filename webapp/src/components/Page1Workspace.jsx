@@ -1,3 +1,4 @@
+import {syncClassic} from '../lib/engine/performanceCatalog.js';
 import PerformanceEditor from './PerformanceEditor.jsx';
 import { applyJewelryPanelAction } from '../lib/engine/jewelryState.js';
 import JewelryEditor from './JewelryEditor.jsx';
@@ -1180,7 +1181,7 @@ export default function Page1Workspace({ workspace, actions, importDialog, openS
     if (captureActive && CAPTURE_OWNED_KEYS.includes(control.key)) return;
     if (pausesWardrobeControl(control.key)) return;
     updateLocks((prev) => {
-      const next = { ...prev, [control.key]: value };
+      const next = syncClassic(prev,{ ...prev, [control.key]: value },[control.key],lockControls);
       if (['propId', 'orbitId'].includes(control.key)) next.captureStyleId = 'standard';
       // Choosing even the same dress/color is an explicit replacement of the legacy pair.
       if (['dressId', 'dressColorId'].includes(control.key) && getLegacyDressPalette(prev, lockControls)) {
@@ -1254,7 +1255,8 @@ export default function Page1Workspace({ workspace, actions, importDialog, openS
   const handleRandomizeActiveSection = () => {
     updateLocks((prev) => {
       if (activeSection !== 'wardrobe') {
-        return randomizeLockKeys(prev, activeSubpanelKeys.filter(key => !fixedScenePosition || !FIXED_SCENE_MANAGED_POSE_KEYS.includes(key)), createEmptyLocks(), lockControls);
+        const editable=activeSubpanelKeys.filter(key=>!fixedScenePosition||!FIXED_SCENE_MANAGED_POSE_KEYS.includes(key));
+        return syncClassic(prev,randomizeLockKeys(prev,editable,createEmptyLocks(),lockControls),editable,lockControls);
       }
       const panel = resolvedActiveSubpanel?.id;
       const keys = locks.subjectCount === '1' && ['overall', 'garments', 'layers', 'accessories'].includes(panel)
@@ -1271,8 +1273,10 @@ export default function Page1Workspace({ workspace, actions, importDialog, openS
   const handleSetActiveSectionNone = () => {
     const keys = activeSection === 'wardrobe' && locks.subjectCount === '1' && ['overall', 'garments', 'layers', 'accessories'].includes(resolvedActiveSubpanel?.id)
       ? getWardrobePanelKeys(resolvedActiveSubpanel.id, '') : activeSubpanelKeys;
-    updateLocks((prev) => setLockKeysToNone(prev, keys.filter(key =>
-      !pausesWardrobeControl(key) && (!fixedScenePosition || !FIXED_SCENE_MANAGED_POSE_KEYS.includes(key))), lockControls));
+    updateLocks((prev) => {
+      const editable=keys.filter(key=>!pausesWardrobeControl(key)&&(!fixedScenePosition||!FIXED_SCENE_MANAGED_POSE_KEYS.includes(key)));
+      return syncClassic(prev,setLockKeysToNone(prev,editable,lockControls),editable,lockControls);
+    });
   };
 
   const clearImportedWorldSceneArchitecture = () => {

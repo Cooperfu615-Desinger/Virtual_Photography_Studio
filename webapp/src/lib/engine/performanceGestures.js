@@ -30,11 +30,22 @@ export const concepts=groups.flatMap(([group,zh,en],i)=>zh.split('/').map((name,
 export function gestures(old){
   return old.map(o=>o.id==='gesture-prone-chin-hands'?{...o,code:'H05'}:o).concat(concepts.filter(o=>o.code!=='H05'));
 }
+// Reviewed single-hand variants omit the free-arm clause. Original English
+// stays in the classic renderer when no hand detail or companion is chosen.
+const jointHand={
+  'gesture-tuck-hair':'tucking a strand of hair behind her ear',
+  'gesture-prone-tuck-hair':'brushing back a strand of hair',
+  'gesture-legacy-finger-heart':'making a finger heart with thumb and index finger crossed near their tips',
+  'gesture-legacy-open-palm':'extended forward with open palm facing outward and fingers spread',
+  'gesture-legacy-support-chin':'supporting her chin with fingertips beneath the jaw',
+  'gesture-collarbone':'resting on her collarbone'
+};
+export const independentHand=o=>!!jointHand[o.id];
 export function gestureFields(o,s) {
   const c=o.code;
   const defs={};
   if(c==='F01') defs.count=choice('手數','單手/雙手','one/both');
-  if(!both.includes(c)&&s.count!=='both'&&(!o.original||/finger-heart|tuck-hair|open-palm|support-chin|collarbone/.test(o.id))) defs.hand=hand;
+  if(!both.includes(c)&&s.count!=='both'&&(!o.original||independentHand(o))) defs.hand=hand;
   if(o.original && !defs.hand) return defs;
   defs.strength=strength;
   if(/^(B0[124]|G0[15])/.test(c)) defs.touch=choice('接觸','靠近/輕觸/貼合','hovering close/light contact/firm contact');
@@ -63,6 +74,8 @@ export function gestureRule(o,s,locks,role,context,rule){
   const j=locks.jewelry?.[role]||{};
   rule.both=both.includes(c)||c==='F01'&&s.count==='both'||o.original&&/雙|另一|左臂|手臂/.test(o.zh);
   if(/^B0[123]|bite-|teeth/.test(c+o.id)) rule.contact='mouth';
+  if(c==='E03'||c==='B08') rule.contact='eyes';
+  if(c==='B09'||c==='B10') rule.contact='chin';
   if(s.touch==='hovering close') delete rule.contact;
   if(!o.original && role==='single'&&!gestureFitsAction(o,context.action)) rule.reason='需要相容的自由手姿勢';
   function need(ids,pattern){
@@ -71,6 +84,8 @@ export function gestureRule(o,s,locks,role,context,rule){
     if(ids.some(v=>!v||v==='random')) rule.note='穿搭尚未確認';
     else rule.reason='缺少可接觸的穿搭目標';
   }
+  const required={pants:['pants'],upperGarment:['top','dress'],topHem:['top'],bottom:['pants','skirt'],outerwear:['outerwear'],eyewear:['eyewear']};
+  if(o.meta?.requiresWardrobeRole&&required[o.meta.requiresWardrobeRole])need(required[o.meta.requiresWardrobeRole].map(id));
   if(['G01','G02'].includes(c)) {
     const sides=['left','right'].filter(k=>present(j[k]?.id??id('earrings')));
     if(!sides.length) need(['left','right'].map(k=>j[k]?.id??id('earrings')));
@@ -103,10 +118,11 @@ export function gestureRule(o,s,locks,role,context,rule){
 }
 export function gestureText(o,s,rule){
   const defs=gestureFields(o,s); for(const k of ["layer","count","place","touch"]) delete defs[k];
-  let en=o.id.includes('finger-heart')?'making a finger heart':o.en;
+  let en=jointHand[o.id]||o.en;
   if(s.place==='hip') en=en.replace('waist','hip');
   if(s.touch==='hovering close') en=en.replace(/lightly touching|touching| at /,' near ');
   const extra=words(defs,s);
+  if(rule.side && ['G01','G02'].includes(o.code))en+=' on her '+rule.side+' ear';
   if(rule.layer) extra.push('on the '+({neck1:'first',neck2:'second',neck3:'third'}[rule.layer])+' necklace');
   return [usedHand(s)+' '+en,...extra].join(', ');
 }

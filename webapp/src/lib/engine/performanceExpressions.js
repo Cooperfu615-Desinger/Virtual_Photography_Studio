@@ -40,7 +40,7 @@ export function expressionFields(o,s){
     f.direction=choice('舌尖','中央/左/右','centered/to her left/to her right');
   }
   if(c==='D01')f.lips=subset('lips',[4,6]);
-  if(c==='D03')f.cheeks=subset('cheeks',[3,4]);
+  if(c==='D03'){f.cheeks=subset('cheeks',[3,4]);f.lips=subset('lips',[0,4,5])}
   if(c==='D04'||c==='D05')delete f.lips;
   if(s.tears==='one teardrop')f.tearSide=choice('單滴位置','左/右','on her left cheek/on her right cheek');
   if(tongue(c)||['D01','D03','D04','D05'].includes(c)||/closed|pressed|pout|kiss|biting|tongue/.test(s.lips))delete f.teeth;
@@ -51,6 +51,54 @@ export function expressionRule(o,s,locks,role,context,rule){
   rule.wink=o.code==='B04'||/winking/.test(s.eyes);
   if(s.teeth&& !expressionFields(o,s).teeth)rule.note='嘴型優先，暫停露齒';
 }
+// Authored muscle cues for local edits and the two non-original levels.
+// Each part is replaced as a whole; the legacy natural text is never parsed.
+const cues={
+ A01:['softly open eyes','smooth brows','closed lips','level mouth corners'],
+ A02:['round open eyes','relaxed brows','gently closed lips','soft cheeks'],
+ A03:['softened eyelids','inner brows drawn inward','relaxed lips','a little tension in the cheeks'],
+ A04:['steady lids','level brows','pressed lips','still cheeks'],
+ A05:['softly open eyes','relaxed brows','gently closed lips','slightly lifted cheeks'],
+ A06:['lowered lids','smooth brows','closed lips','loose cheeks'],
+ A07:['soft lids','smooth brows','relaxed lips','loose cheeks'],
+ A08:['heavy lids','level brows','parted lips','relaxed cheeks'],
+ A09:['half-open sleepy eyes','raised inner brows','barely parted lips','relaxed cheeks'],
+ A10:['attentive eyes','level brows','evenly pressed lips','still cheeks'],
+ A11:['wide eyes','one raised brow','parted lips','relaxed cheeks'],
+ B01:['narrowed eyes','relaxed brows','softly parted smiling lips','lifted cheeks'],
+ B02:['softly narrowed eyes','relaxed brows','pressed lips','raised cheeks'],
+ B03:['bright open eyes','raised brows','parted smiling lips','lifted cheeks'],
+ B04:['one eye closed in a wink, the other open','relaxed brows','smiling lips','lifted cheeks'],
+ B05:['narrow open eye slits','relaxed brows','smiling lips','lifted cheeks'],
+ B06:['soft eyes','relaxed inner brows','closed smiling lips','lifted cheeks'],
+ B07:['smiling eyes','lifted brows','open laughing mouth','high cheeks'],
+ B08:['relaxed eyes','level brows','one lip corner lifted','asymmetrical cheek lift'],
+ B09:['both eyes closed','arched brows','wide smile','lifted cheeks'],
+ C01:['lowered lids','level brows','flat closed lips','still cheeks'],
+ C02:['steady open eyes','relaxed brows','confident closed-lip smile','raised cheeks'],
+ C03:['narrowed eyes','straight lowered brows','level lips','firm cheeks'],
+ C04:['lowered lids','one brow raised','one raised lip corner','uneven cheek lift'],
+ C05:['softly narrowed eyes','relaxed brows','restrained closed smile','raised cheeks'],
+ C06:['drooping lids','flat brows','downturned lips','slack cheeks'],
+ D01:['alert eyes','brows drawn together','pouting lips','puffed cheeks'],
+ D02:['narrowed eyes','one raised brow','tongue out','tense cheeks'],
+ D03:['open eyes','raised brows','firmly closed lips','puffed cheeks'],
+ D04:['soft eyes','inner brows raised','lower lip pushed forward','soft cheeks'],
+ D05:['relaxed lids','smooth brows','lips puckered for a kiss','drawn-in cheeks'],
+ D06:['narrowed eyes','lifted brows','smiling lips','raised cheeks'],
+ D07:['playful eyes','raised eyebrows','only the tongue tip showing','lifted cheeks'],
+ E01:['lowered eyelids','raised inner brows','downturned lips','tense cheeks'],
+ E02:['narrowed eyes','lowered knitted brows','pressed lips','firm cheeks'],
+ E04:['glossy lower eyelids','raised inner brows','downturned lips','soft cheeks'],
+ E05:['tight lower lids','raised inner brows','pressed lips','tense cheeks'],
+ E06:['soft eyes','raised inner brows','pressed lips','tense chin'],
+ E07:['tired eyes','uneven brows','wry smile','uneven cheek lift'],
+ F01:['wide eyes','raised brows','parted lips','relaxed cheeks'],
+ F02:['alert widened eyes','brows drawn together','pressed lips','tense cheeks'],
+ F03:['wide eyes','arched brows','open smile','lifted cheeks'],
+ F05:['alert eyes','one raised brow and one lowered brow','parted lips','still cheeks'],
+ G01:['both eyes closed','relaxed brows','softly parted lips','relaxed cheeks']
+};
 const profiles=[
  'serene clear thoughtful reserved tender tranquil relaxed languid sleepy intent curious',
  'gentle amused joyful playful cheerful bashful laughing amused radiant',
@@ -67,13 +115,16 @@ export function expressionText(o,s){
   const light=s.strength==='subtle',strong=s.strength==='pronounced';
   const degree=light?'slightly ':strong?'distinctly ':'';
   const mood=profiles[i].split(' ')[Number(c.slice(1))-1];
-  const smile=i===1||['C02','C04','C05','D06','E06'].includes(c);
-  const eye=closed(c)?'both eyes closed':c==='B04'?'one eye winking':c==='B05'?'narrow open eye slits':i===5?degree+'widened eyes':['A08','A09','C06'].includes(c)?'heavy eyelids':i===2?degree+'narrowed eyes':'relaxed eyelids';
-  const mouth=({D01:'pouting lips',D02:'tongue out',D07:'tongue tip showing',D04:'pushed out lower lip',D05:'lips puckered for a kiss',B07:'open mouth laughing',B08:'one lip corner raised',C04:'a smirk',E05:'pressed lips',F01:'lips parted in surprise'})[c];
+  const [eye,brow,mouth,cheeks]=cues[c];
   const part=(key,fallback)=>f[key]&&selected.includes(s[key])?s[key]:fallback;
-  return [degree+mood+' expression',part('eyes',eye),part('brow',i===4?degree+'drawn brows':i===5?degree+'raised brows':'relaxed brows'),
-    part('cheeks',c==='D03'?'puffed cheeks':smile?degree+'lifted cheeks':'relaxed cheeks'),
+  const intensity=light?'slight':strong?'pronounced':'natural';
+  const cheekTone=cheeks==='lifted cheeks'||cheeks==='raised cheeks'?intensity+' cheek lift'
+    :cheeks==='puffed cheeks'?intensity+' cheek puff':cheeks;
+  const eyebrow=brow==='raised brows'?intensity+' brow lift':brow;
+  const lips=part('lips',s.corner||s.teeth&&f.teeth?'':mouth);
+  const jaw=i===4?degree+'tense jaw':i===0?'relaxed jaw':'';
+  return [degree+mood+' expression',part('eyes',eye),part('brow',eyebrow),part('cheeks',cheekTone),
     c==='D06'&&'slight nose scrunch',part('tears',c==='E04'?'pooled tears':''),part('tearSide',''),
-    ...s.mouthBusy?[]:[part('lips',mouth||(!s.corner && smile?degree+'smiling lips':'')),part('direction',''),part('corner',''),
-      part('teeth',!s.lips&&['B04','B05','B07','B09'].includes(c)?'upper teeth showing':''),part('jaw',i===4?degree+'tense jaw':'')]].filter(Boolean).join(', ');
+    ...s.mouthBusy?[]:[lips,part('direction',''),part('corner',''),
+      part('teeth',!s.lips&&['B04','B05','B07','B09'].includes(c)?'upper teeth showing':''),part('jaw',jaw)]].filter(Boolean).join(', ');
 }
