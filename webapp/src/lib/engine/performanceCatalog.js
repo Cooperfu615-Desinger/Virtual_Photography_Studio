@@ -1,13 +1,16 @@
+import {gestures,gestureFields,gestureRule} from './performanceGestures.js';
 import {keys, keyFor, changePerformance, readPerformance, resolvePerformance} from './performanceState.js';
 import {gestureFitsAction} from './gazeGesture.js';
 
 export const noneExpression = 'character:表情-facial-expression:無額外表情:0';
 export function catalogFor(controls) {
-  return Object.fromEntries(keys.map(k=>{
+  const catalog=Object.fromEntries(keys.map(k=>{
     const original = controls.find(c=>c.key===keyFor(k,'single'))?.options || [];
     const items = original.filter(o=>!['none','random',noneExpression].includes(o.id)).map((o,i)=>({...o,original:true,group:'經典',code:'L'+String(i+1).padStart(2,'0')}));
-    return [k,[{id:'none',zh:k==='expression'?'無額外表情':'全無',group:'基本'},{id:'random',zh:'隨機',group:'基本'},...items]];
+    return [k,[{id:'none',zh:k==='expression'?'無額外表情':'全無',group:'基本'},{id:'random',zh:'隨機',group:'基本'},...(k==='gesture'?gestures(items):items)]];
   }));
+  catalog.controls=controls;
+  return catalog;
 }
 export function modelFor(locks,role,catalog,context={}) {
   const state = readPerformance(locks,role);
@@ -19,6 +22,7 @@ export function modelFor(locks,role,catalog,context={}) {
     if (!option) rule.reason='找不到原項目';
     else if (context.fixed && ['gesture','prop'].includes(k) || context.action?.ownsExpression && k==='expression') rule.reason='由動作決定';
     else if (k==='gesture' && role==='single' && option.original && !gestureFitsAction(option,context.action)) rule.reason='此姿勢不支援';
+    if(k==='gesture' && option?.code) gestureRule(option,state[k],locks,role,{...context,controls:catalog.controls},rule);
     if (k==='expression') rule.closed=option?.id.endsWith('eyes-closed-enjoyment');
   }
   return {state,item,rules,...resolvePerformance(state,rules)};
@@ -33,4 +37,8 @@ export function changeModel(locks,role,patch,catalog,pool) {
     if(k==='prop') next.captureStyleId='standard';
   }
   return next;
+}
+export function fieldsFor(k,o,s) {
+  if(k==='gesture' && o?.code) return gestureFields(o,s);
+  return {}; // details
 }

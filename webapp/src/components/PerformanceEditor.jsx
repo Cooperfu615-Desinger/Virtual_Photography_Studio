@@ -1,6 +1,6 @@
 import {useState,useEffect,useRef} from 'react';
 import {sections,keys,swapPerformance} from '../lib/engine/performanceState.js';
-import {catalogFor,modelFor,changeModel} from '../lib/engine/performanceCatalog.js';
+import {catalogFor,fieldsFor,modelFor,changeModel} from '../lib/engine/performanceCatalog.js';
 import './performance.css';
 
 function Preview({option}) {
@@ -62,6 +62,9 @@ export default function PerformanceEditor({locks,controls,duo,context,updateLock
         <aside><h3>{item[part]?.zh || '原設定'}</h3>{toggle(part)}
           <small aria-live="polite" data-paused={!!paused[part]}>{summary(part)}</small>
           <fieldset disabled={!!details.locked}>
+          {Object.entries(fieldsFor(part,item[part],details)).map(([key,[label,options]])=>
+            <label key={key}>{label}<select value={details[key]||''} onChange={e=>edit({[key]:e.target.value})}>
+            <option value="">原款</option>{options.map(([zh,en])=><option key={en} value={en}>{zh}</option>)}</select></label>)}
           <button type="button" onClick={()=>edit({id:details.id})}>恢復原款</button>
           <button type="button" onClick={()=>edit({id:'none'})}>清除</button>
           </fieldset>

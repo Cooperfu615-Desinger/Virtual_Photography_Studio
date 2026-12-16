@@ -33,3 +33,4 @@
 .bp-main{background:inherit}
 .bp-grid{grid-template-columns:repeat(auto-fill,minmax(100px,1fr));max-height:49dvh;overflow:auto}
 }
+.bp fieldset label{font-size:13px;display:grid;gap:4px}.bp fieldset select{width:100%}
