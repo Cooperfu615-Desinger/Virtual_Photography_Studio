@@ -5,15 +5,27 @@ import {artwork,featureArt} from '../lib/engine/performanceArt.js';
 import {useState,useEffect,useRef} from 'react';
 import {sections,keys,swapPerformance} from '../lib/engine/performanceState.js';
 import {catalogFor,fieldsFor,modelFor,changeModel} from '../lib/engine/performanceCatalog.js';
+import atlas from './performanceAtlas.json';
 import './performance.css';
+
+const photos=new Map(Object.entries(atlas).flatMap(([sheet,keys])=>
+  keys.map((key,i)=>[key,import.meta.env.BASE_URL+'performance-atlas/'+sheet+String(i+1).padStart(2,'0')+'.webp'])));
+function photo(part,option){
+  const id=option?.id;
+  if(part==='expression') return photos.get(id+'/'+(option?.strength||'natural'));
+  if(id==='gesture-v2-f01') return photos.get(id+'/'+(option.count||'one'));
+  return photos.get(id);
+}
 
 function Preview({option,part,grip=false}) {
   const [failed,setFailed]=useState('');
-  const src=artwork(part,option,grip);
+  const [broken,setBroken]=useState('');
+  const url=!grip && photo(part,option);
+  const src=url && url!==broken ? url : artwork(part,option,grip);
   return <span className="bp-art">
     {!src||failed===src ? <span>{option?.code || (option?.id==='random'?'↻':'—')}</span> :
       <img loading="lazy" decoding="async" alt={option.zh+(grip?'持握示意':'')} width="160" height="160"
-        src={src} onError={()=>setFailed(src)}/>}
+        src={src} onError={()=>src===url?setBroken(src):setFailed(src)}/>}
   </span>;
 }
 
@@ -71,14 +83,14 @@ export default function PerformanceEditor({locks,controls,duo,context,updateLock
     return names.join(' · ');
   };
   const summary=k=>paused[k] ? '暫停 · '+paused[k] : notes[k] || ({left:'左手',right:'右手',both:'雙手'}[active[k]?.used] || '正常使用');
-  const listing=part && catalog[part].filter(o=>(!group||group===o.group) && (o.zh+o.code+o.group).toLowerCase().includes(query.toLowerCase())).map(o=>{
+  const listing=part && catalog[part].filter(o=>(group==='@atlas'?photo(part,o):!group||group===o.group) && (o.zh+o.code+o.group).toLowerCase().includes(query.toLowerCase())).map(o=>{
     const candidate={...locks,performance:{version:2,[role]:{...state,[part]:{id:o.id}}}};
-    return {...o,reason:o.id!=='none' && modelFor(candidate,role,catalog,context).rules[part].reason};
-  }).filter(o=>all||!o.reason||o.id===details.id);
+    return {...o,...(o.id===details.id?{count:details.count,strength:details.strength}:{}),reason:o.id!=='none' && modelFor(candidate,role,catalog,context).rules[part].reason};
+  }).filter(o=>group==='@atlas'||all||!o.reason||o.id===details.id);
   return <section className="bp">
     {tabs}
     {keys.map(k=><div key={k} className="bp-row"><button type="button" onClick={()=>choose(k)}>
-      <Preview part={k} option={item[k]}/><span><b>{sections[k]} · {item[k]?.zh || '原設定'}</b><span className="bp-detail">{detailSummary(k)}</span><small data-paused={!!paused[k]}>{summary(k)}</small></span></button>{toggle(k)}</div>)}
+      <Preview part={k} option={item[k] && {...item[k],count:state[k].count,strength:state[k].strength}}/><span><b>{sections[k]} · {item[k]?.zh || '原設定'}</b><span className="bp-detail">{detailSummary(k)}</span><small data-paused={!!paused[k]}>{summary(k)}</small></span></button>{toggle(k)}</div>)}
     {!!count && <button type="button" onClick={()=>choose(Object.keys(paused)[0])}>查看 {count} 項暫停</button>}
     <dialog ref={dialog} aria-label="神情姿態編輯" onCancel={e=>{e.preventDefault();if(zoom)enlarge(null);else choose('')}}>
       {part && <><header><strong>神情姿態 / {sections[part]}</strong><button type="button" onClick={()=>choose('')}>完成</button></header>
@@ -92,7 +104,9 @@ export default function PerformanceEditor({locks,controls,duo,context,updateLock
           <button type="button" onClick={()=>apply(Object.fromEntries(keys.filter(k=>!state[k].locked).map(k=>[k,{id:'none'}])))}>清除未鎖定</button></nav>
         <section ref={grid} key={part}>
           <div className="bp-tools"><input type="search" placeholder="搜尋名稱或編號" aria-label="搜尋圖鑑" value={query} onChange={e=>search(e.target.value)}/>
-          <select aria-label="分類" value={group} onChange={e=>filter(e.target.value)}><option value="">全部分類</option>{[...new Set(catalog[part].map(o=>o.group))].map(g=><option key={g}>{g}</option>)}</select>
+          <select aria-label="分類" value={group} onChange={e=>filter(e.target.value)}><option value="">全部分類</option>
+            {['gesture','prop','expression'].includes(part)&&<option value="@atlas">灰白圖鑑（含暫停）</option>}
+            {[...new Set(catalog[part].map(o=>o.group))].map(g=><option key={g}>{g}</option>)}</select>
           <label><input type="checkbox" checked={all} onChange={()=>showAll(!all)}/>顯示全部</label></div>
           {['head','gaze'].includes(part) && <div className="bp-pairs">
             <select aria-label="頭眼搭配" value="" onChange={e=>{
