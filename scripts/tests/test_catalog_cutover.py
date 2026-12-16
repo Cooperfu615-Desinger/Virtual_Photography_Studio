@@ -83,7 +83,20 @@ class FormalSourceTests(unittest.TestCase):
         from pathlib import Path
         jewelry = json.loads((Path(__file__).parents[1]/'lib/jewelryCatalogHistory.json').read_text())
         self.assertEqual({r['id']: hashlib.sha256(r['en'].encode()).hexdigest() for r in entries if r['id'] in jewelry}, jewelry)
-        self.assertEqual(len(entries) - len(jewelry) - len(walls) - len(crops) - len(added) - len(companion) - len(lawson) - len(eye_expressions) - len(shirts) - len(lace_blindfold), 1050)
+        # B2 appends manual choices without changing the original inventory.
+        additions = ['character:表情-facial-expression:' + slug for slug in (
+            'fully-relaxed dreamy-languor just-awake intent-focus '
+            'curiosity shy-smile open-laughter one-sided-smile '
+            'closed-eye-grin aloof poised-confidence piercing '
+            'dismissive-smirk enigmatic-smile weary puffed-cheeks '
+            'pout air-kiss nose-scrunch tongue-tip '
+            'watery-eyes holding-back-tears hurt-lips wry-smile '
+            'delighted-surprise puzzled '
+        ).split()]
+        performance = [r for r in entries if r['id'] in additions]
+        self.assertEqual([r['id'] for r in performance], additions)
+        self.assertTrue(all(r['meta']['semantic']['tags'] == ['manual_only'] for r in performance))
+        self.assertEqual(len(entries) - len(performance) - len(jewelry) - len(walls) - len(crops) - len(added) - len(companion) - len(lawson) - len(eye_expressions) - len(shirts) - len(lace_blindfold), 1050)
         outputs, proof = sync.build_outputs(self.base)
         self.assertEqual(len(outputs), 8); self.assertEqual(proof['historicalIds'], len(entries))
         self.assertEqual(list(self.records), list(sync.FILES_TO_SYNC.values()))

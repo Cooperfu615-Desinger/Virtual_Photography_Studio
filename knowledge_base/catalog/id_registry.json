@@ -8470,6 +8470,214 @@
       "createdFrom": "e65deb43d3cec69ed2e15dc7ce38ad57642f05e2",
       "status": "active",
       "decisionRef": "Docs/specs/jewelry-accessories-system-v1.md"
+    },
+    {
+      "id": "character:表情-facial-expression:fully-relaxed",
+      "initialGroup": "character",
+      "initialCategory": "表情 (Facial Expression)",
+      "createdFrom": "4eca63fb2cd7788c352c680cc8d6224549c7a5e5",
+      "status": "active",
+      "decisionRef": "Docs/specs/b-performance-v2.md"
+    },
+    {
+      "id": "character:表情-facial-expression:dreamy-languor",
+      "initialGroup": "character",
+      "initialCategory": "表情 (Facial Expression)",
+      "createdFrom": "4eca63fb2cd7788c352c680cc8d6224549c7a5e5",
+      "status": "active",
+      "decisionRef": "Docs/specs/b-performance-v2.md"
+    },
+    {
+      "id": "character:表情-facial-expression:just-awake",
+      "initialGroup": "character",
+      "initialCategory": "表情 (Facial Expression)",
+      "createdFrom": "4eca63fb2cd7788c352c680cc8d6224549c7a5e5",
+      "status": "active",
+      "decisionRef": "Docs/specs/b-performance-v2.md"
+    },
+    {
+      "id": "character:表情-facial-expression:intent-focus",
+      "initialGroup": "character",
+      "initialCategory": "表情 (Facial Expression)",
+      "createdFrom": "4eca63fb2cd7788c352c680cc8d6224549c7a5e5",
+      "status": "active",
+      "decisionRef": "Docs/specs/b-performance-v2.md"
+    },
+    {
+      "id": "character:表情-facial-expression:curiosity",
+      "initialGroup": "character",
+      "initialCategory": "表情 (Facial Expression)",
+      "createdFrom": "4eca63fb2cd7788c352c680cc8d6224549c7a5e5",
+      "status": "active",
+      "decisionRef": "Docs/specs/b-performance-v2.md"
+    },
+    {
+      "id": "character:表情-facial-expression:shy-smile",
+      "initialGroup": "character",
+      "initialCategory": "表情 (Facial Expression)",
+      "createdFrom": "4eca63fb2cd7788c352c680cc8d6224549c7a5e5",
+      "status": "active",
+      "decisionRef": "Docs/specs/b-performance-v2.md"
+    },
+    {
+      "id": "character:表情-facial-expression:open-laughter",
+      "initialGroup": "character",
+      "initialCategory": "表情 (Facial Expression)",
+      "createdFrom": "4eca63fb2cd7788c352c680cc8d6224549c7a5e5",
+      "status": "active",
+      "decisionRef": "Docs/specs/b-performance-v2.md"
+    },
+    {
+      "id": "character:表情-facial-expression:one-sided-smile",
+      "initialGroup": "character",
+      "initialCategory": "表情 (Facial Expression)",
+      "createdFrom": "4eca63fb2cd7788c352c680cc8d6224549c7a5e5",
+      "status": "active",
+      "decisionRef": "Docs/specs/b-performance-v2.md"
+    },
+    {
+      "id": "character:表情-facial-expression:closed-eye-grin",
+      "initialGroup": "character",
+      "initialCategory": "表情 (Facial Expression)",
+      "createdFrom": "4eca63fb2cd7788c352c680cc8d6224549c7a5e5",
+      "status": "active",
+      "decisionRef": "Docs/specs/b-performance-v2.md"
+    },
+    {
+      "id": "character:表情-facial-expression:aloof",
+      "initialGroup": "character",
+      "initialCategory": "表情 (Facial Expression)",
+      "createdFrom": "4eca63fb2cd7788c352c680cc8d6224549c7a5e5",
+      "status": "active",
+      "decisionRef": "Docs/specs/b-performance-v2.md"
+    },
+    {
+      "id": "character:表情-facial-expression:poised-confidence",
+      "initialGroup": "character",
+      "initialCategory": "表情 (Facial Expression)",
+      "createdFrom": "4eca63fb2cd7788c352c680cc8d6224549c7a5e5",
+      "status": "active",
+      "decisionRef": "Docs/specs/b-performance-v2.md"
+    },
+    {
+      "id": "character:表情-facial-expression:piercing",
+      "initialGroup": "character",
+      "initialCategory": "表情 (Facial Expression)",
+      "createdFrom": "4eca63fb2cd7788c352c680cc8d6224549c7a5e5",
+      "status": "active",
+      "decisionRef": "Docs/specs/b-performance-v2.md"
+    },
+    {
+      "id": "character:表情-facial-expression:dismissive-smirk",
+      "initialGroup": "character",
+      "initialCategory": "表情 (Facial Expression)",
+      "createdFrom": "4eca63fb2cd7788c352c680cc8d6224549c7a5e5",
+      "status": "active",
+      "decisionRef": "Docs/specs/b-performance-v2.md"
+    },
+    {
+      "id": "character:表情-facial-expression:enigmatic-smile",
+      "initialGroup": "character",
+      "initialCategory": "表情 (Facial Expression)",
+      "createdFrom": "4eca63fb2cd7788c352c680cc8d6224549c7a5e5",
+      "status": "active",
+      "decisionRef": "Docs/specs/b-performance-v2.md"
+    },
+    {
+      "id": "character:表情-facial-expression:weary",
+      "initialGroup": "character",
+      "initialCategory": "表情 (Facial Expression)",
+      "createdFrom": "4eca63fb2cd7788c352c680cc8d6224549c7a5e5",
+      "status": "active",
+      "decisionRef": "Docs/specs/b-performance-v2.md"
+    },
+    {
+      "id": "character:表情-facial-expression:puffed-cheeks",
+      "initialGroup": "character",
+      "initialCategory": "表情 (Facial Expression)",
+      "createdFrom": "4eca63fb2cd7788c352c680cc8d6224549c7a5e5",
+      "status": "active",
+      "decisionRef": "Docs/specs/b-performance-v2.md"
+    },
+    {
+      "id": "character:表情-facial-expression:pout",
+      "initialGroup": "character",
+      "initialCategory": "表情 (Facial Expression)",
+      "createdFrom": "4eca63fb2cd7788c352c680cc8d6224549c7a5e5",
+      "status": "active",
+      "decisionRef": "Docs/specs/b-performance-v2.md"
+    },
+    {
+      "id": "character:表情-facial-expression:air-kiss",
+      "initialGroup": "character",
+      "initialCategory": "表情 (Facial Expression)",
+      "createdFrom": "4eca63fb2cd7788c352c680cc8d6224549c7a5e5",
+      "status": "active",
+      "decisionRef": "Docs/specs/b-performance-v2.md"
+    },
+    {
+      "id": "character:表情-facial-expression:nose-scrunch",
+      "initialGroup": "character",
+      "initialCategory": "表情 (Facial Expression)",
+      "createdFrom": "4eca63fb2cd7788c352c680cc8d6224549c7a5e5",
+      "status": "active",
+      "decisionRef": "Docs/specs/b-performance-v2.md"
+    },
+    {
+      "id": "character:表情-facial-expression:tongue-tip",
+      "initialGroup": "character",
+      "initialCategory": "表情 (Facial Expression)",
+      "createdFrom": "4eca63fb2cd7788c352c680cc8d6224549c7a5e5",
+      "status": "active",
+      "decisionRef": "Docs/specs/b-performance-v2.md"
+    },
+    {
+      "id": "character:表情-facial-expression:watery-eyes",
+      "initialGroup": "character",
+      "initialCategory": "表情 (Facial Expression)",
+      "createdFrom": "4eca63fb2cd7788c352c680cc8d6224549c7a5e5",
+      "status": "active",
+      "decisionRef": "Docs/specs/b-performance-v2.md"
+    },
+    {
+      "id": "character:表情-facial-expression:holding-back-tears",
+      "initialGroup": "character",
+      "initialCategory": "表情 (Facial Expression)",
+      "createdFrom": "4eca63fb2cd7788c352c680cc8d6224549c7a5e5",
+      "status": "active",
+      "decisionRef": "Docs/specs/b-performance-v2.md"
+    },
+    {
+      "id": "character:表情-facial-expression:hurt-lips",
+      "initialGroup": "character",
+      "initialCategory": "表情 (Facial Expression)",
+      "createdFrom": "4eca63fb2cd7788c352c680cc8d6224549c7a5e5",
+      "status": "active",
+      "decisionRef": "Docs/specs/b-performance-v2.md"
+    },
+    {
+      "id": "character:表情-facial-expression:wry-smile",
+      "initialGroup": "character",
+      "initialCategory": "表情 (Facial Expression)",
+      "createdFrom": "4eca63fb2cd7788c352c680cc8d6224549c7a5e5",
+      "status": "active",
+      "decisionRef": "Docs/specs/b-performance-v2.md"
+    },
+    {
+      "id": "character:表情-facial-expression:delighted-surprise",
+      "initialGroup": "character",
+      "initialCategory": "表情 (Facial Expression)",
+      "createdFrom": "4eca63fb2cd7788c352c680cc8d6224549c7a5e5",
+      "status": "active",
+      "decisionRef": "Docs/specs/b-performance-v2.md"
+    },
+    {
+      "id": "character:表情-facial-expression:puzzled",
+      "initialGroup": "character",
+      "initialCategory": "表情 (Facial Expression)",
+      "createdFrom": "4eca63fb2cd7788c352c680cc8d6224549c7a5e5",
+      "status": "active",
+      "decisionRef": "Docs/specs/b-performance-v2.md"
     }
   ]
 }

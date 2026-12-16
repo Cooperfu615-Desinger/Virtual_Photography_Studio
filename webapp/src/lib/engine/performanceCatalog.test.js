@@ -41,3 +41,24 @@ test('prop families, two-hand conflict, contact and camera ownership',()=>{
   assert.ok(resolve(phone,{...action,id:'specified-standing-natural'}).paused.gesture);
   assert.ok(resolve(phone,{...action,id:'other'}).paused.prop);
 });
+import {expressionText} from './performanceExpressions.js';
+test('44 expressions and 132 calibrated variants retain natural originals',()=>{
+  const all=catalog.expression.slice(2);
+  assert.equal(all.length,44);
+  for(const o of all) {
+    assert.equal(expressionText(o,{strength:'natural'}),o.en);
+    for(const strength of ['subtle','pronounced'])assert.doesNotMatch(expressionText(o,{strength}),/undefined/);
+    const face=resolve(set({expression:{id:o.id},gaze:{id:'gaze-camera'}}));
+    assert.equal(!!face.paused.gaze,['G01','B09'].includes(o.code));
+    assert.doesNotMatch(expressionText(o,{mouthBusy:true}),/teeth|tongue|lips/);
+  }
+});
+test('mouth filters and closed eye restrictions do not mutate requests',()=>{
+  for(const code of ['B04','B05','G01','B09']){
+    const o=catalog.expression.find(e=>e.code===code);
+    const only=fieldsFor('expression',o,{lips:'closed lips'});
+    assert.equal(only.teeth,undefined);
+    assert.ok(only.eyes[1].length<=3);
+    assert.equal(expressionText(o,{eyes:'open eyes'}),o.en);
+  }
+});

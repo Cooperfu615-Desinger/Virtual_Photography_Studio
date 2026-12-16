@@ -307,6 +307,422 @@
           "archetype": null
         }
       }
+    },
+    {
+      "id": "character:表情-facial-expression:fully-relaxed",
+      "legacyIds": [],
+      "zh": "完全放鬆",
+      "en": "relaxed brows, easy eyelids and loose lips with a slack jaw",
+      "desc": "完全放鬆，保留人物原有五官與妝容，注視方向另行設定。",
+      "meta": {
+        "semantic": {
+          "minVisibility": "full",
+          "tags": [
+            "manual_only"
+          ],
+          "archetype": null
+        }
+      }
+    },
+    {
+      "id": "character:表情-facial-expression:dreamy-languor",
+      "legacyIds": [],
+      "zh": "慵懶放空",
+      "en": "heavy lids, smooth brows and softly parted lips",
+      "desc": "慵懶放空，保留人物原有五官與妝容，注視方向另行設定。",
+      "meta": {
+        "semantic": {
+          "minVisibility": "full",
+          "tags": [
+            "manual_only"
+          ],
+          "archetype": null
+        }
+      }
+    },
+    {
+      "id": "character:表情-facial-expression:just-awake",
+      "legacyIds": [],
+      "zh": "剛睡醒",
+      "en": "sleepy half-open eyes, lifted inner brows and a loose jaw",
+      "desc": "剛睡醒，保留人物原有五官與妝容，注視方向另行設定。",
+      "meta": {
+        "semantic": {
+          "minVisibility": "full",
+          "tags": [
+            "manual_only"
+          ],
+          "archetype": null
+        }
+      }
+    },
+    {
+      "id": "character:表情-facial-expression:intent-focus",
+      "legacyIds": [],
+      "zh": "專注認真",
+      "en": "level brows, attentive eyes and evenly pressed lips",
+      "desc": "專注認真，保留人物原有五官與妝容，注視方向另行設定。",
+      "meta": {
+        "semantic": {
+          "minVisibility": "full",
+          "tags": [
+            "manual_only"
+          ],
+          "archetype": null
+        }
+      }
+    },
+    {
+      "id": "character:表情-facial-expression:curiosity",
+      "legacyIds": [],
+      "zh": "自然好奇",
+      "en": "one raised brow, bright open eyes and parted lips",
+      "desc": "自然好奇，保留人物原有五官與妝容，注視方向另行設定。",
+      "meta": {
+        "semantic": {
+          "minVisibility": "full",
+          "tags": [
+            "manual_only"
+          ],
+          "archetype": null
+        }
+      }
+    },
+    {
+      "id": "character:表情-facial-expression:shy-smile",
+      "legacyIds": [],
+      "zh": "害羞淺笑",
+      "en": "relaxed inner brows and a small closed smile with slightly raised cheeks",
+      "desc": "害羞淺笑，保留人物原有五官與妝容，注視方向另行設定。",
+      "meta": {
+        "semantic": {
+          "minVisibility": "full",
+          "tags": [
+            "manual_only"
+          ],
+          "archetype": null
+        }
+      }
+    },
+    {
+      "id": "character:表情-facial-expression:open-laughter",
+      "legacyIds": [],
+      "zh": "開懷大笑",
+      "en": "raised cheeks, smiling eyes and an open laugh showing teeth",
+      "desc": "開懷大笑，保留人物原有五官與妝容，注視方向另行設定。",
+      "meta": {
+        "semantic": {
+          "minVisibility": "full",
+          "tags": [
+            "manual_only"
+          ],
+          "archetype": null
+        }
+      }
+    },
+    {
+      "id": "character:表情-facial-expression:one-sided-smile",
+      "legacyIds": [],
+      "zh": "單側嘴角微笑",
+      "en": "relaxed eyes and one corner of the mouth curling upward",
+      "desc": "單側嘴角微笑，保留人物原有五官與妝容，注視方向另行設定。",
+      "meta": {
+        "semantic": {
+          "minVisibility": "full",
+          "tags": [
+            "manual_only"
+          ],
+          "archetype": null
+        }
+      }
+    },
+    {
+      "id": "character:表情-facial-expression:closed-eye-grin",
+      "legacyIds": [],
+      "zh": "閉眼燦笑",
+      "en": "both eyes closed, lifted cheeks and a wide toothy smile",
+      "desc": "閉眼燦笑，保留人物原有五官與妝容，注視方向另行設定。",
+      "meta": {
+        "semantic": {
+          "minVisibility": "full",
+          "tags": [
+            "manual_only"
+          ],
+          "archetype": null
+        }
+      }
+    },
+    {
+      "id": "character:表情-facial-expression:aloof",
+      "legacyIds": [],
+      "zh": "高冷淡漠",
+      "en": "cool lowered eyelids, level brows and a flat mouth",
+      "desc": "高冷淡漠，保留人物原有五官與妝容，注視方向另行設定。",
+      "meta": {
+        "semantic": {
+          "minVisibility": "full",
+          "tags": [
+            "manual_only"
+          ],
+          "archetype": null
+        }
+      }
+    },
+    {
+      "id": "character:表情-facial-expression:poised-confidence",
+      "legacyIds": [],
+      "zh": "自信從容",
+      "en": "steady open eyes, relaxed brows and a confident closed-lip smile",
+      "desc": "自信從容，保留人物原有五官與妝容，注視方向另行設定。",
+      "meta": {
+        "semantic": {
+          "minVisibility": "full",
+          "tags": [
+            "manual_only"
+          ],
+          "archetype": null
+        }
+      }
+    },
+    {
+      "id": "character:表情-facial-expression:piercing",
+      "legacyIds": [],
+      "zh": "冷冽凌厲",
+      "en": "narrowed eyes beneath level lowered brows, lips held straight",
+      "desc": "冷冽凌厲，保留人物原有五官與妝容，注視方向另行設定。",
+      "meta": {
+        "semantic": {
+          "minVisibility": "full",
+          "tags": [
+            "manual_only"
+          ],
+          "archetype": null
+        }
+      }
+    },
+    {
+      "id": "character:表情-facial-expression:dismissive-smirk",
+      "legacyIds": [],
+      "zh": "不屑輕笑",
+      "en": "one brow raised, eyelids lowered and one lip corner lifted in a smirk",
+      "desc": "不屑輕笑，保留人物原有五官與妝容，注視方向另行設定。",
+      "meta": {
+        "semantic": {
+          "minVisibility": "full",
+          "tags": [
+            "manual_only"
+          ],
+          "archetype": null
+        }
+      }
+    },
+    {
+      "id": "character:表情-facial-expression:enigmatic-smile",
+      "legacyIds": [],
+      "zh": "神秘含蓄",
+      "en": "softly narrowed eyes with a restrained closed smile",
+      "desc": "神秘含蓄，保留人物原有五官與妝容，注視方向另行設定。",
+      "meta": {
+        "semantic": {
+          "minVisibility": "full",
+          "tags": [
+            "manual_only"
+          ],
+          "archetype": null
+        }
+      }
+    },
+    {
+      "id": "character:表情-facial-expression:weary",
+      "legacyIds": [],
+      "zh": "厭世倦怠",
+      "en": "drooping eyelids, slack cheeks and downturned lips",
+      "desc": "厭世倦怠，保留人物原有五官與妝容，注視方向另行設定。",
+      "meta": {
+        "semantic": {
+          "minVisibility": "full",
+          "tags": [
+            "manual_only"
+          ],
+          "archetype": null
+        }
+      }
+    },
+    {
+      "id": "character:表情-facial-expression:puffed-cheeks",
+      "legacyIds": [],
+      "zh": "鼓起雙頰",
+      "en": "both cheeks puffed out behind firmly closed lips",
+      "desc": "鼓起雙頰，保留人物原有五官與妝容，注視方向另行設定。",
+      "meta": {
+        "semantic": {
+          "minVisibility": "full",
+          "tags": [
+            "manual_only"
+          ],
+          "archetype": null
+        }
+      }
+    },
+    {
+      "id": "character:表情-facial-expression:pout",
+      "legacyIds": [],
+      "zh": "嘟嘴",
+      "en": "lower lip pushed forward, soft cheeks and raised inner brows",
+      "desc": "嘟嘴，保留人物原有五官與妝容，注視方向另行設定。",
+      "meta": {
+        "semantic": {
+          "minVisibility": "full",
+          "tags": [
+            "manual_only"
+          ],
+          "archetype": null
+        }
+      }
+    },
+    {
+      "id": "character:表情-facial-expression:air-kiss",
+      "legacyIds": [],
+      "zh": "飛吻嘴型",
+      "en": "rounded puckered lips extended for a kiss with relaxed eyelids",
+      "desc": "飛吻嘴型，保留人物原有五官與妝容，注視方向另行設定。",
+      "meta": {
+        "semantic": {
+          "minVisibility": "full",
+          "tags": [
+            "manual_only"
+          ],
+          "archetype": null
+        }
+      }
+    },
+    {
+      "id": "character:表情-facial-expression:nose-scrunch",
+      "legacyIds": [],
+      "zh": "皺鼻微笑",
+      "en": "light nose scrunch, raised cheeks and a small smile",
+      "desc": "皺鼻微笑，保留人物原有五官與妝容，注視方向另行設定。",
+      "meta": {
+        "semantic": {
+          "minVisibility": "full",
+          "tags": [
+            "manual_only"
+          ],
+          "archetype": null
+        }
+      }
+    },
+    {
+      "id": "character:表情-facial-expression:tongue-tip",
+      "legacyIds": [],
+      "zh": "輕吐舌尖",
+      "en": "only the tip of the tongue visible between softly parted lips",
+      "desc": "輕吐舌尖，保留人物原有五官與妝容，注視方向另行設定。",
+      "meta": {
+        "semantic": {
+          "minVisibility": "full",
+          "tags": [
+            "manual_only"
+          ],
+          "archetype": null
+        }
+      }
+    },
+    {
+      "id": "character:表情-facial-expression:watery-eyes",
+      "legacyIds": [],
+      "zh": "眼眶泛淚",
+      "en": "glossy lower eyelids with pooled tears and gently turned down lips",
+      "desc": "眼眶泛淚，保留人物原有五官與妝容，注視方向另行設定。",
+      "meta": {
+        "semantic": {
+          "minVisibility": "full",
+          "tags": [
+            "manual_only"
+          ],
+          "archetype": null
+        }
+      }
+    },
+    {
+      "id": "character:表情-facial-expression:holding-back-tears",
+      "legacyIds": [],
+      "zh": "強忍眼淚",
+      "en": "lower lids drawn taut, inner brows lifted and lips pressed together",
+      "desc": "強忍眼淚，保留人物原有五官與妝容，注視方向另行設定。",
+      "meta": {
+        "semantic": {
+          "minVisibility": "full",
+          "tags": [
+            "manual_only"
+          ],
+          "archetype": null
+        }
+      }
+    },
+    {
+      "id": "character:表情-facial-expression:hurt-lips",
+      "legacyIds": [],
+      "zh": "委屈抿嘴",
+      "en": "raised inner brows, tense chin and lips pressed into a small downturn",
+      "desc": "委屈抿嘴，保留人物原有五官與妝容，注視方向另行設定。",
+      "meta": {
+        "semantic": {
+          "minVisibility": "full",
+          "tags": [
+            "manual_only"
+          ],
+          "archetype": null
+        }
+      }
+    },
+    {
+      "id": "character:表情-facial-expression:wry-smile",
+      "legacyIds": [],
+      "zh": "無奈苦笑",
+      "en": "uneven brows and a strained asymmetrical smile",
+      "desc": "無奈苦笑，保留人物原有五官與妝容，注視方向另行設定。",
+      "meta": {
+        "semantic": {
+          "minVisibility": "full",
+          "tags": [
+            "manual_only"
+          ],
+          "archetype": null
+        }
+      }
+    },
+    {
+      "id": "character:表情-facial-expression:delighted-surprise",
+      "legacyIds": [],
+      "zh": "驚喜",
+      "en": "raised brows and wide eyes with an open delighted smile",
+      "desc": "驚喜，保留人物原有五官與妝容，注視方向另行設定。",
+      "meta": {
+        "semantic": {
+          "minVisibility": "full",
+          "tags": [
+            "manual_only"
+          ],
+          "archetype": null
+        }
+      }
+    },
+    {
+      "id": "character:表情-facial-expression:puzzled",
+      "legacyIds": [],
+      "zh": "困惑疑惑",
+      "en": "one brow lifted, the other gathered inward, lips slightly parted",
+      "desc": "困惑疑惑，保留人物原有五官與妝容，注視方向另行設定。",
+      "meta": {
+        "semantic": {
+          "minVisibility": "full",
+          "tags": [
+            "manual_only"
+          ],
+          "archetype": null
+        }
+      }
     }
   ]
 }

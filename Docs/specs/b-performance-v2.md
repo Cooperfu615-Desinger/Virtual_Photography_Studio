@@ -429,3 +429,9 @@ npm run build
 ## Phase 0 核對紀錄
 
 2026-12-16 主工作目錄 main 4eca63fb2cd7788c352c680cc8d6224549c7a5e5 與遠端一致，作為 registry 審查基準。附錄 95 筆各類 ID 唯一。基線 audit:prompts:strict 200 prompt-quality-baseline 通過，單人 13、雙人 13、固定構圖 174。其他 Session 服裝整理、內搭及歷史回放變更留在原處。第 4～7 節定義品項清冊，正式鍵由各來源表維護。舊版整體固定手部動作不自動釋放單手。
+
+## 實作核對補記
+
+第 9.2 節的五官特寫照已在本次開發前停用。依 promptOutputContracts.js 與 fixedFramingPromptIntegration.test.js，目前第六個公開輸出為 Nano Banana（nanoBananaPrompt），沿用同一有效人物狀態。五官特寫照限歷史收藏讀取，保留原文，不重新建立入口。
+
+新增 26 款表情均為人物五官表現，沿用 full 可見性與空 archetype。逐項對照建議後明確保留 manual_only，避免進入舊經典抽選池。擴充抽選另依 B 區規則判定。展示編號使用 performanceExpressions.js 的順序，原始 18 款 ID、語意及原文不變。

@@ -62,7 +62,11 @@ export default function PerformanceEditor({locks,controls,duo,context,updateLock
         <aside><h3>{item[part]?.zh || '原設定'}</h3>{toggle(part)}
           <small aria-live="polite" data-paused={!!paused[part]}>{summary(part)}</small>
           <fieldset disabled={!!details.locked}>
-          {Object.entries(fieldsFor(part,item[part],details)).map(([key,[label,options]])=>
+          {part==='expression' && item.expression?.code && <div className="bp-levels">{fieldsFor(part,item.expression,details).strength[1].map(([zh,en])=>
+            <button type="button" key={en} aria-pressed={(details.strength||'natural')===en} onClick={()=>edit({strength:en})}>
+              <Preview option={{...item.expression,strength:en}}/>{zh}
+            </button>)}</div>}
+          {Object.entries(fieldsFor(part,item[part],details)).filter(([key])=>key!=='strength'||part!=='expression').map(([key,[label,options]])=>
             <label key={key}>{label}<select value={details[key]||''} onChange={e=>edit({[key]:e.target.value})}>
             <option value="">原款</option>{options.map(([zh,en])=><option key={en} value={en}>{zh}</option>)}</select></label>)}
           <button type="button" onClick={()=>edit({id:details.id})}>恢復原款</button>

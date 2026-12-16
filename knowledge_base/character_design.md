@@ -97,6 +97,32 @@
 | **表情 (Facial Expression)** | 閉眼享受 | `both eyes gently closed, relaxed brows, softly parted lips, a subtle contented expression` | 雙眼輕閉、眉間放鬆、嘴唇微張，呈現舒服滿足的享受神態；不指定視線或頭部方向。 |
 | **表情 (Facial Expression)** | wink微笑 | `one eye closed in a wink, the other open, natural smile showing upper teeth` | 單眼眨眼、另一眼睜開，嘴角上揚並自然露出上排牙齒；不綁定左右眼或視線方向。 |
 | **表情 (Facial Expression)** | 瞇眼微笑 | `both eyes smile-squinted into narrow open slits, lifted cheeks, natural smile showing upper teeth` | 雙眼因微笑而明顯瞇起，仍保留眼縫，臉頰上提並自然露出上排牙齒；不指定視線或頭部方向。 |
+| **表情 (Facial Expression)** | 完全放鬆 | `relaxed brows, easy eyelids and loose lips with a slack jaw` | 完全放鬆，保留人物原有五官與妝容，注視方向另行設定。 |
+| **表情 (Facial Expression)** | 慵懶放空 | `heavy lids, smooth brows and softly parted lips` | 慵懶放空，保留人物原有五官與妝容，注視方向另行設定。 |
+| **表情 (Facial Expression)** | 剛睡醒 | `sleepy half-open eyes, lifted inner brows and a loose jaw` | 剛睡醒，保留人物原有五官與妝容，注視方向另行設定。 |
+| **表情 (Facial Expression)** | 專注認真 | `level brows, attentive eyes and evenly pressed lips` | 專注認真，保留人物原有五官與妝容，注視方向另行設定。 |
+| **表情 (Facial Expression)** | 自然好奇 | `one raised brow, bright open eyes and parted lips` | 自然好奇，保留人物原有五官與妝容，注視方向另行設定。 |
+| **表情 (Facial Expression)** | 害羞淺笑 | `relaxed inner brows and a small closed smile with slightly raised cheeks` | 害羞淺笑，保留人物原有五官與妝容，注視方向另行設定。 |
+| **表情 (Facial Expression)** | 開懷大笑 | `raised cheeks, smiling eyes and an open laugh showing teeth` | 開懷大笑，保留人物原有五官與妝容，注視方向另行設定。 |
+| **表情 (Facial Expression)** | 單側嘴角微笑 | `relaxed eyes and one corner of the mouth curling upward` | 單側嘴角微笑，保留人物原有五官與妝容，注視方向另行設定。 |
+| **表情 (Facial Expression)** | 閉眼燦笑 | `both eyes closed, lifted cheeks and a wide toothy smile` | 閉眼燦笑，保留人物原有五官與妝容，注視方向另行設定。 |
+| **表情 (Facial Expression)** | 高冷淡漠 | `cool lowered eyelids, level brows and a flat mouth` | 高冷淡漠，保留人物原有五官與妝容，注視方向另行設定。 |
+| **表情 (Facial Expression)** | 自信從容 | `steady open eyes, relaxed brows and a confident closed-lip smile` | 自信從容，保留人物原有五官與妝容，注視方向另行設定。 |
+| **表情 (Facial Expression)** | 冷冽凌厲 | `narrowed eyes beneath level lowered brows, lips held straight` | 冷冽凌厲，保留人物原有五官與妝容，注視方向另行設定。 |
+| **表情 (Facial Expression)** | 不屑輕笑 | `one brow raised, eyelids lowered and one lip corner lifted in a smirk` | 不屑輕笑，保留人物原有五官與妝容，注視方向另行設定。 |
+| **表情 (Facial Expression)** | 神秘含蓄 | `softly narrowed eyes with a restrained closed smile` | 神秘含蓄，保留人物原有五官與妝容，注視方向另行設定。 |
+| **表情 (Facial Expression)** | 厭世倦怠 | `drooping eyelids, slack cheeks and downturned lips` | 厭世倦怠，保留人物原有五官與妝容，注視方向另行設定。 |
+| **表情 (Facial Expression)** | 鼓起雙頰 | `both cheeks puffed out behind firmly closed lips` | 鼓起雙頰，保留人物原有五官與妝容，注視方向另行設定。 |
+| **表情 (Facial Expression)** | 嘟嘴 | `lower lip pushed forward, soft cheeks and raised inner brows` | 嘟嘴，保留人物原有五官與妝容，注視方向另行設定。 |
+| **表情 (Facial Expression)** | 飛吻嘴型 | `rounded puckered lips extended for a kiss with relaxed eyelids` | 飛吻嘴型，保留人物原有五官與妝容，注視方向另行設定。 |
+| **表情 (Facial Expression)** | 皺鼻微笑 | `light nose scrunch, raised cheeks and a small smile` | 皺鼻微笑，保留人物原有五官與妝容，注視方向另行設定。 |
+| **表情 (Facial Expression)** | 輕吐舌尖 | `only the tip of the tongue visible between softly parted lips` | 輕吐舌尖，保留人物原有五官與妝容，注視方向另行設定。 |
+| **表情 (Facial Expression)** | 眼眶泛淚 | `glossy lower eyelids with pooled tears and gently turned down lips` | 眼眶泛淚，保留人物原有五官與妝容，注視方向另行設定。 |
+| **表情 (Facial Expression)** | 強忍眼淚 | `lower lids drawn taut, inner brows lifted and lips pressed together` | 強忍眼淚，保留人物原有五官與妝容，注視方向另行設定。 |
+| **表情 (Facial Expression)** | 委屈抿嘴 | `raised inner brows, tense chin and lips pressed into a small downturn` | 委屈抿嘴，保留人物原有五官與妝容，注視方向另行設定。 |
+| **表情 (Facial Expression)** | 無奈苦笑 | `uneven brows and a strained asymmetrical smile` | 無奈苦笑，保留人物原有五官與妝容，注視方向另行設定。 |
+| **表情 (Facial Expression)** | 驚喜 | `raised brows and wide eyes with an open delighted smile` | 驚喜，保留人物原有五官與妝容，注視方向另行設定。 |
+| **表情 (Facial Expression)** | 困惑疑惑 | `one brow lifted, the other gathered inward, lips slightly parted` | 困惑疑惑，保留人物原有五官與妝容，注視方向另行設定。 |
 | **姿勢與肢體語言 (Pose & Body Language)** | 全無 | `none` | 不指定姿勢動作，讓模型自行決定人物肢體語言。 |
 | **姿勢與肢體語言 (Pose & Body Language)** | 站姿｜自然站姿 | `natural standing pose, relaxed balanced posture, everyday body language, unforced presence` | 身體自然站立，重心平均，沒有明顯擺拍感。 |
 | **姿勢與肢體語言 (Pose & Body Language)** | 站姿｜單腳重心 | `weight-on-one-leg standing pose, relaxed asymmetrical stance, casual natural posture` | 重心落在單腳，另一腳自然放鬆，整體更有鬆弛感。 |
