@@ -1,3 +1,4 @@
+import {pairs} from '../lib/engine/performanceGaze.js';
 import HeadPreview from './HeadPreview.jsx'; import {useState,useEffect,useRef} from 'react';
 import {sections,keys,swapPerformance} from '../lib/engine/performanceState.js';
 import {catalogFor,fieldsFor,modelFor,changeModel} from '../lib/engine/performanceCatalog.js';
@@ -54,7 +55,14 @@ export default function PerformanceEditor({locks,controls,duo,context,updateLock
           <div className="bp-tools"><input type="search" placeholder="搜尋名稱或編號" aria-label="搜尋圖鑑" value={query} onChange={e=>search(e.target.value)}/>
           <select aria-label="分類" value={group} onChange={e=>filter(e.target.value)}><option value="">全部分類</option>{[...new Set(catalog[part].map(o=>o.group))].map(g=><option key={g}>{g}</option>)}</select>
           <label><input type="checkbox" checked={all} onChange={()=>showAll(!all)}/>顯示全部</label></div>
-          <div className="bp-grid">{listing.map(o=><div key={o.id}>
+          {['head','gaze'].includes(part) && <div className="bp-pairs">
+            <select aria-label="頭眼搭配" value="" onChange={e=>{
+              const pair=pairs[e.target.value];
+              if(pair)apply({head:pair.head,gaze:pair.gaze});
+            }}><option value="">頭眼快速搭配</option>{pairs.map((p,i)=><option key={p.zh} value={i}>Q{String(i+1).padStart(2,'0')} {p.zh}</option>)}</select>
+            {(state.head.locked||state.gaze.locked)&&<small>已鎖定項目將略過</small>}
+          </div>}
+          <div className={'bp-grid '+(part==='gaze'&&(!group||group==='自由方向')?'bp-nine':'')}>{listing.map(o=><div key={o.id}>
             <button type="button" aria-pressed={o.id===details.id} disabled={!!details.locked} onClick={()=>edit({id:o.id})}><Preview option={o}/>{o.code} {o.zh}{o.reason && <small data-paused="true">{o.reason}</small>}</button>
             <button type="button" aria-label={'放大'+o.zh} onClick={()=>enlarge(o)}>＋</button>
           </div>)}</div>{!listing.length && <p>沒有符合的項目，請更換分類或顯示全部。</p>}

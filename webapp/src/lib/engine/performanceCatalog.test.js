@@ -77,3 +77,15 @@ test('every supported 3D transform round-trips without retired angles',()=>{
   assert.deepEqual(angles(null,{pitch:10,roll:-20}),{yaw:0,pitch:0,roll:0});
   assert.equal(frameSign({orbitId:'orbit:5'}),1);
 });
+import {pairs,gazeText} from './performanceGaze.js';
+test('nine eye offsets, ten pairs, explicit targets, role limits and suspension',()=>{
+  const free=catalog.gaze.filter(o=>o.eye);
+  assert.equal(free.length,9);
+  assert.equal(pairs.length,10);
+  assert.match(gazeText(free[4],{}),/along her face/);
+  assert.ok(resolve(set({gaze:{id:'look-v2-5-0'}})).paused.gaze);
+  const coffee=set({gaze:{id:'look-v2-4-3'}});
+  assert.ok(resolve(coffee).paused.gaze);
+  assert.ok(resolve(set({prop:{id:'prop-v2-a05'}},coffee)).active.gaze);
+  for(const p of pairs)assert.ok(resolve(set({head:p.head,gaze:p.gaze})).active.gaze);
+});

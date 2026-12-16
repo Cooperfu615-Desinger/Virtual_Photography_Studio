@@ -36,3 +36,5 @@
 .bp fieldset label{font-size:13px;display:grid;gap:4px}.bp fieldset select{width:100%}
 .bp-levels{display:grid;gap:4px;grid-template-columns:repeat(3,minmax(0,1fr))}.bp-levels button{padding:4px}
 .bp-head canvas{width:100%;max-width:240px;aspect-ratio:1;margin:auto;display:block;border-radius:14px}.bp-head input{width:100%;accent-color:#1478f7}
+.bp-pairs{margin-bottom:12px}.bp-nine{grid-template-columns:repeat(3,minmax(0,1fr))}.bp-nine .bp-art{aspect-ratio:2}
+.bp-nine>div:nth-child(3){grid-column-start:1}
