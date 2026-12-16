@@ -16458,6 +16458,44 @@
           ]
         }
       ]
+    },
+    {
+      "base": "97a4dd1cacf85614249e515e21cdcc010cae19d3",
+      "files": [
+        {
+          "path": "webapp/src/lib/engine.js",
+          "beforeHash": "bc7beff84ad25c8a5949d4251458749ae173befac6d07a6102f07aa0ec19500a",
+          "afterHash": "4d8fc0b71f0173b0c730ced2ef1da6b30e12bc11efbe312c57c9a4510c2c3011",
+          "afterBytes": 969574,
+          "edits": [
+            {
+              "line": 0,
+              "before": [
+                "import {preparePerformance,projectedDirection,renderDirection,projectHead} from './engine/performanceProjection.js';\n"
+              ],
+              "after": [
+                "import {preparePerformance,snapshotPerformance,projectedDirection,renderDirection,projectHead} from './engine/performanceProjection.js';\n"
+              ]
+            },
+            {
+              "line": 17176,
+              "before": [],
+              "after": [
+                "  if (context.rawLocks.performance?.version===2) {\n",
+                "    snapshot.performance=snapshotPerformance(context.rawLocks.performance,context.performance,resolvedSelection);\n",
+                "  }\n"
+              ]
+            },
+            {
+              "line": 17255,
+              "before": [],
+              "after": [
+                "  if (prompt.selection?.performance?.version===2) base.performance=structuredClone(prompt.selection.performance);\n"
+              ]
+            }
+          ]
+        }
+      ]
     }
   ]
 }

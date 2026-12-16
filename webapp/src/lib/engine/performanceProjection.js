@@ -121,3 +121,28 @@ export function randomPerformance(locks,role,catalog,context,random=Math.random)
   }
   return result;
 }
+
+// Persist decisions, not the control catalog, UI drafts or generated thumbnails.
+// A saved snapshot is evidence of that exposure, never an input to the next draw.
+export function snapshotPerformance(raw,plan,resolvedSelection) {
+  const result=structuredClone(raw);
+  result.resolved={};
+  for(const role of ['single','A','B']){
+    const model=plan?.[role];
+    if(!model)continue;
+    const {active,paused,notes,hands,rules,fragments}=model;
+    const snapshot=structuredClone({active,paused,notes,hands,fragments});
+    for(const k of keys){
+      if(!snapshot.active[k])continue;
+      if(snapshot.active[k].id==='random'){
+        snapshot.active[k].id=resolvedSelection[keyFor(k,role)]||'none';
+      }
+      if(rules[k].layer)snapshot.active[k].layer=rules[k].layer;
+      if(rules[k].contact)snapshot.active[k].contact=rules[k].contact;
+    }
+    if(active.head&&rules.head.angles)snapshot.angles={...rules.head.angles};
+    if(active.gaze&&rules.gaze.eye)snapshot.eye=[...rules.gaze.eye];
+    result.resolved[role]=snapshot;
+  }
+  return result;
+}

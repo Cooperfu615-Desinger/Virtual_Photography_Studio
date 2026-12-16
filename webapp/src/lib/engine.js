@@ -1,4 +1,4 @@
-import {preparePerformance,projectedDirection,renderDirection,projectHead} from './engine/performanceProjection.js';
+import {preparePerformance,snapshotPerformance,projectedDirection,renderDirection,projectHead} from './engine/performanceProjection.js';
 import { newWaist, projectWaist, waistCatalog, waistSlots } from './engine/jewelryWaist.js';
 import { jewelryOptions } from './engine/jewelryOptions.js';
 import { historicalNeckOnly, neckCatalog, neckSlots, newNeck, resolveLayers } from './engine/jewelryLayers.js';
@@ -17174,6 +17174,9 @@ function buildSelectionSnapshot(context, wardrobe, wardrobeColors, character, li
   if (context.legacyPhoneConflict?.propId) resolvedSelection.propId = context.legacyPhoneConflict.propId;
   if (isPhoneProp(context.rawLocks.propId) || context.rawLocks.orbitId === COMPANION_ORBIT_ID) resolvedSelection.orbitId = context.rawLocks.orbitId;
   const snapshot = createSelectionSnapshot(LOCK_DEFINITIONS, resolvedSelection);
+  if (context.rawLocks.performance?.version===2) {
+    snapshot.performance=snapshotPerformance(context.rawLocks.performance,context.performance,resolvedSelection);
+  }
   if (context.rawLocks.jewelry) snapshot.jewelry = structuredClone(context.resolvedJewelry || context.rawLocks.jewelry);
   Object.assign(snapshot, normalizeMidjourneyParameterSettings(context.locks));
   Object.assign(snapshot, normalizeSubjectFraming(context.rawLocks));
@@ -17250,6 +17253,7 @@ function buildSelectionSnapshot(context, wardrobe, wardrobeColors, character, li
 
 export function buildLocksFromPrompt(prompt, keepKeys = []) {
   const base = createEmptyLocks();
+  if (prompt.selection?.performance?.version===2) base.performance=structuredClone(prompt.selection.performance);
   if (prompt.selection?.jewelry) base.jewelry = structuredClone(prompt.selection.jewelry);
   REQUIRED_LOCK_KEYS.forEach((key) => {
     base[key] = prompt.selection?.[key] || base[key];
