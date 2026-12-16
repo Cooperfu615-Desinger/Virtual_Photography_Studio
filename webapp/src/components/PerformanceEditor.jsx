@@ -1,4 +1,4 @@
-import {useState,useEffect,useRef} from 'react';
+import HeadPreview from './HeadPreview.jsx'; import {useState,useEffect,useRef} from 'react';
 import {sections,keys,swapPerformance} from '../lib/engine/performanceState.js';
 import {catalogFor,fieldsFor,modelFor,changeModel} from '../lib/engine/performanceCatalog.js';
 import './performance.css';
@@ -61,6 +61,7 @@ export default function PerformanceEditor({locks,controls,duo,context,updateLock
         </section>
         <aside><h3>{item[part]?.zh || '原設定'}</h3>{toggle(part)}
           <small aria-live="polite" data-paused={!!paused[part]}>{summary(part)}</small>
+          {['head','gaze'].includes(part) && <HeadPreview model={model} locks={locks} context={context} apply={apply} part={part}/>}
           <fieldset disabled={!!details.locked}>
           {part==='expression' && item.expression?.code && <div className="bp-levels">{fieldsFor(part,item.expression,details).strength[1].map(([zh,en])=>
             <button type="button" key={en} aria-pressed={(details.strength||'natural')===en} onClick={()=>edit({strength:en})}>

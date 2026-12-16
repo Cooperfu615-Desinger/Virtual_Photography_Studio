@@ -1,3 +1,4 @@
+import {heads,headFields,headRule} from './performanceHead.js';
 import {expressions,expressionFields,expressionRule} from './performanceExpressions.js';
 import {props,propFields,propRule} from './performanceProps.js';
 import {gestures,gestureFields,gestureRule} from './performanceGestures.js';
@@ -9,7 +10,7 @@ export function catalogFor(controls) {
   const catalog=Object.fromEntries(keys.map(k=>{
     const original = controls.find(c=>c.key===keyFor(k,'single'))?.options || [];
     const items = original.filter(o=>!['none','random',noneExpression].includes(o.id)).map((o,i)=>({...o,original:true,group:'經典',code:'L'+String(i+1).padStart(2,'0')}));
-    return [k,[{id:'none',zh:k==='expression'?'無額外表情':'全無',group:'基本'},{id:'random',zh:'隨機',group:'基本'},...(k==='gesture'?gestures(items):k==='prop'?props(items):k==='expression'?expressions(items):items)]];
+    return [k,[{id:'none',zh:k==='expression'?'無額外表情':'全無',group:'基本'},{id:'random',zh:'隨機',group:'基本'},...(k==='gesture'?gestures(items):k==='prop'?props(items):k==='expression'?expressions(items):k==='head'?heads(items):items)]];
   }));
   catalog.controls=controls;
   return catalog;
@@ -26,6 +27,7 @@ export function modelFor(locks,role,catalog,context={}) {
     else if (k==='gesture' && role==='single' && option.original && !gestureFitsAction(option,context.action)) rule.reason='此姿勢不支援';
     if(k==='gesture' && option?.code) gestureRule(option,state[k],locks,role,{...context,controls:catalog.controls},rule);
     if(k==='prop' && option?.code) propRule(option,state[k],locks,role,{...context,controls:catalog.controls},rule);
+    if(k==='head' && option?.code) headRule(option,state[k],locks,role,context,rule);
     if(k==='expression' && option?.code) expressionRule(option,state[k],locks,role,{...context,controls:catalog.controls},rule);
   }
   if(item.prop?.id.startsWith('selfie-') && !rules.prop.reason) rules.gesture.reason='手機自拍使用手部';
@@ -46,5 +48,6 @@ export function fieldsFor(k,o,s) {
   if(k==='gesture' && o?.code) return gestureFields(o,s);
   if(k==='prop' && o?.code) return propFields(o,s);
   if(k==='expression' && o?.code) return expressionFields(o,s);
+  if(k==='head' && o?.code) return headFields(o,s);
   return {}; // details
 }

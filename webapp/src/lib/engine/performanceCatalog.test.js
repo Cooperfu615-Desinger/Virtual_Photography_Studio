@@ -62,3 +62,18 @@ test('mouth filters and closed eye restrictions do not mutate requests',()=>{
     assert.equal(expressionText(o,{eyes:'open eyes'}),o.en);
   }
 });
+import {quick,axes,frameSign,angles} from './performanceHead.js';
+test('every supported 3D transform round-trips without retired angles',()=>{
+  assert.equal(quick.length,22);
+  const combos=new Set();
+  for(const yaw of axes.yaw)for(const pitch of axes.pitch)for(const roll of axes.roll){
+    const v={yaw,pitch,roll};
+    assert.deepEqual(angles(null,v),v);
+    const d=frameSign({orbitId:'orbit:1'});
+    assert.equal(yaw*d*d,yaw);
+    combos.add(JSON.stringify(v));
+  }
+  assert.equal(combos.size,225);
+  assert.deepEqual(angles(null,{pitch:10,roll:-20}),{yaw:0,pitch:0,roll:0});
+  assert.equal(frameSign({orbitId:'orbit:5'}),1);
+});
