@@ -1,0 +1,54 @@
+[
+  {
+    "path": "webapp/src/components/Page1Workspace.jsx",
+    "beforeHash": "75cf2f7b5abcb38d139170922c59d96820b804adda477e835bf97f4f31d68405",
+    "afterHash": "850cb009d16cd40362532483bab463086ddf66cc5fde97fe4c1dc8962e8a8c5a",
+    "afterBytes": 129398,
+    "edits": [
+      {
+        "line": 0,
+        "before": [],
+        "after": [
+          "import PerformanceEditor from './PerformanceEditor.jsx';\n"
+        ]
+      },
+      {
+        "line": 1789,
+        "before": [],
+        "after": [
+          "  const [performanceReturn,setPerformanceReturn]=useState(null);\n"
+        ]
+      },
+      {
+        "line": 1811,
+        "before": [],
+        "after": [
+          "      <PerformanceEditor locks={locks} controls={lockControls} duo={isDuoMode} context={{action:activeSpecifiedAction,fixed:fixedScenePosition}} updateLocks={updateLocks}\n",
+          "        back={performanceReturn} wardrobe={info=>{setPerformanceReturn(info);setActiveSection('wardrobe');setActiveSubpanels(p=>({...p,wardrobe:'accessories'}))}}/>\n"
+        ]
+      },
+      {
+        "line": 2065,
+        "before": [],
+        "after": [
+          "            {performanceReturn && activeSection==='wardrobe' && <button type=\"button\" className=\"secondary\" onClick={()=>setActiveSection('pose')}>返回神情姿態搭配</button>}\n"
+        ]
+      }
+    ]
+  },
+  {
+    "path": "webapp/src/lib/engine.js",
+    "beforeHash": "2ded1846074fe14dcbf2f88594bbe01807b84d142e131655ffc3d6b8dd6d1a24",
+    "afterHash": "0806a7ab29333ba9af27d31029ba899755b88bd08c5d875ba73af245097d880c",
+    "afterBytes": 968254,
+    "edits": [
+      {
+        "line": 3423,
+        "before": [],
+        "after": [
+          "  if (rawLocks?.performance?.version === 2) normalized.performance = structuredClone(rawLocks.performance);\n"
+        ]
+      }
+    ]
+  }
+]

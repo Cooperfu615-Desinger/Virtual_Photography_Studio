@@ -31,3 +31,13 @@ test('every detail has reviewed labels and values',()=>{
   for(const [key,items] of Object.entries(catalog)) if(key!=='controls') for(const o of items)
     for(const [,options] of Object.values(fieldsFor(key,o,{}))) for(const [zh,en] of options) assert.ok(zh&&en,o.id);
 });
+test('prop families, two-hand conflict, contact and camera ownership',()=>{
+  assert.equal(catalog.prop.length,61);
+  const cup=set({prop:{id:'prop-v2-a08',use:'sipping through a straw'},expression:{id:catalog.expression[2].id}});
+  assert.ok(resolve(cup).active.expression.mouthBusy);
+  const two=set({prop:{use:'at chest level with both hands'}},set({gesture:{id:'gesture-v2-a02'}},cup));
+  assert.ok(resolve(two).paused.gesture);
+  const phone=set({prop:{id:'selfie-natural-right-arm'}},{subjectCount:'1',gestureId:'gesture-tuck-hair'});
+  assert.ok(resolve(phone,{...action,id:'specified-standing-natural'}).paused.gesture);
+  assert.ok(resolve(phone,{...action,id:'other'}).paused.prop);
+});
