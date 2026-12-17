@@ -15,32 +15,12 @@ const CATEGORIES = [
   { baseId: 'none', label: '上身互動' },
 ];
 const NONE_CARD = { id: 'none', zh: '全無', descriptionZh: '不寫任何姿勢。' };
-const REFERENCE_SHEET = `${import.meta.env.BASE_URL}reference/specified-actions/pose-reference-sheet.jpeg`;
-const REFERENCE_COLUMNS = [0, 261, 506, 754, 1000, 1254];
-const REFERENCE_ROWS = [0, 252, 495, 739, 987, 1254];
 
-function PoseReferenceImage({ option }) {
-  const cell = Number(option?.referenceNumber) - 1;
-  if (!Number.isInteger(cell) || cell < 0 || cell >= 25) return null;
-  const column = cell % 5;
-  const row = Math.floor(cell / 5);
-  const x = REFERENCE_COLUMNS[column] + 2;
-  const y = REFERENCE_ROWS[row] + 2;
-  const width = REFERENCE_COLUMNS[column + 1] - x - 2;
-  const height = REFERENCE_ROWS[row + 1] - y - 2;
-  return (
-    <span className="specified-action-image" aria-hidden="true">
-      <img src={REFERENCE_SHEET} alt="" decoding="async" loading="lazy"
-        style={{ width: `${1254 / width * 100}%`, height: `${1254 / height * 100}%`,
-          left: `${-x / width * 100}%`, top: `${-y / height * 100}%` }} />
-    </span>
-  );
-}
-
-// A fixed 2:3 slot: the existing sheet crop sits inside it, and actions without a
-// schematic show a neutral placeholder, so adding images later does not move the layout.
 function ActionImageSlot({ option, large = false }) {
-  const image = option?.referenceNumber ? <PoseReferenceImage option={option} /> : null;
+  const image = option?.id.startsWith('specified-') ? (
+    <img className="specified-action-image" alt="" decoding="async" loading="lazy"
+      src={`${import.meta.env.BASE_URL}reference/specified-actions/${option.id}.webp`} />
+  ) : null;
   return (
     <span className={`specified-action-slot${large ? ' specified-action-slot-large' : ''}${image ? '' : ' specified-action-slot-empty'}`} aria-hidden="true">
       {image || <Images size={20} />}

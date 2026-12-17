@@ -15,23 +15,10 @@
 }
 
 .specified-action-image {
-  position: relative;
   display: block;
-  width: 100%;
-  aspect-ratio: 1;
-  overflow: hidden;
-  border-radius: 9px;
-  background: #fff;
-  flex: none;
-}
-
-.specified-action-image img {
-  position: absolute;
-  display: block;
-  width: 500%;
-  max-width: none;
-  height: 500%;
-  object-fit: fill;
+  width: 92%;
+  height: 92%;
+  object-fit: contain;
 }
 
 .specified-action-backdrop {
