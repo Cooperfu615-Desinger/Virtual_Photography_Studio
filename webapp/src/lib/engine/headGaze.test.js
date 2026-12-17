@@ -82,3 +82,54 @@ test('mood alone survives all six public projections exactly once',()=>{
   assert.equal(outputs.length,6);
   for(const t of outputs)assert.equal(t.toLowerCase().split(moods[12].en).length,2);
 });
+
+import {applyWritingVersions,WRITING_VERSIONS} from '../promptWritingVersions.js';
+import {getGrokImagineResult} from '../grokImagineResult.js';
+import {buildRestoreLocks,deserializeFavoritePrompt,serializeFavoritePrompt} from '../../features/saved-cards/cardCodec.js';
+test('each writing version and compact saved selection retains the requested mood once',()=>{
+  for(const subjectCount of ['1','2']){
+    const role=subjectCount==='1'?'single':'A';
+    const locks=changeModel({subjectCount},role,{gaze:{id:'look-v2-1-0',moodId:moods[12].id}},catalog);
+    const [p]=generatePrompts(1,locks,[],{random:()=>.35,writingVersions:true});
+    const saved=deserializeFavoritePrompt(JSON.parse(JSON.stringify(serializeFavoritePrompt(p))));
+    const restored=buildRestoreLocks(saved.selection,catalog.controls);
+    assert.equal(readPerformance(restored,role).gaze.moodId,moods[12].id);
+    for(const [key,list] of Object.entries(WRITING_VERSIONS))for(const [version] of list){
+      const projected=applyWritingVersions(p,{schemaVersion:1,[key]:version});
+      const text=key==='grok-imagine'?getGrokImagineResult(projected):key==='ai'?projected.midjourneyPrompt:projected.zImagePrompt;
+      assert.equal(text.toLowerCase().split(moods[12].en).length,2,role+' '+key+' '+version);
+    }
+  }
+});
+
+test('wide eyes, wink, closed and soft gaze recover on expression change',()=>{
+  for(const code of ['F01','B04','G01']){
+    const expression={id:catalog.expression.find(o=>o.code===code).id};
+    const l=changeModel({},'single',{expression,gaze:{id:'look-closed',moodId:moods[12].id}},catalog);
+    const eye=modelFor(l,'single',catalog);
+    assert.ok(eye.paused.gaze);
+    const cleared=changeModel(l,'single',{expression:{id:'none'},gaze:{id:'none'}},catalog);
+    assert.equal(modelFor(cleared,'single',catalog).active.gaze.moodId,moods[12].id);
+  }
+});
+test('legacy requests round-trip without inventing moods or moving IDs',()=>{
+  for(const k of ['head','gaze']){
+    const items=catalog[k].filter(o=>o.code);
+    assert.equal(items.length,k==='head'?27:52);
+    for(const {id} of items){
+      const legacy={[k==='head'?'headPostureId':'gazeId']:id};
+      const saved=changeModel(legacy,'single',{expression:{id:'none'}},catalog);
+      const state=readPerformance(JSON.parse(JSON.stringify(saved)));
+      assert.equal(state[k].id,id);
+      assert.equal(state.gaze.moodId,undefined);
+    }
+  }
+});
+
+test('mutual gaze pauses both sides even when peer retains mood',()=>{
+  const l=mutualGaze({subjectCount:'2'},catalog);
+  const withMood=changeModel(l,'B',{gaze:{moodId:moods[0].id}},catalog);
+  const interrupted={...withMood,duoStudio:{gazeB:'away'}};
+  assert.notEqual(modelFor(interrupted,'A',catalog).active.gaze?.id,'look-mutual');
+  assert.equal(modelFor(withMood,'A',catalog).active.gaze.id,'look-mutual');
+});

@@ -72,7 +72,9 @@ export function coordinateEyes(model,locks,role,other,peer){
   const g=state.gaze, id=g.id, mood=moodFor(g);
   const expression=active.expression&&rules.expression;
   const blink=expression?.wink;
-  const explicitOpen=expression&&/open|widened|wide eyes/.test(state.expression.eyes);
+  const explicitOpen=expression&&(state.expression.eyes
+    ? /open|widened|wide eyes/.test(state.expression.eyes)
+    : ['A11','F01','F02','F03'].includes(item.expression?.code));
   const held=active.prop&&state.prop.use!=='behind her back'&&state.prop.open!=='closed';
   const mirror=(held&&item.prop?.code==='H05')||locks.propId==='selfie-mirror-phone-visible'||/mirror|鏡/.test(locks.locationId);
   const stop=why=>{paused.gaze=rules.gaze.reason=why;delete active.gaze};
@@ -86,11 +88,12 @@ export function coordinateEyes(model,locks,role,other,peer){
     delete paused.gaze;
     active.gaze={...g};
   }
-  if(!peer&&id==='look-mutual'&&(!other||other.state.gaze.id!==id||!other.active.gaze))stop('雙方需能同時注視');
+  if(!peer&&id==='look-mutual'&&(!other||other.active.gaze?.id!==id))stop('雙方需能同時注視');
   if(item.gaze?.code==='Z05'&&(!other?.active.prop||other.state.prop.use==='behind her back'||other.state.prop.open==='closed'))stop('對方道具不可見');
   if(id==='look-closed'&&(blink||explicitOpen))stop('閉眼暫停，請先更換表情');
   if(expression?.closed&&(id!=='none'||g.moodId))stop('閉眼期間保留視線');
   if(!g.moodId)return model;
+  const blocked=rules.gaze.reason==='由動作決定'||rules.gaze.reason==='雙人互動已指定此部位';
   const pauseMood=why=>{
     notes.gaze=why;
     if(active.gaze)delete active.gaze.moodId;
@@ -98,7 +101,7 @@ export function coordinateEyes(model,locks,role,other,peer){
   if(!mood)pauseMood('無法辨識原眼神氛圍');
   else if(expression?.closed||id==='look-closed'&&active.gaze)pauseMood('閉眼期間保留氛圍');
   else if(blink&&mood.code==='B48'||explicitOpen&&['B13','B15','B16','B17','B20'].includes(mood.code))pauseMood('眼皮動作衝突，保留氛圍');
-  else if(!active.gaze&&!/動作決定|雙人互動/.test(paused.gaze||'')){
+  else if(!active.gaze&&!blocked){
     active.gaze={id:'none',moodId:mood.id};
     if(paused.gaze)notes.gaze='方向暫停，氛圍有效';
   }

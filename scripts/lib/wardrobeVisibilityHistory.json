@@ -16496,6 +16496,82 @@
           ]
         }
       ]
+    },
+    {
+      "base": "a12e34ce02b5b2ea5f6dcf0c787cebbbe1fc4d70",
+      "files": [
+        {
+          "path": "webapp/src/lib/engine.js",
+          "beforeHash": "4d8fc0b71f0173b0c730ced2ef1da6b30e12bc11efbe312c57c9a4510c2c3011",
+          "afterHash": "3faa9159f48906c90095dd0ef94105345949acba43a08c3cc00710eaffb89c61",
+          "afterBytes": 969684,
+          "edits": [
+            {
+              "line": 0,
+              "before": [
+                "import {preparePerformance,snapshotPerformance,projectedDirection,renderDirection,projectHead} from './engine/performanceProjection.js';\n"
+              ],
+              "after": [
+                "import {studioWriting,preparePerformance,snapshotPerformance,projectedDirection,renderDirection,projectHead} from './engine/performanceProjection.js';\n"
+              ]
+            },
+            {
+              "line": 14047,
+              "before": [
+                "    if (context.writingVersions) context.writingVersions.grok = { '1.0': renderSubjectFirstZ(model.sections) };\n"
+              ],
+              "after": [
+                "    if (context.writingVersions) context.writingVersions.grok = { '1.0': studioWriting(context, renderSubjectFirstZ(model.sections)) };\n"
+              ]
+            },
+            {
+              "line": 16454,
+              "before": [
+                "  if (context.writingVersions) context.writingVersions.ai = renderWritingMj(parts, {\n"
+              ],
+              "after": [
+                "  if (context.writingVersions) context.writingVersions.ai = studioWriting(context, renderWritingMj(parts, {\n"
+              ]
+            },
+            {
+              "line": 16464,
+              "before": [
+                "  });\n"
+              ],
+              "after": [
+                "  }));\n"
+              ]
+            },
+            {
+              "line": 16660,
+              "before": [
+                "    context.writingVersions['grok-imagine'] = renderWritingGrok({\n"
+              ],
+              "after": [
+                "    context.writingVersions['grok-imagine'] = studioWriting(context, renderWritingGrok({\n"
+              ]
+            },
+            {
+              "line": 16665,
+              "before": [
+                "    });\n"
+              ],
+              "after": [
+                "    }));\n"
+              ]
+            },
+            {
+              "line": 16667,
+              "before": [
+                "  return text;\n"
+              ],
+              "after": [
+                "  return studioWriting(context, text);\n"
+              ]
+            }
+          ]
+        }
+      ]
     }
   ]
 }

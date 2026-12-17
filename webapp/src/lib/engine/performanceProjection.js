@@ -12,7 +12,7 @@ import {getSpecifiedAction} from './specifiedActions.js';
 import {detailVisibility} from './wardrobeView.js';
 
 const fields={gesture:gestureText,prop:propText,expression:expressionText,head:headText,gaze:gazeText};
-const customized=s=>Object.keys(s).some(key=>!['id','locked','order','pool','used','screen','moodId'].includes(key)&&s[key]);
+const customized=s=>Object.keys(s).some(key=>!['id','locked','order','pool','used','screen','moodId','studio'].includes(key)&&s[key]);
 const classicHand=o=>o.original&&!independentHand(o);
 export function preparePerformance(locks,controls){
   const result={locks};
@@ -159,4 +159,23 @@ export function snapshotPerformance(raw,plan,resolvedSelection) {
     result.resolved[role]=snapshot;
   }
   return result;
+}
+
+// Alternative single-person renderers bypass renderDirection. Project only
+// the new editor's selections here; historical unedited prompts stay intact.
+export function studioWriting(context, text) {
+  const model=context.performance?.single;
+  if(!model||!text)return text;
+  const {active,fragments,item}=model;
+  const eyes=active.gaze?.studio||fragments.mood||item.gaze?.manualOnly;
+  const visible=context.wardrobeView?.head?.aspect!=='rear';
+  const parts=[active.head?.studio&&fragments.head,visible&&eyes&&fragments.gaze,visible&&fragments.mood].filter(Boolean);
+  if(!parts.length)return text;
+  const append=value=>{
+    const extra=parts.filter(p=>!value.toLowerCase().includes(p.toLowerCase())).join(', ');
+    return extra?value.trimEnd()+' '+extra[0].toUpperCase()+extra.slice(1)+'.':value;
+  };
+  if(typeof text==='string')return append(text);
+  return Object.fromEntries(Object.entries(text).map(([key,value])=>[key,
+    typeof value==='function'?ratio=>append(value(ratio)):append(value)]));
 }

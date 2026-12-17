@@ -1,4 +1,4 @@
-import {preparePerformance,snapshotPerformance,projectedDirection,renderDirection,projectHead} from './engine/performanceProjection.js';
+import {studioWriting,preparePerformance,snapshotPerformance,projectedDirection,renderDirection,projectHead} from './engine/performanceProjection.js';
 import { newWaist, projectWaist, waistCatalog, waistSlots } from './engine/jewelryWaist.js';
 import { jewelryOptions } from './engine/jewelryOptions.js';
 import { historicalNeckOnly, neckCatalog, neckSlots, newNeck, resolveLayers } from './engine/jewelryLayers.js';
@@ -14045,7 +14045,7 @@ function renderZImagePrompt(promptModel, { sceneMirrorReflectionText = '', subje
         };
       }),
     });
-    if (context.writingVersions) context.writingVersions.grok = { '1.0': renderSubjectFirstZ(model.sections) };
+    if (context.writingVersions) context.writingVersions.grok = { '1.0': studioWriting(context, renderSubjectFirstZ(model.sections)) };
     return model.text;
   };
 
@@ -16452,7 +16452,7 @@ function renderMainNaturalMidjourney(promptModel, sceneMirrorReflectionText, sub
     scene: [buildAiFreedomSceneWithLightingSentence(valuesByLabel, context), naturalSentence(sceneMirrorReflectionText)].filter(Boolean).join(' '),
     imaging: [naturalSentence(style), optics, naturalSentence(film)].filter(Boolean).join(' '),
   };
-  if (context.writingVersions) context.writingVersions.ai = renderWritingMj(parts, {
+  if (context.writingVersions) context.writingVersions.ai = studioWriting(context, renderWritingMj(parts, {
     taggedWardrobe: buildMainMjWardrobeSentence(promptModel, duo, true),
     compactStyle: compactPromptClauses(style, 1), compactFilm: compactPromptClauses(film, 1),
     optics, styleFilm: [style, film].filter(Boolean).map(naturalSentence).join(' '),
@@ -16462,7 +16462,7 @@ function renderMainNaturalMidjourney(promptModel, sceneMirrorReflectionText, sub
     compactLighting: buildAiFreedomLightingText(valuesByLabel, { compact: true }),
     reflection: naturalSentence(sceneMirrorReflectionText),
     hair: ['Hairstyle', 'Hair Styling State', 'Hair Color'].map(label => compactPromptClauses(firstStructuredValue(valuesByLabel, [label]), 1)).filter(Boolean).join(', '),
-  });
+  }));
   return renderNaturalMidjourney(parts);
 }
 
@@ -16658,14 +16658,14 @@ function buildGrokImaginePrototype(context, character, wardrobe, wardrobeColors)
       ['Optical Effect', value(context.opticalEffect)], ['Framing', framingText], ['Composition', subjectFraming],
       ['Image Type', value(context.imageTypePreset)], ['Photography Style', value(context.style)], ['Photographic Direction', values[10]],
     ];
-    context.writingVersions['grok-imagine'] = renderWritingGrok({
+    context.writingVersions['grok-imagine'] = studioWriting(context, renderWritingGrok({
       fields, identity: values[0], pose, expression: values[2], clothes: values[3], scene,
       camera: { view: cameraView, aspect, placement: subjectFraming },
       lighting: values[7], imaging: { optics: [context.lens, context.aperture, context.shutter, context.opticalEffect].map(value).filter(Boolean).join(', '), film: value(context.film) },
       imageType: values[9], direction: [value(context.style), values[10]].filter(Boolean).join('. '), plural: duo,
-    });
+    }));
   }
-  return text;
+  return studioWriting(context, text);
 }
 
 function buildScenePersonPerformance(context, character) {

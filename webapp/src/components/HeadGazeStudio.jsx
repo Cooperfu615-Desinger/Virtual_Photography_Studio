@@ -37,7 +37,9 @@ export default function HeadGazeStudio({model,locks,context,role,catalog,part,ap
   const mood=moodFor(state.gaze);
   const card=referenceFor(state.head,rules.head.angles,sign);
   const pair=headCards.find(c=>c.code===card);
-  const heading=directions.find(d=>d.id===state.gaze.id)?.zh||item.gaze?.zh||'原設定';
+  const selectedDirection=directions.findIndex(d=>d.id===state.gaze.id);
+  const displayed=scale<0&&[7,8].includes(selectedDirection)?15-selectedDirection:selectedDirection;
+  const heading=directions[displayed]?.zh||item.gaze?.zh||'原設定';
   const angle=rules.head.angles;
   const pose=angle?[angle.yaw*scale,angle.pitch,angle.roll*scale].join('° / ')+'°':item.head?.zh;
   const matches=moods.filter(m=>(!filters.group||filters.group===m.group)&&(m.code+m.zh+m.group).includes(filters.query.trim().toUpperCase()));
@@ -49,11 +51,14 @@ export default function HeadGazeStudio({model,locks,context,role,catalog,part,ap
       if(!/^(X0[1-6]|Y0[1-7]|Z0[13456]|P0[12])$/.test(o.code))continue;
       if(o.code==='P01'&&targets.some(t=>t.code.startsWith('Y')))continue;
       const candidate=changeModel(locks,role,{gaze:{id:o.id}},catalog);
-      if(!state.gaze.locked&&!modelFor(candidate,role,catalog,context).paused.gaze)targets.push(o);
+      if(!state.gaze.locked&&!modelFor(candidate,role,catalog,context).paused.gaze)targets.push({...o,zh:o.code==='Z01'?'看向對方':o.zh});
     }
     if(role!=='single')targets.push({...extras.find(o=>o.code==='P03'),reason:mutualGaze(locks,catalog,context)===locks?'請確認雙方鎖定及眼睛狀態':''});
   }
-  const edit=patch=>apply(patch.gaze?.id==='look-held'?{gaze:{...patch.gaze,targetId:state.prop.id}}:patch);
+  const edit=patch=>apply(Object.fromEntries(Object.entries(patch).map(([key,value])=>[key,{
+    ...value,...(value.id!=='none'&&{studio:true}),
+    ...(value.id==='look-held'&&{targetId:state.prop.id})
+  }])));
   return <div className="hg-body">
     <aside>
       <div><b>頭部 · 參照 {card}</b>
@@ -73,7 +78,7 @@ export default function HeadGazeStudio({model,locks,context,role,catalog,part,ap
         {!sign&&<small>機位未確定，依人物左右及正面參照</small>}
         {['head','gaze'].map(k=><small key={k} data-paused={!!paused[k]}>{[paused[k],notes[k]].filter(Boolean).join(' · ')}</small>)}
       </div>
-      {part==='head'?<HeadStudio {...{model,apply,sign,scale,photo}}/>:
+      {part==='head'?<HeadStudio {...{model,apply:edit,sign,scale,photo}}/>:
         <GazeStudio {...{model,targets,apply:edit,scale,photo,mutual,...filters}}/>}
     </div>
     {viewer&&<Viewer {...viewer} close={()=>view(null)}/>}
