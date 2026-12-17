@@ -18,7 +18,7 @@ module.exports = { profiles, profile };
 
 const options = require('./directorOptions.json');
 const fields = ['motion','camera','motionZh','cameraZh','reason','timeline','warning','analysis'];
-const cost = (input, output) => Math.ceil(input * 0.75 + output * 4.5); // micro USD
+const cost = (input, output, cached=0) => Math.ceil((input-cached) * 0.75 + cached * 0.075 + output * 4.5); // micro USD
 function check(ok) {
   if (!ok) throw new Error('invalid director payload');
 }
@@ -114,7 +114,9 @@ async function direct({db,uid,key,data,send=fetch,Fail}) {
       const result=await response.json();
       const {input_tokens:i,output_tokens:o}=result.usage;
       check([i,o].every(n=>Number.isSafeInteger(n)&&n>=0));
-      settlement={amount:cost(i,o),input:i,output:o,status:'invalid'};
+      const cached=result.usage.input_tokens_details?.cached_tokens ?? 0;
+      check(Number.isSafeInteger(cached) && cached>=0 && cached<=i);
+      settlement={amount:cost(i,o,cached),input:i,cached,output:o,status:'invalid'};
       proposals=parse(result,count);
       settlement.status='complete';
     } else if ([400,401,403,404,429].includes(response.status)) settlement={amount:0,status:'rejected'};

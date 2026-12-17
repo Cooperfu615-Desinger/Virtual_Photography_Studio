@@ -24,6 +24,13 @@ const clearChanges = new Map([
 ]);
 
 export function preStudioSource(path, source) {
+  // Reverse only the reviewed director layout before the unchanged historical chain.
+  if (path === 'webapp/src/components/VideoWorkspace.jsx' &&
+      hash(source) === '1fc1b8f4443154babde6ef1b920c9df82d77ed07950b3520b9aea909d8d4315b') {
+    const before = execFileSync('git', ['show', '79551ab3ca11536dfed64ac771a36137f8aea036:' + path], {cwd:new URL('../../', import.meta.url)});
+    assert.equal(hash(before), '15bcdaf9f4cebf2cdd9f53ef457c5d63b3957ff9f2574824b06a9748e1f95138');
+    source = Buffer.isBuffer(source) ? before : before.toString();
+  }
   // Restore reviewed UI revisions newest first. Unrecognized bytes pass through.
   for (const records of [h3NativeEdits, partnerEdits, performanceEdits, jewelryEdits, duoEdits]) {
     const duo = records.find(item => item.path === path);

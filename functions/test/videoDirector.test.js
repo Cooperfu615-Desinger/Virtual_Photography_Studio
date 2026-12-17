@@ -43,3 +43,23 @@ test('timeout retains reservation, no prompt or key stored, no retry',async()=>{
   assert.ok(db.records.get('directorUsageu').used>0);
   assert.doesNotMatch(JSON.stringify([...db.records]),/walk|private/);
 });
+test('real request shape accepts first + last PNG only on supported profiles and settles cached usage',async()=>{
+  const png='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=';
+  const data={...p,modelKey:'kling45',mode:'both',images:[png,png],expectedUid:'a',requestId:'1'.repeat(36)};
+  assert.throws(()=>d.prepare({...data,modelKey:'wan3'}));
+  assert.throws(()=>d.prepare({...data,images:[png,png,png]}));
+  const db=fake();
+  const send=async(url,opts)=>{
+    const body=JSON.parse(opts.body);
+    assert.equal(url,'https://api.openai.com/v1/responses');
+    assert.equal(body.input[0].content.length,3);
+    assert.equal(body.input[0].content[2].detail,'high');
+    const item={motion:'Walk',camera:'Push',motionZh:'走',cameraZh:'推近',reason:'動作',warning:'',timeline:'0-5s',analysis:'首尾呼應'};
+    return {ok:true,json:async()=>({status:'completed',usage:{input_tokens:2000,input_tokens_details:{cached_tokens:1000},output_tokens:100},
+      output:[{type:'message',content:[{type:'output_text',text:JSON.stringify({proposals:[item]})}]}]})};
+  };
+  const res=await d.direct({db,uid:'a',key:'fake',data,send,Fail:Error});
+  assert.equal(res.usage.cost,.001275);
+  assert.equal(res.proposals[0].motion,'Walk');
+  assert.doesNotMatch(JSON.stringify([...db.records]),/base64|Walk/);
+});
