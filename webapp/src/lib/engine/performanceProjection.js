@@ -69,11 +69,24 @@ export function preparePerformance(locks,controls){
         }
       }
     }
-    result[role]={...m,fragments};
+    result[role]={...m,fragments,rows:performanceRows(role,m,fragments)};
   }
   if(result.A?.active.expression||result.B?.active.expression)next.duoExpressionId='none';
   result.locks=next;
   return result;
+}
+
+// Only supplemental selections belong here. Native pose and wardrobe actions
+// remain with their owners, and single expressions retain their character slot.
+function performanceRows(role,model,fragments) {
+  return ['expression','head','gaze','mood','gesture','prop'].flatMap(kind=>{
+    const key=kind==='mood'?'gaze':kind;
+    const active=model.active[key];
+    if(!active||!fragments[kind]||kind==='expression'&&role==='single')return [];
+    return [{role,kind,id:kind==='mood'?active.moodId:active.id,
+      hand:active.used,contact:model.rules[key].contact,placement:active.use||active.placeSign,
+      text:fragments[kind]}];
+  });
 }
 
 export function projectHead(view,model) {

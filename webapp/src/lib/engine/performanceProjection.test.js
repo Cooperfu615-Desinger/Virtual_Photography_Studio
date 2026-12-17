@@ -71,3 +71,12 @@ test('classic free-arm clauses yield to an actual second object only for authore
   assert.match(p.grokPrompt,/iced coffee/i);
   assert.doesNotMatch(p.grokPrompt,/other hand resting naturally/);
 });
+test('performance rows preserve resolved hand ownership and exclude native expression',()=>{
+  const {single}=preparePerformance(locks,catalog.controls);
+  assert.deepEqual(single.rows.map(row=>row.kind),['head','gaze','gesture','prop']);
+  for(const row of single.rows){
+    assert.equal(row.role,'single');
+    assert.equal(row.text,single.fragments[row.kind]);
+    assert.equal(row.hand,single.active[row.kind].used);
+  }
+});
