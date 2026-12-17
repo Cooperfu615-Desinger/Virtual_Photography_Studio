@@ -35,3 +35,30 @@ export function directorError({code,details}) {
     'functions/not-found':'導演助手尚未部署。',
   })[code] || '導演助手尚未啟用或連線中斷。費用未確認，未自動重送。';
 }
+
+export const modes = {text:'文字優化',image:'圖片分析',both:'圖文整合',ideas:'創意提案'};
+export function plan(state,{choice,tail,useImage,useText,prefs},quick=false) {
+  const {draft,source,sources}=state;
+  const hasText=Boolean(draft.motion.trim() || draft.camera.trim());
+  const mode=quick?'text':choice || (source?.src ? hasText?'both':'image':'text');
+  const image=mode==='ideas'?useImage:mode!=='text';
+  const text=mode==='ideas'?useText:mode!=='image';
+  const frames=image?[source?.src]:[];
+  if (image && tail && draft.endFrame) frames.push(sources[draft.endFrame.id]?.src);
+  const payload=textPayload(text?draft:{...draft,motion:'',camera:''},quick?undefined:prefs,mode);
+  const issue=frames.some(src=>!src)?'請先選擇有效圖片':(!image || (text && mode!=='ideas')) && (!text || !hasText)?'請填寫動作或運鏡描述':'';
+  return {mode,image,text,frames,payload,issue,fee:estimate(payload,frames.length)};
+}
+export function dimensions(w,h) {
+  const scale=Math.min(1,1024/Math.max(w,h));
+  return [w,h].map(v=>Math.max(1,Math.round(v*scale)));
+}
+export async function shrink(src) {
+  const image=new Image();
+  image.src=src;
+  await image.decode();
+  const canvas=document.createElement('canvas');
+  [canvas.width,canvas.height]=dimensions(image.naturalWidth,image.naturalHeight);
+  canvas.getContext('2d').drawImage(image,0,0,canvas.width,canvas.height);
+  return canvas.toDataURL('image/png');
+}
