@@ -18,7 +18,11 @@ export function changePerformance(locks, role, patch, pool = 'manual') {
     const delta = patch[k];
     if (!delta) continue;
     if ('locked' in delta) state[k] = {...state[k], locked:!!delta.locked};
-    else if (!state[k].locked) state[k] = {...('id' in delta ? {} : state[k]),...delta,order,pool};
+    else if (!state[k].locked) {
+      const retained = k==='gaze' && state.gaze.moodId ? {moodId:state.gaze.moodId} : {};
+      state[k] = {...('id' in delta ? retained : state[k]),...delta,order,pool};
+      if(k==='gaze'&&!state[k].moodId) delete state[k].moodId;
+    }
   }
   return {...locks, performance:{...locks.performance,version:2,[role]:state}};
 }
