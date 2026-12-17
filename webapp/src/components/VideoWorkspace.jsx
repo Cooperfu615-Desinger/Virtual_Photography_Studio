@@ -3,7 +3,7 @@ import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, useS
 import { onAuthStateChanged } from 'firebase/auth';
 import { RefreshCw, PlayCircle, Download, Film, LoaderCircle, Upload, Copy, Image as ImageIcon, ArrowRight } from 'lucide-react';
 import { firebaseAuth } from '../lib/firebase.js';
-import { VIDEO_MODELS, VIDEO_CAMERA_PRESETS, VIDEO_STATUS, getVideoSession, downloadVideo, videoMessage, prepareVideoPng, videoSourceRatio } from '../lib/comfyVideoClient.js';
+import { VIDEO_MODELS, VIDEO_STATUS, getVideoSession, downloadVideo, videoMessage, prepareVideoPng, videoSourceRatio } from '../lib/comfyVideoClient.js';
 import { createVideoController } from '../lib/videoWorkspaceController.js';
 import { useGenerationAccess } from '../lib/useGenerationAccess.js';
 import GenerationAccessNotice from './GenerationAccessNotice.jsx';
@@ -11,6 +11,10 @@ import { videoBlocker } from './generationUi.js';
 import { videoImageChoices } from './videoImageSource.js';
 import { dllWorkspace, DLL_LOCAL_ACCEPTANCE } from '../lib/dllWorkspaceRuntime.js';
 import '../styles/videoWorkspace.css';
+import '../styles/videoDirector.css';
+import DirectorTabs from './DirectorTabs.jsx';
+import VideoDirector from './VideoDirector.jsx';
+import { useVideoDirector } from '../lib/useVideoDirector.js';
 
 const VideoImagePicker = lazy(() => import('./VideoImagePicker.jsx'));
 
@@ -75,10 +79,11 @@ function ReferencePreview({ file }) {
   return <video ref={video} className="video-reference-preview" aria-label="參考影片預覽" controls playsInline preload="metadata" />;
 }
 
-export function VideoWorkspaceView({ state, controller, quotaLoader, download = downloadVideo, onChooseImage, returning, onReturned, handoffError }) {
+export function VideoWorkspaceView({ state, controller, directorRequest, quotaLoader, download = downloadVideo, onChooseImage, returning, onReturned, handoffError }) {
   const fileInput = useRef(null);
   const referenceInput = useRef(null);
   const tailInput = useRef(null);
+  const directorHeading = useRef(null);
   const historyHeading = useRef(null);
   const settingsHeading = useRef(null);
   const previewHeading = useRef(null);
@@ -102,8 +107,10 @@ export function VideoWorkspaceView({ state, controller, quotaLoader, download = 
   const sourceLocked = locked || !state.ready || Boolean(state.incomingGuest);
   const showPanel = panel => {
     setMobilePanel(panel);
-    requestAnimationFrame(() => focusPanel(panel === 'settings' ? settingsHeading : historyHeading));
+    requestAnimationFrame(() => focusPanel(panel === 'settings' ? settingsHeading : panel === 'director' ? directorHeading : historyHeading));
   };
+  const ai = useVideoDirector(state, controller, showPanel, sourceLocked, directorRequest);
+  const tabs = {panel:mobilePanel, show:showPanel, count:state.results.length, pending:state.pending, busy:ai.busy};
   useEffect(() => {
     if (!returning || !state.ready) return;
     const frame = requestAnimationFrame(() => { focusPanel(settingsHeading); onReturned(); });
@@ -175,12 +182,15 @@ export function VideoWorkspaceView({ state, controller, quotaLoader, download = 
       <p><span>1</span>選擇來源圖片<ArrowRight size={14} /><span>2</span>設定動作與模型<ArrowRight size={14} /><span>3</span>生成、播放與下載</p>
       <span className="video-help">{state.uid ? '影片紀錄保存在此瀏覽器，請下載保存成品' : '訪客設定僅保留在目前分頁，重新整理後會清除。'}</span>
     </div>
-    <div className="video-mobile-nav" role="group" aria-label="影片工作區面板">
-      <button type="button" aria-pressed={mobilePanel === 'settings'} aria-controls="video-settings" onClick={() => showPanel('settings')}>生成設定</button>
-      <button type="button" aria-pressed={mobilePanel === 'history'} aria-controls="video-history" onClick={() => showPanel('history')}>影片紀錄（{state.results.length}）</button>
-    </div>
+    <DirectorTabs mobile {...tabs}/>
     <div className="video-workspace-body" data-mobile-panel={mobilePanel}>
-      <aside className="video-history-column" id="video-history" aria-labelledby="video-history-title">
+      <aside className="video-history-column" aria-label="影片紀錄與導演助手">
+        <DirectorTabs {...tabs}/>
+        <div id="video-director" hidden={mobilePanel !== 'director'}>
+          <h2 ref={directorHeading} tabIndex={-1}>✦ AI 導演助手</h2>
+          <VideoDirector ai={ai} state={state} controller={controller} locked={sourceLocked} model={model}/>
+        </div>
+        <div id="video-history" className="director-stack" hidden={mobilePanel === 'director'}>
         <h2 ref={historyHeading} id="video-history-title" tabIndex={-1}>影片紀錄</h2>
         <div className="video-history-filters" role="group" aria-label="影片篩選">
           {[['all', '全部'], ['pending', '生成中'], ['complete', '已完成'], ['attention', '待處理']].map(([key, label]) =>
@@ -198,6 +208,7 @@ export function VideoWorkspaceView({ state, controller, quotaLoader, download = 
             </button>;
           })}
           {!history.length && <div className="video-empty"><Film size={28} /><p>{filter === 'all' ? '開始你的第一支影片' : '目前沒有符合的影片'}</p><small>選擇圖片並設定動作，結果會保留在這裡。</small></div>}
+        </div>
         </div>
       </aside>
       <section className="video-preview-column">
@@ -239,7 +250,7 @@ export function VideoWorkspaceView({ state, controller, quotaLoader, download = 
         <p className="video-help">生成期間可切換分頁，回來後繼續查看進度。影片連結有保存期限，請下載保存。</p>
         {localError && <p className="video-error" role="alert">{localError}</p>}
       </section>
-      <form id="video-settings" aria-labelledby="video-settings-title" className="video-settings-column" onSubmit={event => { event.preventDefault(); if (canSubmit) void controller.generate(); }}>
+      <form id="video-settings" aria-labelledby="video-settings-title" className="video-settings-column" onSubmit={event => { event.preventDefault(); if (canSubmit) { showPanel('history'); void controller.generate(); } }}>
         <h2 ref={settingsHeading} id="video-settings-title" tabIndex={-1}>生成設定</h2>
         {state.ready && state.incomingGuest && <div className="video-guest-choice">
           <p role="status">已保留帳號草稿。要換成登入前準備的圖片與影片設定嗎？{locked && '請先完成或查詢目前任務。'}</p>
@@ -287,7 +298,12 @@ export function VideoWorkspaceView({ state, controller, quotaLoader, download = 
           {model.unpriced && <p className="video-help">使用單張首圖，尺寸跟隨來源圖片並對齊至 32 像素；較大圖片可能增加耗時與費用。5 秒設定實際輸出約 5.17 秒。</p>}
           <label className="video-field">動作描述<textarea value={state.draft.motion} maxLength={8000} rows={2} required placeholder="人物緩慢抬頭，望向鏡頭並自然微笑。" onChange={event => controller.draft({ motion: event.target.value })} /></label>
           <label className="video-field">運鏡描述（選填）<textarea value={state.draft.camera} maxLength={1500} rows={2} placeholder="鏡頭緩慢推近，保持平穩。" onChange={event => controller.draft({ camera: event.target.value })} /></label>
-          <div className="video-camera-presets">{VIDEO_CAMERA_PRESETS.map(text => <button type="button" key={text} aria-pressed={state.draft.camera === text} onClick={() => controller.draft({ camera: text })}>{text}</button>)}</div>
+          <div className="director-actions video-tabs">
+            <button type="button" disabled={ai.blocked || !!ai.quick.issue} onClick={()=>ai.run(true)}>✦ 快速優化</button>
+            <button type="button" onClick={()=>showPanel('director')}>✦ AI 導演助手</button>
+          </div>
+          <p className="video-help">快速優化會立即送出描述與設定至 OpenAI，預估 US${ai.quick.fee}，不傳圖片。{!state.uid && '請先登入。'}</p>
+          {ai.undoable && <button type="button" className="video-text-button" onClick={ai.undo}>復原上次套用</button>}
           {supportsVideoReference(state.draft.modelKey) && <div className="video-reference" aria-label="動作與運鏡參考影片">
             <strong>參考影片（選填）</strong>
             <p className="video-help">單支 MP4／H.264，2～15 秒、20 MB 以內。請在文字中說明要參考的動作或運鏡；不保證逐幀複製。</p>
