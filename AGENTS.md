@@ -146,6 +146,11 @@ Use `Docs/specs/frontend-visual-validation.md` as the full procedure and accepta
 - In the final report, lead with the product outcome, then list changed files, validations run and their results, browser evidence when required, and any known limitations or pre-existing findings.
 - Do not commit, push, deploy, or stage files unless the user explicitly requests it.
 
+## Session Starter 手冊同步維護
+
+- 專案架構、Prompt Engine、資料庫編輯規則、功能模組、驗證流程、Git 交付或 Session 協作方式變動時，最終更新規範階段必須一起檢查 [HTML 手冊](Docs/VPS-Session-Starter.html) 與 [Markdown 手冊](Docs/VPS-Session-Starter.md)。有影響時同步更新兩份的說明、範本與授權邊界，無需修改時在驗收紀錄說明原因。
+- 核對章節、連結、檔案路徑與可複製指令，兩版相對應的指令須逐字一致。手冊變更時以桌面及手機尺寸驗證本機 HTML 的搜尋、導覽、複製與版面，並執行 git diff --check。此規則不授予額外寫入、提交、推送、部署或生成權限。
+
 ## Session Synchronization
 
 New sessions must read this file, `Docs/current_project_state.md`, and `Docs/session_onboarding.md`, then the task-specific source-owner guide and applicable spec. For an already running or idle session, send this instruction before its next edit:
