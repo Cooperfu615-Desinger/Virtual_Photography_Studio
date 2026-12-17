@@ -30,7 +30,7 @@ const loadVideoQuota = async (uid, selection) => {
 };
 
 function VideoQuota({ uid, draft, refreshToken, loadQuota = loadVideoQuota }) {
-  const { modelKey, resolution, duration, audio, ratio, mode, referenceVideo } = draft;
+  const { modelKey, resolution, duration, audio, ratio, mode, loraStrength, referenceVideo } = draft;
   const [revision, setRevision] = useState(0);
   const [state, setState] = useState({ data: null, loading: Boolean(uid), error: '' });
   useEffect(() => {
@@ -40,14 +40,14 @@ function VideoQuota({ uid, draft, refreshToken, loadQuota = loadVideoQuota }) {
       if (!active) return;
       setState(previous => ({ ...previous, loading: true, error: '' }));
       try {
-        const data = await loadQuota(uid, { modelKey, resolution, duration, audio, ratio, mode, referenceVideo });
+        const data = await loadQuota(uid, { modelKey, resolution, duration, audio, ratio, mode, loraStrength, referenceVideo });
         if (active) setState({ data, loading: false, error: '' });
       } catch (error) {
         if (active) setState(previous => ({ ...previous, loading: false, error: videoMessage(error) }));
       }
     });
     return () => { active = false; };
-  }, [uid, modelKey, resolution, duration, audio, ratio, mode, referenceVideo, revision, refreshToken, loadQuota]);
+  }, [uid, modelKey, resolution, duration, audio, ratio, mode, loraStrength, referenceVideo, revision, refreshToken, loadQuota]);
   const fetching = state.loading && !state.data;
   return <section className="video-quota" aria-label="影片額度" aria-busy={state.loading}>
     <div className="video-quota-heading"><strong>Comfy Cloud 額度</strong>
@@ -193,7 +193,7 @@ export function VideoWorkspaceView({ state, controller, quotaLoader, download = 
             return <button className="video-history-card" type="button" key={item.requestId} aria-pressed={item.requestId === state.selected}
               onClick={() => { setLocalError(''); controller.select(item.requestId); requestAnimationFrame(() => focusPanel(previewHeading)); }}>
               {source?.src ? <img src={source.src} alt="" /> : <span className="video-thumb-empty"><Film size={22} /></span>}
-              <span><strong>{source?.name || '影片創作'}</strong><small>{VIDEO_MODELS[settings?.modelKey]?.label || '影片'} · {settings?.duration || '—'} 秒 · {settings?.resolution}{settings?.mode && ` · ${settings.mode}`}{item.draft?.endFrame && ' · 含尾圖'}</small>
+              <span><strong>{source?.name || '影片創作'}</strong><small>{VIDEO_MODELS[settings?.modelKey]?.label || '影片'} · {settings?.duration || '—'} 秒 · {settings?.resolution}{settings?.mode && ` · ${settings.mode}`}{settings?.loraStrength != null && ` · 強度 ${settings.loraStrength}`}{item.draft?.endFrame && ' · 含尾圖'}</small>
                 <span className={'video-record-status ' + (item.status === 'succeeded' ? 'is-complete' : '')}>{VIDEO_STATUS[item.status] || '待查詢'}</span></span>
             </button>;
           })}
@@ -274,6 +274,12 @@ export function VideoWorkspaceView({ state, controller, quotaLoader, download = 
             </div>
             {state.draft.modelKey === 'kling45' && <p className="video-help">首圖為 @Image1，加入尾圖後可用 @Image2 指定結尾。</p>}
           </div>}
+          {model.lora && <label className="video-field">HMNSFW V4 LoRA 強度
+            <select value={state.draft.loraStrength ?? ''} onChange={event => controller.draft({ loraStrength: Number(event.target.value) })}>
+              <option value="" disabled>請選擇強度</option>
+              {model.lora.strengths.map(value => <option key={value} value={value}>{value.toFixed(2)}</option>)}
+            </select>
+          </label>}
           {model.modes && <label className="video-field">生成模式<select value={state.draft.mode} onChange={event => controller.draft({ mode: event.target.value })}>
             <option value="quality">Quality</option><option value="fast">Fast</option>
           </select></label>}

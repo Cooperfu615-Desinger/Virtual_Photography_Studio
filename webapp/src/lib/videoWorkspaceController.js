@@ -109,6 +109,7 @@ export function createVideoController({ storage = videoStorage, session = getVid
         const model = VIDEO_MODELS[draft.modelKey];
         if (!model || !model.resolutions.includes(draft.resolution) || !Number.isInteger(draft.duration)
           || draft.duration < model.minDuration || draft.duration > model.maxDuration
+          || (model.lora ? !model.lora.strengths.includes(draft.loraStrength) : draft.loraStrength !== undefined)
           || (model.modes && !model.modes.includes(draft.mode))
           || (model.ratios && !model.referenceImage && !model.ratios.includes(draft.ratio))) throw new Error('請核對影片設定');
         let tail = null;
@@ -219,6 +220,11 @@ export function createVideoController({ storage = videoStorage, session = getVid
     draft(patch) {
       if (state.busy || state.pending) return;
       const next = patch.modelKey ? changeVideoModel(state.draft, patch.modelKey) : { ...state.draft, ...patch };
+      if (patch.modelKey) {
+        const lora = VIDEO_MODELS[next.modelKey].lora;
+        if (lora) next.loraStrength = lora.defaultStrength;
+        else delete next.loraStrength;
+      }
       const clearReference = patch.modelKey && !supportsVideoReference(patch.modelKey);
       if (clearReference) delete next.referenceVideo;
       emit({ ...(clearReference ? { referenceVideo: null } : {}), draft: next, notice: patch.modelKey && next.resolution !== state.draft.resolution ? `已改為此模型支援的 ${next.resolution}` : '' }); saveDraft();

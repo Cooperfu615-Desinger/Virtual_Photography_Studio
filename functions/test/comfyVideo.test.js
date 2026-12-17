@@ -181,3 +181,24 @@ test('promo cutovers use UTC and do not discount other providers', async () => {
   assert.equal(quote.estimatedCredits, 211.21);
   assert.equal(quote.estimatedVideos, 1);
 });
+
+test('native H3 uses only V4 with Euler/simple and leaves Flex unchanged', () => {
+  const source = { assetId: ASSET, width: 576, height: 1024 };
+  const flex = { ...payload, modelKey: 'pikaH3Flex', resolution: '依首圖', audio: true };
+  const before = buildVideoWorkflow(flex, source, 42);
+  const native = { ...flex, modelKey: 'minimaxH3Native' };
+  for (const loraStrength of [0.6, 0.8, 1]) {
+    const { workflow, meta } = buildVideoWorkflow({ ...native, loraStrength }, source, 42);
+    assert.equal(meta.loraStrength, loraStrength);
+    assert.deepEqual(workflow['140:134'].inputs, { model: ['140:127', 0],
+      lora_name: 'HMNSFW_V4_minimax-h3.safetensors', strength_model: loraStrength });
+    assert.doesNotMatch(JSON.stringify(workflow), /pika|turbo/i);
+    assert.equal(workflow['140:123'].inputs.sampler_name, 'euler');
+    assert.deepEqual(workflow['140:143'], { class_type: 'BasicScheduler',
+      inputs: { model: ['140:134', 0], scheduler: 'simple', steps: 20, denoise: 1 } });
+    assert.equal(workflow['140:131'].inputs.prompt, 'Turn slowly\nPush in');
+  }
+  for (const loraStrength of [undefined, '0.8', 0.61, 0.5, 1.1]) assert.throws(() => videoSettings({ ...native, loraStrength }));
+  assert.throws(() => videoSettings({ ...flex, loraStrength: 1 }));
+  assert.deepEqual(buildVideoWorkflow(flex, source, 42), before);
+});

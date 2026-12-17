@@ -1,0 +1,135 @@
+[
+  {
+    "path": "functions/src/videoModels.json",
+    "beforeHash": "4ba8b54a4e71260a633f6e7e5a6ce3172c5ffcdc12b4710cce307e1871607f60",
+    "afterHash": "9e1764a320ba4932cf527eb7eb39f15ce1d4fbc0c6609ea4a6b8f305711a140e",
+    "afterBytes": 3609,
+    "edits": [
+      {
+        "line": 56,
+        "before": [],
+        "after": [
+          "    \"minimaxH3Native\": {\n",
+          "      \"label\": \"MiniMax H3 FL2VA · HMNSFW V4\", \"resolutions\": [\"依首圖\"], \"minDuration\": 5, \"maxDuration\": 5,\n",
+          "      \"audioToggle\": false, \"unpriced\": true,\n",
+          "      \"lora\": { \"defaultStrength\": 0.8, \"strengths\": [0.6, 0.65, 0.7, 0.75, 0.8, 0.85, 0.9, 0.95, 1] }\n",
+          "    },\n"
+        ]
+      }
+    ]
+  },
+  {
+    "path": "webapp/src/components/VideoWorkspace.jsx",
+    "beforeHash": "8f17c1ebc10d17d3c420a1c4a71e04ddd4a4b5d64d26f82f6ba78504b3412f02",
+    "afterHash": "15bcdaf9f4cebf2cdd9f53ef457c5d63b3957ff9f2574824b06a9748e1f95138",
+    "afterBytes": 29609,
+    "edits": [
+      {
+        "line": 32,
+        "before": [
+          "  const { modelKey, resolution, duration, audio, ratio, mode, referenceVideo } = draft;\n"
+        ],
+        "after": [
+          "  const { modelKey, resolution, duration, audio, ratio, mode, loraStrength, referenceVideo } = draft;\n"
+        ]
+      },
+      {
+        "line": 42,
+        "before": [
+          "        const data = await loadQuota(uid, { modelKey, resolution, duration, audio, ratio, mode, referenceVideo });\n"
+        ],
+        "after": [
+          "        const data = await loadQuota(uid, { modelKey, resolution, duration, audio, ratio, mode, loraStrength, referenceVideo });\n"
+        ]
+      },
+      {
+        "line": 49,
+        "before": [
+          "  }, [uid, modelKey, resolution, duration, audio, ratio, mode, referenceVideo, revision, refreshToken, loadQuota]);\n"
+        ],
+        "after": [
+          "  }, [uid, modelKey, resolution, duration, audio, ratio, mode, loraStrength, referenceVideo, revision, refreshToken, loadQuota]);\n"
+        ]
+      },
+      {
+        "line": 195,
+        "before": [
+          "              <span><strong>{source?.name || '影片創作'}</strong><small>{VIDEO_MODELS[settings?.modelKey]?.label || '影片'} · {settings?.duration || '—'} 秒 · {settings?.resolution}{settings?.mode && ` · ${settings.mode}`}{item.draft?.endFrame && ' · 含尾圖'}</small>\n"
+        ],
+        "after": [
+          "              <span><strong>{source?.name || '影片創作'}</strong><small>{VIDEO_MODELS[settings?.modelKey]?.label || '影片'} · {settings?.duration || '—'} 秒 · {settings?.resolution}{settings?.mode && ` · ${settings.mode}`}{settings?.loraStrength != null && ` · 強度 ${settings.loraStrength}`}{item.draft?.endFrame && ' · 含尾圖'}</small>\n"
+        ]
+      },
+      {
+        "line": 276,
+        "before": [],
+        "after": [
+          "          {model.lora && <label className=\"video-field\">HMNSFW V4 LoRA 強度\n",
+          "            <select value={state.draft.loraStrength ?? ''} onChange={event => controller.draft({ loraStrength: Number(event.target.value) })}>\n",
+          "              <option value=\"\" disabled>請選擇強度</option>\n",
+          "              {model.lora.strengths.map(value => <option key={value} value={value}>{value.toFixed(2)}</option>)}\n",
+          "            </select>\n",
+          "          </label>}\n"
+        ]
+      }
+    ]
+  },
+  {
+    "path": "webapp/src/lib/videoWorkspaceController.js",
+    "beforeHash": "c1ba7730da1edc784d153f037492a4109b9adb1fcee423e95fcea7cb77eb78c8",
+    "afterHash": "3caa9e538f304453d50cb3e8e4caacfe19aab7828906bd7441a1b00a6a3a264b",
+    "afterBytes": 17384,
+    "edits": [
+      {
+        "line": 111,
+        "before": [],
+        "after": [
+          "          || (model.lora ? !model.lora.strengths.includes(draft.loraStrength) : draft.loraStrength !== undefined)\n"
+        ]
+      },
+      {
+        "line": 222,
+        "before": [],
+        "after": [
+          "      if (patch.modelKey) {\n",
+          "        const lora = VIDEO_MODELS[next.modelKey].lora;\n",
+          "        if (lora) next.loraStrength = lora.defaultStrength;\n",
+          "        else delete next.loraStrength;\n",
+          "      }\n"
+        ]
+      }
+    ]
+  },
+  {
+    "path": "webapp/src/lib/videoWorkspaceController.test.js",
+    "beforeHash": "07ea4eec4ef25ae17c33cada275b4f8f98381041593cf5bb5016b2c424231b60",
+    "afterHash": "53c7aa997537d490f7b82e3e2457bd910069c2ad4fb95e69dd34a87b6471d052",
+    "afterBytes": 15402,
+    "edits": [
+      {
+        "line": 235,
+        "before": [],
+        "after": [
+          "\n",
+          "test('native H3 checks strength before upload, restores it from history and isolates Flex', async () => {\n",
+          "  const { controller, calls } = fixture(); await ready(controller);\n",
+          "  controller.draft({ modelKey: 'minimaxH3Native' });\n",
+          "  assert.equal(controller.getSnapshot().draft.loraStrength, 0.8);\n",
+          "  controller.draft({ loraStrength: 1.2 }); await controller.generate();\n",
+          "  assert.equal(calls.length, 0);\n",
+          "  controller.draft({ loraStrength: 0.75 }); await controller.generate();\n",
+          "  assert.equal(calls[1].loraStrength, 0.75);\n",
+          "  const id = controller.getSnapshot().results[0].requestId;\n",
+          "  controller.draft({ modelKey: 'pikaH3Flex' });\n",
+          "  assert.equal(controller.getSnapshot().draft.loraStrength, undefined);\n",
+          "  await controller.generate();\n",
+          "  assert.equal(calls[3].modelKey, 'pikaH3Flex');\n",
+          "  assert.equal(calls[3].loraStrength, undefined);\n",
+          "  await controller.reuse(id);\n",
+          "  assert.equal(controller.getSnapshot().draft.loraStrength, 0.75);\n",
+          "});\n"
+        ]
+      }
+    ]
+  }
+]

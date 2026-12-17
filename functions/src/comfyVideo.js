@@ -14,6 +14,11 @@ function videoSettings(payload) {
     || !Number.isInteger(payload.duration) || payload.duration < model.minDuration || payload.duration > model.maxDuration
     || typeof payload.audio !== 'boolean' || (!model.audioToggle && !payload.audio)) throw new Error('不支援的影片設定');
   const settings = { modelKey: payload.modelKey, resolution: payload.resolution, duration: payload.duration, audio: payload.audio };
+  if (model.lora) {
+    if (!model.lora.strengths.includes(payload.loraStrength)) throw new Error('請核對 LoRA 強度');
+    settings.loraStrength = payload.loraStrength;
+    settings.loraName = 'HMNSFW_V4_minimax-h3.safetensors';
+  } else if (payload.loraStrength !== undefined) throw new Error('此模型不支援 LoRA 強度');
   if (model.modes) {
     settings.mode = payload.mode ?? 'quality';
     if (!model.modes.includes(settings.mode)) throw new Error('不支援的影片模式');
@@ -104,8 +109,16 @@ function buildVideoWorkflow(payload, source, seed = randomInt(0, 2147483647), re
   if (reference && !supportsVideoReference(settings.modelKey)) throw new Error('此模型不支援參考影片');
   if (endFrame && !model.endFrame) throw new Error('此模型不支援尾圖');
   if ((payload.endFrame || payload.endFrameId) && !endFrame) throw new Error('請先準備尾圖');
-  if (settings.modelKey === 'pikaH3Flex') {
+  if (settings.modelKey === 'pikaH3Flex' || settings.modelKey === 'minimaxH3Native') {
     const workflow = structuredClone(pikaH3FlexWorkflow);
+    if (settings.modelKey === 'minimaxH3Native') {
+      // Replace Flex entirely. Both the guider and scheduler consume the adapted base.
+      workflow['140:134'].inputs.lora_name = settings.loraName;
+      workflow['140:134'].inputs.strength_model = settings.loraStrength;
+      workflow['140:123'].inputs.sampler_name = 'euler';
+      workflow['140:143'] = { class_type: 'BasicScheduler',
+        inputs: { model: ['140:134', 0], scheduler: 'simple', steps: 20, denoise: 1 } };
+    }
     workflow['1'].inputs.image = { __type: 'core/ASSET', info: { id: validateRequestId(source.assetId) } };
     workflow['140:131'].inputs.prompt = prompt;
     workflow['140:129'].inputs.noise_seed = seed;

@@ -233,3 +233,21 @@ test('tail image belongs to this draft, uploads before submission and clears on 
   assert.equal(draft.mode, 'quality');
   assert.equal(draft.ratio, 'auto');
 });
+
+test('native H3 checks strength before upload, restores it from history and isolates Flex', async () => {
+  const { controller, calls } = fixture(); await ready(controller);
+  controller.draft({ modelKey: 'minimaxH3Native' });
+  assert.equal(controller.getSnapshot().draft.loraStrength, 0.8);
+  controller.draft({ loraStrength: 1.2 }); await controller.generate();
+  assert.equal(calls.length, 0);
+  controller.draft({ loraStrength: 0.75 }); await controller.generate();
+  assert.equal(calls[1].loraStrength, 0.75);
+  const id = controller.getSnapshot().results[0].requestId;
+  controller.draft({ modelKey: 'pikaH3Flex' });
+  assert.equal(controller.getSnapshot().draft.loraStrength, undefined);
+  await controller.generate();
+  assert.equal(calls[3].modelKey, 'pikaH3Flex');
+  assert.equal(calls[3].loraStrength, undefined);
+  await controller.reuse(id);
+  assert.equal(controller.getSnapshot().draft.loraStrength, 0.75);
+});
