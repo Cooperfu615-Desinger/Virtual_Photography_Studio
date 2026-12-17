@@ -349,6 +349,7 @@ test('model option helpers hide legacy aliases and keep analyzer to analysis-cap
     'comfyMinimaxH3Image',
     'comfyZImageTurboNsfwV2Bf16',
     'comfyQwenImage21',
+    'comfyNoctQV4',
     'comfyZImageTurboInt8',
     'comfyIdeogram45',
     'comfySeedream55', 'comfySeedream5Pro',

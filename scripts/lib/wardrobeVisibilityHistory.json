@@ -17367,6 +17367,28 @@
           ]
         }
       ]
+    },
+    {
+      "base": "a5cf5719260efc739a5ddfa48c549e1a82c1ae0e",
+      "files": [
+        {
+          "path": "webapp/src/components/DllPicProPanel.jsx",
+          "beforeHash": "2127ab534a4598662025326b344a4ca24b53b920fb3efb33cc731e3da31245b7",
+          "afterHash": "25005d8ba92b82c405a2242013c628f9a7747a3d51ad5ffbaf73e46e1ab198cd",
+          "afterBytes": 53407,
+          "edits": [
+            {
+              "line": 337,
+              "before": [
+                "  const baseRatioOptions = activeModel.comfyModel === 'minimaxH3Image' || isFlux31\n"
+              ],
+              "after": [
+                "  const baseRatioOptions = ['minimaxH3Image', 'noctQV4'].includes(activeModel.comfyModel) || isFlux31\n"
+              ]
+            }
+          ]
+        }
+      ]
     }
   ]
 }

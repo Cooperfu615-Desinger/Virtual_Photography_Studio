@@ -83,6 +83,19 @@ radiance.template['60'] = { class_type: 'LoraLoaderModelOnly', inputs: {
 radiance.template['57:11'].inputs.model = ['60', 0];
 models.zImageTurboRadiance = { ...radiance, loraNode: '60' };
 
+// Noctaluna V4, HF revision a81b9af5. Keep the research checkpoint separate
+// from stock Qwen and both adapter graphs. The author uses direct sampling.
+const noctQ = structuredClone(models.qwenImage21);
+const graph = noctQ.template;
+graph['459:451'].inputs.unet_name = 'Noctaluna__Noct-Q-Uncensored-Qwen-Image-21__NoctQ_V4_int8_convrot.safetensors';
+graph['459:452'].inputs.negative_prompt = 'artifacts, gpt-image, washed-out colors, low quality, low resolution, AI slop, deviantart, sloppy lines, rough sketch, blurry, indistinct, missing fingers, badly drawn hands, wrong number of fingers';
+graph['459:458'].inputs.model = ['459:451', 0];
+graph['459:458'].inputs.cfg = 3;
+delete graph['459:480'];
+graph['461'].inputs.filename_prefix = 'NoctQ_V4';
+noctQ.sizes = { '1k': { '2:3': [1024, 1536] } };
+models.noctQV4 = noctQ;
+
 // Preserve Qwen's sampler, encoder, cache and output; inject only the adapter.
 const qwenLora = local('qwenImage21', '459:452', 'prompt', '459:456', '459:458');
 qwenLora.template = structuredClone(qwenLora.template);

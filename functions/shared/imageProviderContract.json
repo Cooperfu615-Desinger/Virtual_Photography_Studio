@@ -103,6 +103,14 @@
           ],
           "label": "Qwen-Image-2.1"
         },
+        "noctQV4": {
+          "label": "Noct Q V4 INT8（研究用）",
+          "resolutions": ["1k", "2k"],
+          "defaultResolution": "1k",
+          "maxCount": 2,
+          "oneImagePerJob": true,
+          "aspectRatios": ["1:1", "4:3", "3:4", "16:9", "9:16", "4:5", "2:3"]
+        },
         "qwenImage21OmniLora": {
           "resolutions": ["1k", "2k"],
           "defaultResolution": "1k",

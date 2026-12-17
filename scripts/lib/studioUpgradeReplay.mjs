@@ -7,6 +7,7 @@ import assert from 'node:assert/strict';
 import review from './studioUpgradeHistory.json' with { type: 'json' };
 import { preWardrobeVisibilitySource } from './wardrobeVisibilityReplay.mjs';
 
+import noctQEdits from './noctQInverse.json' with { type: 'json' };
 import h3NativeEdits from './h3NativeInverse.json' with { type: 'json' };
 import partnerEdits from './comfyPartnerInverse.json' with { type: 'json' };
 import performanceEdits from './performanceInverse.json' with { type: 'json' };
@@ -32,7 +33,7 @@ export function preStudioSource(path, source) {
     source = Buffer.isBuffer(source) ? before : before.toString();
   }
   // Restore reviewed UI revisions newest first. Unrecognized bytes pass through.
-  for (const records of [h3NativeEdits, partnerEdits, performanceEdits, jewelryEdits, duoEdits]) {
+  for (const records of [noctQEdits, h3NativeEdits, partnerEdits, performanceEdits, jewelryEdits, duoEdits]) {
     const duo = records.find(item => item.path === path);
     if (duo && Buffer.byteLength(source) === duo.afterBytes && hash(source) === duo.afterHash) {
       const lines = source.toString().match(/[^\n]*\n|[^\n]+$/g);

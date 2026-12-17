@@ -184,3 +184,22 @@ test('Seedream binds an owned face source once and replay does not reupload or r
   await submit();
   assert.deepEqual(calls.map(call => call.method), ['POST', 'GET']);
 });
+
+test('Noct Q V4 uses the imported research checkpoint independently of Qwen and its adapters', () => {
+  const input = { ...payload, modelKey: 'noctQV4', aspectRatio: '2:3' };
+  const { workflow, meta } = buildComfyWorkflow(input, 123);
+  assert.deepEqual([meta.modelKey, meta.width, meta.height, meta.seed], ['noctQV4', 1024, 1536, 123]);
+  assert.equal(workflow['459:451'].inputs.unet_name, 'Noctaluna__Noct-Q-Uncensored-Qwen-Image-21__NoctQ_V4_int8_convrot.safetensors');
+  assert.equal(workflow['459:452'].inputs.prompt, input.prompt);
+  assert.ok(workflow['459:452'].inputs.negative_prompt);
+  const sampler = workflow['459:458'].inputs;
+  assert.deepEqual(sampler.model, ['459:451', 0]);
+  assert.deepEqual([sampler.cfg, sampler.steps, sampler.sampler_name, sampler.scheduler], [3, 25, 'euler', 'simple']);
+  assert.ok(!Object.values(workflow).some(node => /Cache|Lora|LoadImage/.test(node.class_type)));
+  assert.throws(() => buildComfyWorkflow({ ...input, loraStrength: 0.7 }));
+  assert.throws(() => buildComfyWorkflow({ ...input, aspectRatio: '21:9' }));
+  const stock = buildComfyWorkflow({ ...payload, modelKey: 'qwenImage21' }, 123).workflow;
+  assert.equal(stock['459:458'].inputs.cfg, 1);
+  assert.equal(stock['459:452'].inputs.negative_prompt, '');
+  assert.ok(stock['459:480']);
+});

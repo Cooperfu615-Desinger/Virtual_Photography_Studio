@@ -335,7 +335,7 @@ export default function DllPicProPanel({
     && shared.ready
   );
   const canGenerate = canQueue && access.allowed && !isGenerating && !needsReview;
-  const baseRatioOptions = activeModel.comfyModel === 'minimaxH3Image' || isFlux31
+  const baseRatioOptions = ['minimaxH3Image', 'noctQV4'].includes(activeModel.comfyModel) || isFlux31
     ? [...new Set([...activeModel.aspectRatios, aspectRatio])].map(value => ({ value, label: value === 'auto' ? '自動' : value }))
     : [...DLL_PIC_ASPECT_RATIOS, ...(is55 || activeModel.comfyModel === 'krea3' || KREA3_EXTRA_ASPECT_RATIOS.some(option => option.value === aspectRatio) ? KREA3_EXTRA_ASPECT_RATIOS : [])];
   const ratioOptions = baseRatioOptions.some(option => option.value === aspectRatio)

@@ -21,8 +21,8 @@ const flare = { modelKey: 'openaiImage26Flare', prompt };
 
 test('active routes check the selected sizes, versions and ratios without silent fallback', () => {
   const routes = getDllPicSelectableModelEntries();
-  assert.equal(routes.length, 21);
-  assert.equal(compatibleModels('4:5').length, 18);
+  assert.equal(routes.length, 22);
+  assert.equal(compatibleModels('4:5').length, 19);
   for (const [modelKey, model] of routes) {
     for (const { value: resolution } of getDllPicResolutionOptions(modelKey)) {
       for (const aspectRatio of model.aspectRatios || DLL_PIC_ASPECT_RATIOS.map(o => o.value)) {
@@ -221,4 +221,16 @@ test('FLUX 3.1 preserves ordered images and blocks changed references before sub
   queued.referenceImages.reverse();
   assert.throws(() => validateWaitingSnapshot(queued), /改變/);
   assert.throws(() => snapshotForQueue({ ...input, referenceImages: Array(11).fill('x') }), /10/);
+});
+
+test('Noct Q keeps its own request and history without inheriting reference images', () => {
+  const input = { modelKey: 'comfyNoctQV4', prompt, aspectRatio: '2:3', resolution: '1k', count: 2 };
+  const snapshot = snapshotForQueue(input);
+  validateWaitingSnapshot(snapshot);
+  const saved = summarizeTask({ snapshot }).snapshot;
+  assert.equal(saved.modelKey, input.modelKey);
+  assert.equal(saved.requestInfo.model, 'noctQV4');
+  assert.equal(saved.aspectRatio, '2:3');
+  assert.equal(saved.prompt, prompt);
+  assert.equal(snapshotForQueue({ ...input, referenceImages: [png] }).requestInfo.referenceCount, 0);
 });

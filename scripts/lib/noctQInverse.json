@@ -1,0 +1,54 @@
+[
+  {
+    "path": "webapp/src/lib/dllGenerationReview.test.js",
+    "beforeHash": "7b0916b2e27b196e8ab5206eadc57a770766fa80d1482f7173fecfe8c8c3d432",
+    "afterHash": "cb39e692344f13ac24bb0453be8a3927d23cfcf1cfaeb7e032863ceedd7e061b",
+    "afterBytes": 14620,
+    "edits": [
+      {
+        "line": 23,
+        "before": [
+          "  assert.equal(routes.length, 21);\n",
+          "  assert.equal(compatibleModels('4:5').length, 18);\n"
+        ],
+        "after": [
+          "  assert.equal(routes.length, 22);\n",
+          "  assert.equal(compatibleModels('4:5').length, 19);\n"
+        ]
+      },
+      {
+        "line": 224,
+        "before": [],
+        "after": [
+          "\n",
+          "test('Noct Q keeps its own request and history without inheriting reference images', () => {\n",
+          "  const input = { modelKey: 'comfyNoctQV4', prompt, aspectRatio: '2:3', resolution: '1k', count: 2 };\n",
+          "  const snapshot = snapshotForQueue(input);\n",
+          "  validateWaitingSnapshot(snapshot);\n",
+          "  const saved = summarizeTask({ snapshot }).snapshot;\n",
+          "  assert.equal(saved.modelKey, input.modelKey);\n",
+          "  assert.equal(saved.requestInfo.model, 'noctQV4');\n",
+          "  assert.equal(saved.aspectRatio, '2:3');\n",
+          "  assert.equal(saved.prompt, prompt);\n",
+          "  assert.equal(snapshotForQueue({ ...input, referenceImages: [png] }).requestInfo.referenceCount, 0);\n",
+          "});\n"
+        ]
+      }
+    ]
+  },
+  {
+    "path": "webapp/src/lib/dllPicProClient.test.js",
+    "beforeHash": "f1d369c52e9d1eecfb036893ebc3fc9fdb2d4e208f7de9f729eafb5c3041ea0b",
+    "afterHash": "80419d7b68a9f3b16d61f9117d3e021266570119750a62d346fabb9de2991f66",
+    "afterBytes": 18991,
+    "edits": [
+      {
+        "line": 351,
+        "before": [],
+        "after": [
+          "    'comfyNoctQV4',\n"
+        ]
+      }
+    ]
+  }
+]
