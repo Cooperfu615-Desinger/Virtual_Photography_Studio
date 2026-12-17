@@ -19,7 +19,9 @@ function Suggestions({ai}) {
     {stale && <p className="video-error">來源、描述或設定已變更，請重新分析。</p>}
     {proposals.length>1 && <div className="video-tabs">{['A 自然','B 平衡','C 創意'].map((name,i)=>
       <button key={name} type="button" aria-pressed={i===index} onClick={()=>setIndex(i)}>{name}</button>)}</div>}
-    <p>{item.analysis}</p><p>{item.reason}</p><p>{item.timeline}</p>
+    <p>{item.analysis}</p><p>{item.reason}</p>
+    <strong>時間軸 · 動作與運鏡</strong>
+    {item.timeline.split('\n').map((line,i)=><p key={i}>{line}</p>)}
     {item.warning && <p role="status" className="video-error">{item.warning}</p>}
     <details><summary>對照原文</summary><p>{original.motion || '未填動作'}</p><p>{original.camera || '未填運鏡'}</p></details>
     {['motion','camera'].map(field=><div key={field}>
@@ -81,7 +83,7 @@ export default function VideoDirector({ai,state,controller,locked,model}) {
       <option>中英對照</option><option>英文</option><option>繁體中文</option></select></label>
     <p className="video-help">GPT-5.4 mini · 預估 US${current.fee}（影片另計）<br/>送至 OpenAI 的內容包含設定、勾選的描述與 {current.frames.length} 張縮圖（最長 1024px），不傳影片。建議僅於本頁暫存，套用後會更新影片草稿。</p>
     <button type="button" className="video-primary" disabled={blocked || !!current.issue} onClick={()=>ai.run(false)}>{busy?'分析中…':'✦ 開始 AI 分析'}</button>
-    <p role="status">{!state.uid?'請先登入使用助手。':current.issue || ai.message}</p>
+    <p role="status">{!state.uid?'請先登入使用助手。':ai.message || current.issue}</p>
     {ai.result && <Suggestions ai={ai}/>}
   </div>;
 }

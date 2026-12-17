@@ -30,7 +30,7 @@ try {
         window.calls.push(p);
         if(window.fail) throw Error();
         return {usage:{cost:.006,daily:1,monthly:.006},proposals:Array.from({length:p.mode==='ideas'?3:1},(_,i)=>({
-          motion:'Walk '+i,camera:'Push in',motionZh:'走路',cameraZh:'推近',analysis:'合成圖片',timeline:'0–5s',reason:'自然',warning:''
+          motion:'Walk '+i,camera:'Push in',motionZh:'走路',cameraZh:'推近',analysis:'合成圖片',timeline:'0–1.7 秒｜起步 ／ 固定\n1.7–3.3 秒｜向前走 ／ 推近\n3.3–5 秒｜停下 ／ 固定',reason:'自然',warning:''
         }))};
       }
       function View(){
@@ -54,6 +54,7 @@ try {
     await button('創意提案').click();
     await button('✦ 開始 AI 分析').click();
     await button('C 創意').click();
+    await root.getByText('3.3–5 秒｜停下 ／ 固定').waitFor();
     await button('複製').click();
     assert.equal(await page.evaluate(()=>navigator.clipboard.readText()),'Walk 2\nPush in');
     await button('套用全部').click();

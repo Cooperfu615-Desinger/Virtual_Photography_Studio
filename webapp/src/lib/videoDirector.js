@@ -17,7 +17,7 @@ export function textPayload(draft, prefs = {...defaults, intent:'保留原意'},
 }
 export function estimate(p, images=0) {
   const bytes = new TextEncoder().encode(JSON.stringify(p)).length;
-  return ((0.75*(bytes+4096+images*1229)+4.5*(p.mode==='ideas'?2500:1200))/1e6).toFixed(4);
+  return ((0.75*(bytes+8192+images*1229)+4.5*(p.mode==='ideas'?2500:1200))/1e6).toFixed(4);
 }
 export async function requestDirector(uid,payload) {
   const [{firebaseApp,firebaseAuth},{getFunctions,httpsCallable}] = await Promise.all([import('./firebase.js'),import('firebase/functions')]);
@@ -26,8 +26,22 @@ export async function requestDirector(uid,payload) {
   return (await call({...payload,expectedUid:uid,requestId:crypto.randomUUID()})).data;
 }
 export function directorError({code,details}) {
-  if (details?.status) return '未取得可用建議。' + (details.status==='unknown'?'費用未確認，暫保留預算':'本次估算 US$'+details.cost) + '，未自動重送。';
+  const status=details?.status;
+  const message={
+    initialization:'導演助手初始化失敗，尚未送出 GPT 分析。',
+    reservation:'用量服務暫時無法使用，尚未送出 GPT 分析。',
+    settlement:'分析已送出，用量結算未確認，請勿立即重送。',
+    unknown:'分析費用未確認，暫保留預算，請勿立即重送。',
+    invalid:'已收到回應，但格式或內容不符要求。本次估算 US$'+details?.cost+'。',
+    providerQuota:'OpenAI API 額度不足，請確認帳戶狀態。',
+    rateLimit:'OpenAI 請求頻率受限，請稍後再試。',
+    rejected:'OpenAI 拒絕本次請求，請檢查設定或服務權限。',
+  }[status];
+  if (message) return message+'未自動重送。';
   return ({
+    'functions/unauthenticated':'請先登入後使用 AI 導演助手。',
+    'functions/failed-precondition':'請確認登入帳號或服務設定。',
+    'functions/deadline-exceeded':'分析逾時，費用未確認，請勿立即重送。',
     'functions/resource-exhausted':'已達每日次數或每月預算上限。',
     'functions/already-exists':'前次請求仍在處理或已送出。',
     'functions/invalid-argument':'請確認圖片、描述及模型設定。',

@@ -23,3 +23,14 @@ test('material opt-in, no upscaling and no implicit video or tail',()=>{
   assert.deepEqual(dimensions(640,480),[640,480]);
   assert.deepEqual(dimensions(1080,2160),[512,1024]);
 });
+import {directorError} from './videoDirector.js';
+test('only confirmed pre-send failures promise no GPT request',()=>{
+  const msg=status=>directorError({details:{status,cost:0.01}});
+  for(const status of ['initialization','reservation']) assert.match(msg(status),/尚未送出/);
+  for(const status of ['settlement','unknown','invalid','rateLimit','providerQuota','rejected']) {
+    assert.doesNotMatch(msg(status),/尚未送出/);
+    assert.match(msg(status),/未自動重送/);
+  }
+  assert.match(msg('invalid'),/0.01/);
+  assert.match(directorError({code:'functions/deadline-exceeded'}),/勿立即/);
+});
