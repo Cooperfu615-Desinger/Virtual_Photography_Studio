@@ -5,6 +5,12 @@ import StudioDialog from './StudioDialog';
 import { copyTextToClipboard } from '../lib/clipboard.js';
 import './page1GenerationOutputs.css';
 
+function outputLabel(title) {
+  if (title === 'NanoBanana') return <>Nano<wbr />Banana</>;
+  if (title === 'Midjourney') return <>Mid<wbr />journey</>;
+  return title;
+}
+
 export default function Page1GenerationOutputs({ cards, writingVersions, changeWritingVersion, status }) {
   const [selectedId, setSelectedId] = useState('gpt');
   const { available, selected } = presentOutputs(cards, selectedId);
@@ -16,7 +22,7 @@ export default function Page1GenerationOutputs({ cards, writingVersions, changeW
         {available.map(({ id, title, row }) => (
           <button key={id} type="button" className="secondary" style={{ gridRow: row }}
             aria-pressed={id === selectedId} onClick={() => setSelectedId(id)}>
-            {title}
+            {outputLabel(title)}
           </button>
         ))}
       </div>
