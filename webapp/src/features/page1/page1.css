@@ -1200,3 +1200,31 @@ button.secondary.mj-parameter-option-active:hover {
   grid-auto-rows: max-content;
   align-content: start;
 }
+
+/* V4 keeps the editor and outputs mounted across breakpoints. */
+.container:has(.page1-workspace-shell) {
+  max-width: 1960px;
+  padding-inline: 14px;
+}
+.page1-workspace-shell > * { min-width: 0; min-height: 0; }
+.page1-workspace-shell .page1-generation-grid { grid-template-columns: minmax(0, 1fr); }
+.page1-workspace-shell .page1-output-panel { padding: 14px; container-type: inline-size; }
+@media (min-width: 1101px) {
+  .container .page1-workspace-shell {
+    grid-template-columns: minmax(0, .7fr) minmax(0, 1fr) minmax(0, 1.3fr) minmax(0, 1fr);
+    gap: 12px;
+  }
+  .page1-workspace-shell > :is(.page1-sidebar, .page1-center-column, .page1-preview-column) {
+    position: sticky;
+    top: 68px;
+    max-height: calc(100dvh - 80px);
+    overflow: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+  }
+  .page1-workspace-shell :is(.page1-sidebar, .page1-editor, .dll-pic-panel) { padding: 14px; }
+  .page1-workspace-shell :is(.page1-sidebar, .page1-center-column, .page1-preview-column) > * { flex-shrink: 0; }
+}
+@media (max-width: 820px) {
+  .container:has(.page1-workspace-shell) { padding-inline: 8px; }
+}

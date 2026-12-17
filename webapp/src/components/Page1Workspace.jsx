@@ -729,7 +729,7 @@ export default function Page1Workspace({ workspace, actions, importDialog, openS
       const control = lastControl.current;
       const visible = control?.isConnected && control.getBoundingClientRect().bottom > 60
         && control.getBoundingClientRect().top < window.innerHeight;
-      returnPoint.current = { y: window.scrollY, control: visible ? control : document.activeElement };
+      returnPoint.current = { y: window.scrollY, editorY: editor.current.parentElement.scrollTop, control: visible ? control : document.activeElement };
       setAway(true);
     }
     jumpTo(target.current);
@@ -739,6 +739,7 @@ export default function Page1Workspace({ workspace, actions, importDialog, openS
     returnPoint.current = null;
     setAway(false);
     if (!point) return jumpTo(editor.current);
+    editor.current.parentElement.scrollTop = point.editorY;
     const node = point.control?.isConnected ? point.control : editor.current;
     node?.focus({ preventScroll: true });
     window.scrollTo({ top: point.y, behavior: 'instant' });
@@ -2075,6 +2076,8 @@ export default function Page1Workspace({ workspace, actions, importDialog, openS
             {captureShowing ? <ObservationCapturePanel locks={locks} controls={lockControls} updateLocks={updateLocks} onWardrobe={() => setActiveSection('wardrobe')} onStandard={() => { updateLocks({ captureMode: 'standard' }); setActiveSection('character'); }} /> : null}
           </section>
 
+        </main>
+
           <section ref={output} tabIndex={-1} aria-label="預覽與輸出" className="page1-preview-panel page1-output-panel lock-panel reference-output-panel">
             <div className="reference-output-header">
               <div>
@@ -2191,8 +2194,6 @@ export default function Page1Workspace({ workspace, actions, importDialog, openS
               ))}
             </div>
           </section>
-        </main>
-
         <aside ref={quick} tabIndex={-1} aria-label="快速生成設定" className="page1-preview-column">
           <DllPicProPanel
               workspaceId="Prompt 工作台"
