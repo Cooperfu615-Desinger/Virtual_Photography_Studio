@@ -11390,11 +11390,12 @@ function buildGptPromptSectionSources(valuesByLabel, context, { includeBodyType 
   // value is part of it and must not be written twice.
   const hasSubjectAccessoryLine = valuesByLabel.has('Subject Accessories');
   const direction = subjectPerformance(context);
-  if (direction) valuesByLabel = new Map(valuesByLabel).set('Performance', [direction]);
+  const ordered = direction || context.performance?.single?.active.expression;
+  if (direction) valuesByLabel = new Map(valuesByLabel).set('Performance', [ensureTerminalPeriod(direction)]);
   const subjectValues = getStructuredValues(valuesByLabel, [
     'Duo Scene Anchor',
     'Subject Count',
-    ...(!direction ? ['Subject Accessories'] : []),
+    ...(!ordered ? ['Subject Accessories'] : []),
     'Reference Guidance',
     ...(includeBodyType ? ['Body Type'] : []),
     'Facial Features',
@@ -11413,7 +11414,7 @@ function buildGptPromptSectionSources(valuesByLabel, context, { includeBodyType 
     'Woman 1 Skin Details',
     'Woman 2 Skin Details',
     'Expression', 'Performance',
-    ...(direction ? ['Subject Accessories'] : []),
+    ...(ordered ? ['Subject Accessories'] : []),
     'Duo Expression',
     'Woman 1 Expression',
     'Woman 2 Expression',
@@ -13163,6 +13164,7 @@ function renderNanoBananaPrompt(promptModel, { cameraSpatial = false, sceneMirro
     subjects.push(sentence(capitalizePromptLead(context.subject.en)));
     const roleWardrobe = buildGptDuoFullWardrobeRoleTexts(wardrobeSlots, wardrobeColors, context);
     for (const [role, suffix, roleNumber, roleName] of [['a', 'A', '1', 'first'], ['b', 'B', '2', 'second']]) {
+      const direction = rolePerformance(context, suffix);
       const identity = [
         nanoBananaFacialDescription(slots[`facialFeatures${suffix}`], selectedText(slots[`facialFeatures${suffix}`])),
         buildRoleHasPrompt(slots[`skinDetails${suffix}`], `woman ${roleNumber}`),
@@ -13170,12 +13172,15 @@ function renderNanoBananaPrompt(promptModel, { cameraSpatial = false, sceneMirro
         selectedText(slots[`hairStylingState${suffix}`]),
         buildHairColorPrompt(slots[`hairColor${suffix}`]),
         buildRoleHasPrompt(slots[`bodyType${suffix}`], `woman ${roleNumber}`),
+      ];
+      const accessories = [
         buildHeadAccessoryPrompt(wardrobeSlots[`headAccessory${suffix}`], wardrobeColors[`headAccessory${suffix}Color`]),
         buildRoleSubjectAccessoryPrompt(wardrobeSlots, role),
-      ].map(value => cleanGptDuoRoleSubjectPart(value || '', roleNumber)).filter(Boolean).join(', ');
+      ];
+      const describe = parts => parts.map(value => cleanGptDuoRoleSubjectPart(value || '', roleNumber)).filter(Boolean).join(', ');
       const clothing = role === 'a' ? roleWardrobe.woman1 : roleWardrobe.woman2;
-      const appearance = lead(`The ${roleName} woman has`, identity);
-      subjects.push(join([appearance, rolePerformance(context, suffix), clothing ? lead(`The ${roleName} woman wears`, clothing) : '']));
+      const appearance = lead(`The ${roleName} woman has`, describe(direction ? identity : [...identity, ...accessories]));
+      subjects.push(join([appearance, direction, direction && lead(`The ${roleName} woman wears`, describe(accessories)), clothing ? lead(`The ${roleName} woman wears`, clothing) : '']));
     }
     subjects.push(sentence(buildGptDuoSharedExpressionText(slots)));
     wardrobeText = '';
@@ -16383,10 +16388,13 @@ function buildNaturalMjWardrobe(promptModel, role = '', tagged = false) {
     }
   }
   const suffix = role === 'a' ? 'A' : role === 'b' ? 'B' : '';
+  const garmentCount = names.length;
   for (const key of ['headAccessory', 'eyewear', 'earrings', 'neckAccessory', 'headphones', 'faceCovering', 'nosePiercing', 'lipPiercing']) {
     const item = slots[`${key}${suffix}`] || slots[key];
     addItem(item, ['headphones', 'faceCovering', 'nosePiercing', 'lipPiercing'].includes(key) ? 'eyewear' : key);
   }
+  const actor = context.performance?.[suffix || 'single'];
+  if (actor?.rows.length || actor?.active.expression) names.unshift(...names.splice(garmentCount));
   if (tagged) return uniqueNames(names);
   return uniqueNames(names).flatMap(name => name.endsWith(OVERALLS_STRAPS) ? [name] : splitNaturalWardrobeItems(name));
 }
@@ -16680,9 +16688,10 @@ function buildGrokImaginePrototype(context, character, wardrobe, wardrobeColors)
     const appearance = ordinary ? labels(['Facial Features', 'Hairstyle', 'Hair Styling State', 'Hair Color', 'Skin Details',
       'Expression', 'Character Identity', ...(byLabel.has('Subject Accessories') ? [] : ['Head Accessory'])]) : [];
     const direction = subjectPerformance(context);
+    const ordered = direction || context.performance?.single?.active.expression;
     const fields = [
-      ...identityFields, ...(direction && ordinary ? [...appearance, ['Performance', direction]] : []), ...(ordinary && byLabel.has('Subject Accessories') ? singleSubjectAccessoryFields(duoSlots, prototypeColors) : []),
-      ...clothingFields, ['Pose', pose], ...(direction ? [] : appearance), ['Shared Expression', values[2]],
+      ...identityFields, ...(ordered && ordinary ? [...appearance, ['Performance', direction]] : []), ...(ordinary && byLabel.has('Subject Accessories') ? singleSubjectAccessoryFields(duoSlots, prototypeColors) : []),
+      ...clothingFields, ['Pose', pose], ...(ordered ? [] : appearance), ['Shared Expression', values[2]],
       ['Location', scene], ['Environment Mood', value(context.lighting)], ['Light Style', value(context.lightDirection)],
       ['Aspect Ratio', aspect], ['Film', value(context.film)], ['Angle', value(context.angle)], ['Orbit Angle', orbitText],
       ['Lens', value(context.lens)], ['Aperture', value(context.aperture)], ['Shutter', value(context.shutter)],

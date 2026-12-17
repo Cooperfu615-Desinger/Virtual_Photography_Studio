@@ -57,3 +57,16 @@ for(const position of ['left','right']){
     assert.equal(text.match(/making a V sign/gi)?.length,1,key)
   })
 }
+
+import {serializeFavoritePrompt,deserializeFavoritePrompt} from '../webapp/src/features/saved-cards/cardCodec.js'
+import {buildLocksFromPrompt} from '../webapp/src/lib/engine.js'
+const [,coffee,source]=run({...patch,gesture:{id:'gesture-v2-g01'},prop:{id:'hand-hold-iced-coffee',use:'at her hip'}},{jewelry:{single:{...j.jewelry.single,left:{id:'wardrobe:耳環-earrings:butterfly-stud'},right:{id:'none'}}}})
+for(const [key,text] of Object.entries(coffee)){
+  assert.equal(text.match(/left hand lightly touching/gi)?.length,1,key)
+  if(key==='chest-up-portrait')assert.doesNotMatch(text,/iced coffee/i)
+  else assert.equal(text.match(/right hand holding a clear cup of iced coffee/gi)?.length,1,key)
+  assert.ok(text.toLowerCase().indexOf('left hand')<text.toLowerCase().indexOf('skull'),key)
+}
+const restored=deserializeFavoritePrompt(serializeFavoritePrompt(source))
+assert.equal(restored.grokPrompt,source.grokPrompt)
+assert.equal(buildLocksFromPrompt(restored).performance.single.prop.id,'hand-hold-iced-coffee')

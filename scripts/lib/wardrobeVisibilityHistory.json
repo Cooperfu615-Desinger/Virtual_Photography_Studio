@@ -17190,6 +17190,116 @@
           ]
         }
       ]
+    },
+    {
+      "base": "013c9ee43526529b7d12d7b36570b25c7b9c65f0",
+      "files": [
+        {
+          "path": "webapp/src/lib/engine.js",
+          "beforeHash": "cf35ef86b161c9625eba7db797a36ffa0408ef797c279c79f4bfd6758bab6054",
+          "afterHash": "40a77aeafe20f7cd31522d1144b9317178429b7c3d0ec862b3e414e5d6fe79d8",
+          "afterBytes": 971886,
+          "edits": [
+            {
+              "line": 11392,
+              "before": [
+                "  if (direction) valuesByLabel = new Map(valuesByLabel).set('Performance', [direction]);\n"
+              ],
+              "after": [
+                "  const ordered = direction || context.performance?.single?.active.expression;\n",
+                "  if (direction) valuesByLabel = new Map(valuesByLabel).set('Performance', [ensureTerminalPeriod(direction)]);\n"
+              ]
+            },
+            {
+              "line": 11397,
+              "before": [
+                "    ...(!direction ? ['Subject Accessories'] : []),\n"
+              ],
+              "after": [
+                "    ...(!ordered ? ['Subject Accessories'] : []),\n"
+              ]
+            },
+            {
+              "line": 11416,
+              "before": [
+                "    ...(direction ? ['Subject Accessories'] : []),\n"
+              ],
+              "after": [
+                "    ...(ordered ? ['Subject Accessories'] : []),\n"
+              ]
+            },
+            {
+              "line": 13166,
+              "before": [],
+              "after": [
+                "      const direction = rolePerformance(context, suffix);\n"
+              ]
+            },
+            {
+              "line": 13174,
+              "before": [],
+              "after": [
+                "      ];\n",
+                "      const accessories = [\n"
+              ]
+            },
+            {
+              "line": 13178,
+              "before": [
+                "      ].map(value => cleanGptDuoRoleSubjectPart(value || '', roleNumber)).filter(Boolean).join(', ');\n"
+              ],
+              "after": [
+                "      ];\n",
+                "      const describe = parts => parts.map(value => cleanGptDuoRoleSubjectPart(value || '', roleNumber)).filter(Boolean).join(', ');\n"
+              ]
+            },
+            {
+              "line": 13181,
+              "before": [
+                "      const appearance = lead(`The ${roleName} woman has`, identity);\n",
+                "      subjects.push(join([appearance, rolePerformance(context, suffix), clothing ? lead(`The ${roleName} woman wears`, clothing) : '']));\n"
+              ],
+              "after": [
+                "      const appearance = lead(`The ${roleName} woman has`, describe(direction ? identity : [...identity, ...accessories]));\n",
+                "      subjects.push(join([appearance, direction, direction && lead(`The ${roleName} woman wears`, describe(accessories)), clothing ? lead(`The ${roleName} woman wears`, clothing) : '']));\n"
+              ]
+            },
+            {
+              "line": 16390,
+              "before": [],
+              "after": [
+                "  const garmentCount = names.length;\n"
+              ]
+            },
+            {
+              "line": 16395,
+              "before": [],
+              "after": [
+                "  const actor = context.performance?.[suffix || 'single'];\n",
+                "  if (actor?.rows.length || actor?.active.expression) names.unshift(...names.splice(garmentCount));\n"
+              ]
+            },
+            {
+              "line": 16690,
+              "before": [],
+              "after": [
+                "    const ordered = direction || context.performance?.single?.active.expression;\n"
+              ]
+            },
+            {
+              "line": 16692,
+              "before": [
+                "      ...identityFields, ...(direction && ordinary ? [...appearance, ['Performance', direction]] : []), ...(ordinary && byLabel.has('Subject Accessories') ? singleSubjectAccessoryFields(duoSlots, prototypeColors) : []),\n",
+                "      ...clothingFields, ['Pose', pose], ...(direction ? [] : appearance), ['Shared Expression', values[2]],\n"
+              ],
+              "after": [
+                "      ...identityFields, ...(ordered && ordinary ? [...appearance, ['Performance', direction]] : []), ...(ordinary && byLabel.has('Subject Accessories') ? singleSubjectAccessoryFields(duoSlots, prototypeColors) : []),\n",
+                "      ...clothingFields, ['Pose', pose], ...(ordered ? [] : appearance), ['Shared Expression', values[2]],\n"
+              ]
+            }
+          ]
+        }
+      ]
     }
   ]
 }
