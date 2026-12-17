@@ -17,3 +17,29 @@ test('server controls model, schema, restrictions and budgets',()=>{
   assert.throws(()=>d.parse({status:'incomplete'},1));
   assert.throws(()=>d.parse({status:'completed',output:[{type:'message',content:[{type:'refusal'}]}]},1));
 });
+function fake() {
+  const records=new Map();
+  const collection=k=>({doc:id=>({path:k+id,collection:s=>collection(k+id+s)})});
+  return {records,collection,runTransaction:fn=>fn({get:ref=>({data:()=>records.get(ref.path)}),set:(ref,data)=>records.set(ref.path,data)})};
+}
+test('reserve before call, deduplicate, settle, block daily and monthly overage',async()=>{
+  const db=fake();
+  const q=(id,n,end)=>d.quota(db,'u',id,n,end,100);
+  await q('1',100);
+  assert.equal(await q('2',1),'already-exists');
+  assert.equal((await q('1',100,{amount:10,status:'complete'})).monthly,.00001);
+  assert.equal(await q('1',1),'already-exists');
+  assert.equal(await q('2',10000000),'resource-exhausted');
+  for(let i=2;i<=50;i++){await q(String(i),1);await q(String(i),1,{amount:1,status:'complete'});}
+  assert.equal(await q('51',1),'resource-exhausted');
+});
+test('timeout retains reservation, no prompt or key stored, no retry',async()=>{
+  let calls=0;
+  const db=fake(), args={db,uid:'u',key:'private',data:{...p,requestId:'a'.repeat(36),expectedUid:'u'},send:()=>{calls++;throw Error();},Fail:Error};
+  await assert.rejects(d.direct({...args,uid:'other'}));
+  await assert.rejects(d.direct(args));
+  await assert.rejects(d.direct(args));
+  assert.equal(calls,1);
+  assert.ok(db.records.get('directorUsageu').used>0);
+  assert.doesNotMatch(JSON.stringify([...db.records]),/walk|private/);
+});

@@ -70,3 +70,58 @@ function parse(result,count) {
   return proposals;
 }
 Object.assign(module.exports,{prepare,parse,cost});
+
+const DAILY = 50, MONTHLY = 10000000;
+function quota(db,uid,id,reserve,settlement=null,now=Date.now()) {
+  const account=db.collection('directorUsage').doc(uid), job=account.collection('requests').doc(id);
+  const day=new Date(now+8*3600000).toISOString().slice(0,10), month=day.slice(0,7);
+  return db.runTransaction(async tx=>{
+    const a=(await tx.get(account)).data() || {}, prior=(await tx.get(job)).data();
+    const used=a.month===month?a.used:0, calls=a.day===day?a.calls:0;
+    if (!settlement) {
+      if (prior || a.until>now) return 'already-exists';
+      if (calls>=DAILY || used+reserve>MONTHLY) return 'resource-exhausted';
+      tx.set(account,{day,month,calls:calls+1,used:used+reserve,active:id,until:now+180000});
+      tx.set(job,{month,now,reserve,status:'pending'});
+      return;
+    }
+    check(prior?.status==='pending' && a.active===id);
+    const total=a.used+settlement.amount-prior.reserve;
+    tx.set(account,{...a,used:total,active:null,until:0});
+    tx.set(job,{...prior,...settlement});
+    return {cost: settlement.amount/1e6, daily:a.calls, monthly:total/1e6, warn:a.calls>=DAILY*.8 || total>=MONTHLY*.8};
+  });
+}
+
+async function direct({db,uid,key,data,send=fetch,Fail}) {
+  if (!key || data?.expectedUid!==uid) throw new Fail('failed-precondition','請確認登入與服務設定');
+  const id=data.requestId;
+  let request;
+  try {
+    check(typeof id==='string' && /^[a-f0-9-]{36}$/i.test(id));
+    request=prepare(data);
+  } catch { throw new Fail('invalid-argument','請檢查圖片、設定與描述'); }
+  const {reserve,body,count}=request;
+  const blocked=await quota(db,uid,id,reserve);
+  if (blocked) throw new Fail(blocked,'請確認用量或前次請求');
+  let settlement={amount:reserve,status:'unknown'}, proposals;
+  try {
+    const response=await send('https://api.openai.com/v1/responses',{
+      method:'POST',headers:{Authorization:'Bearer '+key,'Content-Type':'application/json'},
+      body:JSON.stringify(body),signal:AbortSignal.timeout(85000),redirect:'error',
+    });
+    if (response.ok) {
+      const result=await response.json();
+      const {input_tokens:i,output_tokens:o}=result.usage;
+      check([i,o].every(n=>Number.isSafeInteger(n)&&n>=0));
+      settlement={amount:cost(i,o),input:i,output:o,status:'invalid'};
+      proposals=parse(result,count);
+      settlement.status='complete';
+    } else if ([400,401,403,404,429].includes(response.status)) settlement={amount:0,status:'rejected'};
+  } catch { /* Unknown charge retains reservation. Never retry. */ }
+  const usage=await quota(db,uid,id,reserve,settlement);
+  if (!proposals) throw new Fail('unavailable','未取得可用結果',{...usage,status:settlement.status});
+  return {usage,proposals};
+}
+module.exports.direct=direct;
+module.exports.quota=quota;

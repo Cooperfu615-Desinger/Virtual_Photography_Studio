@@ -323,3 +323,11 @@ exports.openAIImageGenerate = onCall({ region: 'us-central1', secrets: [openAIIm
     throw new HttpsError(failure.functionCode, failure.message, failure.classification);
   }
 });
+
+const { direct } = require('./src/videoDirector');
+exports.openAIVideoDirector = onCall({
+  region: 'us-central1', secrets: [openAIImageApiKey], timeoutSeconds: 120, memory: '512MiB', maxInstances: 2,
+}, request => {
+  assertAllowedUser(request, 'AI 導演助手');
+  return direct({ db: getFirestore(), uid: request.auth.uid, key: openAIImageApiKey.value(), data: request.data, Fail: HttpsError });
+});
