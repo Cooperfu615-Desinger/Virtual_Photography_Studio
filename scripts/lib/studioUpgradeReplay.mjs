@@ -24,7 +24,19 @@ const clearChanges = new Map([
   ['webapp/src/components/SavedCardsWorkspace.jsx', '3a6cc767036bce30fa4005f897482e9b5bda2baef424edee003d3ebec5bb51c7'],
 ]);
 
+const v4Sources = new Map([
+  ['webapp/src/components/Page1Workspace.jsx', { current: '5ccc04b338acf3c60ec649af7ce97c4892b9c1b15415602b16727b6c881dc87e', original: 'f6db1a9121a65bce02d9280607b09e35bd919eb2a137be193ac96d533b78ce66' }],
+  ['webapp/src/features/page1/page1.css', { current: '2445a0a484e54d59305a3433def91b1a3658660fd4fc438198a506f895f4547b', original: '4214365fb7a06b2df0b75f6241317c8c11f5a3aaa6d78967f113509321972ce8' }],
+]);
+
 export function preStudioSource(path, source) {
+  // Match only reviewed V4 layout bytes. Older assertions still consume their exact inputs.
+  const v4 = v4Sources.get(path);
+  if (v4 && hash(source) === v4.current) {
+    const before = execFileSync('git', ['show', 'c4257fd4787c27bf5f10aad898545322c5923c87:' + path], { cwd: root });
+    assert.equal(hash(before), v4.original);
+    source = Buffer.isBuffer(source) ? before : before.toString();
+  }
   // Reverse only the reviewed director layout before the unchanged historical chain.
   if (path === 'webapp/src/components/VideoWorkspace.jsx' &&
       hash(source) === '1fc1b8f4443154babde6ef1b920c9df82d77ed07950b3520b9aea909d8d4315b') {
