@@ -1,3 +1,4 @@
+import {extras,coordinateEyes} from './headGaze.js';
 import {directPair} from './duoDirection.js';
 import {actions} from './duoActions.js';
 import {gazes,gazeRule,gazeFields,gazeTargetRule} from './performanceGaze.js';
@@ -18,12 +19,12 @@ export function catalogFor(controls) {
   catalog.controls=controls;
   return catalog;
 }
-export function modelFor(locks,role,catalog,context={}) {
+export function modelFor(locks,role,catalog,context={},peer=false) {
   const state = readPerformance(locks,role);
   const item = {},rules = {};
   for(const k of keys) {
     if(state[k].id===noneExpression) state[k]={...state[k],id:'none'};
-    const option = item[k] = catalog[k].find(o=>o.id===state[k].id);
+    const option = item[k] = catalog[k].find(o=>o.id===state[k].id) || (k==='gaze'?extras.find(o=>o.id===state[k].id):undefined);
     const rule=rules[k]={};
     if (!option) rule.reason='找不到原項目';
     else if (context.fixed && ['gesture','prop'].includes(k) || context.action?.ownsExpression && k==='expression') rule.reason='由動作決定';
@@ -57,7 +58,10 @@ export function modelFor(locks,role,catalog,context={}) {
   rules.previous=locks.performance?.previous?.[role];
   const first=resolvePerformance(state,rules);
   gazeTargetRule(item.gaze,first.active.prop&&item.prop,state.prop,rules.gaze);
-  return {state,item,rules,...resolvePerformance(state,rules)};
+  const model={state,item,rules,...resolvePerformance(state,rules)};
+  const needsPeer=role!=='single'&&(state.gaze.id==='look-mutual'||item.gaze?.code==='Z05');
+  const other=!peer&&needsPeer?modelFor(locks,role==='A'?'B':'A',catalog,context,true):null;
+  return coordinateEyes(model,locks,role,other,peer);
 }
 export function changeModel(locks,role,patch,catalog,pool) {
   const next=changePerformance(locks,role,patch,pool);
@@ -96,4 +100,15 @@ export function syncClassic(prev,next,changed,controls) {
     else patch[k]={id:next[key]===noneExpression?'none':next[key]||'random'};
   }
   return Object.keys(patch).length?changeModel(next,'single',patch,catalogFor(controls),'classic'):next;
+}
+
+export function mutualGaze(locks,catalog,context){
+  if(locks.subjectCount!=='2')return locks;
+  let next=locks;
+  for(const role of ['A','B']){
+    const g=readPerformance(locks,role).gaze;
+    if(g.locked&&g.id!=='look-mutual')return locks;
+    if(!g.locked)next=changeModel(next,role,{gaze:{id:'look-mutual'}},catalog);
+  }
+  return ['A','B'].every(r=>modelFor(next,r,catalog,context).active.gaze?.id==='look-mutual')?next:locks;
 }

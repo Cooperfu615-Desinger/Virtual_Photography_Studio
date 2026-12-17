@@ -38,3 +38,27 @@ test('both frame bases resolve every pose without mutating angles',()=>{
       assert.ok(referenceFor({},Object.freeze({yaw,pitch,roll}),sign));
   }
 });
+
+import {getLockControls} from '../engine.js';
+import {catalogFor,modelFor,changeModel,mutualGaze} from './performanceCatalog.js';
+const catalog=catalogFor(getLockControls());
+test('mood survives absent target but rests when eyes close',()=>{
+  const moodId=moods[12].id;
+  const set=(patch,l={})=>changeModel(l,'single',patch,catalog);
+  const model=l=>modelFor(l,'single',catalog);
+  const l=set({gaze:{id:'look-v2-4-3',moodId}});
+  assert.equal(model(l).active.gaze.id,'none');
+  const withCup=set({prop:{id:'prop-v2-a05'}},l);
+  assert.equal(model(withCup).active.gaze.id,'look-v2-4-3');
+  assert.equal(model(set({gaze:{id:'look-closed'}},l)).active.gaze.moodId,undefined);
+  const closed=catalog.expression.find(o=>o.code==='G01');
+  assert.ok(!model(set({expression:{id:closed.id}},l)).active.gaze);
+  assert.equal(model(l).active.gaze.moodId,moodId);
+});
+test('mutual changes are atomic',()=>{
+  const l={subjectCount:'2'};
+  const locked=changeModel(l,'B',{gaze:{locked:true}},catalog);
+  assert.equal(mutualGaze(locked,catalog),locked);
+  const pair=mutualGaze(l,catalog);
+  for(const role of ['A','B'])assert.equal(modelFor(pair,role,catalog).active.gaze.id,'look-mutual');
+});

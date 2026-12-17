@@ -65,3 +65,42 @@ export const extras = [
   {id:'look-reflection',code:'P02',zh:'看向鏡中自己',en:'looking at her reflection'},
   {id:'look-mutual',code:'P03',zh:'與對方對視',en:'making mutual eye contact with her companion'},
 ].map(o=>({...o,group:'眼神',manualOnly:true}));
+
+// Separate target availability from the eye expression. Never mutate requests.
+export function coordinateEyes(model,locks,role,other,peer){
+  const {state,item,rules,active,paused,notes}=model;
+  const g=state.gaze, id=g.id, mood=moodFor(g);
+  const expression=active.expression&&rules.expression;
+  const blink=expression?.wink;
+  const explicitOpen=expression&&/open|widened|wide eyes/.test(state.expression.eyes);
+  const held=active.prop&&state.prop.use!=='behind her back'&&state.prop.open!=='closed';
+  const mirror=(held&&item.prop?.code==='H05')||locks.propId==='selfie-mirror-phone-visible'||/mirror|鏡/.test(locks.locationId);
+  const stop=why=>{paused.gaze=rules.gaze.reason=why;delete active.gaze};
+  if(id==='look-held'&&(!held||g.targetId&&g.targetId!==state.prop.id))stop('手持物目前不可見');
+  if(id==='look-reflection'&&!mirror)stop('需要可用鏡面');
+  if(item.gaze?.code==='X06'&&mirror&&['left','right'].some(k=>{
+    const key=locks.jewelry?.[role]?.[k]?.id;
+    return key&&key!=='none';
+  })&&rules.gaze.reason==='需佩戴耳環並有倒影'){
+    delete rules.gaze.reason;
+    delete paused.gaze;
+    active.gaze={...g};
+  }
+  if(!peer&&id==='look-mutual'&&(!other||other.state.gaze.id!==id||!other.active.gaze))stop('雙方需能同時注視');
+  if(item.gaze?.code==='Z05'&&(!other?.active.prop||other.state.prop.use==='behind her back'||other.state.prop.open==='closed'))stop('對方道具不可見');
+  if(id==='look-closed'&&(blink||explicitOpen))stop('閉眼暫停，請先更換表情');
+  if(expression?.closed&&(id!=='none'||g.moodId))stop('閉眼期間保留視線');
+  if(!g.moodId)return model;
+  const pauseMood=why=>{
+    notes.gaze=why;
+    if(active.gaze)delete active.gaze.moodId;
+  };
+  if(!mood)pauseMood('無法辨識原眼神氛圍');
+  else if(expression?.closed||id==='look-closed'&&active.gaze)pauseMood('閉眼期間保留氛圍');
+  else if(blink&&mood.code==='B48'||explicitOpen&&['B13','B15','B16','B17','B20'].includes(mood.code))pauseMood('眼皮動作衝突，保留氛圍');
+  else if(!active.gaze&&!/動作決定|雙人互動/.test(paused.gaze||'')){
+    active.gaze={id:'none',moodId:mood.id};
+    if(paused.gaze)notes.gaze='方向暫停，氛圍有效';
+  }
+  return model;
+}
