@@ -28,3 +28,13 @@ test('changing direction preserves mood, not fine offsets; reset respects role l
     assert.equal(readPerformance(b,'B').gaze.moodId,undefined);
   }
 });
+
+import {headCards,referenceFor} from './headCards.js';
+import {axes} from './performanceHead.js';
+test('both frame bases resolve every pose without mutating angles',()=>{
+  for(const sign of [-1,1]){
+    for(const c of headCards)assert.equal(referenceFor({reference:c.code},c.pose(sign),sign),c.code);
+    for(const yaw of axes.yaw)for(const pitch of axes.pitch)for(const roll of axes.roll)
+      assert.ok(referenceFor({},Object.freeze({yaw,pitch,roll}),sign));
+  }
+});
