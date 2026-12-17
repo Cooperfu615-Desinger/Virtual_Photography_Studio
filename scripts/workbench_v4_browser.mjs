@@ -34,7 +34,22 @@ try {
   const initial = await state();
   for (const width of [1440, 390, 1920, 1280, 1101, 1100, 1024, 821, 820, 819, 360]) {
     await page.setViewportSize({ width, height: width === 1440 ? 1000 : 900 });
-    await button('看預覽').click();
+    const nav = page.locator('.studio-jumps');
+    assert.equal(await nav.isVisible(), width <= 1100);
+    if (width <= 1100) {
+      assert.deepEqual(await nav.locator('button').allTextContents(), ['選區','編輯本區','看預覽','生成設定']);
+      const before = await state();
+      for (const [label, target] of [['選區','工作台選區'], ['編輯本區','編輯工作台選項'], ['生成設定','快速生成設定']]) {
+        await nav.getByText(label, { exact: true }).click();
+        assert.equal(await page.evaluate(() => document.activeElement.getAttribute('aria-label')), target);
+      }
+      await button('回到編輯').click();
+      await button('看預覽').click();
+      assert.deepEqual(await state(), before);
+    } else {
+      assert.equal(await page.getByRole('navigation', { name: '工作台快速導覽' }).count(), 0);
+      await preview.scrollIntoViewIfNeeded();
+    }
     assert.deepEqual(await buttons.allTextContents(), labels);
     const layout = await page.evaluate(() => {
       const shell = document.querySelector('.page1-workspace-shell');
@@ -72,7 +87,7 @@ try {
         assert.deepEqual(await state(), initial);
       }
     }
-    await button('回到編輯').click();
+    if (width <= 1100) await button('回到編輯').click();
     console.log(width, 'layout passed');
   }
   await button('觀察式抓拍').click();

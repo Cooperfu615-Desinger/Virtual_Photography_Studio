@@ -52,7 +52,8 @@ try {
     assert.equal((await current()).performance.single.gesture.id, 'gesture-v2-d01');
     const value = await preview.inputValue();
     assert.match(value,/Subject:[^]*cheeks puffed[^]*chin lowered[^]*left hand making a V sign[^]*skull pendant[^]*Wardrobe:/i);
-    await button('看預覽').click();
+    if (width <= 1100) await button('看預覽').click();
+    else await page.locator('.page1-output-panel').scrollIntoViewIfNeeded();
     await button('複製 Prompt').click();
     assert.equal(await page.evaluate(() => navigator.clipboard.readText()), value);
     await inspect('performance');

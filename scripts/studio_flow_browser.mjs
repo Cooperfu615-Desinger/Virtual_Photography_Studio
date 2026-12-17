@@ -60,14 +60,20 @@ try {
       await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
       const start = await page.evaluate(() => performance.now());
       const jump = button('看預覽');
-      assert.ok((await jump.boundingBox()).y < height - 40);
-      await jump.click();
-      const panel = page.locator('.page1-output-panel');
-      assert.ok(await panel.evaluate(el => el.matches(':focus') && el.getBoundingClientRect().top >= 50));
-      console.log('preview in one activation (ms)', Math.round((await page.evaluate(() => performance.now())) - start));
-      await capture('jump');
-      await button('回到編輯').click();
-      assert.ok(await page.evaluate(() => scrollY < 2));
+      if (width > 1100) {
+        assert.equal(await page.locator('.studio-jumps').isVisible(), false);
+        assert.ok(await page.locator('.page1-output-panel').isVisible());
+        await capture('desktop-output');
+      } else {
+        assert.ok((await jump.boundingBox()).y < height - 40);
+        await jump.click();
+        const panel = page.locator('.page1-output-panel');
+        assert.ok(await panel.evaluate(el => el.matches(':focus') && el.getBoundingClientRect().top >= 50));
+        console.log('preview in one activation (ms)', Math.round((await page.evaluate(() => performance.now())) - start));
+        await capture('jump');
+        await button('回到編輯').click();
+        assert.ok(await page.evaluate(() => scrollY < 2));
+      }
       await button('角色建模').click();
       await page.locator('.character-card-option').nth(1).click();
       await page.locator('#character-handoff').scrollIntoViewIfNeeded();
@@ -81,8 +87,12 @@ try {
       assert.match(await location.innerText(), /咖啡/);
       await location.focus();
       const previousY = await page.evaluate(() => scrollY);
-      await jump.click();
-      await button('回到編輯').click();
+      if (width <= 1100) {
+        await jump.click();
+        await button('回到編輯').click();
+      } else {
+        assert.ok(await page.locator('.page1-output-panel').isVisible());
+      }
       assert.ok(await location.evaluate(el => el.matches(':focus')));
       assert.ok(Math.abs(previousY - await page.evaluate(() => scrollY)) < 3);
       const marker = 'studio-flow-測試-147';
@@ -240,7 +250,8 @@ try {
       await capture('dark-library');
       await button('Prompt 工作台').click();
       await page.locator('html').evaluate(el => { el.style.fontSize = '125%'; });
-      await button('看預覽').waitFor();
+      await page.locator('.page1-output-panel').waitFor();
+      assert.equal(await page.locator('.studio-jumps').isVisible(), width <= 1100);
       assert.ok(await button('Prompt 工作台').getAttribute('aria-pressed') === 'true');
       await capture('dark-large');
     }

@@ -67,7 +67,8 @@ try {
       views[degrees] = wardrobe;
     }
     if (out) await writeFile(join(out, width + '-views.json'), JSON.stringify(views, null, 2));
-    await button('看預覽').click();
+    if (width <= 1100) await button('看預覽').click();
+    else await page.locator('.page1-output-panel').scrollIntoViewIfNeeded();
     await button('複製 Prompt').click();
     assert.equal(await page.evaluate(() => navigator.clipboard.readText()), await preview.inputValue());
     await inspect('rear');
@@ -99,7 +100,8 @@ try {
       const active = await current();
       for (const key of ['topPatternId', 'outerwearPatternId', 'waistAccessoryId']) assert.equal(active[key], layers[key]);
     }
-    await button('看預覽').click();
+    if (width <= 1100) await button('看預覽').click();
+    else await page.locator('.page1-output-panel').scrollIntoViewIfNeeded();
     await button('複製 Prompt').click();
     assert.equal(await page.evaluate(() => navigator.clipboard.readText()), await preview.inputValue());
     await inspect('layers');

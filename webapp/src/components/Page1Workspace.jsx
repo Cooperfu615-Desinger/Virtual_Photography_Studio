@@ -1937,7 +1937,7 @@ export default function Page1Workspace({ workspace, actions, importDialog, openS
         <button className="secondary" type="button" onClick={() => jumpTo(sections.current)}>選區</button>
         <button className="secondary" type="button" onClick={goBack}>{away ? '回到編輯' : '編輯本區'}</button>
         <button type="button" className="tab-primary-active" onClick={() => leaveEditor(output)}>看預覽</button>
-        <button className="secondary" type="button" onClick={() => leaveEditor(quick)}>快速生成</button>
+        <button className="secondary" type="button" onClick={() => leaveEditor(quick)}>生成設定</button>
       </nav>
       <div className="capture-mode-bar lock-panel"><strong>拍攝模式</strong><button type="button" className="secondary" aria-pressed={!captureActive} onClick={() => { updateLocks({ captureMode: 'standard' }); setActiveSection('character'); }}>一般拍攝</button><button type="button" className="secondary" aria-pressed={captureActive} disabled={!captureActive && Boolean(captureEntryReason)} title={captureEntryReason} onClick={() => { updateLocks({ captureMode: 'observation', observationCapture: captureResult.profile }); setActiveSection('capture'); }}>觀察式抓拍</button><span className="capture-mode-hint">{!captureActive && captureEntryReason || '切回一般拍攝後恢復原設定'}</span></div>
       <section className={`page1-workspace-shell ${isDuoMode ? 'page1-workspace-duo' : ''}`}>
