@@ -1,3 +1,4 @@
+import {moodFor} from './headGaze.js';
 import {catalogFor,modelFor,changeModel} from './performanceCatalog.js';
 import {keys,keyFor} from './performanceState.js';
 import {gestureText,independentHand} from './performanceGestures.js';
@@ -11,7 +12,7 @@ import {getSpecifiedAction} from './specifiedActions.js';
 import {detailVisibility} from './wardrobeView.js';
 
 const fields={gesture:gestureText,prop:propText,expression:expressionText,head:headText,gaze:gazeText};
-const customized=s=>Object.keys(s).some(key=>!['id','locked','order','pool','used','screen'].includes(key)&&s[key]);
+const customized=s=>Object.keys(s).some(key=>!['id','locked','order','pool','used','screen','moodId'].includes(key)&&s[key]);
 const classicHand=o=>o.original&&!independentHand(o);
 export function preparePerformance(locks,controls){
   const result={locks};
@@ -30,6 +31,14 @@ export function preparePerformance(locks,controls){
       if(!s){
         if(m.paused[k]&&role==='single')next[key]=k==='expression'?'character:表情-facial-expression:無額外表情:0':'none';
         continue;
+      }
+      if(k==='gaze'){
+        const mood=moodFor(s);
+        if(mood)fragments.mood=mood.en;
+        if(s.id==='none'||s.id==='random'){
+          if(m.paused.gaze&&role==='single')next[key]='none';
+          continue;
+        }
       }
       if(!o?.code)continue;
       if(isPhoneProp(o.id)){
@@ -84,7 +93,12 @@ export function projectedDirection(model,view,chest=false,duo=false){
   if(!model)return '';
   const parts=[];
   for(const key of keys){
-    const text=model.fragments[key],s=model.active[key];
+    let text=model.fragments[key];
+    const s=model.active[key];
+    if(key==='gaze'){
+      if((model.fragments.mood||model.item.gaze?.manualOnly)&&view?.head?.aspect==='rear')continue;
+      text=[text,model.fragments.mood].filter(Boolean).join(', ');
+    }
     if(!text||!s||key==='expression'&&!duo)continue;
     if(key==='gesture'){
       if(chest&&/^(A0[12378]|G0[789]|F05|G10)$/.test(model.item.gesture.code))continue;

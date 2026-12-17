@@ -55,6 +55,7 @@ export function gazeTargetRule(o,prop,s,rule){
   if(!prop||!valid[o.code].some(v=>v===prop.type||v===prop.code)||s.open==='closed'||s.use==='behind her back')rule.reason='目標道具目前不可見';
 }
 export function gazeText(o,s){
+  if(o.manualOnly)return o.en;
   const f=gazeFields(o);
   delete f.coupling;
   if(!o.eye&&s.focus==='unfocused gaze')delete f.focus;

@@ -62,3 +62,23 @@ test('mutual changes are atomic',()=>{
   const pair=mutualGaze(l,catalog);
   for(const role of ['A','B'])assert.equal(modelFor(pair,role,catalog).active.gaze.id,'look-mutual');
 });
+
+import {generatePrompts} from '../engine.js';
+import {preparePerformance} from './performanceProjection.js';
+test('all 768 combinations project effective gaze without leaking labels',()=>{
+  for(const mood of moods)for(const {id} of directions){
+    const locks=changeModel({},'single',{gaze:{id,moodId:mood.id}},catalog);
+    const {fragments}=preparePerformance(locks,catalog.controls).single;
+    assert.equal(fragments.mood===mood.en,id!=='look-closed');
+    assert.ok(!fragments.gaze?.includes('undefined'));
+    if(id==='none')assert.equal(fragments.gaze,undefined);
+  }
+});
+test('mood alone survives all six public projections exactly once',()=>{
+  const locks=changeModel({subjectCount:'1',specifiedActionId:'specified-standing-natural'},'single',
+    {head:{id:'head-v2-3'},gaze:{id:'none',moodId:moods[12].id}},catalog);
+  const p=generatePrompts(1,locks,[],{random:()=>.35})[0];
+  const outputs=[p.grokPrompt,p.zImagePrompt,p.nanoBananaPrompt,p.midjourneyPrompt,...p.extraPrompts.map(e=>e.text)];
+  assert.equal(outputs.length,6);
+  for(const t of outputs)assert.equal(t.toLowerCase().split(moods[12].en).length,2);
+});
