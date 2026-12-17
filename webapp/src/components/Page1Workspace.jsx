@@ -4,7 +4,7 @@ import { applyJewelryPanelAction } from '../lib/engine/jewelryState.js';
 import JewelryEditor from './JewelryEditor.jsx';
 import DuoStudio from './DuoStudio.jsx';
 import StudioDialog from './StudioDialog';
-import { applyWritingVersions, WRITING_VERSIONS } from '../lib/promptWritingVersions.js';
+import { applyWritingVersions } from '../lib/promptWritingVersions.js';
 import { indoorSeatingModel, indoorSeatLockId } from '../lib/engine/indoorSeating.js';
 import { indoorLeaningModel } from '../lib/engine/indoorLeaning.js';
 import { COVER_GESTURE_GARMENT_KEYS, coverGestureWardrobeActive } from '../lib/engine/coverGestureWardrobe.js';
@@ -35,6 +35,7 @@ import DllPicProPanel from './DllPicProPanel';
 import SelectControlField from './SelectControlField';
 import LightingReferenceModal from './LightingReferenceModal';
 import MidjourneyParameterControls from './MidjourneyParameterControls';
+import Page1GenerationOutputs from './Page1GenerationOutputs';
 import PromptPreviewCard from './PromptPreviewCard';
 import PromptNotes from './PromptNotes';
 import { PROMPT_APPENDICES } from '../lib/promptAppendices.js';
@@ -2110,6 +2111,8 @@ export default function Page1Workspace({ workspace, actions, importDialog, openS
                 variant="summary"
                 description=""
               />
+              <Page1GenerationOutputs cards={generationPromptCards} writingVersions={writingVersions}
+                changeWritingVersion={changeWritingVersion} onCopy={handleCopyText} />
               <div className="page1-appendix-and-notes">
                 <div className="page1-appendix-toolbar" role="group" aria-label="附加指令">
                   <div className="page1-appendix-heading">
@@ -2182,16 +2185,6 @@ export default function Page1Workspace({ workspace, actions, importDialog, openS
                   }}
                 />
               </div>
-              {generationPromptCards.map((card) => (
-                <PromptPreviewCard
-                  key={card.id}
-                  {...card}
-                  writingOptions={WRITING_VERSIONS[card.id]}
-                  writingVersion={writingVersions[card.id]}
-                  onWritingChange={value => changeWritingVersion(card.id, value)}
-                  onCopy={(text) => handleCopyText(card.copyLabel, text)}
-                />
-              ))}
             </div>
           </section>
         <aside ref={quick} tabIndex={-1} aria-label="快速生成設定" className="page1-preview-column">
