@@ -127,6 +127,8 @@ Run the scenarios affected by the change. For shell/global changes, run at least
 
 ### Prompt 工作台
 
+- Follow [V4](prompt-workbench-v4.md) and run `node scripts/workbench_v4_browser.mjs` with Playwright available and Vite on port 5175. Verify four columns above 1100px, one column below and at the breakpoint, and five equal main buttons with two equal portrait buttons on the next row. Select each available source before reading the single preview. Check dialog focus and the independent quick source.
+
 - **Open each PAGE1 section and confirm sidebar, editor, output actions, and preview column remain usable.**
 - Exercise the changed control, section random/clear behavior, or subject mode.
 - Verify the applicable outputs, including all seven on the standard single-subject path. Compare preview, copy, Favorites, quick generation and explicit DLL_PIC Pro import with a recognizable appendix marker.

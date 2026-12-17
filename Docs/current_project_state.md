@@ -1,5 +1,7 @@
 # Virtual Photography Studio Current Project State
 
+**2026-12-18**　[Prompt 工作台 V4](specs/prompt-workbench-v4.md) 採選區、編輯、輸出及快速生成四欄。七組按鈕只改工作台顯示順序與名稱。詳見[本機驗收](reports/workbench-v4-2026-12-18.md)。
+
 **2026-12-17　[DLL_VIDEO Pro AI 導演助手 v1.0](specs/dll-video-director-v1.md)**　方案 E 共用右欄，支援文字、圖片、整合與三案。影片工作流新增時同步維護 functions/src/videoDirector.js，執行 scripts/video_director_browser.mjs。Phase 11.1 修正 openAIVideoDirector 冷啟動與用量錯誤，新增分段時間軸。正式部署與付費驗收須各自核對授權和執行版本。
 
 **2026-12-17　[Prompt Engine v3.0](specs/prompt-engine-v3.md)**　新版神情姿態依角色及鏡位在人物段落組裝，沿用指定動作與原生穿搭來源。跨版本驗證涵蓋單人 13 款與雙人 11 款。新增寫法同步檢查 scripts/prompt_v3_matrix.mjs。

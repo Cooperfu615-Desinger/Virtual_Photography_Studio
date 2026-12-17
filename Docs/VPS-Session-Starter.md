@@ -40,7 +40,7 @@
 
 ### 03　辨認工作區與歷史名稱
 
-六區包含 Prompt 工作台、角色建模、場景建模、DLL_PIC Pro、DLL_VIDEO Pro 和 Saved Cards。Gpt 對應 grokPrompt，Grok/Z-Image 對應 zImagePrompt，AI 對應 midjourneyPrompt。欄位名稱不能用來判斷最終送出的模型。
+六區包含 Prompt 工作台、角色建模、場景建模、DLL_PIC Pro、DLL_VIDEO Pro 和 Saved Cards。Gpt 對應 grokPrompt，Grok/Z-Image 對應 zImagePrompt，AI 對應 midjourneyPrompt。欄位名稱不能用來判斷最終送出的模型。[Prompt 工作台 V4](specs/prompt-workbench-v4.md) 採四欄與手機單欄。輸出面板第一排為 GPT Image、Z-Image、Midjourney、Grok Imagine、NanoBanana，第二排為胸上特寫照、全身照。切換只改預覽。預覽、複製和明確帶入完整版包含生效附加，快速生成與收藏使用原稿。
 
 ### 04　如何讀驗收結果
 
@@ -87,7 +87,7 @@ DLL_PIC Pro 分開核對文字來源、圖片、實際模型及請求。DLL_VIDE
 ```text
 本次要改善 Virtual Photography Studio 的 [使用流程]。目前從 [入口] 經過 [操作] 到 [結果]，困擾是 [問題]。希望 [驗收時能觀察到的改變]，保留 [必要行為]。
 
-請先唯讀核對目錄、main、HEAD、遠端 main、worktree、未提交內容和相關差異。先讀 AGENTS.md、Docs/current_project_state.md、Docs/session_onboarding.md，再讀 Docs/specs/studio-integrated-upgrade-v1.md、Docs/specs/frontend-visual-validation.md 與功能規格。區分歷史紀錄、已提交版本與本機修改，保留其他 Session 的工作。
+請先唯讀核對目錄、main、HEAD、遠端 main、worktree、未提交內容和相關差異。先讀 AGENTS.md、Docs/current_project_state.md、Docs/session_onboarding.md，再讀 Docs/specs/studio-integrated-upgrade-v1.md、Docs/specs/frontend-visual-validation.md 與功能規格。工作台另讀 Docs/specs/prompt-workbench-v4.md，檢查七組輸出切換、放大閱讀與快速生成來源。區分歷史紀錄、已提交版本與本機修改，保留其他 Session 的工作。
 
 請用現有流程說明問題，列出改前與改後步驟，提供首選方案及簡單線框，標明桌機和手機的差異、空白、載入、錯誤、取消和回到上一頁時的狀態。檢查是否影響其他工作區、鎖定、預覽、複製、匯入及收藏。說明需要驗收的範圍。
 
