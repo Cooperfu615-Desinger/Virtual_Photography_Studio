@@ -12209,7 +12209,7 @@ function buildGptCharacterProfileSubjectBlock(
   locks = {},
   wardrobe = null,
   context = null,
-  { includeOutfit = true } = {},
+  { includeOutfit = true, performance = '' } = {},
 ) {
   if (!isCharacterProfileSubject(subject)) return '';
   const groups = buildCharacterCardProfileGroups(subject, locks, wardrobe);
@@ -12239,7 +12239,7 @@ function buildGptCharacterProfileSubjectBlock(
         ]
       : [groupLine('Identity and body', groups.identityAndBody)]),
     groupLine('Hair', [groups.hair, buildCharacterCardHairVariantText(subject, locks)].filter(Boolean).join(', ')),
-    groupLine('Performance', subjectPerformance(context)),
+    groupLine('Performance', performance),
     includeOutfit ? groupLine('Outfit', filterCompleteLookPromptForFraming(groups.outfit, context)) : '',
     groupLine('Accessories', filterCompleteLookPromptForFraming(groups.accessories, context)),
     context?.observationCapture ? '' : groupLine('Photographic direction', groups.photographicDirection || 'photorealistic editorial portrait, coherent facial identity, natural photographic detail'),
@@ -13023,6 +13023,7 @@ function renderGptPrompt(promptModel, {
   const singleCharacterProfileSubjectBlock = !useRoleOrderedDuo && isCharacterProfileSubject(context.subject)
     ? buildGptCharacterProfileSubjectBlock(context.subject, context.locks, wardrobe, context, {
         includeOutfit: !characterProfileWardrobeSection,
+        performance: subjectPerformance(context),
       })
     : '';
   const singleCharacterProfileGroups = !useRoleOrderedDuo && isCharacterProfileSubject(context.subject)

@@ -17300,6 +17300,44 @@
           ]
         }
       ]
+    },
+    {
+      "base": "2c0be5edbbcb1e2c895d73c652d794c83508c613",
+      "files": [
+        {
+          "path": "webapp/src/lib/engine.js",
+          "beforeHash": "40a77aeafe20f7cd31522d1144b9317178429b7c3d0ec862b3e414e5d6fe79d8",
+          "afterHash": "c49b6ad5e7540c455c42fcd15b839eba76fbb31b6960070913120f5a2f141a71",
+          "afterBytes": 971938,
+          "edits": [
+            {
+              "line": 12211,
+              "before": [
+                "  { includeOutfit = true } = {},\n"
+              ],
+              "after": [
+                "  { includeOutfit = true, performance = '' } = {},\n"
+              ]
+            },
+            {
+              "line": 12241,
+              "before": [
+                "    groupLine('Performance', subjectPerformance(context)),\n"
+              ],
+              "after": [
+                "    groupLine('Performance', performance),\n"
+              ]
+            },
+            {
+              "line": 13025,
+              "before": [],
+              "after": [
+                "        performance: subjectPerformance(context),\n"
+              ]
+            }
+          ]
+        }
+      ]
     }
   ]
 }

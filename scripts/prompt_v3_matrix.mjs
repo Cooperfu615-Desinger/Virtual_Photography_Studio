@@ -70,3 +70,42 @@ for(const [key,text] of Object.entries(coffee)){
 const restored=deserializeFavoritePrompt(serializeFavoritePrompt(source))
 assert.equal(restored.grokPrompt,source.grokPrompt)
 assert.equal(buildLocksFromPrompt(restored).performance.single.prop.id,'hand-hold-iced-coffee')
+
+const targets={
+  topId:'wardrobe:上身-tops:襯衫:1',outerwearId:'wardrobe:外套-outerwear:連帽外套:2',
+  eyewearId:'wardrobe:眼鏡-eyewear:粗框眼鏡:1',
+  jewelry:{single:{...j.jewelry.single,left:{id:'wardrobe:耳環-earrings:butterfly-stud'},
+    neck1:{id:'wardrobe:頸部-neck-accessories:金屬細頸圈:1'},
+    neck3:{id:'wardrobe:頸部-neck-accessories:多條層疊的金項鏈:3'},
+    belt:{id:'wardrobe:腰部配件-waist-accessories:eyelet-belt'},
+    waist:{id:'wardrobe:腰部配件-waist-accessories:雙層銀鏈水晶腰鍊:3'},
+    pants:{id:'wardrobe:腰部配件-waist-accessories:thin-trouser-chain'},
+    body:{id:'wardrobe:腰部配件-waist-accessories:fine-y-body'}}}
+}
+for(const o of c.gesture.filter(x=>x.id.startsWith('gesture-v2-'))){
+  const extra={...targets}
+  if(o.code==='F02')extra.outerwearId='wardrobe:外套-outerwear:龐克皮衣:3'
+  if(o.code==='F03')extra.topId=base.topId
+  if(o.code==='F05')Object.assign(extra,{pantsId:'none',skirtId:'wardrobe:裙裝-skirts:百褶短裙:5'})
+  if(o.code==='F08')extra.topId='wardrobe:上身-tops:棉質細肩背心:7'
+  if(o.scope?.startsWith('lying-'))extra.specifiedActionId=controls.find(x=>x.key==='specifiedActionId').options.find(x=>x.orientationId===o.scope)?.id
+  const [model,outputs]=run({gesture:{id:o.id}},extra)
+
+  if(['H01','H02','H03','H04'].includes(o.code)){
+    assert.ok(model.paused.gesture,o.id)
+    assert.equal(model.fragments.gesture,undefined)
+    continue
+  }
+  assert.ok(model.fragments.gesture,o.id)
+  for(const [key,value] of Object.entries(outputs)){
+    const cropped=key==='chest-up-portrait'&&['A01','A02','A03','A07','A08','F05','G07','G08','G09','G10'].includes(o.code)
+    const occurrences=value.toLowerCase().split(model.fragments.gesture.toLowerCase()).length-1
+    assert.equal(occurrences,cropped?0:1,o.id+' '+key)
+  }
+}
+for(const item of c.expression.filter(x=>x.code&&!x.original)){
+  const [,outputs]=run({expression:{id:item.id}})
+  for(const [key,value] of Object.entries(outputs)){
+    assert.ok(value.toLowerCase().includes(item.en.toLowerCase().replace(/\.$/,'')),item.id+' '+key)
+  }
+}
