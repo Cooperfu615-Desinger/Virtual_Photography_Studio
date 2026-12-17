@@ -30,3 +30,30 @@ if(!process.argv.includes('--diagnose')){
   assert.deepEqual(missing,[])
   assert.deepEqual(misplaced,[])
 }
+
+import {getReferencePersonPreview} from '../webapp/src/lib/referencePersonPreview.js'
+function checkVersions(prompt,count,check){
+  let n=0
+  for(const r of buildDllWritingSources(prompt,{})){
+    for(const [v] of WRITING_VERSIONS[r.id]||[['default']]){
+      const value=v==='default'?r.value:r.writingTexts[v]
+      check(value,r.id+v)
+      n++
+    }
+  }
+  assert.equal(n,count)
+}
+const [, ,original]=run({gesture:{id:'gesture-v2-d01',placeSign:'by her face'}},j)
+checkVersions(getReferencePersonPreview(original),13,(text,key)=>{
+  assert.equal(text.match(/left hand making a V sign/gi)?.length,1,key)
+  assert.doesNotMatch(text,/skull pendant/i)
+})
+for(const position of ['left','right']){
+  const duo=changeModel(changeModel({subjectCount:'2',duoStudio:{position}},'A',{gesture:{id:'gesture-v2-d01',placeSign:'by her face'}},c),'B',{head:{id:'head-v2-7'}},c)
+  const {prompt}=renderWardrobe(duo,'v3-duo',{writingVersions:true})
+  checkVersions(prompt,11,(text,key)=>{
+    assert.match(text,/Woman 1: her left hand making a V sign/i,key)
+    assert.match(text,/Woman 2: head turned 35/i,key)
+    assert.equal(text.match(/making a V sign/gi)?.length,1,key)
+  })
+}

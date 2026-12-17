@@ -16999,6 +16999,197 @@
           ]
         }
       ]
+    },
+    {
+      "base": "92962b0d7f2c911c46bdaeaeadfa1cb460159c17",
+      "files": [
+        {
+          "path": "webapp/src/lib/engine.js",
+          "beforeHash": "274757e4f41f1084dfd315dddf793571c03a1b7a3306a71f33527008e5411519",
+          "afterHash": "cf35ef86b161c9625eba7db797a36ffa0408ef797c279c79f4bfd6758bab6054",
+          "afterBytes": 971278,
+          "edits": [
+            {
+              "line": 11867,
+              "before": [
+                "function buildGptDuoRoleSubjectText(role, characterSlots, wardrobeSlots, wardrobeRoleTexts, wardrobeColors) {\n"
+              ],
+              "after": [
+                "function rolePerformance(context, suffix) {\n",
+                "  const text = projectedDirection(context.performance?.[suffix]);\n",
+                "  return text ? ensureTerminalPeriod(`Woman ${suffix === 'A' ? 1 : 2}: ${text}`) : '';\n",
+                "}\n",
+                "\n",
+                "function buildGptDuoRoleSubjectText(role, characterSlots, wardrobeSlots, wardrobeRoleTexts, wardrobeColors, context) {\n"
+              ]
+            },
+            {
+              "line": 11887,
+              "before": [],
+              "after": [
+                "  ];\n",
+                "  const direction = rolePerformance(context, suffix);\n",
+                "  const accessories = [\n"
+              ]
+            },
+            {
+              "line": 11892,
+              "before": [
+                "  ].map((part) => cleanGptDuoRoleSubjectPart(part, roleNumber)).filter(Boolean);\n"
+              ],
+              "after": [
+                "  ];\n",
+                "  const clean = values => values.map((part) => cleanGptDuoRoleSubjectPart(part, roleNumber)).filter(Boolean);\n",
+                "  const identity = clean(direction ? parts : [...parts, ...accessories]);\n"
+              ]
+            },
+            {
+              "line": 11896,
+              "before": [
+                "  const identityText = hasJewelry ? parts.join(', ').replace(/^with /i,'') : parts.join(', ');\n"
+              ],
+              "after": [
+                "  const identityText = hasJewelry ? identity.join(', ').replace(/^with /i,'') : identity.join(', ');\n"
+              ]
+            },
+            {
+              "line": 11900,
+              "before": [],
+              "after": [
+                "    direction,\n",
+                "    direction && clean(accessories).length ? ensureTerminalPeriod('Wears ' + clean(accessories).join(', ')) : '',\n"
+              ]
+            },
+            {
+              "line": 11905,
+              "before": [],
+              "after": [
+                "  if (direction && !identityText) return sentences.join(' ');\n"
+              ]
+            },
+            {
+              "line": 11919,
+              "before": [
+                "    buildGptDuoRoleSubjectText('a', characterSlots, wardrobeSlots, wardrobeRoleTexts, wardrobeColors),\n",
+                "    buildGptDuoRoleSubjectText('b', characterSlots, wardrobeSlots, wardrobeRoleTexts, wardrobeColors),\n"
+              ],
+              "after": [
+                "    buildGptDuoRoleSubjectText('a', characterSlots, wardrobeSlots, wardrobeRoleTexts, wardrobeColors, context),\n",
+                "    buildGptDuoRoleSubjectText('b', characterSlots, wardrobeSlots, wardrobeRoleTexts, wardrobeColors, context),\n"
+              ]
+            },
+            {
+              "line": 12240,
+              "before": [],
+              "after": [
+                "    groupLine('Performance', subjectPerformance(context)),\n"
+              ]
+            },
+            {
+              "line": 12247,
+              "before": [
+                "function buildGptFullBodyCharacterProfileSubjectBlock(subject, locks = {}, wardrobe = null) {\n"
+              ],
+              "after": [
+                "function buildGptFullBodyCharacterProfileSubjectBlock(subject, locks = {}, wardrobe = null, performance = '') {\n"
+              ]
+            },
+            {
+              "line": 12276,
+              "before": [],
+              "after": [
+                "    groupLine('Performance', performance),\n"
+              ]
+            },
+            {
+              "line": 13177,
+              "before": [
+                "      subjects.push(join([appearance, clothing ? lead(`The ${roleName} woman wears`, clothing) : '']));\n"
+              ],
+              "after": [
+                "      subjects.push(join([appearance, rolePerformance(context, suffix), clothing ? lead(`The ${roleName} woman wears`, clothing) : '']));\n"
+              ]
+            },
+            {
+              "line": 13197,
+              "before": [],
+              "after": [
+                "      sentence(subjectPerformance(context)),\n"
+              ]
+            },
+            {
+              "line": 13281,
+              "before": [
+                "    ? buildGptFullBodyCharacterProfileSubjectBlock(context.subject, context.locks, wardrobe)\n"
+              ],
+              "after": [
+                "    ? buildGptFullBodyCharacterProfileSubjectBlock(context.subject, context.locks, wardrobe, appearanceOnly ? '' : subjectPerformance(context))\n"
+              ]
+            },
+            {
+              "line": 13570,
+              "before": [],
+              "after": [
+                "        subjectPerformance(context),\n"
+              ]
+            },
+            {
+              "line": 13592,
+              "before": [],
+              "after": [
+                "        subjectPerformance(context),\n"
+              ]
+            },
+            {
+              "line": 14019,
+              "before": [],
+              "after": [
+                "      rolePerformance(context, suffix),\n"
+              ]
+            },
+            {
+              "line": 16429,
+              "before": [
+                "    bodyText].filter(Boolean).join(' ');\n"
+              ],
+              "after": [
+                "    bodyText, rolePerformance(context, 'A'), rolePerformance(context, 'B')].filter(Boolean).join(' ');\n"
+              ]
+            },
+            {
+              "line": 16637,
+              "before": [
+                "    const roleText = buildGptDuoRoleSubjectText(role, slots, duoSlots, duoWardrobe, prototypeColors)\n"
+              ],
+              "after": [
+                "    const roleText = buildGptDuoRoleSubjectText(role, slots, duoSlots, duoWardrobe, prototypeColors, context)\n"
+              ]
+            },
+            {
+              "line": 16654,
+              "before": [
+                "    duo ? `${context.subject.en}. ${duoRoles}` : cardMode ? cardIdentity : source.subjectText ? `${source.subjectLead} ${source.subjectText}` : '',\n"
+              ],
+              "after": [
+                "    duo ? `${context.subject.en}. ${duoRoles}` : cardMode ? [cardIdentity, subjectPerformance(context)].filter(Boolean).join(', ') : source.subjectText ? `${source.subjectLead} ${source.subjectText}` : '',\n"
+              ]
+            },
+            {
+              "line": 17710,
+              "before": [
+                "  for (const [role,n] of [['A',1],['B',2]]) {\n",
+                "    const text=projectedDirection(performancePlan[role],null,false,true);\n",
+                "    if (text) {\n",
+                "      context.duoDirection=[context.duoDirection,'Woman '+n+': '+text+'.'].filter(Boolean).join(' ');\n",
+                "      context.duoLabel ||= '雙人神情姿態';\n",
+                "    }\n",
+                "  }\n"
+              ],
+              "after": []
+            }
+          ]
+        }
+      ]
     }
   ]
 }

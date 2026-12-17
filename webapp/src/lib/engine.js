@@ -11865,7 +11865,12 @@ function buildGptDuoFullWardrobeRoleTexts(wardrobeSlots, wardrobeColors, context
   };
 }
 
-function buildGptDuoRoleSubjectText(role, characterSlots, wardrobeSlots, wardrobeRoleTexts, wardrobeColors) {
+function rolePerformance(context, suffix) {
+  const text = projectedDirection(context.performance?.[suffix]);
+  return text ? ensureTerminalPeriod(`Woman ${suffix === 'A' ? 1 : 2}: ${text}`) : '';
+}
+
+function buildGptDuoRoleSubjectText(role, characterSlots, wardrobeSlots, wardrobeRoleTexts, wardrobeColors, context) {
   const suffix = role === 'a' ? 'A' : 'B';
   const roleNumber = role === 'a' ? '1' : '2';
   const parts = [
@@ -11880,17 +11885,25 @@ function buildGptDuoRoleSubjectText(role, characterSlots, wardrobeSlots, wardrob
       ? characterSlots[`hairStylingState${suffix}`].en
       : '',
     buildHairColorPrompt(characterSlots[`hairColor${suffix}`]),
+  ];
+  const direction = rolePerformance(context, suffix);
+  const accessories = [
     buildHeadAccessoryPrompt(wardrobeSlots[`headAccessory${suffix}`], wardrobeColors?.[`headAccessory${suffix}Color`]),
     buildRoleSubjectAccessoryPrompt(wardrobeSlots, role),
-  ].map((part) => cleanGptDuoRoleSubjectPart(part, roleNumber)).filter(Boolean);
+  ];
+  const clean = values => values.map((part) => cleanGptDuoRoleSubjectPart(part, roleNumber)).filter(Boolean);
+  const identity = clean(direction ? parts : [...parts, ...accessories]);
   const hasJewelry = ['earrings','neckAccessory'].some(key=>wardrobeSlots[key+suffix]?.meta?.jewelry);
-  const identityText = hasJewelry ? parts.join(', ').replace(/^with /i,'') : parts.join(', ');
+  const identityText = hasJewelry ? identity.join(', ').replace(/^with /i,'') : identity.join(', ');
   const wardrobeText = role === 'a' ? wardrobeRoleTexts.woman1 : wardrobeRoleTexts.woman2;
   const sentences = [
     identityText ? `Has ${ensureTerminalPeriod(identityText)}` : '',
+    direction,
+    direction && clean(accessories).length ? ensureTerminalPeriod('Wears ' + clean(accessories).join(', ')) : '',
     wardrobeText ? `Wears ${ensureTerminalPeriod(wardrobeText)}` : '',
   ].filter(Boolean);
 
+  if (direction && !identityText) return sentences.join(' ');
   return sentences.length > 0 ? `Woman ${roleNumber}:\n${sentences.join(' ')}` : '';
 }
 
@@ -11904,8 +11917,8 @@ function buildGptDuoSubjectText(context, characterSlots, wardrobeSlots, wardrobe
   const baseSubject = capitalizePromptLead(context.subject?.en || 'two women');
   const wardrobeRoleTexts = buildGptDuoFullWardrobeRoleTexts(wardrobeSlots, wardrobeColors, context);
   const roleTexts = [
-    buildGptDuoRoleSubjectText('a', characterSlots, wardrobeSlots, wardrobeRoleTexts, wardrobeColors),
-    buildGptDuoRoleSubjectText('b', characterSlots, wardrobeSlots, wardrobeRoleTexts, wardrobeColors),
+    buildGptDuoRoleSubjectText('a', characterSlots, wardrobeSlots, wardrobeRoleTexts, wardrobeColors, context),
+    buildGptDuoRoleSubjectText('b', characterSlots, wardrobeSlots, wardrobeRoleTexts, wardrobeColors, context),
   ].filter(Boolean);
 
   return [
@@ -12225,13 +12238,14 @@ function buildGptCharacterProfileSubjectBlock(
         ]
       : [groupLine('Identity and body', groups.identityAndBody)]),
     groupLine('Hair', [groups.hair, buildCharacterCardHairVariantText(subject, locks)].filter(Boolean).join(', ')),
+    groupLine('Performance', subjectPerformance(context)),
     includeOutfit ? groupLine('Outfit', filterCompleteLookPromptForFraming(groups.outfit, context)) : '',
     groupLine('Accessories', filterCompleteLookPromptForFraming(groups.accessories, context)),
     context?.observationCapture ? '' : groupLine('Photographic direction', groups.photographicDirection || 'photorealistic editorial portrait, coherent facial identity, natural photographic detail'),
   ].filter(Boolean).join('\n\n');
 }
 
-function buildGptFullBodyCharacterProfileSubjectBlock(subject, locks = {}, wardrobe = null) {
+function buildGptFullBodyCharacterProfileSubjectBlock(subject, locks = {}, wardrobe = null, performance = '') {
   if (!isCharacterProfileSubject(subject)) return '';
   const groups = buildCharacterCardProfileGroups(subject, locks, wardrobe);
   const groupLine = (label, value) => {
@@ -12260,6 +12274,7 @@ function buildGptFullBodyCharacterProfileSubjectBlock(subject, locks = {}, wardr
         ]
       : [groupLine('Identity and body', groups.identityAndBody)]),
     groupLine('Hair', [groups.hair, buildCharacterCardHairVariantText(subject, locks)].filter(Boolean).join(', ')),
+    groupLine('Performance', performance),
     groupLine('Accessories', groups.accessories),
   ].filter(Boolean).join('\n\n');
 }
@@ -13160,7 +13175,7 @@ function renderNanoBananaPrompt(promptModel, { cameraSpatial = false, sceneMirro
       ].map(value => cleanGptDuoRoleSubjectPart(value || '', roleNumber)).filter(Boolean).join(', ');
       const clothing = role === 'a' ? roleWardrobe.woman1 : roleWardrobe.woman2;
       const appearance = lead(`The ${roleName} woman has`, identity);
-      subjects.push(join([appearance, clothing ? lead(`The ${roleName} woman wears`, clothing) : '']));
+      subjects.push(join([appearance, rolePerformance(context, suffix), clothing ? lead(`The ${roleName} woman wears`, clothing) : '']));
     }
     subjects.push(sentence(buildGptDuoSharedExpressionText(slots)));
     wardrobeText = '';
@@ -13180,6 +13195,7 @@ function renderNanoBananaPrompt(promptModel, { cameraSpatial = false, sceneMirro
       lead('Her defining features are', groups.distinctiveFeatures),
       lead('Her hair is', groups.hair),
       sentence(clean(buildCharacterCardHairVariantText(context.subject, context.locks))),
+      sentence(subjectPerformance(context)),
       sentence(filterCompleteLookPromptForFraming(clean(groups.accessories), context)),
       ...getStructuredValues(valuesByLabel, ['Head Accessory', 'Expression']).map(value => sentence(clean(value))),
       sentence(clean(groups.photographicDirection)),
@@ -13263,7 +13279,7 @@ function renderFullBodyCharacterPrompt(promptModel, { appearanceOnly = false } =
     ? new Map([...valuesByLabel].filter(([label]) => !['Expression', 'Reference Guidance'].includes(label)))
     : valuesByLabel, appearanceOnly ? { ...context, performance: null } : context, { includeBodyType: true });
   const characterProfileSubjectBlock = isCharacterProfileSubject(context.subject)
-    ? buildGptFullBodyCharacterProfileSubjectBlock(context.subject, context.locks, wardrobe)
+    ? buildGptFullBodyCharacterProfileSubjectBlock(context.subject, context.locks, wardrobe, appearanceOnly ? '' : subjectPerformance(context))
     : '';
   const characterProfileGroups = isCharacterProfileSubject(context.subject)
     ? buildCharacterCardProfileGroups(context.subject, context.locks, wardrobe)
@@ -13552,6 +13568,7 @@ function renderZImagePrompt(promptModel, { sceneMirrorReflectionText = '', subje
           ? ''
           : cleanSubjectAccessoryPrompt(buildHeadAccessoryPrompt(wardrobeSlots.headAccessory, wardrobeColors.headAccessoryColor)),
         characterSlots.expression && !isNoneLikeItem(characterSlots.expression) ? resolvePromptVariant(characterSlots.expression, 'expression', context.subject.count) : '',
+        subjectPerformance(context),
         actionPoseText,
         specialActionText,
         characterSlots.pose && !isNoneLikeItem(characterSlots.pose) ? resolvePromptVariant(characterSlots.pose, 'pose', context.subject.count) : '',
@@ -13573,6 +13590,7 @@ function renderZImagePrompt(promptModel, { sceneMirrorReflectionText = '', subje
         isAndroidSubject(context.subject) && characterSlots.hairStylingState && !isNoneLikeItem(characterSlots.hairStylingState) ? characterSlots.hairStylingState.en : '',
         isAndroidSubject(context.subject) && characterSlots.hairColor && !isNoneLikeItem(characterSlots.hairColor) ? characterSlots.hairColor.en : '',
         characterSlots.expression && !isNoneLikeItem(characterSlots.expression) ? (skeletonMode ? sanitizeSkeletonPromptText(resolvePromptVariant(characterSlots.expression, 'expression', context.subject.count)) : resolvePromptVariant(characterSlots.expression, 'expression', context.subject.count)) : '',
+        subjectPerformance(context),
         actionPoseText,
         specialActionText,
         characterSlots.pose && !isNoneLikeItem(characterSlots.pose) ? (skeletonMode ? sanitizeSkeletonPromptText(resolvePromptVariant(characterSlots.pose, 'pose', context.subject.count)) : resolvePromptVariant(characterSlots.pose, 'pose', context.subject.count)) : '',
@@ -13999,6 +14017,7 @@ function renderZImagePrompt(promptModel, { sceneMirrorReflectionText = '', subje
     const parts = [headAccessoryText, compactZImageSourceText(wardrobeText), compactZImageSourceText(accessoryText)].filter(Boolean);
     return [
       identityParts.length > 0 ? `Woman ${roleNumber} has ${identityParts.join(', ')}.` : '',
+      rolePerformance(context, suffix),
       parts.length > 0 ? `She wears ${stripTerminalPromptPunctuation(parts.join(', '))}.` : '',
     ].filter(Boolean).join(' ');
   };
@@ -16408,7 +16427,7 @@ function buildNaturalMjSubject(promptModel) {
       const description = roles[index - 1].filter(part => !shared.includes(part)).join(', ');
       return description ? naturalSentence(`The ${index === 1 ? 'first' : 'second'} woman has ${description}`) : '';
     }), shared.length ? naturalSentence(`Both have ${shared.join(', ')}`) : '', naturalSentence(value('Duo Expression')),
-    bodyText].filter(Boolean).join(' ');
+    bodyText, rolePerformance(context, 'A'), rolePerformance(context, 'B')].filter(Boolean).join(' ');
   }
   const facialItem = extractCharacterSlots(character).facialFeatures;
   const face = [compactPromptClauses(facialItem?.mj?.face || value('Facial Features'), 3),
@@ -16616,7 +16635,7 @@ function buildGrokImaginePrototype(context, character, wardrobe, wardrobeColors)
   const duoRoles = duo ? ['a', 'b'].map((role, index) => {
     const number = index + 1;
     const body = slots[`bodyType${role.toUpperCase()}`];
-    const roleText = buildGptDuoRoleSubjectText(role, slots, duoSlots, duoWardrobe, prototypeColors)
+    const roleText = buildGptDuoRoleSubjectText(role, slots, duoSlots, duoWardrobe, prototypeColors, context)
       .replace(new RegExp(`^Woman ${number}:\\s*Has `), `Woman ${number} has `)
       .replace(new RegExp(`^Woman ${number}:\\s*Wears `), `Woman ${number} wears `)
       .replace(/\s+Wears /g, ` Woman ${number} wears `);
@@ -16633,7 +16652,7 @@ function buildGrokImaginePrototype(context, character, wardrobe, wardrobeColors)
   const subjectFraming = captureComposition?.sizeText || subjectFramingPrompt(resolveMainSubjectFraming(context));
   const cameraView = [framingText, value(context.angle), orbitText].filter(Boolean).join(', ');
   const values = [
-    duo ? `${context.subject.en}. ${duoRoles}` : cardMode ? cardIdentity : source.subjectText ? `${source.subjectLead} ${source.subjectText}` : '',
+    duo ? `${context.subject.en}. ${duoRoles}` : cardMode ? [cardIdentity, subjectPerformance(context)].filter(Boolean).join(', ') : source.subjectText ? `${source.subjectLead} ${source.subjectText}` : '',
     pose,
     duo ? value(slots.duoExpression) : '',
     cardMode ? [cardOutfit, cardAccessories, shouldImportCharacterCardWardrobeLayers(context.locks) ? wardrobeText : ''].filter(Boolean).join(', ') : !duo && wardrobeText ? `She wears ${wardrobeText}` : '',
@@ -17689,13 +17708,6 @@ function generateSinglePrompt(index, inputLocks, runtime, runtimeOptions = {}) {
     context.duoLabel = direction.label;
   }
   context.performance = performancePlan;
-  for (const [role,n] of [['A',1],['B',2]]) {
-    const text=projectedDirection(performancePlan[role],null,false,true);
-    if (text) {
-      context.duoDirection=[context.duoDirection,'Woman '+n+': '+text+'.'].filter(Boolean).join(' ');
-      context.duoLabel ||= '雙人神情姿態';
-    }
-  }
   const character = buildCharacter(context, runtime.catalog);
   const customExpression=performancePlan.single?.fragments.expression;
   if (customExpression) {
