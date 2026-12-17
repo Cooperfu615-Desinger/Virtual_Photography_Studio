@@ -102,3 +102,17 @@ test('segment coverage, localized fields and distinct proposals are enforced',()
     assert.ok(keys[0].startsWith('0–') && keys.at(-1).endsWith('–'+duration+' 秒'));
   }
 });
+test('workflow bindings control visual claims without unsupported node tags',()=>{
+  const png='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=';
+  for (const [modelKey,m] of Object.entries(require('../src/videoModels.json').models)) {
+    const build=(images,cfg={})=>d.prepare({...p,modelKey,mode:'both',images,settings:JSON.stringify(cfg)}).body.instructions;
+    assert.match(build([png]),m.referenceImage?/visual reference only/:/opening frame/);
+    assert.doesNotMatch(build([png]),/@Image/);
+    if (m.endFrame) {
+      assert.match(build([png,png]),/visible endpoint/);
+      assert.match(build([png],{endFrame:true}),/not supplied/);
+    } else assert.throws(()=>build([png,png]));
+    if (['minimaxH3','seedance25'].includes(modelKey)) assert.match(build([png],{hasReferenceVideo:true}),/video not visible/);
+    else assert.throws(()=>build([png],{hasReferenceVideo:true}));
+  }
+});
