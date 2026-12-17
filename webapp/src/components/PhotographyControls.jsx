@@ -2,7 +2,11 @@ import { useId } from 'react';
 import { Check, ChevronRight, Copy, LockKeyhole } from 'lucide-react';
 import SelectControlField from './SelectControlField.jsx';
 import { getCameraControlDisplayLabel } from '../lib/page1CameraLabels.js';
+import atlas from '../features/page1/photographyAtlas.json';
 import '../features/page1/photographyEditor.css';
+
+const thumbnails = import.meta.glob('../features/page1/photographyAtlas/*.webp', { eager: true, import: 'default' });
+const quickFields = ['framingId', 'angleId', 'orbitId', 'imageTypePresetId', 'lyingCameraId', 'captureStyleId'];
 
 function getSelectedPromptText(field) {
   const selected = field.control.options.find((option) => option.id === field.value);
@@ -118,6 +122,9 @@ function QuickChoiceField({ field, onChange, onCopy, showHeading = true }) {
             onClick={() => onChange(control, option.id)}
             title={option.zh}
           >
+            {atlas[option.id] && (
+              <img className="photography-thumbnail" src={thumbnails[`../features/page1/photographyAtlas/${atlas[option.id]}`]} alt="" width="256" height="256" />
+            )}
             <span>{getCameraControlDisplayLabel(control.key, option)}{option.meta?.caution ? ' △' : ''}</span>
             {value === option.id ? <Check size={16} aria-hidden="true" /> : null}
           </button>
@@ -131,7 +138,7 @@ function QuickChoiceField({ field, onChange, onCopy, showHeading = true }) {
 function PhotographyField({ field, onChange, onCopy }) {
   if (field.management) return <ManagedField field={field} />;
 
-  if (['framingId', 'imageTypePresetId', 'lyingCameraId', 'captureStyleId'].includes(field.control.key)) {
+  if (quickFields.includes(field.control.key)) {
     return <QuickChoiceField field={field} onChange={onChange} onCopy={onCopy} showHeading={field.control.key !== 'imageTypePresetId'} />;
   }
 
@@ -206,7 +213,7 @@ export default function PhotographyControls({ model, onChange, onCopy, onAction,
             {group.fields.map((field) => (
               <div
                 key={field.control.key}
-                className={`photography-editor-field-slot${['framingId', 'imageTypePresetId', 'lyingCameraId', 'captureStyleId'].includes(field.control.key) ? ' photography-editor-field-slot--full' : ''}`}
+                className={`photography-editor-field-slot${quickFields.includes(field.control.key) ? ' photography-editor-field-slot--full' : ''}`}
               >
                 <PhotographyField field={field} onChange={onChange} onCopy={onCopy} />
               </div>

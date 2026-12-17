@@ -407,3 +407,30 @@
     min-height: 44px;
   }
 }
+
+.photography-editor .photography-editor-choices:has(.photography-thumbnail) {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 112px), 1fr));
+}
+
+.photography-editor .photography-editor-choice:has(.photography-thumbnail) {
+  flex-direction: column;
+  justify-content: flex-start;
+  padding: 6px 6px 9px;
+}
+
+.photography-thumbnail {
+  width: 100%;
+  max-width: 150px;
+  height: auto;
+  border-radius: 6px;
+}
+
+.photography-editor .photography-thumbnail ~ svg {
+  position: absolute;
+  top: 9px;
+  right: 9px;
+  background: var(--accent);
+  color: white;
+  border-radius: 50%;
+  padding: 2px;
+}
