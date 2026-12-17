@@ -1,5 +1,9 @@
 # Virtual Photography Studio Current Project State
 
+## 2026-12-17　分階段開發與 Git 提交
+
+已授權 Commit 與 Push 的分階段任務，預設每階段驗證後獨立 Commit，整批回歸通過後一次 Push。推送前核對共用 main 全部待推送紀錄，推送後追蹤 CI 與適用的部署結果。GitHub Actions 機制維持不變。詳見 [共用提交規則](../AGENTS.md#phased-development-and-git-delivery)。
+
 ## 2026-12-14　Wardrobe v2.1
 
 [背面分層與回填](specs/wardrobe-layering-v2.1.md)更新內搭遮擋、單雙肩露出及局部衣襬。保留完整選值、舊卡原文與獨立全身角色照。見[實際輸出](projects/wardrobe-v2.1/examples.md)和[驗收紀錄](projects/wardrobe-v2.1/progress.md)。產品提交 95fdfb35，實圖品質仍待外部驗證。

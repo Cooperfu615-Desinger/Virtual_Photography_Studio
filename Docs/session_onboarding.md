@@ -1,5 +1,9 @@
 # 新 session 入口與新增內容導引
 
+## 2026-12-17　共用 main 的提交與推送
+
+開工先確認授權並閱讀 [分階段開發與 Git 提交規則](../AGENTS.md#phased-development-and-git-delivery)。分階段任務逐階段驗證及 Commit，最後一次 Push。即使只做單次修改，Push 前也要核對遠端 main 與所有待推送 Commit。若含其他 Session 未完成或來源未明的提交，先協調。推送後追蹤 Actions，確認部署或依規則略過後統一回報。
+
 ## 2026-12-14　背面穿搭入口
 
 先看[分層規格](specs/wardrobe-layering-v2.1.md)。查 garmentStructure.construction、wardrobeLayers.js、wardrobeProjection.js 及 wardrobeProseRecovery.js。沿用下方歷史矩陣，另跑 `node scripts/wardrobe_layers_acceptance.mjs` 比對原版與目前輸出。

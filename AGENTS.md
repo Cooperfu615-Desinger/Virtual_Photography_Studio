@@ -41,6 +41,22 @@ These instructions apply to the whole repository. Optimize for the requested pro
 - Do not reintroduce SUNO, hidden legacy controls, paused style-prefix work, Pose Modifier, or Pose Composer scene filtering unless the user explicitly reopens that scope.
 - Avoid combining a compatibility migration, prompt wording change, visual redesign, and broad refactor in one change.
 
+## Phased Development and Git Delivery
+
+分階段開發與 Git 提交規則（2026-12-17）。適用於使用者已明確授權 Commit 與 Push 的分階段任務。唯讀分析、規格討論及未授權的操作仍依原限制執行。本規則不授予常設權限。
+
+1. 每個階段完成後，依本文件的驗證矩陣執行該階段適用的本機檢查。
+2. 驗證通過後，只暫存本階段的變更並建立獨立 Commit，保留每個階段的開發紀錄。
+3. 中間階段只在本機 Commit，原則上不 Push。
+4. 最終階段須對整批變更執行適用的完整回歸驗證，通過後建立最終 Commit。
+5. 所有階段完成且通過下列推送前檢查後，將整批 Commit 一次 Push 至 GitHub。保留現行 main 開發方式與 GitHub Actions 機制。
+6. 每次 Push 前，包含其他 Session 的單次推送，先核對遠端 main 最新版本及本機所有待推送 Commit 的作者、用途和差異。共用 main 會一併推送先前的 Commit，只檢查暫存區或 HEAD 並不足夠。
+7. 如含其他 Session 未完成或歸屬未明的 Commit，先暫停推送並協調整合方式。不得擅自推送、重寫他人歷史或覆蓋其工作。
+8. Push 後持續監控對應版本的 GitHub Actions。需部署時，核對 GitHub Pages 實際部署版本。依既有規則略過部署的純文件變更，確認略過符合預期並如實記錄。
+9. 若出現錯誤，在授權範圍內直接排查與修正，重新驗證後建立修正 Commit，再次核對待推送內容、Push 並追蹤結果。
+10. 最終部署成功或確認依規則免部署後，統一回報開發、驗證、提交與部署結果。若有必須由使用者決定的阻礙，及時提出。
+11. 使用者當次另有明確指示時，依當次指示執行。
+
 ## Scope and Autonomy
 
 - User preference (2026-10-20): develop directly on `main`; do not create feature branches unless the user explicitly requests one. Continue to inspect and preserve unrelated work before editing. This does not grant standing permission to commit, push, or deploy.
