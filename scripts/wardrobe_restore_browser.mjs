@@ -45,7 +45,7 @@ try {
     page.on('console', message => { if (message.type() === 'error') errors.push(message.text()); });
     const button = name => page.getByRole('button', { name, exact: true });
     const current = () => page.evaluate(() => JSON.parse(localStorage.getItem('vps.locks')));
-    const preview = button('Copy Gpt').locator('xpath=ancestor::article').locator('textarea');
+    const preview = button('複製 Prompt').locator('xpath=ancestor::article').locator('textarea');
     const modal = page.getByRole('dialog', { name: '標準格式回填' });
     const inspect = async label => {
       await page.evaluate(async () => {
@@ -73,7 +73,7 @@ try {
     };
     await page.goto(new URL('/Virtual_Photography_Studio/', origin).href);
     await preview.waitFor();
-    await button('Copy Gpt').click();
+    await button('複製 Prompt').click();
     const copied = await page.evaluate(() => navigator.clipboard.readText());
     assert.equal(copied, await preview.inputValue());
     assert.match(copied, /black fitted punk leather jacket with metal studs/i);
@@ -106,9 +106,9 @@ try {
       'waistAccessoryId']) assert.equal(restored[key], single[key], key);
     assert.doesNotMatch(await preview.inputValue(), hidden);
     await page.locator('.page1-section-card').filter({ hasText: '攝影成像' }).click();
-    const orbit = page.getByRole('combobox', { name: '環繞角度' });
+    const orbit = page.locator('[data-photography-field="orbitId"]');
     const front = wardrobeLocks({ orbitId: wardrobeAngles[0] }).orbitId;
-    await orbit.selectOption(front);
+    await orbit.getByTitle(wardrobeAngles[0], { exact: true }).click();
     await page.waitForFunction(id => JSON.parse(localStorage.getItem('vps.locks')).orbitId === id, front);
     const visible = await preview.inputValue();
     for (const part of ['prominent zipper hardware', 'zipped halfway up', 'off-center buckle',
@@ -127,12 +127,12 @@ try {
       assert.match(rear, /punk leather jacket with metal studs/);
       assert.equal(rear.includes('tank top'), i !== 0);
       if (i) assert.match(rear, /continuous back panel.*layered over light grey tank top with wide shoulder bands/);
-      await button('Copy Gpt').click();
+      await button('複製 Prompt').click();
       assert.equal(await page.evaluate(() => navigator.clipboard.readText()), rear);
       await preview.scrollIntoViewIfNeeded();
       await inspect('rear-tank-' + i);
       await page.locator('.page1-section-card').filter({ hasText: '攝影成像' }).click();
-      await orbit.selectOption(front);
+      await orbit.getByTitle(wardrobeAngles[0], { exact: true }).click();
       await page.waitForFunction(id => JSON.parse(localStorage.getItem('vps.locks')).orbitId === id, front);
       assert.match(await preview.inputValue(), /light grey tank top, sleeveless casual fit/i);
       const active = await current();

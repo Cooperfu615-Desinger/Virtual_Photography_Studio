@@ -12,7 +12,8 @@ async function checkDllAppendixImport(page) {
   const source = page.getByRole('combobox', { name: 'Prompt 來源', exact: true });
   const noteInput = page.getByRole('textbox', { name: '自訂攝影備註' });
   const editor = page.getByRole('textbox', { name: '自訂本次 Prompt' });
-  const zCard = page.locator('.prompt-preview-card').filter({ has: button('Copy Z-Image') }).locator('textarea');
+  const zCard = page.getByRole('textbox', { name: 'Z-Image 預覽' });
+  await button('Z-Image').click();
   const bring = button('帶入Prompt 工作台來源');
   const sources = page.locator('.dll-workspace-sources');
   async function expandSources() {
@@ -27,6 +28,7 @@ async function checkDllAppendixImport(page) {
   await source.selectOption('grok');
   assert.equal(await editor.inputValue(), raw);
   await button('Prompt 工作台').click();
+  await button('Z-Image').click();
   await button('自訂附加').click();
   const marker = 'ABCDEFG123456';
   await noteInput.fill(marker);
@@ -48,6 +50,7 @@ async function checkDllAppendixImport(page) {
   const edited = expected.replace(marker, 'Use soft window light.');
   await editor.fill(edited);
   await button('Prompt 工作台').click();
+  await button('Z-Image').click();
   await noteInput.fill('Keep the book titles visible.');
   const latest = await zCard.inputValue();
   await button('DLL_PIC Pro').click();
@@ -99,12 +102,22 @@ try {
     const input = page.getByRole('textbox', { name: '自訂攝影備註' });
     const subjects = page.getByRole('combobox', { name: '人物數量', exact: true });
     const outputs = page.locator('.prompt-preview-textarea');
+    async function readAllOutputs() {
+      const choices = page.locator('.output-switch button');
+      const values = [];
+      for (const choice of await choices.all()) {
+        await choice.click();
+        values.push(await outputs.inputValue());
+      }
+      await choices.first().click();
+      return values;
+    }
     async function checkEnabled(referenceEnabled = true) {
       assert.equal(await template.getAttribute('aria-pressed'), 'true');
       assert.equal(await custom.getAttribute('aria-pressed'), 'true');
       assert.equal(await input.inputValue(), note);
       assert.equal(await reference.getAttribute('aria-pressed'), String(referenceEnabled));
-      const values = await outputs.evaluateAll(entries => entries.map(entry => entry.value));
+      const values = await readAllOutputs();
       assert.ok(values.length > 0);
       for (const value of values) {
         assert.equal(value.split(note).length, 2);
@@ -162,7 +175,7 @@ try {
     assert.equal(await clear.isDisabled(), true);
     assert.equal(await reference.getAttribute('aria-pressed'), 'true');
     assert.equal(await input.count(), 0);
-    for (const value of await outputs.evaluateAll(entries => entries.map(entry => entry.value))) {
+    for (const value of await readAllOutputs()) {
       assert.doesNotMatch(value, /aged books visible|four separate photographs of the same moment|casual everyday snapshots/);
     }
     await custom.click();

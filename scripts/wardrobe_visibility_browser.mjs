@@ -30,7 +30,7 @@ try {
     page.on('console', message => { if (message.type() === 'error') errors.push(message.text()); });
     const button = name => page.getByRole('button', { name, exact: typeof name === 'string' });
     const current = () => page.evaluate(() => JSON.parse(localStorage.getItem('vps.locks')));
-    const preview = button('Copy Gpt').locator('xpath=ancestor::article').locator('textarea');
+    const preview = button('複製 Prompt').locator('xpath=ancestor::article').locator('textarea');
     async function inspect(label) {
       await page.evaluate(async () => {
         await document.fonts.ready;
@@ -45,10 +45,10 @@ try {
     await preview.waitFor();
     const views = {};
     await page.locator('.page1-section-card').filter({ hasText: '攝影成像' }).click();
-    const orbit = page.getByRole('combobox', { name: '環繞角度' });
+    const orbit = page.locator('[data-photography-field="orbitId"]');
     for (const degrees of [0, 90, 135, 180, 225, 270, 315, 45, 0, 180]) {
       const expected = locksFor(degrees);
-      await orbit.selectOption(expected.orbitId);
+      await orbit.getByTitle(wardrobeAngles[degrees / 45], { exact: true }).click();
       await page.waitForFunction(id => JSON.parse(localStorage.getItem('vps.locks')).orbitId === id, expected.orbitId);
       const active = await current();
       for (const key of Object.keys(wardrobeExamples.punk)) assert.equal(active[key], expected[key], key);
@@ -68,7 +68,7 @@ try {
     }
     if (out) await writeFile(join(out, width + '-views.json'), JSON.stringify(views, null, 2));
     await button('看預覽').click();
-    await button('Copy Gpt').click();
+    await button('複製 Prompt').click();
     assert.equal(await page.evaluate(() => navigator.clipboard.readText()), await preview.inputValue());
     await inspect('rear');
     await button('加入最愛').click();
@@ -90,7 +90,7 @@ try {
     await preview.waitFor();
     await page.locator('.page1-section-card').filter({ hasText: '攝影成像' }).click();
     for (const degrees of [180, 0, 180]) {
-      await orbit.selectOption(locksFor(degrees).orbitId);
+      await orbit.getByTitle(wardrobeAngles[degrees / 45], { exact: true }).click();
       await page.waitForFunction(id => JSON.parse(localStorage.getItem('vps.locks')).orbitId === id, locksFor(degrees).orbitId);
       const text = await preview.inputValue();
       assert.match(text, /wool coat, all-over punk graffiti print/i);
@@ -100,7 +100,7 @@ try {
       for (const key of ['topPatternId', 'outerwearPatternId', 'waistAccessoryId']) assert.equal(active[key], layers[key]);
     }
     await button('看預覽').click();
-    await button('Copy Gpt').click();
+    await button('複製 Prompt').click();
     assert.equal(await page.evaluate(() => navigator.clipboard.readText()), await preview.inputValue());
     await inspect('layers');
     console.log(width, 'coat, inner print and waist jewelry are reversible');

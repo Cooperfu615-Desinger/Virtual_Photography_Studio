@@ -55,7 +55,7 @@ try {
     const omit = check('本次略過四張模板');
     const sources = page.locator('.dll-workspace-sources summary');
     await page.goto(new URL('/Virtual_Photography_Studio/?dllAcceptance=1', origin).href);
-    await button('Copy Gpt').waitFor();
+    await button('複製 Prompt').waitFor();
     await select('Prompt 來源', 'ai');
     await select('模型', 'xaiGrokImagineQuality');
     await review.locator('summary').click();
@@ -65,7 +65,8 @@ try {
     assert.match(native, /--v /);
     await onlyText.check();
     assert.doesNotMatch(await preview.textContent(), /--v /);
-    await button('Copy MIDJOURNEY').click();
+    await button('Midjourney').click();
+    await button('複製 Prompt').click();
     assert.equal(await page.evaluate(() => navigator.clipboard.readText()), native);
     await onlyText.uncheck();
     assert.equal(await preview.textContent(), native);
@@ -76,9 +77,9 @@ try {
     await inspect('quick');
     await select('Prompt 來源', 'chest-up-portrait');
     await select('模型', 'xaiGrokImagine');
-    await review.getByText(/支援 4:5 的模型（18）/).click();
+    await review.getByText(/支援 4:5 的模型（19）/).click();
     assert.ok(await generate.isDisabled());
-    assert.equal(await review.locator('li').count(), 18);
+    assert.equal(await review.locator('li').count(), 19);
     await review.scrollIntoViewIfNeeded();
     await inspect('ratio');
     await select('模型', 'google31FlashLiteImage');

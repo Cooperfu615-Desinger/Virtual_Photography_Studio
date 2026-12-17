@@ -36,7 +36,7 @@ try {
     page.on('console', message => { if (message.type() === 'error') errors.push(message.text()); });
     const button = name => page.getByRole('button', { name, exact: typeof name === 'string' });
     const current = () => page.evaluate(() => JSON.parse(localStorage.getItem('vps.locks')));
-    const preview = button('Copy Gpt').locator('xpath=ancestor::article').locator('textarea');
+    const preview = button('複製 Prompt').locator('xpath=ancestor::article').locator('textarea');
     async function inspect(label) {
       await page.evaluate(async () => {
         await document.fonts.ready;
@@ -53,7 +53,7 @@ try {
     const value = await preview.inputValue();
     assert.match(value,/Subject:[^]*cheeks puffed[^]*chin lowered[^]*left hand making a V sign[^]*skull pendant[^]*Wardrobe:/i);
     await button('看預覽').click();
-    await button('Copy Gpt').click();
+    await button('複製 Prompt').click();
     assert.equal(await page.evaluate(() => navigator.clipboard.readText()), value);
     await inspect('performance');
     await context.close();

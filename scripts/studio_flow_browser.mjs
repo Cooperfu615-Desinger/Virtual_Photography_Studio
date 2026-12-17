@@ -41,7 +41,7 @@ try {
       ready: Math.round(performance.now()),
       height: document.documentElement.scrollHeight,
       save: Math.round([...document.querySelectorAll('button')].find(b => b.textContent === '加入最愛').getBoundingClientRect().top),
-      copy: Math.round(document.querySelector('[aria-label="Copy Gpt"], [title="Copy Gpt"]').getBoundingClientRect().top),
+      copy: Math.round(document.querySelector('.output-sheet .primary-copy-btn').getBoundingClientRect().top),
     }));
     console.log({ width, ...entry });
     if (width === 390) {
@@ -95,10 +95,10 @@ try {
       page.once('dialog', dialog => dialog.dismiss());
       await button('帶入附加').click();
       assert.equal(await appendix.inputValue(), marker);
-      const preview = button('Copy Gpt').locator('xpath=ancestor::article').locator('textarea');
+      const preview = button('複製 Prompt').locator('xpath=ancestor::article').locator('textarea');
       assert.ok((await preview.inputValue()).includes(marker));
       await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
-      await button('Copy Gpt').click();
+      await button('複製 Prompt').click();
       assert.ok((await page.evaluate(() => navigator.clipboard.readText())).includes(marker));
       await button('帶入附加').scrollIntoViewIfNeeded();
       await capture('note');
