@@ -36,7 +36,6 @@ import SelectControlField from './SelectControlField';
 import LightingReferenceModal from './LightingReferenceModal';
 import MidjourneyParameterControls from './MidjourneyParameterControls';
 import Page1GenerationOutputs from './Page1GenerationOutputs';
-import PromptPreviewCard from './PromptPreviewCard';
 import PromptNotes from './PromptNotes';
 import { PROMPT_APPENDICES } from '../lib/promptAppendices.js';
 import { CLEARED_APPENDIX_FIELDS } from '../features/page1/promptAppendixPreferences.js';
@@ -2104,15 +2103,12 @@ export default function Page1Workspace({ workspace, actions, importDialog, openS
               <p className="studio-source-hint">預覽與複製包含已套用的附加。加入最愛及快速生成使用原始版本。</p>
             )}
             <div className="prompt-preview-grid page1-generation-grid">
-              <PromptPreviewCard
-                title="生成摘要"
-                value={generationSummary}
-                placeholder="尚未形成明確選項。"
-                variant="summary"
-                description=""
-              />
+              <details className="output-summary" open>
+                <summary>生成摘要</summary>
+                <div className="prompt-preview-summary-box">{generationSummary || '尚未形成明確選項。'}</div>
+              </details>
               <Page1GenerationOutputs cards={generationPromptCards} writingVersions={writingVersions}
-                changeWritingVersion={changeWritingVersion} onCopy={handleCopyText} />
+                changeWritingVersion={changeWritingVersion} status={appendixStatus.join(' · ')} />
               <div className="page1-appendix-and-notes">
                 <div className="page1-appendix-toolbar" role="group" aria-label="附加指令">
                   <div className="page1-appendix-heading">

@@ -25,7 +25,7 @@ const clearChanges = new Map([
 ]);
 
 const v4Sources = new Map([
-  ['webapp/src/components/Page1Workspace.jsx', { current: '59b7d477b623c3c0ab6e99d7878c07dde92b057cd643fe71061d51debb48b58f', original: 'f6db1a9121a65bce02d9280607b09e35bd919eb2a137be193ac96d533b78ce66' }],
+  ['webapp/src/components/Page1Workspace.jsx', { current: '61d39421a15ab9e94115ed8737efb759ab1004f6228cbaa3160b7dd4268512ed', original: 'f6db1a9121a65bce02d9280607b09e35bd919eb2a137be193ac96d533b78ce66' }],
   ['webapp/src/features/page1/page1.css', { current: '2445a0a484e54d59305a3433def91b1a3658660fd4fc438198a506f895f4547b', original: '4214365fb7a06b2df0b75f6241317c8c11f5a3aaa6d78967f113509321972ce8' }],
 ]);
 

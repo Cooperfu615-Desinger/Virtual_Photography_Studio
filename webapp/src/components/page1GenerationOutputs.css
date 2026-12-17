@@ -26,3 +26,46 @@
   .output-switch { gap: 3px; }
   .output-switch button.secondary { letter-spacing: -.45px; }
 }
+
+.output-summary, .output-sheet {
+  min-width: 0;
+  border: 1px solid var(--border-muted);
+  border-radius: 14px;
+  padding: 12px;
+  background: var(--surface-subtle);
+  overflow-wrap: anywhere;
+}
+.output-summary summary, .page1-appendix-and-notes summary { font-weight: 700; cursor: pointer; }
+.output-summary .prompt-preview-summary-box { white-space: pre-line; max-height: 125px; overflow: auto; margin-top: 8px; font-size: 14px; }
+.output-sheet { background: var(--bg-panel); }
+.output-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.output-controls select.text-input { min-width: 0; width: auto; max-width: 100%; flex: 1 1 135px; }
+.output-controls button { width: auto; min-height: 40px; font-size: 14px; padding: 8px 12px; }
+.output-controls .primary-copy-btn { margin-left: auto; }
+.output-controls [role=status] { font-size: 13px; color: var(--text-secondary); }
+.page1-generation-grid .output-sheet .prompt-preview-textarea, .output-dialog textarea {
+  display: block;
+  color: var(--text-primary);
+  background: var(--bg-panel);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  width: 100%;
+  resize: vertical;
+  height: 320px;
+  margin: 12px 0;
+  padding: 10px 0;
+  border: solid var(--border-muted);
+  border-width: 1px 0;
+  border-radius: 0;
+  font: 15px/1.62 Arial, sans-serif;
+}
+dialog.studio-dialog.output-dialog { width: min(820px, 96vw); max-height: 94dvh; padding: 18px; }
+.output-dialog textarea { height: 70dvh; font-size: 17px; }
+@container (max-width: 570px) {
+  .page1-generation-grid .output-sheet .prompt-preview-textarea { height: 280px; }
+}
+.page1-generation-grid .output-summary .prompt-preview-summary-box { min-height: 0; padding: 0; border: none; }
+.page1-output-panel .primary-action-row.page1-generation-actions {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 100px), 1fr));
+}
+.page1-generation-actions button.primary-copy-btn { min-width: 0; padding-inline: 4px; font-size: 13px; }
