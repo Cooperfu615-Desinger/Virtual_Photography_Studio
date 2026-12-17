@@ -54,7 +54,7 @@ test('real request shape accepts first + last PNG only on supported profiles and
     assert.equal(url,'https://api.openai.com/v1/responses');
     assert.equal(body.input[0].content.length,3);
     assert.equal(body.input[0].content[2].detail,'high');
-    const item={motion:'Walk',camera:'Push',motionZh:'走',cameraZh:'推近',reason:'動作',warning:'',timeline:'0-5s',analysis:'首尾呼應'};
+    const item={motion:'Walk',camera:'Push',motionZh:'走',cameraZh:'推近',reason:'動作',warning:'',timeline:timeline(),analysis:'首尾呼應'};
     return {ok:true,json:async()=>({status:'completed',usage:{input_tokens:2000,input_tokens_details:{cached_tokens:1000},output_tokens:100},
       output:[{type:'message',content:[{type:'output_text',text:JSON.stringify({proposals:[item]})}]}]})};
   };
@@ -84,4 +84,21 @@ test('cold and warm callable checks auth before initializing Admin and reserves 
   assert.equal(transaction.mock.callCount(),2);
   assert.equal(send.mock.callCount(),0);
   await deleteApp(getApps()[0]);
+});
+
+function timeline() {
+  return Object.fromEntries(['0–1.7 秒','1.7–3.3 秒','3.3–5 秒'].map(k=>[k,{action:'向前走',camera:'固定'}]));
+}
+test('segment coverage, localized fields and distinct proposals are enforced',()=>{
+  const item={motion:'Walk',camera:'Push',motionZh:'走',cameraZh:'推近',reason:'動作',warning:'',timeline:timeline(),analysis:'首尾呼應'};
+  const result=proposals=>({status:'completed',output:[{type:'message',content:[{type:'output_text',text:JSON.stringify({proposals})}]}]});
+  assert.equal(d.parse(result([item]),1,5)[0].timeline.split('\n').length,3);
+  for (const patch of [{timeline:'0-5s'},{timeline:{}},{reason:'Keep clear'},{analysis:'No image'},{warning:'Avoid contact'},{camera:'固定'}]) {
+    assert.throws(()=>d.parse(result([{...item,...patch}]),1,5));
+  }
+  assert.throws(()=>d.parse(result([item,item,item]),3,5));
+  for(const duration of [2,5,10,30]){
+    const keys=Object.keys(d.prepare({...p,duration}).body.text.format.schema.properties.proposals.items.properties.timeline.properties);
+    assert.ok(keys[0].startsWith('0–') && keys.at(-1).endsWith('–'+duration+' 秒'));
+  }
 });
