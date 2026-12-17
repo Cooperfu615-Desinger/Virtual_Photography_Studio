@@ -1,5 +1,7 @@
 # Grok Imagine 第七組 Prompt 輸出規則 v1
 
+**2026-12-17　[Prompt Engine v3.0](prompt-engine-v3.md)**　新版神情姿態依角色及鏡位在人物段落組裝，沿用指定動作與原生穿搭來源。跨版本驗證涵蓋單人 13 款與雙人 11 款。新增寫法同步檢查 scripts/prompt_v3_matrix.mjs。
+
 **2026-12-13　穿搭與 xAI**　三種寫法均沿用 [同次解析的有效穿搭](prompt-engine-wardrobe-v2.md)，不按景別刪除整件衣物。文字來源與實際模型分開。新 xAI Quality 請求使用 `grok-imagine-image-2.0` 的 `low`，一般版、舊任務與原文相容性見 [生成前核對](model-generation-preflight-v2.md)。
 
 Last updated: 2026-11-04

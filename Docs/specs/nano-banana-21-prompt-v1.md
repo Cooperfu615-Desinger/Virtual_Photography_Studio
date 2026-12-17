@@ -1,5 +1,7 @@
 # Nano Banana 2.1 專屬 Prompt v1
 
+**2026-12-17　[Prompt Engine v3.0](prompt-engine-v3.md)**　新版神情姿態依角色及鏡位在人物段落組裝，沿用指定動作與原生穿搭來源。跨版本驗證涵蓋單人 13 款與雙人 11 款。新增寫法同步檢查 scripts/prompt_v3_matrix.mjs。
+
 **2026-12-13　文字與實際請求**　此寫法取用 [有效服裝](prompt-engine-wardrobe-v2.md)。帶入圖像工作區時，2.1 標示文字來源。選擇 Google 2 Lite 仍由 `gemini-3.1-flash-lite-image` 處理。現有 Google 路徑只傳文字，參考人物需依 [輸入規則](model-generation-preflight-v2.md) 補齊圖片並選擇適用路徑。
 
 Status: local implementation and validation completed; external image acceptance pending

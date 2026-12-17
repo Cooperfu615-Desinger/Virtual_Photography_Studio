@@ -1,5 +1,7 @@
 # 新 session 入口與新增內容導引
 
+**2026-12-17　[Prompt Engine v3.0](specs/prompt-engine-v3.md)**　新版神情姿態依角色及鏡位在人物段落組裝，沿用指定動作與原生穿搭來源。跨版本驗證涵蓋單人 13 款與雙人 11 款。新增寫法同步檢查 scripts/prompt_v3_matrix.mjs。
+
 ## 2026-12-17　共用 main 的提交與推送
 
 開工先確認授權並閱讀 [分階段開發與 Git 提交規則](../AGENTS.md#phased-development-and-git-delivery)。分階段任務逐階段驗證及 Commit，最後一次 Push。即使只做單次修改，Push 前也要核對遠端 main 與所有待推送 Commit。若含其他 Session 未完成或來源未明的提交，先協調。推送後追蹤 Actions，確認部署或依規則略過後統一回報。

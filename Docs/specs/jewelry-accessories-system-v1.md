@@ -1,5 +1,7 @@
 # C 穿搭設定／配件細節　飾品系統 v1.0
 
+**2026-12-17　[Prompt Engine v3.0](prompt-engine-v3.md)**　新版神情姿態依角色及鏡位在人物段落組裝，沿用指定動作與原生穿搭來源。跨版本驗證涵蓋單人 13 款與雙人 11 款。新增寫法同步檢查 scripts/prompt_v3_matrix.mjs。
+
 2026-12-16 核准，含第 22.2 節。本文為開發契約，驗收進度另記。依[穿搭作者指南](wardrobe-section-b-authoring-guide.md)、[服裝 v2](prompt-engine-wardrobe-v2.md)、[分層 v2.1](wardrobe-layering-v2.1.md)及[目錄規則](../../knowledge_base/catalog/README.md)實作。
 
 ## 1 目標與邊界

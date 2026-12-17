@@ -1,5 +1,7 @@
 # Prompt Engine & Wardrobe Optimization v2.0
 
+**2026-12-17　[Prompt Engine v3.0](prompt-engine-v3.md)**　新版神情姿態依角色及鏡位在人物段落組裝，沿用指定動作與原生穿搭來源。跨版本驗證涵蓋單人 13 款與雙人 11 款。新增寫法同步檢查 scripts/prompt_v3_matrix.mjs。
+
 **2026-12-14　[背面穿搭 v2.1](wardrobe-layering-v2.1.md)**　下文為 v2.0 規則。正後方例外依新規格處理，內搭身分仍保存在選值，完全遮住時可從拍攝文字省略。
 
 2026-12-13 更新。適用於 Prompt 工作台的服裝來源、各人穿搭解析、七組公開輸出、寫法切換、收藏匯入與下游傳送。[版本與逐階段驗證](../projects/prompt-engine-v2/progress.md) 記錄改版起點、測試失敗與修正。[模型輸入核對](model-generation-preflight-v2.md) 說明文字帶入與實際送出的差異。

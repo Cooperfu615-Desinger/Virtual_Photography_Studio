@@ -1,5 +1,7 @@
 # Virtual Photography Studio Current Project State
 
+**2026-12-17　[Prompt Engine v3.0](specs/prompt-engine-v3.md)**　新版神情姿態依角色及鏡位在人物段落組裝，沿用指定動作與原生穿搭來源。跨版本驗證涵蓋單人 13 款與雙人 11 款。新增寫法同步檢查 scripts/prompt_v3_matrix.mjs。
+
 ## 2026-12-17　分階段開發與 Git 提交
 
 已授權 Commit 與 Push 的分階段任務，預設每階段驗證後獨立 Commit，整批回歸通過後一次 Push。推送前核對共用 main 全部待推送紀錄，推送後追蹤 CI 與適用的部署結果。GitHub Actions 機制維持不變。詳見 [共用提交規則](../AGENTS.md#phased-development-and-git-delivery)。
