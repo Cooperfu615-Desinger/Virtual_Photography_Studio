@@ -102,25 +102,20 @@ export function projectHead(view,model) {
   return {...view,head:{aspect,side:relative<0?'left':'right'}};
 }
 
-export function projectedDirection(model,view,chest=false,duo=false){
-  if(!model)return '';
-  const parts=[];
-  for(const key of keys){
-    let text=model.fragments[key];
-    const s=model.active[key];
-    if(key==='gaze'){
-      if((model.fragments.mood||model.item.gaze?.manualOnly)&&view?.head?.aspect==='rear')continue;
-      text=[text,model.fragments.mood].filter(Boolean).join(', ');
+export function projectPerformanceRows(model,view,chest=false){
+  return (model?.rows||[]).map(row=>{
+    let omitted='';
+    if(['gaze','mood'].includes(row.kind)&&(model.fragments.mood||model.item.gaze?.manualOnly)&&view?.head?.aspect==='rear')omitted='rear';
+    if(row.kind==='gesture'){
+      if(chest&&/^(A0[12378]|G0[789]|F05|G10)$/.test(model.item.gesture.code))omitted='crop';
+      if(view&&model.rules.gesture.side&&detailVisibility(view,{location:row.hand,region:'head'})==='hidden')omitted='occlusion';
     }
-    if(!text||!s||key==='expression'&&!duo)continue;
-    if(key==='gesture'){
-      if(chest&&/^(A0[12378]|G0[789]|F05|G10)$/.test(model.item.gesture.code))continue;
-      if(view&&model.rules.gesture.side&&detailVisibility(view,{location:s.used,region:'head'})==='hidden')continue;
-    }
-    if(key==='prop'&&chest&&['at her hip','at her side','behind her back'].includes(s.use))continue;
-    parts.push(text);
-  }
-  return parts.join(', ');
+    if(row.kind==='prop'&&chest&&['at her hip','at her side','behind her back'].includes(row.placement))omitted='crop';
+    return {...row,omitted};
+  });
+}
+export function projectedDirection(model,view,chest=false){
+  return projectPerformanceRows(model,view,chest).filter(row=>!row.omitted).map(row=>row.text).join(', ');
 }
 export function renderDirection(text,context,chest=false){
   const extra=projectedDirection(context.performance?.single,context.wardrobeView,chest);
