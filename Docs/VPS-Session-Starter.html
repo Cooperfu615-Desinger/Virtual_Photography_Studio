@@ -25,7 +25,7 @@
 <article><h3>05　Prompt Engine v3.0｜七組文字來源</h3><p>單人及參考人物各 13 款，雙人 11 款。Gpt、Nano Banana 2.1 各一款，Z-Image 兩款、MIDJOURNEY 四款、Grok Imagine 三款。單人另有胸上特寫 4:5、全身角色照 9:16。新寫法以 WRITING_VERSIONS 與實際輸出清單為準。</p></article>
 <article><h3>06　B 神情姿態 v2.0｜先判斷是否生效</h3><p>一般人物依外觀、表情、頭向、注視方向、眼神氛圍、手勢、道具用法、頭頸配件排列。performanceProjection.js 逐人解析占手、接觸與遮擋。胸上可省略髖部道具。指定動作、自拍及舊版原生描述沿用原來源。詳見 Docs/specs/prompt-engine-v3.md。</p></article>
 <article><h3>07　C 穿搭｜鏡位、分層與飾品</h3><p>依 Wardrobe v2.1 檢查每位人物的前後面、內搭、外套、單雙肩與手動替換。腰鍊、褲鏈、身體鍊依固定點及穿戴層次處理。不可只因裁切刪除整件服裝。全身角色照保留完整造型。</p></article>
-<article><h3>08　DLL 與收藏｜先確認資料邊界</h3><p>DLL_PIC Pro 分開核對文字來源、圖片、實際模型及請求。DLL_VIDEO Pro 的素材帶入與任務送出分開驗收。Saved Cards 保留原文與選值，匯入、再生成、跨裝置同步分別測試。內建瀏覽器與 Chrome 的儲存狀態分開核對。</p></article>
+<article><h3>08　DLL 與收藏｜先確認資料邊界</h3><p>DLL_PIC Pro 分開核對文字來源、圖片、實際模型及請求。DLL_VIDEO Pro 方案 E 分開驗收素材帶入、AI 導演助手分析、套用與影片生成。快速優化會直接發送文字請求。Saved Cards 保留原文與選值，匯入、再生成、跨裝置同步分別測試。內建瀏覽器與 Chrome 的儲存狀態分開核對。</p></article>
 </section>
 <section id="tasks"><h2>工作專用 Session</h2><p>每張卡片都是可獨立貼上的唯讀開場指令。先確認方案，再選下一節的實作授權。</p>
 <article><button>複製指令</button><h3>資料庫｜一批內容</h3><p>例：外套與皮帶的背面可見細節</p><pre>本次要在 Virtual Photography Studio 新增或調整 [項目清單、用途、參考圖或原文]。預期 [適用情境、鏡位、是否參與隨機]。
@@ -84,7 +84,7 @@
 請先唯讀核對目錄、main、HEAD、遠端 main、worktree、未提交內容和相關差異。先讀 AGENTS.md、Docs/current_project_state.md、Docs/session_onboarding.md，再查適用的作者指南與規格。區分歷史紀錄、已提交版本與本機修改，保留其他 Session 的工作。
 
 先提供方案，等我確認再實作。不要修改檔案、提交、推送、部署、付費生成或操作真實收藏。Chrome 的 IndexedDB 切換維持暫緩。</pre></article>
-<article><button>複製指令</button><h3>DLL_VIDEO Pro｜影片工作流</h3><p>例：圖片成果帶入影片模型。</p><pre>本次在 Virtual Photography Studio 要評估 [影片模型與工作流]。核對官方規格及目前平台支援，附來源。確認首尾幀、素材順序、秒數、幀率、比例、費用、任務狀態與舊紀錄還原。區分原生 MiniMax H3 與 Pika Flex 的輸入契約，核對訪客草稿、登入切換及待確認任務。提出離線模擬方案，不上傳素材、不呼叫生成、不變更雲端。
+<article><button>複製指令</button><h3>DLL_VIDEO Pro｜影片工作流</h3><p>例：圖片成果帶入影片模型，檢查導演助手建議。</p><pre>本次在 Virtual Photography Studio 要評估 [影片模型與工作流]。核對官方規格及目前平台支援，附來源。確認首尾幀、素材順序、秒數、幀率、比例、費用、任務狀態與舊紀錄還原。先讀 Docs/specs/dll-video-director-v1.md，核對九個工作流及新增模型的指引。以 scripts/video_director_browser.mjs 離線驗證文字、圖片、提案、過期防護及復原。Functions 部署與付費 API 各自等明確授權。區分原生 MiniMax H3 與 Pika Flex 的輸入契約，核對訪客草稿、登入切換及待確認任務。提出離線模擬方案，不上傳素材、不呼叫生成、不變更雲端。
 
 請先唯讀核對目錄、main、HEAD、遠端 main、worktree、未提交內容和相關差異。先讀 AGENTS.md、Docs/current_project_state.md、Docs/session_onboarding.md，再查適用的作者指南與規格。區分歷史紀錄、已提交版本與本機修改，保留其他 Session 的工作。
 
