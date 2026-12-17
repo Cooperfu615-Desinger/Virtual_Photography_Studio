@@ -60,7 +60,7 @@
 
 ### 08　DLL 與收藏｜先確認資料邊界
 
-DLL_PIC Pro 分開核對文字來源、圖片、實際模型及請求。DLL_VIDEO Pro 方案 E 分開驗收素材帶入、AI 導演助手分析、套用與影片生成。快速優化會直接發送文字請求。Saved Cards 保留原文與選值，匯入、再生成、跨裝置同步分別測試。內建瀏覽器與 Chrome 的儲存狀態分開核對。
+DLL_PIC Pro 分開核對文字來源、圖片、實際模型及請求。DLL_VIDEO Pro 方案 E 分開驗收素材帶入、AI 導演助手分析、套用與影片生成。快速優化會直接發送文字請求，分段時間軸由影片秒數決定。Saved Cards 保留原文與選值，匯入、再生成、跨裝置同步分別測試。內建瀏覽器與 Chrome 的儲存狀態分開核對。
 
 ## 工作專用 Session
 
@@ -197,7 +197,7 @@ DLL_PIC Pro 分開核對文字來源、圖片、實際模型及請求。DLL_VIDE
 例：圖片成果帶入影片模型，檢查導演助手建議。
 
 ```text
-本次在 Virtual Photography Studio 要評估 [影片模型與工作流]。核對官方規格及目前平台支援，附來源。確認首尾幀、素材順序、秒數、幀率、比例、費用、任務狀態與舊紀錄還原。先讀 Docs/specs/dll-video-director-v1.md，核對九個工作流及新增模型的指引。以 scripts/video_director_browser.mjs 離線驗證文字、圖片、提案、過期防護及復原。Functions 部署與付費 API 各自等明確授權。區分原生 MiniMax H3 與 Pika Flex 的輸入契約，核對訪客草稿、登入切換及待確認任務。提出離線模擬方案，不上傳素材、不呼叫生成、不變更雲端。
+本次在 Virtual Photography Studio 要評估 [影片模型與工作流]。核對官方規格及目前平台支援，附來源。確認首尾幀、素材順序、秒數、幀率、比例、費用、任務狀態與舊紀錄還原。先讀 Docs/specs/dll-video-director-v1.md，核對九個工作流及新增模型的指引。以 scripts/video_director_browser.mjs 離線驗證文字、圖片、提案、過期防護及復原。確認 Callable 冷啟動、繁中時間軸與首尾幀契約。Functions 部署與付費 API 各自等明確授權，限指定函式，逐筆核對 directorUsage，不自動重送。區分原生 MiniMax H3 與 Pika Flex 的輸入契約，核對訪客草稿、登入切換及待確認任務。提出離線模擬方案，不上傳素材、不呼叫生成、不變更雲端。
 
 請先唯讀核對目錄、main、HEAD、遠端 main、worktree、未提交內容和相關差異。先讀 AGENTS.md、Docs/current_project_state.md、Docs/session_onboarding.md，再查適用的作者指南與規格。區分歷史紀錄、已提交版本與本機修改，保留其他 Session 的工作。
 

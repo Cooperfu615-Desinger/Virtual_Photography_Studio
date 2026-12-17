@@ -1,6 +1,6 @@
 # DLL_VIDEO Pro AI 導演助手 v1.0
 
-2026-12-17　方案 E。搭配[影片工作台](dll-video-pro-v1.md)與[參考影片](dll-video-reference-v1.md)。前端發布、Functions 部署、付費驗證各自獨立。後兩者尚未授權。
+2026-12-17　方案 E。搭配[影片工作台](dll-video-pro-v1.md)與[參考影片](dll-video-reference-v1.md)。前端發布、Functions 部署、付費驗證各自獨立。每次部署與付費測試應依當次授權執行。
 
 ## 使用流程
 
@@ -26,3 +26,10 @@ Firestore 的 directorUsage/{uid} 與 requests/{requestId} 僅後端寫入，保
 ## 驗收
 
 執行 functions 的 npm test 與 npm run lint、webapp 完整測試與建置。指定 PLAYWRIGHT_MODULE 後執行 node scripts/video_director_browser.mjs 及 node scripts/studio_flow_browser.mjs。前者掛載真實介面並注入模擬回應，後者驗證整體流程。不得將離線通過解讀為線上模型品質或付費核准。
+
+## Phase 11.1　正式請求與建議驗收
+
+- 在 openAIVideoDirector 通過白名單後確認預設 Firebase Admin App 已初始化，再取得 Firestore。初始化及預留失敗時不發送 GPT。結算失敗或逾時不推斷免費，禁止自動重送。429 分開處理額度不足及限流。
+- 結果按秒數分為 2 段（少於 4 秒）、3 段（4～10 秒）或 5 段（超過 10 秒）。後端固定每個起迄區間，要求臺灣繁體中文動作及鏡頭，轉成換行文字供現有 UI 顯示。英文動作和運鏡分欄。檢查漢字及長英文片語只屬初步篩選，語意與繁簡仍需抽查。
+- A 保留原意、B 增加準備及收尾、C 改變路徑或焦點。完全重複的英文動作會被拒絕。失敗保留已知用量。首尾圖依實際節點欄位及送入張數處理，不強制插入 @Image 標記。僅參考影片存在與否可傳送，禁止推測其內容。
+- 前端估算使用文字位元組與 8192 tokens 餘量，後端以實際 schema 和指令預留。驗收分開記錄直連及登入後的 Callable，後者比對 directorUsage 的 calls、used、requests 狀態與 token，確認租約釋放。勿以全帳戶餘額差異計費。
