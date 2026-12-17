@@ -782,6 +782,7 @@ export default function Page1Workspace({ workspace, actions, importDialog, openS
     handleApply: handleApplyImportedPrompt,
   } = importDialog;
   const [isLightingReferenceOpen, setIsLightingReferenceOpen] = useState(false);
+  const appendixPanel = useRef(null);
   const customNoteRef = useRef(null);
   const focusCustomAppendix = () => requestAnimationFrame(() => customNoteRef.current?.focus());
   const { templateId: appendixId, customEnabled, customText, referenceRequested } = appendixPreferences;
@@ -2078,44 +2079,40 @@ export default function Page1Workspace({ workspace, actions, importDialog, openS
 
         </main>
 
-          <section ref={output} tabIndex={-1} aria-label="預覽與輸出" className="page1-preview-panel page1-output-panel lock-panel reference-output-panel">
-            <div className="reference-output-header">
-              <div>
-                <div className="control-section-title">Generation Outputs</div>
-                <p className="workspace-panel-copy">隨機生成只重抽未固定的項目。套用目前預覽會把抽選結果填回設定。</p>
-              </div>
+        <section ref={output} tabIndex={-1} aria-label="預覽與輸出" className="page1-preview-panel page1-output-panel lock-panel reference-output-panel">
+          <div className="reference-output-header">
+            <div>
+              <div className="control-section-title">Generation Outputs</div>
+              <p className="workspace-panel-copy">隨機生成只重抽未固定的項目。套用目前預覽會把抽選結果填回設定。</p>
             </div>
+          </div>
 
-            {captureError ? <div className="capture-error" role="alert">{captureError} 請回到抓拍設定調整。</div> : null}
-            <div className="primary-action-row page1-generation-actions">
-              <button className="primary-copy-btn page1-random-generate-btn" onClick={handleRerollPreview} disabled={!previewPrompt || captureActive && Object.values(captureResult.profile.fixed).every(Boolean)}>
-                {captureActive ? '重抽隨機項目' : '隨機生成'}
-              </button>
-              <button className="secondary primary-copy-btn" onClick={handleApplyPreviewSelection} disabled={!previewPrompt?.selection}>
-                套用目前預覽
-              </button>
-              <button className="primary-copy-btn page1-save-current-btn" onClick={handleGenerate} disabled={!previewPrompt}>
-                加入最愛
-              </button>
-            </div>
+          {captureError ? <div className="capture-error" role="alert">{captureError} 請回到抓拍設定調整。</div> : null}
+          <div className="primary-action-row page1-generation-actions">
+            <button className="primary-copy-btn page1-random-generate-btn" onClick={handleRerollPreview} disabled={!previewPrompt || captureActive && Object.values(captureResult.profile.fixed).every(Boolean)}>
+              {captureActive ? '重抽隨機項目' : '隨機生成'}
+            </button>
+            <button className="secondary primary-copy-btn" onClick={handleApplyPreviewSelection} disabled={!previewPrompt?.selection}>
+              套用目前預覽
+            </button>
+            <button className="primary-copy-btn page1-save-current-btn" onClick={handleGenerate} disabled={!previewPrompt}>
+              加入最愛
+            </button>
+          </div>
 
-            {appendixStatus.length > 0 && (
-              <p className="studio-source-hint">預覽與複製包含已套用的附加。加入最愛及快速生成使用原始版本。</p>
-            )}
-            <div className="prompt-preview-grid page1-generation-grid">
-              <details className="output-summary" open>
-                <summary>生成摘要</summary>
-                <div className="prompt-preview-summary-box">{generationSummary || '尚未形成明確選項。'}</div>
-              </details>
-              <Page1GenerationOutputs cards={generationPromptCards} writingVersions={writingVersions}
-                changeWritingVersion={changeWritingVersion} status={appendixStatus.join(' · ')} />
-              <div className="page1-appendix-and-notes">
+          <div className="prompt-preview-grid page1-generation-grid">
+            <details className="output-summary" open>
+              <summary>生成摘要</summary>
+              <div className="prompt-preview-summary-box">{generationSummary || '尚未形成明確選項。'}</div>
+            </details>
+            <Page1GenerationOutputs cards={generationPromptCards} writingVersions={writingVersions}
+              changeWritingVersion={changeWritingVersion} status={appendixStatus.join(' · ')} />
+            <p className="studio-source-hint">預覽與複製包含已套用的附加。加入最愛及快速生成使用原始版本。</p>
+            <div className="page1-appendix-and-notes">
+              <details ref={appendixPanel} open>
+                <summary>附加指令 <span role="status">{appendixStatus.join(' · ') || '尚未附加'}</span></summary>
                 <div className="page1-appendix-toolbar" role="group" aria-label="附加指令">
                   <div className="page1-appendix-heading">
-                    <strong>附加指令</strong>
-                    <span role="status" className={appendixStatus.length > 1 ? 'page1-appendix-status-row' : undefined}>
-                      {appendixStatus.join(' · ') || '尚未附加'}
-                    </span>
                     <button
                       type="button"
                       className="secondary danger page1-appendix-clear"
@@ -2171,18 +2168,24 @@ export default function Page1Workspace({ workspace, actions, importDialog, openS
                     </label>
                   )}
                 </div>
+              </details>
+              <details open>
+                <summary>工作台筆記</summary>
                 <PromptNotes
                   customText={customText}
                   canApply={hasPromptOutput}
                   onCopy={handleCopyText}
                   onApply={patch => {
                     changeAppendixPreferences(patch);
+                    appendixPanel.current.open = true;
                     focusCustomAppendix();
                   }}
                 />
-              </div>
+              </details>
             </div>
-          </section>
+          </div>
+        </section>
+
         <aside ref={quick} tabIndex={-1} aria-label="快速生成設定" className="page1-preview-column">
           <DllPicProPanel
               workspaceId="Prompt 工作台"

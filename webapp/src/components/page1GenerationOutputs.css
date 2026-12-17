@@ -69,3 +69,11 @@ dialog.studio-dialog.output-dialog { width: min(820px, 96vw); max-height: 94dvh;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 100px), 1fr));
 }
 .page1-generation-actions button.primary-copy-btn { min-width: 0; padding-inline: 4px; font-size: 13px; }
+
+.page1-appendix-and-notes > details { min-width: 0; }
+.page1-appendix-and-notes summary { padding-block: 10px; overflow-wrap: anywhere; }
+.page1-appendix-and-notes summary span { color: var(--text-secondary); font-size: 13px; }
+.page1-appendix-toolbar > .page1-appendix-heading { display: flex; justify-content: flex-end; }
+@container (max-width: 679px) {
+  .page1-appendix-and-notes > details { grid-column: 1 / -1; }
+}
