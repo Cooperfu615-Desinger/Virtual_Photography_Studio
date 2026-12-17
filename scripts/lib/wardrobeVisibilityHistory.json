@@ -17338,6 +17338,35 @@
           ]
         }
       ]
+    },
+    {
+      "base": "6ab58809b2c2a34be38b596acda08a451193d009",
+      "files": [
+        {
+          "path": "webapp/src/components/SelectControlField.jsx",
+          "beforeHash": "fb03a8cd11e2972559327223625798221c9e4563d81c8b6a3906ee32b5e6480a",
+          "afterHash": "9fcfef05dfdb736b1c958d2b4891afac812f314e2d875f282f2953e7589a0536",
+          "afterBytes": 3063,
+          "edits": [
+            {
+              "line": 1,
+              "before": [],
+              "after": [
+                "import HairAtlas from './HairAtlas.jsx';\n"
+              ]
+            },
+            {
+              "line": 63,
+              "before": [],
+              "after": [
+                "      {['hairstyleId', 'hairstyleAId', 'hairstyleBId'].includes(control.key) && (\n",
+                "        <HairAtlas control={control} value={value} disabled={disabled} onChange={onChange} />\n",
+                "      )}\n"
+              ]
+            }
+          ]
+        }
+      ]
     }
   ]
 }

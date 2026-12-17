@@ -1,0 +1,70 @@
+.hair-atlas {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.hair-atlas img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  border-radius: 8px;
+  margin: auto;
+}
+
+.hair-atlas .hair-swatch {
+  background: white;
+  border: 1px solid #8792ac55;
+  padding: 0;
+  cursor: zoom-in;
+}
+
+.hair-atlas dialog {
+  width: min(780px, 94vw);
+  max-height: 84dvh;
+  padding: 0 14px 14px;
+  border: none;
+  border-radius: 16px;
+  background: Canvas;
+  color: CanvasText;
+  overscroll-behavior: contain;
+}
+
+.hair-atlas dialog::backdrop { background: rgb(12 20 36 / 55%); }
+.hair-atlas dialog.hair-zoom { width: min(296px, 94vw); }
+
+.hair-atlas header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: Canvas;
+  padding-block: 12px;
+}
+
+.hair-atlas .hair-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(124px, 1fr));
+  gap: 8px;
+}
+
+.hair-atlas .hair-grid button {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  gap: 8px;
+  padding: 8px;
+  white-space: normal;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.hair-atlas .hair-grid img { margin: 0 auto; }
+.hair-atlas .hair-grid button[aria-pressed=true] {
+  border-color: var(--accent);
+  background: var(--surface-selected);
+  color: var(--accent);
+}

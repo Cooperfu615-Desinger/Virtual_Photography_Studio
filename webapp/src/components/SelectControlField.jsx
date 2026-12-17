@@ -1,4 +1,5 @@
 import { useId } from 'react';
+import HairAtlas from './HairAtlas.jsx';
 import { Copy } from 'lucide-react';
 import { getCameraControlDisplayLabel } from '../lib/page1CameraLabels.js';
 import { isRetiredOuterwear } from '../lib/engine/outerwearModel.js';
@@ -60,6 +61,9 @@ export default function SelectControlField({ control, value, onChange, onCopy, d
           ))}
         </select>
       </div>
+      {['hairstyleId', 'hairstyleAId', 'hairstyleBId'].includes(control.key) && (
+        <HairAtlas control={control} value={value} disabled={disabled} onChange={onChange} />
+      )}
       {control.helpText ? <small id={`${control.key}-help`} className="field-help">{control.helpText}</small> : null}
     </div>
   );
