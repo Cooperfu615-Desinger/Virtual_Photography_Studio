@@ -16762,6 +16762,243 @@
           ]
         }
       ]
+    },
+    {
+      "base": "14d7328ae25c9037389589a39ab515a4b1ab35af",
+      "files": [
+        {
+          "path": "webapp/src/lib/engine.js",
+          "beforeHash": "3faa9159f48906c90095dd0ef94105345949acba43a08c3cc00710eaffb89c61",
+          "afterHash": "274757e4f41f1084dfd315dddf793571c03a1b7a3306a71f33527008e5411519",
+          "afterBytes": 970467,
+          "edits": [
+            {
+              "line": 0,
+              "before": [
+                "import {studioWriting,preparePerformance,snapshotPerformance,projectedDirection,renderDirection,projectHead} from './engine/performanceProjection.js';\n"
+              ],
+              "after": [
+                "import {subjectPerformance,preparePerformance,snapshotPerformance,projectedDirection,projectHead} from './engine/performanceProjection.js';\n"
+              ]
+            },
+            {
+              "line": 11391,
+              "before": [],
+              "after": [
+                "  const direction = subjectPerformance(context);\n",
+                "  if (direction) valuesByLabel = new Map(valuesByLabel).set('Performance', [direction]);\n"
+              ]
+            },
+            {
+              "line": 11396,
+              "before": [
+                "    'Subject Accessories',\n"
+              ],
+              "after": [
+                "    ...(!direction ? ['Subject Accessories'] : []),\n"
+              ]
+            },
+            {
+              "line": 11414,
+              "before": [
+                "    'Expression',\n"
+              ],
+              "after": [
+                "    'Expression', 'Performance',\n",
+                "    ...(direction ? ['Subject Accessories'] : []),\n"
+              ]
+            },
+            {
+              "line": 13202,
+              "before": [],
+              "after": [
+                "      sentence(subjectPerformance(context)),\n"
+              ]
+            },
+            {
+              "line": 13263,
+              "before": [
+                "    : valuesByLabel, context, { includeBodyType: true });\n"
+              ],
+              "after": [
+                "    : valuesByLabel, appearanceOnly ? { ...context, performance: null } : context, { includeBodyType: true });\n"
+              ]
+            },
+            {
+              "line": 13376,
+              "before": [],
+              "after": [
+                "    baseDerivedContext.performanceChest = true;\n"
+              ]
+            },
+            {
+              "line": 13653,
+              "before": [],
+              "after": [
+                "      subjectPerformance(context),\n"
+              ]
+            },
+            {
+              "line": 14053,
+              "before": [
+                "    if (context.writingVersions) context.writingVersions.grok = { '1.0': studioWriting(context, renderSubjectFirstZ(model.sections)) };\n"
+              ],
+              "after": [
+                "    if (context.writingVersions) context.writingVersions.grok = { '1.0': renderSubjectFirstZ(model.sections) };\n"
+              ]
+            },
+            {
+              "line": 16414,
+              "before": [
+                "    (context.performance?.single?.active.expression || expressionHasReviewedEyesAndMouth(slots.expression?.id))\n"
+              ],
+              "after": [
+                "    subjectPerformance(context) ? '' : (context.performance?.single?.active.expression || expressionHasReviewedEyesAndMouth(slots.expression?.id))\n"
+              ]
+            },
+            {
+              "line": 16448,
+              "before": [],
+              "after": [
+                "  const direction = subjectPerformance(context);\n",
+                "  const performance = direction && !isCharacterProfileSubject(context.subject) && !isDedicatedSpecialSubject(context.subject) && !context.referencePersonPreview\n",
+                "    ? [firstStructuredValue(valuesByLabel, ['Expression']), direction].filter(Boolean).map(naturalSentence).join(' ')\n",
+                "    : naturalSentence(direction);\n"
+              ]
+            },
+            {
+              "line": 16464,
+              "before": [
+                "  if (context.writingVersions) context.writingVersions.ai = studioWriting(context, renderWritingMj(parts, {\n"
+              ],
+              "after": [
+                "  if (context.writingVersions) context.writingVersions.ai = renderWritingMj(parts, {\n",
+                "    performance,\n"
+              ]
+            },
+            {
+              "line": 16475,
+              "before": [
+                "  }));\n",
+                "  return renderNaturalMidjourney(parts);\n"
+              ],
+              "after": [
+                "  });\n",
+                "  return renderNaturalMidjourney({ ...parts, subject: [parts.subject, performance].filter(Boolean).join(' ') });\n"
+              ]
+            },
+            {
+              "line": 16662,
+              "before": [],
+              "after": [
+                "    const direction = subjectPerformance(context);\n"
+              ]
+            },
+            {
+              "line": 16664,
+              "before": [
+                "      ...identityFields, ...(ordinary && byLabel.has('Subject Accessories') ? singleSubjectAccessoryFields(duoSlots, prototypeColors) : []),\n",
+                "      ...clothingFields, ['Pose', pose], ...appearance, ['Shared Expression', values[2]],\n"
+              ],
+              "after": [
+                "      ...identityFields, ...(direction && ordinary ? [...appearance, ['Performance', direction]] : []), ...(ordinary && byLabel.has('Subject Accessories') ? singleSubjectAccessoryFields(duoSlots, prototypeColors) : []),\n",
+                "      ...clothingFields, ['Pose', pose], ...(direction ? [] : appearance), ['Shared Expression', values[2]],\n"
+              ]
+            },
+            {
+              "line": 16672,
+              "before": [
+                "    context.writingVersions['grok-imagine'] = studioWriting(context, renderWritingGrok({\n"
+              ],
+              "after": [
+                "    context.writingVersions['grok-imagine'] = renderWritingGrok({\n"
+              ]
+            },
+            {
+              "line": 16677,
+              "before": [
+                "    }));\n"
+              ],
+              "after": [
+                "    });\n"
+              ]
+            },
+            {
+              "line": 16679,
+              "before": [
+                "  return studioWriting(context, text);\n"
+              ],
+              "after": [
+                "  return text;\n"
+              ]
+            },
+            {
+              "line": 16875,
+              "before": [
+                "    polishPublicPromptText(renderDirection(renderMainNaturalMidjourney(promptModel, sceneMirrorReflectionText, subjectFraming),context)),\n"
+              ],
+              "after": [
+                "    polishPublicPromptText(renderMainNaturalMidjourney(promptModel, sceneMirrorReflectionText, subjectFraming)),\n"
+              ]
+            },
+            {
+              "line": 16916,
+              "before": [
+                "    grokPrompt: polishPublicPromptText(renderDirection(grokPrompt,context)),\n",
+                "    zImagePrompt: polishPublicPromptText(renderDirection(zImagePrompt,context)),\n",
+                "    chestUpPortraitPrompt: polishPublicPromptText(renderDirection(chestUpPortraitPrompt,context,true)),\n",
+                "    fullBodyCharacterPrompt: polishPublicPromptText(renderDirection(fullBodyCharacterPrompt,context)),\n",
+                "    nanoBananaPrompt: polishPublicPromptText(renderDirection(nanoBananaPrompt,context)),\n"
+              ],
+              "after": [
+                "    grokPrompt: polishPublicPromptText(grokPrompt),\n",
+                "    zImagePrompt: polishPublicPromptText(zImagePrompt),\n",
+                "    chestUpPortraitPrompt: polishPublicPromptText(chestUpPortraitPrompt),\n",
+                "    fullBodyCharacterPrompt: polishPublicPromptText(fullBodyCharacterPrompt),\n",
+                "    nanoBananaPrompt: polishPublicPromptText(nanoBananaPrompt),\n"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "base": "14d7328ae25c9037389589a39ab515a4b1ab35af",
+      "files": [
+        {
+          "path": "webapp/src/lib/promptWritingVersions.js",
+          "beforeHash": "2a6e992b5689b705df1375df7dc2a3650aa4469b1b767e0db2fd47de1d08d258",
+          "afterHash": "1645c03c142381388faab160e70071f59a20183dc6d25dd3656fc2368a853646",
+          "afterBytes": 10564,
+          "edits": [
+            {
+              "line": 56,
+              "before": [],
+              "after": [
+                "    heading('Performance', details.performance),\n"
+              ]
+            },
+            {
+              "line": 71,
+              "before": [
+                "    lead, ...clauses(wardrobe).map(s => s.replace(/^She wears /, 'wearing ')), ...action,\n"
+              ],
+              "after": [
+                "    lead, ...clauses(details.performance).map(inline), ...clauses(wardrobe).map(s => s.replace(/^She wears /, 'wearing ')), ...action,\n"
+              ]
+            },
+            {
+              "line": 84,
+              "before": [
+                "    subject, pose, details.taggedWardrobe,\n"
+              ],
+              "after": [
+                "    subject, details.performance, pose, details.taggedWardrobe,\n"
+              ]
+            }
+          ]
+        }
+      ]
     }
   ]
 }

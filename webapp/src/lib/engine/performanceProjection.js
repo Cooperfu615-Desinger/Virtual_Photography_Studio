@@ -117,13 +117,8 @@ export function projectPerformanceRows(model,view,chest=false){
 export function projectedDirection(model,view,chest=false){
   return projectPerformanceRows(model,view,chest).filter(row=>!row.omitted).map(row=>row.text).join(', ');
 }
-export function renderDirection(text,context,chest=false){
-  const extra=projectedDirection(context.performance?.single,context.wardrobeView,chest);
-  if(!extra||!text)return text;
-  const sentence=extra[0].toUpperCase()+extra.slice(1).replace(/\.$/,'')+'.';
-  const boundary=text.indexOf('\n\nScene:');
-  if(boundary!==-1)return text.slice(0,boundary)+' '+sentence+text.slice(boundary);
-  return text.trimEnd()+' '+sentence;
+export function subjectPerformance(context){
+  return projectedDirection(context.performance?.single,context.wardrobeView,context.performanceChest);
 }
 
 export function randomPerformance(locks,role,catalog,context,random=Math.random){
@@ -167,23 +162,4 @@ export function snapshotPerformance(raw,plan,resolvedSelection) {
     result.resolved[role]=snapshot;
   }
   return result;
-}
-
-// Alternative single-person renderers bypass renderDirection. Project only
-// the new editor's selections here; historical unedited prompts stay intact.
-export function studioWriting(context, text) {
-  const model=context.performance?.single;
-  if(!model||!text)return text;
-  const {active,fragments,item}=model;
-  const eyes=active.gaze?.studio||fragments.mood||item.gaze?.manualOnly;
-  const visible=context.wardrobeView?.head?.aspect!=='rear';
-  const parts=[active.head?.studio&&fragments.head,visible&&eyes&&fragments.gaze,visible&&fragments.mood].filter(Boolean);
-  if(!parts.length)return text;
-  const append=value=>{
-    const extra=parts.filter(p=>!value.toLowerCase().includes(p.toLowerCase())).join(', ');
-    return extra?value.trimEnd()+' '+extra[0].toUpperCase()+extra.slice(1)+'.':value;
-  };
-  if(typeof text==='string')return append(text);
-  return Object.fromEntries(Object.entries(text).map(([key,value])=>[key,
-    typeof value==='function'?ratio=>append(value(ratio)):append(value)]));
 }

@@ -1,4 +1,4 @@
-import {studioWriting,preparePerformance,snapshotPerformance,projectedDirection,renderDirection,projectHead} from './engine/performanceProjection.js';
+import {subjectPerformance,preparePerformance,snapshotPerformance,projectedDirection,projectHead} from './engine/performanceProjection.js';
 import { newWaist, projectWaist, waistCatalog, waistSlots } from './engine/jewelryWaist.js';
 import { jewelryOptions } from './engine/jewelryOptions.js';
 import { historicalNeckOnly, neckCatalog, neckSlots, newNeck, resolveLayers } from './engine/jewelryLayers.js';
@@ -11389,10 +11389,12 @@ function buildGptPromptSectionSources(valuesByLabel, context, { includeBodyType 
   // Accessory v1: when the single subject has its own accessory line, the separate Head Accessory
   // value is part of it and must not be written twice.
   const hasSubjectAccessoryLine = valuesByLabel.has('Subject Accessories');
+  const direction = subjectPerformance(context);
+  if (direction) valuesByLabel = new Map(valuesByLabel).set('Performance', [direction]);
   const subjectValues = getStructuredValues(valuesByLabel, [
     'Duo Scene Anchor',
     'Subject Count',
-    'Subject Accessories',
+    ...(!direction ? ['Subject Accessories'] : []),
     'Reference Guidance',
     ...(includeBodyType ? ['Body Type'] : []),
     'Facial Features',
@@ -11410,7 +11412,8 @@ function buildGptPromptSectionSources(valuesByLabel, context, { includeBodyType 
     'Skin Details',
     'Woman 1 Skin Details',
     'Woman 2 Skin Details',
-    'Expression',
+    'Expression', 'Performance',
+    ...(direction ? ['Subject Accessories'] : []),
     'Duo Expression',
     'Woman 1 Expression',
     'Woman 2 Expression',
@@ -13197,6 +13200,7 @@ function renderNanoBananaPrompt(promptModel, { cameraSpatial = false, sceneMirro
       lead('Her hair styling has', joinNaturalPromptValues(getStructuredValues(valuesByLabel, ['Hair Styling State']))),
       lead('Her hair color is', joinNaturalPromptValues(getStructuredValues(valuesByLabel, ['Hair Color']))),
       nanoBananaExpressionSentence(joinNaturalPromptValues(getStructuredValues(valuesByLabel, ['Expression'])), lead),
+      sentence(subjectPerformance(context)),
       lead('She wears', joinNaturalPromptValues(getStructuredValues(valuesByLabel, valuesByLabel.has('Subject Accessories Compact') ? ['Subject Accessories Compact'] : ['Head Accessory']))),
       lead('She has', joinNaturalPromptValues(getStructuredValues(valuesByLabel, ['Body Type']))),
       sentence(specialGroups?.hairAndBodyText),
@@ -13257,7 +13261,7 @@ function renderFullBodyCharacterPrompt(promptModel, { appearanceOnly = false } =
     wardrobeLead,
   } = buildGptPromptSectionSources(appearanceOnly
     ? new Map([...valuesByLabel].filter(([label]) => !['Expression', 'Reference Guidance'].includes(label)))
-    : valuesByLabel, context, { includeBodyType: true });
+    : valuesByLabel, appearanceOnly ? { ...context, performance: null } : context, { includeBodyType: true });
   const characterProfileSubjectBlock = isCharacterProfileSubject(context.subject)
     ? buildGptFullBodyCharacterProfileSubjectBlock(context.subject, context.locks, wardrobe)
     : '';
@@ -13370,6 +13374,7 @@ function buildFixedFramingDerivedPromptModel({
 }) {
   const baseDerivedContext = createFixedFramingDerivedContext(sourceContext, preset);
   if (preset.id === 'chest-up-portrait') {
+    baseDerivedContext.performanceChest = true;
     baseDerivedContext.subject = projectCharacterWardrobe(baseDerivedContext.subject, sourceContext.wardrobeView);
     baseDerivedContext.compositionVisibility = retainResolvedWardrobe(baseDerivedContext.compositionVisibility);
     wardrobe = projectGestureWardrobe(wardrobe, baseDerivedContext);
@@ -13646,6 +13651,7 @@ function renderZImagePrompt(promptModel, { sceneMirrorReflectionText = '', subje
       context.subject.count === 2
         ? (characterSlots.duoExpression && !isNoneLikeItem(characterSlots.duoExpression) ? characterSlots.duoExpression.en : '')
         : (characterSlots.expression && !isNoneLikeItem(characterSlots.expression) ? resolvePromptVariant(characterSlots.expression, 'expression', context.subject.count) : ''),
+      subjectPerformance(context),
       context.subject.count === 2 && characterSlots.specialAction && !isNoneLikeItem(characterSlots.specialAction) ? characterSlots.specialAction.en : '',
       context.subject.count === 2
         ? (characterSlots.duoPose && !isNoneLikeItem(characterSlots.duoPose) ? characterSlots.duoPose.en : '')
@@ -14045,7 +14051,7 @@ function renderZImagePrompt(promptModel, { sceneMirrorReflectionText = '', subje
         };
       }),
     });
-    if (context.writingVersions) context.writingVersions.grok = { '1.0': studioWriting(context, renderSubjectFirstZ(model.sections)) };
+    if (context.writingVersions) context.writingVersions.grok = { '1.0': renderSubjectFirstZ(model.sections) };
     return model.text;
   };
 
@@ -16406,7 +16412,7 @@ function buildNaturalMjSubject(promptModel) {
   }
   const facialItem = extractCharacterSlots(character).facialFeatures;
   const face = [compactPromptClauses(facialItem?.mj?.face || value('Facial Features'), 3),
-    (context.performance?.single?.active.expression || expressionHasReviewedEyesAndMouth(slots.expression?.id))
+    subjectPerformance(context) ? '' : (context.performance?.single?.active.expression || expressionHasReviewedEyesAndMouth(slots.expression?.id))
       ? value('Expression') : compactPromptClauses(value('Expression'), 1)].filter(Boolean).join(', ');
   const hair = [compactPromptClauses(value('Hairstyle'), 1), compactPromptClauses(value('Hair Styling State'), 1), compactPromptClauses(value('Hair Color'), 1)].filter(Boolean).join(', ');
   const specialSource = value('Special Outfit') || buildSpecialOutfitPrompt(extractWardrobeSlots(wardrobe).specialOutfit);
@@ -16440,6 +16446,10 @@ function renderMainNaturalMidjourney(promptModel, sceneMirrorReflectionText, sub
   // Restore selected style/film in main MJ while preserving the optical policy.
   const optics = buildAiFreedomImagingSentence(valuesByLabel, { adaptation, sceneIntegrated: true, stationFixed });
   const film = compactPromptClauses(firstStructuredValue(valuesByLabel, ['Camera / Film']), 6);
+  const direction = subjectPerformance(context);
+  const performance = direction && !isCharacterProfileSubject(context.subject) && !isDedicatedSpecialSubject(context.subject) && !context.referencePersonPreview
+    ? [firstStructuredValue(valuesByLabel, ['Expression']), direction].filter(Boolean).map(naturalSentence).join(' ')
+    : naturalSentence(direction);
   const parts = {
     imageType: context.observationCapture ? context.imageTypePreset.en : buildMidjourneyImageTypePromptLine(context),
     composition: [
@@ -16452,7 +16462,8 @@ function renderMainNaturalMidjourney(promptModel, sceneMirrorReflectionText, sub
     scene: [buildAiFreedomSceneWithLightingSentence(valuesByLabel, context), naturalSentence(sceneMirrorReflectionText)].filter(Boolean).join(' '),
     imaging: [naturalSentence(style), optics, naturalSentence(film)].filter(Boolean).join(' '),
   };
-  if (context.writingVersions) context.writingVersions.ai = studioWriting(context, renderWritingMj(parts, {
+  if (context.writingVersions) context.writingVersions.ai = renderWritingMj(parts, {
+    performance,
     taggedWardrobe: buildMainMjWardrobeSentence(promptModel, duo, true),
     compactStyle: compactPromptClauses(style, 1), compactFilm: compactPromptClauses(film, 1),
     optics, styleFilm: [style, film].filter(Boolean).map(naturalSentence).join(' '),
@@ -16462,8 +16473,8 @@ function renderMainNaturalMidjourney(promptModel, sceneMirrorReflectionText, sub
     compactLighting: buildAiFreedomLightingText(valuesByLabel, { compact: true }),
     reflection: naturalSentence(sceneMirrorReflectionText),
     hair: ['Hairstyle', 'Hair Styling State', 'Hair Color'].map(label => compactPromptClauses(firstStructuredValue(valuesByLabel, [label]), 1)).filter(Boolean).join(', '),
-  }));
-  return renderNaturalMidjourney(parts);
+  });
+  return renderNaturalMidjourney({ ...parts, subject: [parts.subject, performance].filter(Boolean).join(' ') });
 }
 
 function resolveMainSubjectFraming(context) {
@@ -16649,23 +16660,24 @@ function buildGrokImaginePrototype(context, character, wardrobe, wardrobeColors)
       getStructuredValues(byLabel, [label]).map(cleanGptDuoFullWardrobePart).join(', ')]) : [['Wardrobe', values[3]]];
     const appearance = ordinary ? labels(['Facial Features', 'Hairstyle', 'Hair Styling State', 'Hair Color', 'Skin Details',
       'Expression', 'Character Identity', ...(byLabel.has('Subject Accessories') ? [] : ['Head Accessory'])]) : [];
+    const direction = subjectPerformance(context);
     const fields = [
-      ...identityFields, ...(ordinary && byLabel.has('Subject Accessories') ? singleSubjectAccessoryFields(duoSlots, prototypeColors) : []),
-      ...clothingFields, ['Pose', pose], ...appearance, ['Shared Expression', values[2]],
+      ...identityFields, ...(direction && ordinary ? [...appearance, ['Performance', direction]] : []), ...(ordinary && byLabel.has('Subject Accessories') ? singleSubjectAccessoryFields(duoSlots, prototypeColors) : []),
+      ...clothingFields, ['Pose', pose], ...(direction ? [] : appearance), ['Shared Expression', values[2]],
       ['Location', scene], ['Environment Mood', value(context.lighting)], ['Light Style', value(context.lightDirection)],
       ['Aspect Ratio', aspect], ['Film', value(context.film)], ['Angle', value(context.angle)], ['Orbit Angle', orbitText],
       ['Lens', value(context.lens)], ['Aperture', value(context.aperture)], ['Shutter', value(context.shutter)],
       ['Optical Effect', value(context.opticalEffect)], ['Framing', framingText], ['Composition', subjectFraming],
       ['Image Type', value(context.imageTypePreset)], ['Photography Style', value(context.style)], ['Photographic Direction', values[10]],
     ];
-    context.writingVersions['grok-imagine'] = studioWriting(context, renderWritingGrok({
+    context.writingVersions['grok-imagine'] = renderWritingGrok({
       fields, identity: values[0], pose, expression: values[2], clothes: values[3], scene,
       camera: { view: cameraView, aspect, placement: subjectFraming },
       lighting: values[7], imaging: { optics: [context.lens, context.aperture, context.shutter, context.opticalEffect].map(value).filter(Boolean).join(', '), film: value(context.film) },
       imageType: values[9], direction: [value(context.style), values[10]].filter(Boolean).join('. '), plural: duo,
-    }));
+    });
   }
-  return studioWriting(context, text);
+  return text;
 }
 
 function buildScenePersonPerformance(context, character) {
@@ -16861,7 +16873,7 @@ function buildPrompts(context, character, wardrobe, wardrobeColors, lightDirecti
     subjectFramingText: subjectFramingPrompt(cameraPriorityFraming, { compact: true }),
   });
   const midjourneyPrompt = appendMidjourneyParameterTail(
-    polishPublicPromptText(renderDirection(renderMainNaturalMidjourney(promptModel, sceneMirrorReflectionText, subjectFraming),context)),
+    polishPublicPromptText(renderMainNaturalMidjourney(promptModel, sceneMirrorReflectionText, subjectFraming)),
     {
       ...context.locks,
       aspectRatio: context.aspectRatio.id,
@@ -16902,11 +16914,11 @@ function buildPrompts(context, character, wardrobe, wardrobeColors, lightDirecti
   // Repair assembly punctuation only; visual content is unchanged.
   return {
     midjourneyPrompt,
-    grokPrompt: polishPublicPromptText(renderDirection(grokPrompt,context)),
-    zImagePrompt: polishPublicPromptText(renderDirection(zImagePrompt,context)),
-    chestUpPortraitPrompt: polishPublicPromptText(renderDirection(chestUpPortraitPrompt,context,true)),
-    fullBodyCharacterPrompt: polishPublicPromptText(renderDirection(fullBodyCharacterPrompt,context)),
-    nanoBananaPrompt: polishPublicPromptText(renderDirection(nanoBananaPrompt,context)),
+    grokPrompt: polishPublicPromptText(grokPrompt),
+    zImagePrompt: polishPublicPromptText(zImagePrompt),
+    chestUpPortraitPrompt: polishPublicPromptText(chestUpPortraitPrompt),
+    fullBodyCharacterPrompt: polishPublicPromptText(fullBodyCharacterPrompt),
+    nanoBananaPrompt: polishPublicPromptText(nanoBananaPrompt),
   };
 }
 

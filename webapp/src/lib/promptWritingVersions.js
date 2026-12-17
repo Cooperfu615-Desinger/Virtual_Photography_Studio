@@ -54,6 +54,7 @@ export function renderWritingMj(parts, details) {
   const face = hair ? (subject.slice(0, start).replace(/, $/, '') + subject.slice(start + hair.length)).replace(/\.\s*\./g, '.').trim() : subject;
   const sectioned = aspectRatio => [
     heading('Subject', [imageType, face].filter(Boolean).join(' ')), heading('Hair', sentence(hair)),
+    heading('Performance', details.performance),
     heading('Pose & Gesture', pose), heading('Clothing', wardrobe),
     heading('Aspect Ratio', aspectRatio), heading('Framing & Composition', composition), heading('Lens & Optical', details.optics),
     heading('Location', details.location), heading('Lighting & Mood', details.lighting), heading('Film Style', details.styleFilm),
@@ -68,7 +69,7 @@ export function renderWritingMj(parts, details) {
     .replace(/^The bottom edge crops her at /, 'cropped at ')
     .replace(/^Her visible figure occupies /, 'her visible figure occupying ')));
   const single = [
-    lead, ...clauses(wardrobe).map(s => s.replace(/^She wears /, 'wearing ')), ...action,
+    lead, ...clauses(details.performance).map(inline), ...clauses(wardrobe).map(s => s.replace(/^She wears /, 'wearing ')), ...action,
     ...clauses(details.compactLocation).map(s => 'in the setting of ' + inline(s)), ...clauses(details.reflection).map(inline),
     ...framing, ...clauses(details.compactLighting).map(s => 'lit by ' + inline(s)),
     ...clauses(details.optics).map(s => 'photographed with ' + inline(s)),
@@ -81,7 +82,7 @@ export function renderWritingMj(parts, details) {
     return content && label + ': ' + content + '.';
   };
   const tagged = ratio => [
-    subject, pose, details.taggedWardrobe,
+    subject, details.performance, pose, details.taggedWardrobe,
     tag('setting', [details.compactLocation, details.reflection]),
     tag('camera', [ratio, ...framing, details.optics]),
     tag('lighting', [details.compactLighting]),
