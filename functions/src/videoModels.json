@@ -24,6 +24,36 @@
       "resolutions": ["768P", "2K"], "minDuration": 4, "maxDuration": 15,
       "audioToggle": false, "creditsPerSecond": {"768P": 27.16, "2K": 39.22}
     },
+    "flux31Video": {
+      "label": "FLUX 3.1 Video", "node": "Flux31ImageToVideoNode", "rateDate": "2026-12-16",
+      "resolutions": ["720p", "1080p", "1440p", "2160p"], "minDuration": 5, "maxDuration": 20,
+      "audioToggle": false, "modes": ["quality", "fast"],
+      "ratios": ["auto", "21:9", "2:1", "16:9", "4:3", "1:1", "3:4", "9:16", "9:21"],
+      "usdPerSecond": {
+        "fast": {"720p": 0.143, "1080p": 0.286, "1440p": 0.3718, "2160p": 0.5577},
+        "quality": {"720p": 0.1716, "1080p": 0.3146, "1440p": 0.4004, "2160p": 0.5863}
+      }
+    },
+    "kling45": {
+      "label": "Kling 4.5 Preview", "node": "Kling45ImageToVideoNode", "model": "kling-4.5-preview",
+      "resolutions": ["480p", "1080p"], "minDuration": 3, "maxDuration": 45,
+      "audioToggle": false, "endFrame": true, "rateDate": "2026-12-16",
+      "usdPerSecond": {"480p": 0.09438, "1080p": 0.35178}
+    },
+    "happyWan": {
+      "label": "HappyWan", "node": "HappyWanImageToVideoApi", "model": "happywan",
+      "resolutions": ["720P", "1080P", "480P"], "minDuration": 2, "maxDuration": 45,
+      "ratios": ["adaptive", "16:9", "9:16", "1:1", "4:3", "3:4", "21:9"],
+      "audioToggle": true, "endFrame": true, "rateDate": "2026-12-16",
+      "usdPerSecond": {"480P": 0.0715, "720P": 0.143, "1080P": 0.286}
+    },
+    "happyWanPrime": {
+      "label": "HappyWan Prime", "node": "HappyWanImageToVideoApi", "model": "happywan-prime",
+      "resolutions": ["720P", "1080P", "480P"], "minDuration": 2, "maxDuration": 45,
+      "ratios": ["adaptive", "16:9", "9:16", "1:1", "4:3", "3:4", "21:9"],
+      "audioToggle": true, "endFrame": true, "rateDate": "2026-12-16",
+      "usdPerSecond": {"480P": 0.09724, "720P": 0.2002, "1080P": 0.4004}
+    },
     "pikaH3Flex": {
       "label": "Pika H3 Flex FL2VA", "resolutions": ["依首圖"], "minDuration": 5, "maxDuration": 5,
       "audioToggle": false, "unpriced": true

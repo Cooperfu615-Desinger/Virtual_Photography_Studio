@@ -35,8 +35,14 @@ export function createVideoController({ storage = videoStorage, session = getVid
   function importGuest(guest, sources) {
     let source = guest.source;
     if (source && Object.hasOwn(sources, source.id)) source = { ...source, id: uuid() };
+    const draft = { ...guest.draft };
+    if (guest.tail && draft.endFrame) {
+      const id = uuid();
+      sources = { ...sources, [id]: { ...guest.tail, id } };
+      draft.endFrame = { ...draft.endFrame, id };
+    }
     return { source, sources: source ? { ...sources, [source.id]: source } : sources, referenceVideo: guest.referenceVideo,
-      draft: guest.draft, selected: null, tab: 'source', status: '', incomingGuest: null };
+      draft, selected: null, tab: 'source', status: '', incomingGuest: null };
   }
   const check = stamp => { if (stamp !== epoch) throw new Error('登入帳號已變更，已停止查詢'); };
   const updateRecord = (marker, patch) => {
@@ -100,6 +106,18 @@ export function createVideoController({ storage = videoStorage, session = getVid
         if (!state.source?.src || state.source.summaryOnly) throw new Error('請先選擇生成圖片');
         if (!state.draft.motion.trim()) throw new Error('請填寫動作描述');
         const draft = { ...state.draft }; const source = { ...state.source };
+        const model = VIDEO_MODELS[draft.modelKey];
+        if (!model || !model.resolutions.includes(draft.resolution) || !Number.isInteger(draft.duration)
+          || draft.duration < model.minDuration || draft.duration > model.maxDuration
+          || (model.modes && !model.modes.includes(draft.mode))
+          || (model.ratios && !model.referenceImage && !model.ratios.includes(draft.ratio))) throw new Error('請核對影片設定');
+        let tail = null;
+        if (draft.endFrame) {
+          tail = state.sources[draft.endFrame.id];
+          if (!model.endFrame || !tail) throw new Error('請重新選擇尾圖或移除尾圖');
+          if (tail.summaryOnly) { tail = await storage.readSource(state.uid, tail); check(stamp); }
+          if (!tail.src || tail.id !== draft.endFrame.id) throw new Error('尾圖無法取得');
+        }
         const reference = draft.referenceVideo;
         const referenceFile = state.referenceVideo;
         if (reference && (!supportsVideoReference(draft.modelKey) || referenceFile?.id !== reference.id || !referenceFile.blob))
@@ -116,6 +134,12 @@ export function createVideoController({ storage = videoStorage, session = getVid
         // A new upload identity permits recovery from an unconfirmed upload;
         // this never retries a paid video submission.
         const upload = await current.call({ action: 'prepare', sourceId: uuid(), src: png.src }); check(stamp);
+        let endFrameId;
+        if (tail) {
+          const last = await current.call({ action: 'prepare', sourceId: uuid(), src: tail.src }); check(stamp);
+          endFrameId = last.sourceId;
+          if (!endFrameId) throw new Error('尾圖上傳未確認，未送出生成任務');
+        }
         let referenceVideoId;
         if (reference) {
           const base64 = await encodeReference(referenceFile.blob); check(stamp);
@@ -130,7 +154,7 @@ export function createVideoController({ storage = videoStorage, session = getVid
         await persist(); check(stamp);
         storage.setPending(current.uid, marker);
         emit({ pending: marker, status: 'submitting', selected: marker.requestId, tab: 'video' });
-        const job = await current.call({ action: 'submit', ...draft, ...(referenceVideoId ? { referenceVideoId } : {}), sourceId: upload.sourceId, requestId: marker.requestId });
+        const job = await current.call({ action: 'submit', ...draft, ...(endFrameId ? { endFrameId } : {}), ...(referenceVideoId ? { referenceVideoId } : {}), sourceId: upload.sourceId, requestId: marker.requestId });
         check(stamp);
         await track(current, marker, stamp, job);
       });
@@ -153,7 +177,7 @@ export function createVideoController({ storage = videoStorage, session = getVid
     async setUser(uid) {
       const stamp = ++epoch;
       const guest = !state.uid && hasVideoDraft(state)
-        ? { source: state.source, referenceVideo: state.referenceVideo, draft: state.draft }
+        ? { source: state.source, referenceVideo: state.referenceVideo, draft: state.draft, tail: state.sources[state.draft.endFrame?.id] }
         : state.uid === uid ? state.incomingGuest : null;
       const opened = !state.uid && state.open;
       emit({ ...initial(), ...(guest && !uid ? importGuest(guest, {}) : {}), uid, open: opened, incomingGuest: uid ? guest : null });
@@ -198,6 +222,17 @@ export function createVideoController({ storage = videoStorage, session = getVid
       const clearReference = patch.modelKey && !supportsVideoReference(patch.modelKey);
       if (clearReference) delete next.referenceVideo;
       emit({ ...(clearReference ? { referenceVideo: null } : {}), draft: next, notice: patch.modelKey && next.resolution !== state.draft.resolution ? `已改為此模型支援的 ${next.resolution}` : '' }); saveDraft();
+    },
+    endFrame(file) {
+      if (state.busy || state.pending || !VIDEO_MODELS[state.draft.modelKey]?.endFrame) return;
+      const draft = { ...state.draft };
+      const sources = { ...state.sources };
+      if (file) {
+        const id = uuid();
+        sources[id] = { ...file, id };
+        draft.endFrame = { id, name: file.name };
+      } else delete draft.endFrame;
+      emit({ draft, sources, error: '' }); saveDraft();
     },
     reference(file) {
       if (state.busy || state.pending || !supportsVideoReference(state.draft.modelKey)) return;

@@ -18,7 +18,7 @@ function readDraft(input, forQueue = false) {
   const counts = imageCountOptions(kind === 'generate' ? modelKey : null, input.outputFormat);
   if (!counts.includes(Number(count))) throw new Error(`每筆可生成 ${counts.join('、')} 張`);
   if (seed !== '' && (!Number.isSafeInteger(Number(seed)) || Number(seed) < 0)) throw new Error('Seed 需為非負整數');
-  if (modelKey === 'comfySeedream55' && (!Array.isArray(input.referenceImages ?? []) || (input.referenceImages ?? []).length > 10)) throw new Error('最多 10 張參考圖片');
+  if (['comfySeedream55', 'comfyFlux31Image'].includes(modelKey) && (!Array.isArray(input.referenceImages ?? []) || (input.referenceImages ?? []).length > 10)) throw new Error('最多 10 張參考圖片');
   if (modelKey === 'comfyKrea3' && !['fast', 'high'].includes(input.thinkingMode ?? 'fast')) throw new Error('不支援的 Krea 3 思考模式');
   if (modelKey === 'comfyFlux31Image' && !['quality', 'fast'].includes(input.flux31Mode ?? 'quality')) throw new Error('不支援的 FLUX 3.1 生成模式');
   if (modelKey === 'openaiImage2' && !['low', 'medium', 'high'].includes(quality)) throw new Error('不支援的畫質');
@@ -34,6 +34,7 @@ function readDraft(input, forQueue = false) {
     sourceId, sourceLabel, workspace, lockAspectRatio, kind, parentId, sourceImage, scale,
     ...(kind === 'upscale' && input.sourceKind === 'upload' ? { sourceKind: 'upload' } : {}) };
   if (kind === 'upscale') return draft;
+  if (modelKey === 'comfyFlux31Image' && input.referenceImages?.length) draft.referenceImages = input.referenceImages;
   return prepareRequest(draft, input, forQueue);
 }
 
@@ -42,7 +43,7 @@ function referenceMode(draft, roles) {
   if (refs.some(src => typeof src !== 'string' || !src.trim())
     || (draft.imageMode === 'edit' && !draft.referenceImage?.trim())
     || (draft.faceReference && !draft.faceReference.trim())) throw new Error('請重新選擇有效的參考圖片');
-  if (draft.modelKey === 'comfySeedream55' && roles !== undefined) {
+  if (['comfySeedream55', 'comfyFlux31Image'].includes(draft.modelKey) && roles !== undefined) {
     if (!Array.isArray(roles) || roles.length !== refs.length
       || roles.some(role => typeof role !== 'string' || !Object.hasOwn(REFERENCE_ROLES, role))) throw new Error('請核對參考圖順序與用途');
     draft.referenceRoles = [...roles];
@@ -61,7 +62,7 @@ function prepareRequest(draft, input, forQueue) {
   const inputMode = referenceMode(draft, input.referenceRoles);
   const context = promptContext(input.promptContext);
   if (context.referencePerson && !(inputMode === 'edit' || inputMode === 'ordered')) {
-    throw new Error('參考人物需要人物與服裝圖片。請使用 Seedream 5.5 加入參考圖，或以 GPT Image 2.6 編輯圖片。');
+    throw new Error('參考人物需要人物與服裝圖片。請使用 Seedream 5.5 或 FLUX 3.1 Image 加入參考圖，或以 GPT Image 2.6 編輯圖片。');
   }
   if (provider === 'comfyCloud' && draft.seed !== '') {
     // Current partner workflows and local graphs have different exclusive
@@ -112,10 +113,26 @@ function checkedDraft(input) {
 }
 
 export const generationSnapshot = input => structuredClone(readDraft(input));
-export const snapshotForQueue = input => structuredClone(checkedDraft(input));
+// Detect reordered or replaced media without duplicating full PNG data in task summaries.
+function fluxOrder(draft) {
+  return JSON.stringify(draft.referenceImages.map((src, index) => {
+    let hash = 2166136261;
+    for (let i = 0; i < src.length; i++) hash = Math.imul(hash ^ src.charCodeAt(i), 16777619);
+    return [hash, src.length, draft.referenceRoles?.[index] || ''];
+  }));
+}
+
+export function snapshotForQueue(input) {
+  const draft = structuredClone(checkedDraft(input));
+  if (draft.modelKey === 'comfyFlux31Image' && draft.referenceImages?.length) draft.requestInfo.fluxOrder = fluxOrder(draft);
+  return draft;
+}
 
 export function validateWaitingSnapshot(input) {
   const draft = checkedDraft(input);
+  if (input.requestInfo?.fluxOrder && (!draft.referenceImages?.length || input.requestInfo.fluxOrder !== fluxOrder(draft))) {
+    throw new Error('參考圖順序或用途已改變，請重新排入。');
+  }
   // No silent reroute if the catalog has changed since this job was queued.
   // Older records have no requestInfo and still use the original adapter path.
   if (input.requestInfo && ['provider', 'model', 'quality', 'inputMode', 'referenceCount', 'characters']

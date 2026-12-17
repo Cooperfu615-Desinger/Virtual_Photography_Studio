@@ -4,20 +4,23 @@ import { orderReferences, REFERENCE_ROLES, referenceInstructions } from '../lib/
 import { seedream55Price } from '../lib/seedream55.js';
 import './seedream55Controls.css';
 
-export default function Seedream55Controls({ settings, onChange, resolution, aspectRatio, count, disabled, onBusy, collapsible = false }) {
+export default function Seedream55Controls({ settings, onChange, resolution, aspectRatio, count, disabled, onBusy, fluxMode, collapsible = false }) {
   const [error, setError] = useState('');
   const refs = settings.referenceImages || [];
   const roles = refs.map((_, i) => settings.referenceRoles?.[i] || '');
   const instructions = referenceInstructions(roles);
   const change = patch => onChange(previous => ({ ...previous, ...patch }));
   let usd = null;
-  try { usd = seedream55Price({ ...settings, resolution, aspectRatio }, refs.length); } catch { /* Validation is shown next to Generate. */ }
+  const rates = { fast: [0.02145, 0.03432, 0.0572, 0.09438, 0.12727, 0.1573],
+    quality: [0.0429, 0.06006, 0.0858, 0.1859, 0.29029, 0.4004] };
+  if (fluxMode) usd = rates[fluxMode]?.[['1k', '1.5k', '2k', '2.5k', '3.5k', '4k'].indexOf(resolution)] ?? null;
+  else try { usd = seedream55Price({ ...settings, resolution, aspectRatio }, refs.length); } catch { /* Validation is shown next to Generate. */ }
   const options = <>
-    <div className="dll-pic-settings-grid">
+    {!fluxMode && <div className="dll-pic-settings-grid">
       <label className="field"><span>背景</span><select aria-label="Seedream 背景" value={settings.background} disabled={disabled} onChange={e => change({ background: e.target.value })}><option value="auto">自動</option><option value="opaque">不透明</option><option value="transparent">透明</option></select></label>
       <label className="field"><span>AI 浮水印</span><select aria-label="Seedream 浮水印" value={String(settings.watermark)} disabled={disabled} onChange={e => change({ watermark: e.target.value === 'true' })}><option value="false">關閉</option><option value="true">開啟</option></select></label>
-    </div>
-    <div className="dll-row"><strong>參考圖片（{refs.length}/10）</strong><label className="secondary dll-file-button">新增圖片<input type="file" multiple accept="image/png,image/jpeg,image/webp" aria-label="新增 Seedream 參考圖片" disabled={disabled || refs.length >= 10} onChange={async e => {
+    </div>}
+    <div className="dll-row"><strong>參考圖片（{refs.length}/10）</strong><label className="secondary dll-file-button">新增圖片<input type="file" multiple accept="image/png,image/jpeg,image/webp" aria-label={fluxMode ? '新增 FLUX 參考圖片' : '新增 Seedream 參考圖片'} disabled={disabled || refs.length >= 10} onChange={async e => {
       const files = [...(e.target.files || [])]; e.target.value = ''; setError('');
       if (!files.length) return;
       if (files.length + refs.length > 10) { setError('最多 10 張參考圖片'); return; }
@@ -54,13 +57,13 @@ export default function Seedream55Controls({ settings, onChange, resolution, asp
       </figure>)}</div>
     {instructions && <div className="dll-request-details"><p>附加的圖片用途</p><pre>{instructions}</pre></div>}
   </>;
-  return <section className="seedream55-settings" aria-label="Seedream 5.5 設定">
+  return <section className="seedream55-settings" aria-label={fluxMode ? 'FLUX 3.1 參考圖片' : 'Seedream 5.5 設定'}>
     {resolution === 'custom' && <div className="dll-pic-settings-grid">
       {['customWidth', 'customHeight'].map((key, i) => <label className="field" key={key}><span>{i ? '高度' : '寬度'}</span><input type="number" aria-label={i ? 'Seedream 高度' : 'Seedream 寬度'} min="240" max="8594" step="2" value={settings[key]} disabled={disabled} onChange={e => change({ [key]: e.target.value })} /></label>)}
       <small>偶數尺寸，總像素 0.92～4.62 MP；比例 1:16～16:1。</small>
     </div>}
     {collapsible ? <details className="dll-advanced-settings">
-      <summary>進階設定 · 背景、浮水印、參考圖片（{refs.length}/10）</summary>
+      <summary>進階設定 · {!fluxMode && '背景、浮水印、'}參考圖片（{refs.length}/10）</summary>
       <div>{options}</div>
     </details> : options}
     {error && <p role="status">{error}</p>}

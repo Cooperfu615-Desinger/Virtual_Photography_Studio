@@ -14,6 +14,15 @@ function videoSettings(payload) {
     || !Number.isInteger(payload.duration) || payload.duration < model.minDuration || payload.duration > model.maxDuration
     || typeof payload.audio !== 'boolean' || (!model.audioToggle && !payload.audio)) throw new Error('不支援的影片設定');
   const settings = { modelKey: payload.modelKey, resolution: payload.resolution, duration: payload.duration, audio: payload.audio };
+  if (model.modes) {
+    settings.mode = payload.mode ?? 'quality';
+    if (!model.modes.includes(settings.mode)) throw new Error('不支援的影片模式');
+  }
+  if (model.model && model.usdPerSecond) settings.providerModel = model.model;
+  if (model.ratios && !model.referenceImage) {
+    settings.ratio = payload.ratio ?? model.ratios[0];
+    if (!model.ratios.includes(settings.ratio)) throw new Error('不支援的影片比例');
+  }
   if (model.referenceImage) {
     if (!model.ratios.includes(payload.ratio || 'adaptive')) throw new Error('不支援的影片比例');
     settings.ratio = payload.ratio || 'adaptive';
@@ -85,7 +94,7 @@ async function prepareReferenceVideo({ apiKey, payload, store, fetchImpl }) {
   return { sourceId, ...metadata };
 }
 
-function buildVideoWorkflow(payload, source, seed = randomInt(0, 2147483647), reference = null) {
+function buildVideoWorkflow(payload, source, seed = randomInt(0, 2147483647), reference = null, endFrame = null) {
   const settings = videoSettings(payload);
   const motion = typeof payload.motion === 'string' ? payload.motion.trim() : '';
   const camera = typeof payload.camera === 'string' ? payload.camera.trim() : '';
@@ -93,6 +102,8 @@ function buildVideoWorkflow(payload, source, seed = randomInt(0, 2147483647), re
   if (!motion || prompt.length > 10000) throw new Error('請填寫動作描述，總長度不可超過 10,000 字');
   const model = contract.models[settings.modelKey];
   if (reference && !supportsVideoReference(settings.modelKey)) throw new Error('此模型不支援參考影片');
+  if (endFrame && !model.endFrame) throw new Error('此模型不支援尾圖');
+  if ((payload.endFrame || payload.endFrameId) && !endFrame) throw new Error('請先準備尾圖');
   if (settings.modelKey === 'pikaH3Flex') {
     const workflow = structuredClone(pikaH3FlexWorkflow);
     workflow['1'].inputs.image = { __type: 'core/ASSET', info: { id: validateRequestId(source.assetId) } };
@@ -101,9 +112,19 @@ function buildVideoWorkflow(payload, source, seed = randomInt(0, 2147483647), re
     return { workflow, meta: { ...settings, sourceId: payload.sourceId, width: source.width, height: source.height, seed, mediaType: 'video' } };
   }
   if (reference) validateVideoReference(reference.metadata, settings.modelKey);
-  const inputs = { model: model.model, 'model.prompt': prompt, 'model.resolution': settings.resolution,
+  let inputs = { model: model.model, 'model.prompt': prompt, 'model.resolution': settings.resolution,
     'model.duration': settings.modelKey === 'wan3' ? String(settings.duration) : settings.duration,
     first_frame: ['1', 0], seed, watermark: false };
+  if (settings.modelKey === 'flux31Video') {
+    inputs = { start_frame: ['1', 0], prompt, mode: settings.mode, aspect_ratio: settings.ratio,
+      duration: String(settings.duration), resolution: settings.resolution, safety_tolerance: 4, seed };
+  } else if (model.endFrame) {
+    const kling = settings.modelKey === 'kling45';
+    inputs = { model: model.model, 'model.prompt': prompt, 'model.resolution': settings.resolution,
+      'model.duration': kling ? settings.duration : String(settings.duration), 'model.seed': seed,
+      'model.first_frame': ['1', 0], ...(endFrame ? { 'model.last_frame': ['5', 0] } : {}),
+      ...(!kling ? { 'model.ratio': settings.ratio, 'model.audio': settings.audio, 'model.watermark': false } : {}) };
+  }
   if (settings.modelKey === 'wan3') Object.assign(inputs, { 'model.ratio': 'adaptive', 'model.audio': settings.audio, 'model.prompt_extend': false });
   if (model.referenceImage) {
     if (!Number.isFinite(source.width) || !Number.isFinite(source.height) || source.width < 300 || source.height < 300
@@ -119,11 +140,12 @@ function buildVideoWorkflow(payload, source, seed = randomInt(0, 2147483647), re
     if (settings.modelKey === 'minimaxH3') inputs['model.ratio'] = 'adaptive';
   }
   return { workflow: {
+    ...(endFrame ? { '5': { class_type: 'LoadImage', inputs: { image: { __type: 'core/ASSET', info: { id: validateRequestId(endFrame.assetId) } } } } } : {}),
     ...(reference ? { '4': { class_type: 'LoadVideo', inputs: { file: { __type: 'core/ASSET', info: { id: validateRequestId(reference.assetId) } } } } } : {}),
     '1': { class_type: 'LoadImage', inputs: { image: { __type: 'core/ASSET', info: { id: validateRequestId(source.assetId) } } } },
     '2': { class_type: reference && settings.modelKey === 'minimaxH3' ? 'MinimaxHailuo03ReferenceNode' : model.node, inputs },
     '3': { class_type: 'SaveVideo', inputs: { video: ['2', 0], filename_prefix: 'DLL_Video', format: 'mp4', 'format.codec': 'h264', 'format.codec.encoding': 'auto' } },
-  }, meta: { ...settings, ...(reference ? { referenceVideo: reference.metadata, referenceVideoId: payload.referenceVideoId } : {}), sourceId: payload.sourceId, width: source.width, height: source.height, seed, mediaType: 'video' } };
+  }, meta: { ...settings, ...(endFrame ? { endFrameId: payload.endFrameId } : {}), ...(reference ? { referenceVideo: reference.metadata, referenceVideoId: payload.referenceVideoId } : {}), sourceId: payload.sourceId, width: source.width, height: source.height, seed, mediaType: 'video' } };
 }
 
 async function resolveVideoAsset({ apiKey, assetId, fetchImpl }) {
@@ -180,7 +202,12 @@ async function submitVideoJob({ apiKey, payload, store, fetchImpl }) {
     reference = await store.get(validateRequestId(payload.referenceVideoId));
     if (reference?.kind !== 'referenceVideo' || !reference.assetId) throw new Error('請先準備此帳號的參考影片');
   }
-  const { workflow, meta } = buildVideoWorkflow(payload, source, undefined, reference);
+  let endFrame = null;
+  if (payload.endFrameId !== undefined) {
+    endFrame = await store.get(validateRequestId(payload.endFrameId));
+    if (endFrame?.kind !== 'source' || !endFrame.assetId) throw new Error('請先準備此帳號的尾圖');
+  }
+  const { workflow, meta } = buildVideoWorkflow(payload, source, undefined, reference, endFrame);
   if (!(await store.claim(requestId, { kind: 'video', phase: 'submitting', meta, createdAt: Date.now() })).claimed) {
     return readVideoJob({ apiKey, payload, store, fetchImpl });
   }
@@ -195,6 +222,12 @@ async function submitVideoJob({ apiKey, payload, store, fetchImpl }) {
     throw error;
   }
   return videoJobResult({ apiKey, job, record: { jobId: job.id, meta }, requestId, store, fetchImpl });
+}
+
+function videoRateFactor(modelKey, now) {
+  if (modelKey !== 'flux31Video') return 1;
+  if (now < Date.parse('2026-12-23T00:00:00Z')) return 0.5;
+  return now < Date.parse('2027-01-06T00:00:00Z') ? 0.75 : 1;
 }
 
 async function readVideoQuota({ apiKey, payload, fetchImpl = fetch }) {
@@ -212,6 +245,13 @@ async function readVideoQuota({ apiKey, payload, fetchImpl = fetch }) {
   const model = contract.models[settings.modelKey];
   if (model.unpriced) return { credits, estimatedCredits: null, estimatedVideos: null,
     checkedAt: Date.now(), rateDate: null, selection: settings };
+  if (model.usdPerSecond) {
+    const checkedAt = Date.now();
+    const rate = settings.mode ? model.usdPerSecond[settings.mode] : model.usdPerSecond;
+    const price = rate[settings.resolution] * settings.duration * 211 * videoRateFactor(settings.modelKey, checkedAt);
+    return { credits, estimatedCredits: Number(price.toFixed(2)), estimatedVideos: credits === null ? null : Math.floor(Math.max(0, credits) / price),
+      checkedAt, rateDate: model.rateDate, selection: settings };
+  }
   // Seedance uses 24 fps token estimates, not the Wan/MiniMax per-second tariff.
   // For adaptive ratio, budget the largest supported pixel area conservatively.
   const frames = model.tokensPerFrame?.[settings.resolution];
@@ -271,5 +311,5 @@ async function sendVideoDownloadChunk({ apiKey, requestId, offset = 0, store, re
   response.send(Buffer.concat(chunks));
 }
 
-module.exports = { videoSettings, parseInputPng, buildVideoWorkflow, videoOperation, readVideoJob,
+module.exports = { videoRateFactor, videoSettings, parseInputPng, buildVideoWorkflow, videoOperation, readVideoJob,
   submitVideoJob, prepareVideoSource, resolveVideoAsset, readVideoQuota, sendVideoDownloadChunk };

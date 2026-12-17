@@ -87,7 +87,7 @@ const runtimeOptions = {
     let referenceSourceIds;
     if (model.provider === 'comfyCloud') {
       session = await submissionSession(task);
-      if (model.comfyModel === 'seedream55') {
+      if (model.comfyModel === 'seedream55' || (model.comfyModel === 'flux31Image' && task.snapshot.referenceImages?.length)) {
         referenceSourceIds = [];
         try {
           for (const src of task.snapshot.referenceImages || []) {

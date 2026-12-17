@@ -6,9 +6,15 @@ export const defaultVideoDraft = () => ({ modelKey: 'wan3', duration: 5, resolut
 export function changeVideoModel(draft, modelKey) {
   const model = VIDEO_MODELS[modelKey];
   if (!Object.hasOwn(VIDEO_MODELS, modelKey)) return draft;
-  return { ...draft, modelKey, duration: Math.min(model.maxDuration, Math.max(model.minDuration, draft.duration)),
+  const next = { ...draft, modelKey, duration: Math.min(model.maxDuration, Math.max(model.minDuration, draft.duration)),
     resolution: model.resolutions.find(value => value.toLowerCase() === draft.resolution?.toLowerCase()) || model.resolutions[0],
     audio: model.audioToggle ? false : true };
+  delete next.mode;
+  delete next.ratio;
+  if (model.modes) next.mode = model.modes[0];
+  if (model.ratios && !model.referenceImage) next.ratio = model.ratios[0];
+  if (!model.endFrame) delete next.endFrame;
+  return next;
 }
 export function videoSourceRatio(source) {
   if (!source?.width || !source?.height) return 'adaptive';

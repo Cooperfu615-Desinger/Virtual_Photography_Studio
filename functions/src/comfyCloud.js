@@ -160,14 +160,15 @@ async function submitComfyJob({ apiKey, payload, store, sourceStore, fetchImpl =
     meta.hasFaceReference = true;
   }
   if (payload.referenceSourceIds !== undefined) {
-    if (meta.modelKey !== 'seedream55' || !sourceStore || !Array.isArray(payload.referenceSourceIds) || payload.referenceSourceIds.length > 10) throw new Error('參考圖片設定不符');
+    if (!['seedream55', 'flux31Image'].includes(meta.modelKey) || !sourceStore || !Array.isArray(payload.referenceSourceIds) || payload.referenceSourceIds.length > 10) throw new Error('參考圖片設定不符');
     if (await store.get(requestId)) return readComfyJob({ apiKey, requestId, store, fetchImpl });
     for (const [index, id] of payload.referenceSourceIds.entries()) {
       const source = await sourceStore.get(validateRequestId(id));
       if (source?.kind !== 'source' || !source.assetId) throw new Error('找不到此帳號的參考圖片');
       const node = String(index + 10);
       workflow[node] = { class_type: 'LoadImage', inputs: { image: { __type: 'core/ASSET', info: { id: validateRequestId(source.assetId) } } } };
-      workflow['1'].inputs[`model.images.image_${index + 1}`] = [node, 0];
+      const group = meta.modelKey === 'flux31Image' ? 'images' : 'model.images';
+      workflow['1'].inputs[`${group}.image_${index + 1}`] = [node, 0];
     }
     meta.referenceCount = payload.referenceSourceIds.length;
   }

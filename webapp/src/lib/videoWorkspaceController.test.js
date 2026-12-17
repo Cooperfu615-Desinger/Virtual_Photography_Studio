@@ -216,3 +216,20 @@ test('unconfirmed reference upload never creates pending marker or submits a pai
   assert.equal(Boolean(f.controller.getSnapshot().pending), false);
   assert.match(f.controller.getSnapshot().error, /上傳未確認/);
 });
+
+test('tail image belongs to this draft, uploads before submission and clears on FLUX switch', async () => {
+  const f = fixture();
+  await ready(f.controller);
+  f.controller.draft({ modelKey: 'kling45' });
+  f.controller.endFrame({ name: 'tail', src: 'tail-png' });
+  await f.controller.generate();
+  assert.deepEqual(f.calls.map(x => x.action), ['prepare', 'prepare', 'submit']);
+  assert.equal(f.calls[1].src, 'tail-png');
+  assert.equal(f.calls[2].endFrameId, 'uploaded-source');
+  assert.equal(f.controller.getSnapshot().results[0].draft.endFrame.name, 'tail');
+  f.controller.draft({ modelKey: 'flux31Video' });
+  const { draft } = f.controller.getSnapshot();
+  assert.equal(draft.endFrame, undefined);
+  assert.equal(draft.mode, 'quality');
+  assert.equal(draft.ratio, 'auto');
+});

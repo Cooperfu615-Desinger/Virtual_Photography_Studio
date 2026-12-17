@@ -30,7 +30,7 @@ const loadVideoQuota = async (uid, selection) => {
 };
 
 function VideoQuota({ uid, draft, refreshToken, loadQuota = loadVideoQuota }) {
-  const { modelKey, resolution, duration, audio, ratio, referenceVideo } = draft;
+  const { modelKey, resolution, duration, audio, ratio, mode, referenceVideo } = draft;
   const [revision, setRevision] = useState(0);
   const [state, setState] = useState({ data: null, loading: Boolean(uid), error: '' });
   useEffect(() => {
@@ -40,14 +40,14 @@ function VideoQuota({ uid, draft, refreshToken, loadQuota = loadVideoQuota }) {
       if (!active) return;
       setState(previous => ({ ...previous, loading: true, error: '' }));
       try {
-        const data = await loadQuota(uid, { modelKey, resolution, duration, audio, ratio, referenceVideo });
+        const data = await loadQuota(uid, { modelKey, resolution, duration, audio, ratio, mode, referenceVideo });
         if (active) setState({ data, loading: false, error: '' });
       } catch (error) {
         if (active) setState(previous => ({ ...previous, loading: false, error: videoMessage(error) }));
       }
     });
     return () => { active = false; };
-  }, [uid, modelKey, resolution, duration, audio, ratio, referenceVideo, revision, refreshToken, loadQuota]);
+  }, [uid, modelKey, resolution, duration, audio, ratio, mode, referenceVideo, revision, refreshToken, loadQuota]);
   const fetching = state.loading && !state.data;
   return <section className="video-quota" aria-label="影片額度" aria-busy={state.loading}>
     <div className="video-quota-heading"><strong>Comfy Cloud 額度</strong>
@@ -78,6 +78,7 @@ function ReferencePreview({ file }) {
 export function VideoWorkspaceView({ state, controller, quotaLoader, download = downloadVideo, onChooseImage, returning, onReturned, handoffError }) {
   const fileInput = useRef(null);
   const referenceInput = useRef(null);
+  const tailInput = useRef(null);
   const historyHeading = useRef(null);
   const settingsHeading = useRef(null);
   const previewHeading = useRef(null);
@@ -135,7 +136,7 @@ export function VideoWorkspaceView({ state, controller, quotaLoader, download = 
       ? ['submitting', 'queued', 'running', 'canceling'].includes(item.status)
       : ['uncertain', 'failed', 'rejected', 'canceled', 'expired'].includes(item.status)));
   const activeResult = result?.status === 'succeeded' && result.video;
-  const upload = async event => {
+  const upload = async (event, tail = false) => {
     const file = event.target.files?.[0]; event.target.value = '';
     if (!file || locked) return;
     const uid = controller.getSnapshot().uid;
@@ -144,6 +145,10 @@ export function VideoWorkspaceView({ state, controller, quotaLoader, download = 
     try {
       const png = await prepareVideoPng(url);
       if (controller.getSnapshot().uid !== uid) return;
+      if (tail) {
+        if (controller.getSnapshot().draft.modelKey === state.draft.modelKey) controller.endFrame({ ...png, name: file.name });
+        return;
+      }
       applyImage({ ...png, name: file.name, origin: '本機上傳' }, uid || 'anonymous');
     } catch (error) { if (controller.getSnapshot().uid === uid) setLocalError(videoMessage(error)); }
     finally { URL.revokeObjectURL(url); setUploading(false); }
@@ -188,7 +193,7 @@ export function VideoWorkspaceView({ state, controller, quotaLoader, download = 
             return <button className="video-history-card" type="button" key={item.requestId} aria-pressed={item.requestId === state.selected}
               onClick={() => { setLocalError(''); controller.select(item.requestId); requestAnimationFrame(() => focusPanel(previewHeading)); }}>
               {source?.src ? <img src={source.src} alt="" /> : <span className="video-thumb-empty"><Film size={22} /></span>}
-              <span><strong>{source?.name || '影片創作'}</strong><small>{VIDEO_MODELS[settings?.modelKey]?.label || '影片'} · {settings?.duration || '—'} 秒 · {settings?.resolution}</small>
+              <span><strong>{source?.name || '影片創作'}</strong><small>{VIDEO_MODELS[settings?.modelKey]?.label || '影片'} · {settings?.duration || '—'} 秒 · {settings?.resolution}{settings?.mode && ` · ${settings.mode}`}{item.draft?.endFrame && ' · 含尾圖'}</small>
                 <span className={'video-record-status ' + (item.status === 'succeeded' ? 'is-complete' : '')}>{VIDEO_STATUS[item.status] || '待查詢'}</span></span>
             </button>;
           })}
@@ -256,6 +261,22 @@ export function VideoWorkspaceView({ state, controller, quotaLoader, download = 
           <label className="video-field">選擇模型<select value={state.draft.modelKey} onChange={event => controller.draft({ modelKey: event.target.value })}>
             {Object.entries(VIDEO_MODELS).map(([key, option]) => <option key={key} value={key}>{option.label}</option>)}
           </select></label>
+          {model.endFrame && <div className="video-reference">
+            <strong>尾圖（選填）</strong>
+            {state.draft.endFrame && <>
+              {state.sources[state.draft.endFrame.id]?.src ? <img width="96" height="96" style={{ objectFit: 'contain' }} src={state.sources[state.draft.endFrame.id]?.src} alt="影片尾圖" /> : <p role="alert">尾圖無法取得，請重新上傳或移除。</p>}
+            </>}
+            <input ref={tailInput} className="video-sr-only" tabIndex={-1} type="file" aria-label="上傳尾圖檔案"
+              accept="image/png,image/jpeg,image/webp" onChange={event => upload(event, true)} />
+            <div className="video-source-buttons">
+              <button type="button" onClick={() => tailInput.current?.click()}><Upload size={14} />{state.draft.endFrame ? '更換尾圖' : '上傳尾圖'}</button>
+              {state.draft.endFrame && <button type="button" onClick={() => controller.endFrame(null)}>移除尾圖</button>}
+            </div>
+            {state.draft.modelKey === 'kling45' && <p className="video-help">首圖為 @Image1，加入尾圖後可用 @Image2 指定結尾。</p>}
+          </div>}
+          {model.modes && <label className="video-field">生成模式<select value={state.draft.mode} onChange={event => controller.draft({ mode: event.target.value })}>
+            <option value="quality">Quality</option><option value="fast">Fast</option>
+          </select></label>}
           {(model.referenceImage || state.draft.referenceVideo) && <p className="video-help">以圖片作為參考，影片開頭可能與原圖不同。</p>}
           {model.unpriced && <p className="video-help">使用單張首圖，尺寸跟隨來源圖片並對齊至 32 像素；較大圖片可能增加耗時與費用。5 秒設定實際輸出約 5.17 秒。</p>}
           <label className="video-field">動作描述<textarea value={state.draft.motion} maxLength={8000} rows={2} required placeholder="人物緩慢抬頭，望向鏡頭並自然微笑。" onChange={event => controller.draft({ motion: event.target.value })} /></label>
@@ -281,12 +302,14 @@ export function VideoWorkspaceView({ state, controller, quotaLoader, download = 
             <label className="video-field">秒數<select value={state.draft.duration} onChange={event => controller.draft({ duration: Number(event.target.value) })}>{Array.from({ length: model.maxDuration - model.minDuration + 1 }, (_, index) => model.minDuration + index).map(value => <option key={value} value={value}>{value} 秒</option>)}</select></label>
             <label className="video-field">解析度<select value={state.draft.resolution} onChange={event => controller.draft({ resolution: event.target.value })}>{model.resolutions.map(value => <option key={value} value={value}>{value.replace('P', 'p')}</option>)}</select></label>
           </div>
-          <p className="video-help">輸出比例：{model.referenceImage ? ratio === 'adaptive' ? '自動適應（額度採保守預估）' : ratio : state.draft.referenceVideo ? '由參考素材自動決定' : '跟隨來源圖片'}</p>
+          {model.ratios && !model.referenceImage ? <label className="video-field">輸出比例<select value={state.draft.ratio} onChange={event => controller.draft({ ratio: event.target.value })}>
+            {model.ratios.map(value => <option key={value} value={value}>{['auto', 'adaptive'].includes(value) ? '自動適應' : value}</option>)}
+          </select></label> : <p className="video-help">輸出比例：{model.referenceImage ? ratio === 'adaptive' ? '自動適應（額度採保守預估）' : ratio : state.draft.referenceVideo ? '由參考素材自動決定' : '跟隨來源圖片'}</p>}
           {model.audioToggle ? <label className="video-audio"><input type="checkbox" checked={state.draft.audio} onChange={event => controller.draft({ audio: event.target.checked })} />生成音訊</label>
-            : <p className="video-help">{model.label} 會生成音訊，此模型不提供關閉選項。</p>}
+            : <p className="video-help">{model.usdPerSecond ? '音訊由模型決定，無獨立開關。' : `${model.label} 會生成音訊，此模型不提供關閉選項。`}</p>}
         </fieldset>
         <div className="video-submit-area">
-          {(access.allowed || access.action === 'login') && <VideoQuota key={[state.uid, state.draft.modelKey, state.draft.resolution, state.draft.duration, state.draft.audio, ratio, state.draft.referenceVideo?.id].join(':')} uid={state.uid}
+          {(access.allowed || access.action === 'login') && <VideoQuota key={[state.uid, state.draft.modelKey, state.draft.resolution, state.draft.duration, state.draft.audio, quotaDraft.ratio, state.draft.mode, state.draft.referenceVideo?.id].join(':')} uid={state.uid}
             draft={quotaDraft} refreshToken={state.results.filter(item => item.status === 'succeeded').length} loadQuota={quotaLoader} />}
           {state.notice && <p className="video-help" role="status">{state.notice}</p>}
           {state.error && <p className="video-error" role="alert">{state.error}</p>}

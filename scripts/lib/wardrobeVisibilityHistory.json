@@ -16572,6 +16572,196 @@
           ]
         }
       ]
+    },
+    {
+      "base": "b6344f6333c4a5ba59e6c713dbf452648265b6e7",
+      "files": [
+        {
+          "path": "webapp/src/components/DllPicProPanel.jsx",
+          "beforeHash": "6c4217b66d583f65294ee664298571b287d5df369bfd763a5bd8fad9582324b7",
+          "afterHash": "2127ab534a4598662025326b344a4ca24b53b920fb3efb33cc731e3da31245b7",
+          "afterBytes": 53388,
+          "edits": [
+            {
+              "line": 198,
+              "before": [
+                "  const [seedreamSettings, setSeedreamSettings] = useState(() => ({ background: initialSettings.background || 'auto', watermark: initialSettings.watermark ?? false, customWidth: initialSettings.customWidth ?? 2048, customHeight: initialSettings.customHeight ?? 2048, referenceImages: initialSettings.referenceImages || [], referenceRoles: initialSettings.referenceRoles }));\n"
+              ],
+              "after": [
+                "  const [seedreamSettings, setSeedreamSettings] = useState(() => ({ background: initialSettings.background || 'auto', watermark: initialSettings.watermark ?? false, customWidth: initialSettings.customWidth ?? 2048, customHeight: initialSettings.customHeight ?? 2048, referenceImages: initialSettings.modelKey === 'comfyFlux31Image' ? [] : initialSettings.referenceImages || [], referenceRoles: initialSettings.referenceRoles }));\n"
+              ]
+            },
+            {
+              "line": 200,
+              "before": [],
+              "after": [
+                "  const [fluxRefs, setFluxRefs] = useState(() => initialSettings.modelKey === 'comfyFlux31Image'\n",
+                "    ? { referenceImages: initialSettings.referenceImages || [], referenceRoles: initialSettings.referenceRoles }\n",
+                "    : { referenceImages: [] });\n"
+              ]
+            },
+            {
+              "line": 306,
+              "before": [
+                "    ...(is55 ? seedreamSettings : {}), ...(is26 ? openaiSettings : {}),\n"
+              ],
+              "after": [
+                "    ...(is55 ? seedreamSettings : isFlux31 ? fluxRefs : {}), ...(is26 ? openaiSettings : {}),\n"
+              ]
+            },
+            {
+              "line": 315,
+              "before": [
+                "  const draftSignature = JSON.stringify({ sources: promptSources, draftAppendix, projection, modelKey, loraStrength, selectedSourceId, aspectRatio, resolution: activeResolution, count, thinkingMode, ...(isFlux31 ? { flux31Mode } : {}), ...(is55 ? { ...seedreamSettings, referenceImages: undefined } : {}), ...(is26 ? openaiSettings : {}), quality, custom, customPrompt, directInput, seed: isFlux31 ? '' : seed, workspaceId });\n",
+                "  useEffect(() => { if (full && shared.ready) dllWorkspace.draft({ ...JSON.parse(draftSignature), faceReference, ...(is55 ? { referenceImages: seedreamSettings.referenceImages } : {}) }); }, [full, shared.ready, draftSignature, faceReference, is55, seedreamSettings.referenceImages]);\n"
+              ],
+              "after": [
+                "  const draftSignature = JSON.stringify({ sources: promptSources, draftAppendix, projection, modelKey, loraStrength, selectedSourceId, aspectRatio, resolution: activeResolution, count, thinkingMode, ...(isFlux31 ? { flux31Mode } : {}), ...(is55 ? { ...seedreamSettings, referenceImages: undefined } : isFlux31 ? { referenceRoles: fluxRefs.referenceRoles } : {}), ...(is26 ? openaiSettings : {}), quality, custom, customPrompt, directInput, seed: isFlux31 ? '' : seed, workspaceId });\n",
+                "  useEffect(() => { if (full && shared.ready) dllWorkspace.draft({ ...JSON.parse(draftSignature), faceReference, ...(is55 || isFlux31 ? { referenceImages: is55 ? seedreamSettings.referenceImages : fluxRefs.referenceImages } : {}) }); }, [full, shared.ready, draftSignature, faceReference, is55, seedreamSettings.referenceImages, isFlux31, fluxRefs.referenceImages]);\n"
+              ]
+            },
+            {
+              "line": 598,
+              "before": [
+                "          {!full && <button type=\"button\" className=\"secondary\" onClick={() => openDllWorkspace({ sources: fullWorkspacePromptSources ?? promptSources, settings: { modelKey, loraStrength, selectedSourceId, aspectRatio, resolution: activeResolution, count, thinkingMode, ...(isFlux31 ? { flux31Mode } : {}), ...openaiSettings, ...(is55 ? seedreamSettings : {}), seed: isFlux31 ? '' : seed, quality }, workspaceId, taskId: sharedTask?.id })}>開啟完整版</button>}\n"
+              ],
+              "after": [
+                "          {!full && <button type=\"button\" className=\"secondary\" onClick={() => openDllWorkspace({ sources: fullWorkspacePromptSources ?? promptSources, settings: { modelKey, loraStrength, selectedSourceId, aspectRatio, resolution: activeResolution, count, thinkingMode, ...(isFlux31 ? { flux31Mode } : {}), ...openaiSettings, ...(is55 ? seedreamSettings : isFlux31 ? fluxRefs : {}), seed: isFlux31 ? '' : seed, quality }, workspaceId, taskId: sharedTask?.id })}>開啟完整版</button>}\n"
+              ]
+            },
+            {
+              "line": 742,
+              "before": [],
+              "after": [
+                "      {isFlux31 && <Seedream55Controls fluxMode={flux31Mode} collapsible={full} settings={fluxRefs} onChange={setFluxRefs}\n",
+                "        resolution={activeResolution} count={count} disabled={referenceBusy || (!full && isGenerating)} onBusy={setReferenceBusy} />}\n"
+              ]
+            }
+          ]
+        },
+        {
+          "path": "webapp/src/components/Seedream55Controls.jsx",
+          "beforeHash": "10d5bad8b04e1e54678521109c5f2088684c17d90546a5ad952dc1f2f7eecde1",
+          "afterHash": "9d95ac6c406745f4323f492cee2b90a726846601541c809ad2359f2a7f22785c",
+          "afterBytes": 5976,
+          "edits": [
+            {
+              "line": 6,
+              "before": [
+                "export default function Seedream55Controls({ settings, onChange, resolution, aspectRatio, count, disabled, onBusy, collapsible = false }) {\n"
+              ],
+              "after": [
+                "export default function Seedream55Controls({ settings, onChange, resolution, aspectRatio, count, disabled, onBusy, fluxMode, collapsible = false }) {\n"
+              ]
+            },
+            {
+              "line": 13,
+              "before": [
+                "  try { usd = seedream55Price({ ...settings, resolution, aspectRatio }, refs.length); } catch { /* Validation is shown next to Generate. */ }\n"
+              ],
+              "after": [
+                "  const rates = { fast: [0.02145, 0.03432, 0.0572, 0.09438, 0.12727, 0.1573],\n",
+                "    quality: [0.0429, 0.06006, 0.0858, 0.1859, 0.29029, 0.4004] };\n",
+                "  if (fluxMode) usd = rates[fluxMode]?.[['1k', '1.5k', '2k', '2.5k', '3.5k', '4k'].indexOf(resolution)] ?? null;\n",
+                "  else try { usd = seedream55Price({ ...settings, resolution, aspectRatio }, refs.length); } catch { /* Validation is shown next to Generate. */ }\n"
+              ]
+            },
+            {
+              "line": 18,
+              "before": [
+                "    <div className=\"dll-pic-settings-grid\">\n"
+              ],
+              "after": [
+                "    {!fluxMode && <div className=\"dll-pic-settings-grid\">\n"
+              ]
+            },
+            {
+              "line": 21,
+              "before": [
+                "    </div>\n",
+                "    <div className=\"dll-row\"><strong>參考圖片（{refs.length}/10）</strong><label className=\"secondary dll-file-button\">新增圖片<input type=\"file\" multiple accept=\"image/png,image/jpeg,image/webp\" aria-label=\"新增 Seedream 參考圖片\" disabled={disabled || refs.length >= 10} onChange={async e => {\n"
+              ],
+              "after": [
+                "    </div>}\n",
+                "    <div className=\"dll-row\"><strong>參考圖片（{refs.length}/10）</strong><label className=\"secondary dll-file-button\">新增圖片<input type=\"file\" multiple accept=\"image/png,image/jpeg,image/webp\" aria-label={fluxMode ? '新增 FLUX 參考圖片' : '新增 Seedream 參考圖片'} disabled={disabled || refs.length >= 10} onChange={async e => {\n"
+              ]
+            },
+            {
+              "line": 59,
+              "before": [
+                "  return <section className=\"seedream55-settings\" aria-label=\"Seedream 5.5 設定\">\n"
+              ],
+              "after": [
+                "  return <section className=\"seedream55-settings\" aria-label={fluxMode ? 'FLUX 3.1 參考圖片' : 'Seedream 5.5 設定'}>\n"
+              ]
+            },
+            {
+              "line": 65,
+              "before": [
+                "      <summary>進階設定 · 背景、浮水印、參考圖片（{refs.length}/10）</summary>\n"
+              ],
+              "after": [
+                "      <summary>進階設定 · {!fluxMode && '背景、浮水印、'}參考圖片（{refs.length}/10）</summary>\n"
+              ]
+            }
+          ]
+        },
+        {
+          "path": "webapp/src/lib/comfyVideoClient.js",
+          "beforeHash": "0c9f4df7f3501de73da64c5ae9236ec26eb1c28d510b9231e3d8359e26cb4d11",
+          "afterHash": "2eab192d8c414ef23af9b7892881b26a2aef0771a32af7cb9d52bb2cfc60d210",
+          "afterBytes": 6885,
+          "edits": [
+            {
+              "line": 8,
+              "before": [
+                "  return { ...draft, modelKey, duration: Math.min(model.maxDuration, Math.max(model.minDuration, draft.duration)),\n"
+              ],
+              "after": [
+                "  const next = { ...draft, modelKey, duration: Math.min(model.maxDuration, Math.max(model.minDuration, draft.duration)),\n"
+              ]
+            },
+            {
+              "line": 11,
+              "before": [],
+              "after": [
+                "  delete next.mode;\n",
+                "  delete next.ratio;\n",
+                "  if (model.modes) next.mode = model.modes[0];\n",
+                "  if (model.ratios && !model.referenceImage) next.ratio = model.ratios[0];\n",
+                "  if (!model.endFrame) delete next.endFrame;\n",
+                "  return next;\n"
+              ]
+            }
+          ]
+        },
+        {
+          "path": "webapp/src/lib/dllPicProClient.js",
+          "beforeHash": "6294a0417e0ceb6fa329ec6123b616dd2d2ee491268ba9702f8fc2985cddcbeb",
+          "afterHash": "632d92aa954750362dfb1c5b5c664c9b3298a0b5d9365cca5d1dd653b97cacda",
+          "afterBytes": 30823,
+          "edits": [
+            {
+              "line": 624,
+              "before": [
+                "      prompt: modelConfig.comfyModel === 'seedream55' ? seedreamPrompt(prompt, referenceRoles) : prompt,\n"
+              ],
+              "after": [
+                "      prompt: ['seedream55', 'flux31Image'].includes(modelConfig.comfyModel) ? seedreamPrompt(prompt, referenceRoles) : prompt,\n"
+              ]
+            },
+            {
+              "line": 629,
+              "before": [
+                "      ...(modelConfig.comfyModel === 'flux31Image' ? { flux31Mode: flux31Mode ?? 'quality' } : {}),\n"
+              ],
+              "after": [
+                "      ...(modelConfig.comfyModel === 'flux31Image' ? { flux31Mode: flux31Mode ?? 'quality', ...(referenceSourceIds?.length ? { referenceSourceIds } : {}) } : {}),\n"
+              ]
+            }
+          ]
+        }
+      ]
     }
   ]
 }

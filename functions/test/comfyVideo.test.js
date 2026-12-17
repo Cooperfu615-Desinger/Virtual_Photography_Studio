@@ -154,3 +154,30 @@ test('new callable denies anonymous, disallowed and changed-account requests bef
   const email = (process.env.ALLOWED_FIREBASE_EMAILS || 'cooperfu.615@gmail.com').split(',')[0].trim();
   await assert.rejects(comfyCloudVideo.run({ auth: { uid: 'a', token: { email } }, data: { expectedUid: 'b', action: 'submit' } }), /帳號/);
 });
+
+test('new partner image to video graphs keep typed node fields and optional end frames', () => {
+  const source = { assetId: ASSET, width: 576, height: 1024 };
+  for (const modelKey of ['happyWan', 'happyWanPrime', 'kling45']) {
+    const { workflow } = buildVideoWorkflow({ ...payload, modelKey, audio: true,
+      resolution: modelKey === 'kling45' ? '480p' : '720P' }, source, 7, null, source);
+    assert.deepEqual(workflow['2'].inputs['model.last_frame'], ['5', 0]);
+    assert.deepEqual(workflow['2'].inputs['model.first_frame'], ['1', 0]);
+    assert.equal(workflow['2'].inputs['model.seed'], 7);
+  }
+  const flux = { ...payload, modelKey: 'flux31Video', audio: true, resolution: '720p', mode: 'fast' };
+  assert.deepEqual(buildVideoWorkflow(flux, source, 7).workflow['2'].inputs.start_frame, ['1', 0]);
+  assert.throws(() => buildVideoWorkflow(flux, source, 7, null, source), /尾圖/);
+  assert.throws(() => videoSettings({ ...flux, mode: 'invalid' }));
+});
+
+test('promo cutovers use UTC and do not discount other providers', async () => {
+  const { videoRateFactor } = require('../src/comfyVideo');
+  for (const [time, expected] of [['2026-12-22T23:59:59Z', 0.5], ['2026-12-23T00:00:00Z', 0.75], ['2027-01-06T00:00:00Z', 1]]) {
+    assert.equal(videoRateFactor('flux31Video', Date.parse(time)), expected);
+    assert.equal(videoRateFactor('kling45', Date.parse(time)), 1);
+  }
+  const quote = await readVideoQuota({ apiKey: 'mock', payload: { ...payload, modelKey: 'happyWanPrime' },
+    fetchImpl: async () => response({ summary: { balance: { currency: 'USD', amount_micros: 200 } } }) });
+  assert.equal(quote.estimatedCredits, 211.21);
+  assert.equal(quote.estimatedVideos, 1);
+});

@@ -54,3 +54,23 @@ test('FLUX 3.1 uses partner pricing without inferring a cost from GPU time', asy
   assert.equal(quota.estimatedImages, null);
   assert.equal(quota.estimateUnavailableReason, 'partnerPricing');
 });
+
+test('FLUX references use root-level image slots, owned sources and the original order', async () => {
+  const ids = Array.from({ length: 10 }, (_, i) => i + 'aaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee');
+  const store = { get: async () => null, claim: async () => ({ claimed: true }), update: async () => {} };
+  const sourceStore = { get: async id => ({ kind: 'source', assetId: id }) };
+  const payload = input({ requestId: ids[0], referenceSourceIds: ids });
+  let body;
+  const args = { apiKey: 'mock', store, sourceStore, payload, fetchImpl: async (_, opts) => {
+    body = JSON.parse(opts.body);
+    return { ok: true, json: async () => ({ id: ids[1], status: 'queued' }) };
+  } };
+  await submitComfyJob(args);
+  for (const [i, id] of ids.entries()) {
+    const key = String(i + 10);
+    assert.deepEqual(body.workflow['1'].inputs['images.image_' + (i + 1)], [key, 0]);
+    assert.equal(body.workflow[key].inputs.image.info.id, id);
+  }
+  await assert.rejects(submitComfyJob({ ...args, sourceStore: { get: async () => null } }), /找不到/);
+  await assert.rejects(submitComfyJob({ ...args, payload: { ...payload, referenceSourceIds: [...ids, ids[0]] } }), /參考圖片/);
+});

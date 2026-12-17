@@ -622,12 +622,12 @@ export async function generateDllPicImages({
     if (!modelConfig.resolutionOptions.includes(resolution)) throw new Error(`${modelConfig.label} 不支援 ${resolution} 解析度`);
     const result = await comfyGenerate({
       modelKey: modelConfig.comfyModel, aspectRatio, count: normalizedCount, resolution,
-      prompt: modelConfig.comfyModel === 'seedream55' ? seedreamPrompt(prompt, referenceRoles) : prompt,
+      prompt: ['seedream55', 'flux31Image'].includes(modelConfig.comfyModel) ? seedreamPrompt(prompt, referenceRoles) : prompt,
       ...(modelConfig.comfyModel === 'seedream55' ? { background, watermark, customWidth, customHeight, referenceSourceIds } : {}),
       ...(modelConfig.comfyModel === 'seedream5Pro' && faceSourceId ? { faceSourceId } : {}),
       ...getDllPicLoraSettings(modelKey, loraStrength),
       ...(modelConfig.comfyModel === 'krea3' ? { thinkingMode: thinkingMode ?? 'fast' } : {}),
-      ...(modelConfig.comfyModel === 'flux31Image' ? { flux31Mode: flux31Mode ?? 'quality' } : {}),
+      ...(modelConfig.comfyModel === 'flux31Image' ? { flux31Mode: flux31Mode ?? 'quality', ...(referenceSourceIds?.length ? { referenceSourceIds } : {}) } : {}),
       ...(modelConfig.comfyModel !== 'flux31Image' && seed !== undefined ? { seed } : {}), ...(requestId ? { requestId } : {}),
     }, { onProgress, onImages });
     if (result.images.length === 0) throw new Error(result.errors[0] || 'API 回應中未包含圖像資料。');

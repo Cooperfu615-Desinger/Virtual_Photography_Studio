@@ -196,8 +196,11 @@ export default function DllPicProPanel({
   const [requestedCount, setCount] = useState(initialSettings.count || 1);
   const [quality, setQuality] = useState(initialSettings.quality || 'medium');
   const [openaiSettings, setOpenaiSettings] = useState(() => ({ ...OPENAI_26_DEFAULTS, ...Object.fromEntries(Object.keys(OPENAI_26_DEFAULTS).filter(key => initialSettings[key] !== undefined).map(key => [key, initialSettings[key]])) }));
-  const [seedreamSettings, setSeedreamSettings] = useState(() => ({ background: initialSettings.background || 'auto', watermark: initialSettings.watermark ?? false, customWidth: initialSettings.customWidth ?? 2048, customHeight: initialSettings.customHeight ?? 2048, referenceImages: initialSettings.referenceImages || [], referenceRoles: initialSettings.referenceRoles }));
+  const [seedreamSettings, setSeedreamSettings] = useState(() => ({ background: initialSettings.background || 'auto', watermark: initialSettings.watermark ?? false, customWidth: initialSettings.customWidth ?? 2048, customHeight: initialSettings.customHeight ?? 2048, referenceImages: initialSettings.modelKey === 'comfyFlux31Image' ? [] : initialSettings.referenceImages || [], referenceRoles: initialSettings.referenceRoles }));
   const [referenceBusy, setReferenceBusy] = useState(false);
+  const [fluxRefs, setFluxRefs] = useState(() => initialSettings.modelKey === 'comfyFlux31Image'
+    ? { referenceImages: initialSettings.referenceImages || [], referenceRoles: initialSettings.referenceRoles }
+    : { referenceImages: [] });
   const is55 = modelKey === 'comfySeedream55';
   const [thinkingMode, setThinkingMode] = useState(initialSettings.thinkingMode || 'fast');
   const isFlux31 = modelKey === 'comfyFlux31Image';
@@ -301,7 +304,7 @@ export default function DllPicProPanel({
   let seedreamError = '';
   try { if (is55) seedream55Settings({ ...seedreamSettings, resolution: activeResolution, aspectRatio }); } catch (error) { seedreamError = error.message; }
   const snapshot = () => ({
-    ...(is55 ? seedreamSettings : {}), ...(is26 ? openaiSettings : {}),
+    ...(is55 ? seedreamSettings : isFlux31 ? fluxRefs : {}), ...(is26 ? openaiSettings : {}),
     modelKey, ...(hasFaceSupport && faceReference ? { faceReference } : {}),
     loraStrength, prompt: selectedPrompt, promptContext, aspectRatio, resolution: activeResolution, count, quality,
     thinkingMode, ...(isFlux31 ? { flux31Mode } : {}),
@@ -310,8 +313,8 @@ export default function DllPicProPanel({
     lockAspectRatio: !directInput && Boolean(selectedSource?.lockAspectRatio),
   });
   const review = reviewGeneration(snapshot());
-  const draftSignature = JSON.stringify({ sources: promptSources, draftAppendix, projection, modelKey, loraStrength, selectedSourceId, aspectRatio, resolution: activeResolution, count, thinkingMode, ...(isFlux31 ? { flux31Mode } : {}), ...(is55 ? { ...seedreamSettings, referenceImages: undefined } : {}), ...(is26 ? openaiSettings : {}), quality, custom, customPrompt, directInput, seed: isFlux31 ? '' : seed, workspaceId });
-  useEffect(() => { if (full && shared.ready) dllWorkspace.draft({ ...JSON.parse(draftSignature), faceReference, ...(is55 ? { referenceImages: seedreamSettings.referenceImages } : {}) }); }, [full, shared.ready, draftSignature, faceReference, is55, seedreamSettings.referenceImages]);
+  const draftSignature = JSON.stringify({ sources: promptSources, draftAppendix, projection, modelKey, loraStrength, selectedSourceId, aspectRatio, resolution: activeResolution, count, thinkingMode, ...(isFlux31 ? { flux31Mode } : {}), ...(is55 ? { ...seedreamSettings, referenceImages: undefined } : isFlux31 ? { referenceRoles: fluxRefs.referenceRoles } : {}), ...(is26 ? openaiSettings : {}), quality, custom, customPrompt, directInput, seed: isFlux31 ? '' : seed, workspaceId });
+  useEffect(() => { if (full && shared.ready) dllWorkspace.draft({ ...JSON.parse(draftSignature), faceReference, ...(is55 || isFlux31 ? { referenceImages: is55 ? seedreamSettings.referenceImages : fluxRefs.referenceImages } : {}) }); }, [full, shared.ready, draftSignature, faceReference, is55, seedreamSettings.referenceImages, isFlux31, fluxRefs.referenceImages]);
   const isAspectRatioSupported = isDllPicAspectRatioSupported(modelKey, aspectRatio);
   const invalidLockedSize = (is55 && isAspectRatioLocked && activeResolution === 'custom') || is26 && isAspectRatioLocked && (['auto', 'custom'].includes(activeResolution) || openaiSettings.outputFormat === 'gif');
   const activeApiKey = getDllPicApiKeyForModel(modelKey, apiKeys);
@@ -593,7 +596,7 @@ export default function DllPicProPanel({
       <div className="dll-pic-header">
         <div className="control-section-title">{title}</div>
         <div className="dll-pic-header-actions">
-          {!full && <button type="button" className="secondary" onClick={() => openDllWorkspace({ sources: fullWorkspacePromptSources ?? promptSources, settings: { modelKey, loraStrength, selectedSourceId, aspectRatio, resolution: activeResolution, count, thinkingMode, ...(isFlux31 ? { flux31Mode } : {}), ...openaiSettings, ...(is55 ? seedreamSettings : {}), seed: isFlux31 ? '' : seed, quality }, workspaceId, taskId: sharedTask?.id })}>開啟完整版</button>}
+          {!full && <button type="button" className="secondary" onClick={() => openDllWorkspace({ sources: fullWorkspacePromptSources ?? promptSources, settings: { modelKey, loraStrength, selectedSourceId, aspectRatio, resolution: activeResolution, count, thinkingMode, ...(isFlux31 ? { flux31Mode } : {}), ...openaiSettings, ...(is55 ? seedreamSettings : isFlux31 ? fluxRefs : {}), seed: isFlux31 ? '' : seed, quality }, workspaceId, taskId: sharedTask?.id })}>開啟完整版</button>}
           <button ref={apiKeysButtonRef} className="secondary dll-pic-api-settings-btn" type="button" onClick={openApiKeyModal}>API Keys</button>
         </div>
       </div>
@@ -737,6 +740,8 @@ export default function DllPicProPanel({
         </div>
         {faceError && <p role="alert">{faceError}</p>}
       </div>}
+      {isFlux31 && <Seedream55Controls fluxMode={flux31Mode} collapsible={full} settings={fluxRefs} onChange={setFluxRefs}
+        resolution={activeResolution} count={count} disabled={referenceBusy || (!full && isGenerating)} onBusy={setReferenceBusy} />}
       {is55 && <Seedream55Controls collapsible={full} settings={seedreamSettings} onChange={setSeedreamSettings} resolution={activeResolution} aspectRatio={aspectRatio} count={count} disabled={referenceBusy || (!full && isGenerating)} onBusy={setReferenceBusy} />}
       {is55 && seedreamError && <p role="status" className="dll-pic-message">{seedreamError}</p>}
       {is26 && <OpenAI26Controls resolution={activeResolution} settings={{ ...openaiSettings, quality }} setSettings={setOpenaiSettings} disabled={!full && isGenerating} />}

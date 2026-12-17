@@ -1,0 +1,433 @@
+[
+  {
+    "path": "functions/src/videoModels.json",
+    "beforeHash": "b672adeb10b42d815c85a77a14720fee6988d3c7b614c88b1fd6f864efaa5c78",
+    "afterHash": "4ba8b54a4e71260a633f6e7e5a6ce3172c5ffcdc12b4710cce307e1871607f60",
+    "afterBytes": 3314,
+    "edits": [
+      {
+        "line": 26,
+        "before": [],
+        "after": [
+          "    \"flux31Video\": {\n",
+          "      \"label\": \"FLUX 3.1 Video\", \"node\": \"Flux31ImageToVideoNode\", \"rateDate\": \"2026-12-16\",\n",
+          "      \"resolutions\": [\"720p\", \"1080p\", \"1440p\", \"2160p\"], \"minDuration\": 5, \"maxDuration\": 20,\n",
+          "      \"audioToggle\": false, \"modes\": [\"quality\", \"fast\"],\n",
+          "      \"ratios\": [\"auto\", \"21:9\", \"2:1\", \"16:9\", \"4:3\", \"1:1\", \"3:4\", \"9:16\", \"9:21\"],\n",
+          "      \"usdPerSecond\": {\n",
+          "        \"fast\": {\"720p\": 0.143, \"1080p\": 0.286, \"1440p\": 0.3718, \"2160p\": 0.5577},\n",
+          "        \"quality\": {\"720p\": 0.1716, \"1080p\": 0.3146, \"1440p\": 0.4004, \"2160p\": 0.5863}\n",
+          "      }\n",
+          "    },\n",
+          "    \"kling45\": {\n",
+          "      \"label\": \"Kling 4.5 Preview\", \"node\": \"Kling45ImageToVideoNode\", \"model\": \"kling-4.5-preview\",\n",
+          "      \"resolutions\": [\"480p\", \"1080p\"], \"minDuration\": 3, \"maxDuration\": 45,\n",
+          "      \"audioToggle\": false, \"endFrame\": true, \"rateDate\": \"2026-12-16\",\n",
+          "      \"usdPerSecond\": {\"480p\": 0.09438, \"1080p\": 0.35178}\n",
+          "    },\n",
+          "    \"happyWan\": {\n",
+          "      \"label\": \"HappyWan\", \"node\": \"HappyWanImageToVideoApi\", \"model\": \"happywan\",\n",
+          "      \"resolutions\": [\"720P\", \"1080P\", \"480P\"], \"minDuration\": 2, \"maxDuration\": 45,\n",
+          "      \"ratios\": [\"adaptive\", \"16:9\", \"9:16\", \"1:1\", \"4:3\", \"3:4\", \"21:9\"],\n",
+          "      \"audioToggle\": true, \"endFrame\": true, \"rateDate\": \"2026-12-16\",\n",
+          "      \"usdPerSecond\": {\"480P\": 0.0715, \"720P\": 0.143, \"1080P\": 0.286}\n",
+          "    },\n",
+          "    \"happyWanPrime\": {\n",
+          "      \"label\": \"HappyWan Prime\", \"node\": \"HappyWanImageToVideoApi\", \"model\": \"happywan-prime\",\n",
+          "      \"resolutions\": [\"720P\", \"1080P\", \"480P\"], \"minDuration\": 2, \"maxDuration\": 45,\n",
+          "      \"ratios\": [\"adaptive\", \"16:9\", \"9:16\", \"1:1\", \"4:3\", \"3:4\", \"21:9\"],\n",
+          "      \"audioToggle\": true, \"endFrame\": true, \"rateDate\": \"2026-12-16\",\n",
+          "      \"usdPerSecond\": {\"480P\": 0.09724, \"720P\": 0.2002, \"1080P\": 0.4004}\n",
+          "    },\n"
+        ]
+      }
+    ]
+  },
+  {
+    "path": "webapp/src/components/VideoWorkspace.jsx",
+    "beforeHash": "e64cd8a1632d29e2379b574447d7566f5087c6fd82e3e3edc9d351bd00f78fcf",
+    "afterHash": "8f17c1ebc10d17d3c420a1c4a71e04ddd4a4b5d64d26f82f6ba78504b3412f02",
+    "afterBytes": 29053,
+    "edits": [
+      {
+        "line": 32,
+        "before": [
+          "  const { modelKey, resolution, duration, audio, ratio, referenceVideo } = draft;\n"
+        ],
+        "after": [
+          "  const { modelKey, resolution, duration, audio, ratio, mode, referenceVideo } = draft;\n"
+        ]
+      },
+      {
+        "line": 42,
+        "before": [
+          "        const data = await loadQuota(uid, { modelKey, resolution, duration, audio, ratio, referenceVideo });\n"
+        ],
+        "after": [
+          "        const data = await loadQuota(uid, { modelKey, resolution, duration, audio, ratio, mode, referenceVideo });\n"
+        ]
+      },
+      {
+        "line": 49,
+        "before": [
+          "  }, [uid, modelKey, resolution, duration, audio, ratio, referenceVideo, revision, refreshToken, loadQuota]);\n"
+        ],
+        "after": [
+          "  }, [uid, modelKey, resolution, duration, audio, ratio, mode, referenceVideo, revision, refreshToken, loadQuota]);\n"
+        ]
+      },
+      {
+        "line": 80,
+        "before": [],
+        "after": [
+          "  const tailInput = useRef(null);\n"
+        ]
+      },
+      {
+        "line": 138,
+        "before": [
+          "  const upload = async event => {\n"
+        ],
+        "after": [
+          "  const upload = async (event, tail = false) => {\n"
+        ]
+      },
+      {
+        "line": 147,
+        "before": [],
+        "after": [
+          "      if (tail) {\n",
+          "        if (controller.getSnapshot().draft.modelKey === state.draft.modelKey) controller.endFrame({ ...png, name: file.name });\n",
+          "        return;\n",
+          "      }\n"
+        ]
+      },
+      {
+        "line": 195,
+        "before": [
+          "              <span><strong>{source?.name || '影片創作'}</strong><small>{VIDEO_MODELS[settings?.modelKey]?.label || '影片'} · {settings?.duration || '—'} 秒 · {settings?.resolution}</small>\n"
+        ],
+        "after": [
+          "              <span><strong>{source?.name || '影片創作'}</strong><small>{VIDEO_MODELS[settings?.modelKey]?.label || '影片'} · {settings?.duration || '—'} 秒 · {settings?.resolution}{settings?.mode && ` · ${settings.mode}`}{item.draft?.endFrame && ' · 含尾圖'}</small>\n"
+        ]
+      },
+      {
+        "line": 263,
+        "before": [],
+        "after": [
+          "          {model.endFrame && <div className=\"video-reference\">\n",
+          "            <strong>尾圖（選填）</strong>\n",
+          "            {state.draft.endFrame && <>\n",
+          "              {state.sources[state.draft.endFrame.id]?.src ? <img width=\"96\" height=\"96\" style={{ objectFit: 'contain' }} src={state.sources[state.draft.endFrame.id]?.src} alt=\"影片尾圖\" /> : <p role=\"alert\">尾圖無法取得，請重新上傳或移除。</p>}\n",
+          "            </>}\n",
+          "            <input ref={tailInput} className=\"video-sr-only\" tabIndex={-1} type=\"file\" aria-label=\"上傳尾圖檔案\"\n",
+          "              accept=\"image/png,image/jpeg,image/webp\" onChange={event => upload(event, true)} />\n",
+          "            <div className=\"video-source-buttons\">\n",
+          "              <button type=\"button\" onClick={() => tailInput.current?.click()}><Upload size={14} />{state.draft.endFrame ? '更換尾圖' : '上傳尾圖'}</button>\n",
+          "              {state.draft.endFrame && <button type=\"button\" onClick={() => controller.endFrame(null)}>移除尾圖</button>}\n",
+          "            </div>\n",
+          "            {state.draft.modelKey === 'kling45' && <p className=\"video-help\">首圖為 @Image1，加入尾圖後可用 @Image2 指定結尾。</p>}\n",
+          "          </div>}\n",
+          "          {model.modes && <label className=\"video-field\">生成模式<select value={state.draft.mode} onChange={event => controller.draft({ mode: event.target.value })}>\n",
+          "            <option value=\"quality\">Quality</option><option value=\"fast\">Fast</option>\n",
+          "          </select></label>}\n"
+        ]
+      },
+      {
+        "line": 304,
+        "before": [
+          "          <p className=\"video-help\">輸出比例：{model.referenceImage ? ratio === 'adaptive' ? '自動適應（額度採保守預估）' : ratio : state.draft.referenceVideo ? '由參考素材自動決定' : '跟隨來源圖片'}</p>\n"
+        ],
+        "after": [
+          "          {model.ratios && !model.referenceImage ? <label className=\"video-field\">輸出比例<select value={state.draft.ratio} onChange={event => controller.draft({ ratio: event.target.value })}>\n",
+          "            {model.ratios.map(value => <option key={value} value={value}>{['auto', 'adaptive'].includes(value) ? '自動適應' : value}</option>)}\n",
+          "          </select></label> : <p className=\"video-help\">輸出比例：{model.referenceImage ? ratio === 'adaptive' ? '自動適應（額度採保守預估）' : ratio : state.draft.referenceVideo ? '由參考素材自動決定' : '跟隨來源圖片'}</p>}\n"
+        ]
+      },
+      {
+        "line": 308,
+        "before": [
+          "            : <p className=\"video-help\">{model.label} 會生成音訊，此模型不提供關閉選項。</p>}\n"
+        ],
+        "after": [
+          "            : <p className=\"video-help\">{model.usdPerSecond ? '音訊由模型決定，無獨立開關。' : `${model.label} 會生成音訊，此模型不提供關閉選項。`}</p>}\n"
+        ]
+      },
+      {
+        "line": 311,
+        "before": [
+          "          {(access.allowed || access.action === 'login') && <VideoQuota key={[state.uid, state.draft.modelKey, state.draft.resolution, state.draft.duration, state.draft.audio, ratio, state.draft.referenceVideo?.id].join(':')} uid={state.uid}\n"
+        ],
+        "after": [
+          "          {(access.allowed || access.action === 'login') && <VideoQuota key={[state.uid, state.draft.modelKey, state.draft.resolution, state.draft.duration, state.draft.audio, quotaDraft.ratio, state.draft.mode, state.draft.referenceVideo?.id].join(':')} uid={state.uid}\n"
+        ]
+      }
+    ]
+  },
+  {
+    "path": "webapp/src/lib/comfyCloudProxyClient.js",
+    "beforeHash": "d07acafeb73ddfe07ef33c428fee4b6844cfad0c4e6317b0639b1d4fc4e0adbe",
+    "afterHash": "208af6e5c5bcf4ed5cabad93fa8935817eb006f31e0edee13e003281fb5ce443",
+    "afterBytes": 11700,
+    "edits": [
+      {
+        "line": 142,
+        "before": [
+          "          job = await call(payload.seed !== undefined || payload.faceSourceId || payload.modelKey === 'seedream55' ? 'comfyCloudWorkspaceSubmit' : 'comfyCloudSubmit', { ...input, count: 1, requestId: item.requestId,\n"
+        ],
+        "after": [
+          "          job = await call(payload.seed !== undefined || payload.faceSourceId || payload.referenceSourceIds?.length || payload.modelKey === 'seedream55' ? 'comfyCloudWorkspaceSubmit' : 'comfyCloudSubmit', { ...input, count: 1, requestId: item.requestId,\n"
+        ]
+      }
+    ]
+  },
+  {
+    "path": "webapp/src/lib/dllGenerationReview.js",
+    "beforeHash": "c91f4ba1249c8f8ae83f2209d0bfa4e4a2f2c595b35f0d3e3fee9530d613a39f",
+    "afterHash": "2d48c000283741b357aa0ee3b297d953598c1094ce1b52b52cd64c048b38ca2d",
+    "afterBytes": 10327,
+    "edits": [
+      {
+        "line": 20,
+        "before": [
+          "  if (modelKey === 'comfySeedream55' && (!Array.isArray(input.referenceImages ?? []) || (input.referenceImages ?? []).length > 10)) throw new Error('最多 10 張參考圖片');\n"
+        ],
+        "after": [
+          "  if (['comfySeedream55', 'comfyFlux31Image'].includes(modelKey) && (!Array.isArray(input.referenceImages ?? []) || (input.referenceImages ?? []).length > 10)) throw new Error('最多 10 張參考圖片');\n"
+        ]
+      },
+      {
+        "line": 36,
+        "before": [],
+        "after": [
+          "  if (modelKey === 'comfyFlux31Image' && input.referenceImages?.length) draft.referenceImages = input.referenceImages;\n"
+        ]
+      },
+      {
+        "line": 45,
+        "before": [
+          "  if (draft.modelKey === 'comfySeedream55' && roles !== undefined) {\n"
+        ],
+        "after": [
+          "  if (['comfySeedream55', 'comfyFlux31Image'].includes(draft.modelKey) && roles !== undefined) {\n"
+        ]
+      },
+      {
+        "line": 64,
+        "before": [
+          "    throw new Error('參考人物需要人物與服裝圖片。請使用 Seedream 5.5 加入參考圖，或以 GPT Image 2.6 編輯圖片。');\n"
+        ],
+        "after": [
+          "    throw new Error('參考人物需要人物與服裝圖片。請使用 Seedream 5.5 或 FLUX 3.1 Image 加入參考圖，或以 GPT Image 2.6 編輯圖片。');\n"
+        ]
+      },
+      {
+        "line": 115,
+        "before": [
+          "export const snapshotForQueue = input => structuredClone(checkedDraft(input));\n"
+        ],
+        "after": [
+          "// Detect reordered or replaced media without duplicating full PNG data in task summaries.\n",
+          "function fluxOrder(draft) {\n",
+          "  return JSON.stringify(draft.referenceImages.map((src, index) => {\n",
+          "    let hash = 2166136261;\n",
+          "    for (let i = 0; i < src.length; i++) hash = Math.imul(hash ^ src.charCodeAt(i), 16777619);\n",
+          "    return [hash, src.length, draft.referenceRoles?.[index] || ''];\n",
+          "  }));\n",
+          "}\n",
+          "\n",
+          "export function snapshotForQueue(input) {\n",
+          "  const draft = structuredClone(checkedDraft(input));\n",
+          "  if (draft.modelKey === 'comfyFlux31Image' && draft.referenceImages?.length) draft.requestInfo.fluxOrder = fluxOrder(draft);\n",
+          "  return draft;\n",
+          "}\n"
+        ]
+      },
+      {
+        "line": 132,
+        "before": [],
+        "after": [
+          "  if (input.requestInfo?.fluxOrder && (!draft.referenceImages?.length || input.requestInfo.fluxOrder !== fluxOrder(draft))) {\n",
+          "    throw new Error('參考圖順序或用途已改變，請重新排入。');\n",
+          "  }\n"
+        ]
+      }
+    ]
+  },
+  {
+    "path": "webapp/src/lib/dllGenerationReview.test.js",
+    "beforeHash": "51ff5d3075a765af6a331980afb1791692c6c8bfb5dc7b7e308ea9a3352421ca",
+    "afterHash": "7b0916b2e27b196e8ab5206eadc57a770766fa80d1482f7173fecfe8c8c3d432",
+    "afterBytes": 14003,
+    "edits": [
+      {
+        "line": 6,
+        "before": [
+          "import { reviewGeneration, snapshotForQueue, compatibleModels } from './dllGenerationReview.js';\n"
+        ],
+        "after": [
+          "import { reviewGeneration, snapshotForQueue, validateWaitingSnapshot, compatibleModels } from './dllGenerationReview.js';\n"
+        ]
+      },
+      {
+        "line": 213,
+        "before": [],
+        "after": [
+          "\n",
+          "test('FLUX 3.1 preserves ordered images and blocks changed references before submit', () => {\n",
+          "  const input = { modelKey: 'comfyFlux31Image', prompt: 'A portrait', resolution: '1k',\n",
+          "    referenceImages: ['first', 'second'], referenceRoles: ['person', 'scene'] };\n",
+          "  const queued = snapshotForQueue(input);\n",
+          "  assert.equal(queued.requestInfo.inputMode, 'ordered');\n",
+          "  validateWaitingSnapshot(queued);\n",
+          "  queued.referenceImages.reverse();\n",
+          "  assert.throws(() => validateWaitingSnapshot(queued), /改變/);\n",
+          "  assert.throws(() => snapshotForQueue({ ...input, referenceImages: Array(11).fill('x') }), /10/);\n",
+          "});\n"
+        ]
+      }
+    ]
+  },
+  {
+    "path": "webapp/src/lib/dllWorkspaceRuntime.js",
+    "beforeHash": "28ba831fb72510553793948a470512f3c7249fbd317982d79485c37ba3128a9e",
+    "afterHash": "7b162210d6a2d7f84f6797954cb754a740c4a2767c8bb22847d588d49628db55",
+    "afterBytes": 9756,
+    "edits": [
+      {
+        "line": 89,
+        "before": [
+          "      if (model.comfyModel === 'seedream55') {\n"
+        ],
+        "after": [
+          "      if (model.comfyModel === 'seedream55' || (model.comfyModel === 'flux31Image' && task.snapshot.referenceImages?.length)) {\n"
+        ]
+      }
+    ]
+  },
+  {
+    "path": "webapp/src/lib/videoWorkspaceController.js",
+    "beforeHash": "d4ef93275feee5f0650f23515b06c41f851ac599a8503069c498d09066a6af7c",
+    "afterHash": "c1ba7730da1edc784d153f037492a4109b9adb1fcee423e95fcea7cb77eb78c8",
+    "afterBytes": 17080,
+    "edits": [
+      {
+        "line": 37,
+        "before": [],
+        "after": [
+          "    const draft = { ...guest.draft };\n",
+          "    if (guest.tail && draft.endFrame) {\n",
+          "      const id = uuid();\n",
+          "      sources = { ...sources, [id]: { ...guest.tail, id } };\n",
+          "      draft.endFrame = { ...draft.endFrame, id };\n",
+          "    }\n"
+        ]
+      },
+      {
+        "line": 44,
+        "before": [
+          "      draft: guest.draft, selected: null, tab: 'source', status: '', incomingGuest: null };\n"
+        ],
+        "after": [
+          "      draft, selected: null, tab: 'source', status: '', incomingGuest: null };\n"
+        ]
+      },
+      {
+        "line": 108,
+        "before": [],
+        "after": [
+          "        const model = VIDEO_MODELS[draft.modelKey];\n",
+          "        if (!model || !model.resolutions.includes(draft.resolution) || !Number.isInteger(draft.duration)\n",
+          "          || draft.duration < model.minDuration || draft.duration > model.maxDuration\n",
+          "          || (model.modes && !model.modes.includes(draft.mode))\n",
+          "          || (model.ratios && !model.referenceImage && !model.ratios.includes(draft.ratio))) throw new Error('請核對影片設定');\n",
+          "        let tail = null;\n",
+          "        if (draft.endFrame) {\n",
+          "          tail = state.sources[draft.endFrame.id];\n",
+          "          if (!model.endFrame || !tail) throw new Error('請重新選擇尾圖或移除尾圖');\n",
+          "          if (tail.summaryOnly) { tail = await storage.readSource(state.uid, tail); check(stamp); }\n",
+          "          if (!tail.src || tail.id !== draft.endFrame.id) throw new Error('尾圖無法取得');\n",
+          "        }\n"
+        ]
+      },
+      {
+        "line": 136,
+        "before": [],
+        "after": [
+          "        let endFrameId;\n",
+          "        if (tail) {\n",
+          "          const last = await current.call({ action: 'prepare', sourceId: uuid(), src: tail.src }); check(stamp);\n",
+          "          endFrameId = last.sourceId;\n",
+          "          if (!endFrameId) throw new Error('尾圖上傳未確認，未送出生成任務');\n",
+          "        }\n"
+        ]
+      },
+      {
+        "line": 156,
+        "before": [
+          "        const job = await current.call({ action: 'submit', ...draft, ...(referenceVideoId ? { referenceVideoId } : {}), sourceId: upload.sourceId, requestId: marker.requestId });\n"
+        ],
+        "after": [
+          "        const job = await current.call({ action: 'submit', ...draft, ...(endFrameId ? { endFrameId } : {}), ...(referenceVideoId ? { referenceVideoId } : {}), sourceId: upload.sourceId, requestId: marker.requestId });\n"
+        ]
+      },
+      {
+        "line": 179,
+        "before": [
+          "        ? { source: state.source, referenceVideo: state.referenceVideo, draft: state.draft }\n"
+        ],
+        "after": [
+          "        ? { source: state.source, referenceVideo: state.referenceVideo, draft: state.draft, tail: state.sources[state.draft.endFrame?.id] }\n"
+        ]
+      },
+      {
+        "line": 224,
+        "before": [],
+        "after": [
+          "    },\n",
+          "    endFrame(file) {\n",
+          "      if (state.busy || state.pending || !VIDEO_MODELS[state.draft.modelKey]?.endFrame) return;\n",
+          "      const draft = { ...state.draft };\n",
+          "      const sources = { ...state.sources };\n",
+          "      if (file) {\n",
+          "        const id = uuid();\n",
+          "        sources[id] = { ...file, id };\n",
+          "        draft.endFrame = { id, name: file.name };\n",
+          "      } else delete draft.endFrame;\n",
+          "      emit({ draft, sources, error: '' }); saveDraft();\n"
+        ]
+      }
+    ]
+  },
+  {
+    "path": "webapp/src/lib/videoWorkspaceController.test.js",
+    "beforeHash": "d6e197449d6e4cb7d40139975e85ede50642d69f9b27d02ab3e520932cefbe43",
+    "afterHash": "07ea4eec4ef25ae17c33cada275b4f8f98381041593cf5bb5016b2c424231b60",
+    "afterBytes": 14474,
+    "edits": [
+      {
+        "line": 218,
+        "before": [],
+        "after": [
+          "\n",
+          "test('tail image belongs to this draft, uploads before submission and clears on FLUX switch', async () => {\n",
+          "  const f = fixture();\n",
+          "  await ready(f.controller);\n",
+          "  f.controller.draft({ modelKey: 'kling45' });\n",
+          "  f.controller.endFrame({ name: 'tail', src: 'tail-png' });\n",
+          "  await f.controller.generate();\n",
+          "  assert.deepEqual(f.calls.map(x => x.action), ['prepare', 'prepare', 'submit']);\n",
+          "  assert.equal(f.calls[1].src, 'tail-png');\n",
+          "  assert.equal(f.calls[2].endFrameId, 'uploaded-source');\n",
+          "  assert.equal(f.controller.getSnapshot().results[0].draft.endFrame.name, 'tail');\n",
+          "  f.controller.draft({ modelKey: 'flux31Video' });\n",
+          "  const { draft } = f.controller.getSnapshot();\n",
+          "  assert.equal(draft.endFrame, undefined);\n",
+          "  assert.equal(draft.mode, 'quality');\n",
+          "  assert.equal(draft.ratio, 'auto');\n",
+          "});\n"
+        ]
+      }
+    ]
+  }
+]

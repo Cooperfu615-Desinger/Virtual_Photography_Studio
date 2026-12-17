@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import { createDllWorkspaceController, generationSnapshot } from './dllWorkspaceController.js';
 import { DLL_PIC_MODEL_CONFIG, getDllPicSelectableModelEntries, getDllPicResolutionOptions, isDllPicAspectRatioSupported,
   DLL_PIC_ASPECT_RATIOS, generateDllPicImages } from './dllPicProClient.js';
-import { reviewGeneration, snapshotForQueue, compatibleModels } from './dllGenerationReview.js';
+import { reviewGeneration, snapshotForQueue, validateWaitingSnapshot, compatibleModels } from './dllGenerationReview.js';
 import { projectDllPrompt } from './dllPromptReview.js';
 import { orderReferences, referenceInstructions } from './dllReferenceRoles.js';
 import { summarizeTask } from './dllWorkspaceStorage.js';
@@ -210,4 +210,15 @@ test('invalid input cannot be queued, old waiting records stop before submission
   assert.equal(resumes, 1);
   assert.equal(calls, 0);
   assert.equal(generationSnapshot({ kind: 'upscale', modelKey: 'seedvr2', sourceImage: { src: png } }).kind, 'upscale');
+});
+
+test('FLUX 3.1 preserves ordered images and blocks changed references before submit', () => {
+  const input = { modelKey: 'comfyFlux31Image', prompt: 'A portrait', resolution: '1k',
+    referenceImages: ['first', 'second'], referenceRoles: ['person', 'scene'] };
+  const queued = snapshotForQueue(input);
+  assert.equal(queued.requestInfo.inputMode, 'ordered');
+  validateWaitingSnapshot(queued);
+  queued.referenceImages.reverse();
+  assert.throws(() => validateWaitingSnapshot(queued), /改變/);
+  assert.throws(() => snapshotForQueue({ ...input, referenceImages: Array(11).fill('x') }), /10/);
 });
