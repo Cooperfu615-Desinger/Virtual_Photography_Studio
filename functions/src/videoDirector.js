@@ -102,7 +102,9 @@ async function direct({db,uid,key,data,send=fetch,Fail}) {
     request=prepare(data);
   } catch { throw new Fail('invalid-argument','請檢查圖片、設定與描述'); }
   const {reserve,body,count}=request;
-  const blocked=await quota(db,uid,id,reserve);
+  let blocked;
+  try { blocked=await quota(db,uid,id,reserve); }
+  catch { throw new Fail('unavailable','無法預留用量',{status:'reservation'}); }
   if (blocked) throw new Fail(blocked,'請確認用量或前次請求');
   let settlement={amount:reserve,status:'unknown'}, proposals;
   try {
@@ -119,9 +121,17 @@ async function direct({db,uid,key,data,send=fetch,Fail}) {
       settlement={amount:cost(i,o,cached),input:i,cached,output:o,status:'invalid'};
       proposals=parse(result,count);
       settlement.status='complete';
-    } else if ([400,401,403,404,429].includes(response.status)) settlement={amount:0,status:'rejected'};
+    } else if ([400,401,403,404,429].includes(response.status)) {
+      settlement={amount:0,status:'rejected'};
+      if (response.status===429) {
+        const error=(await response.json()).error;
+        settlement.status=error?.code==='insufficient_quota'?'providerQuota':'rateLimit';
+      }
+    }
   } catch { /* Unknown charge retains reservation. Never retry. */ }
-  const usage=await quota(db,uid,id,reserve,settlement);
+  let usage;
+  try { usage=await quota(db,uid,id,reserve,settlement); }
+  catch { throw new Fail('unavailable','用量結算未確認',{status:'settlement'}); }
   if (!proposals) throw new Fail('unavailable','未取得可用結果',{...usage,status:settlement.status});
   return {usage,proposals};
 }

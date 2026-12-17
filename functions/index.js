@@ -329,5 +329,12 @@ exports.openAIVideoDirector = onCall({
   region: 'us-central1', secrets: [openAIImageApiKey], timeoutSeconds: 120, memory: '512MiB', maxInstances: 2,
 }, request => {
   assertAllowedUser(request, 'AI 導演助手');
-  return direct({ db: getFirestore(), uid: request.auth.uid, key: openAIImageApiKey.value(), data: request.data, Fail: HttpsError });
+  let db;
+  try {
+    if (!getApps().some(app => app.name === '[DEFAULT]')) initializeApp();
+    db = getFirestore();
+  } catch {
+    throw new HttpsError('unavailable', '導演助手初始化失敗', { status: 'initialization' });
+  }
+  return direct({ db, uid: request.auth.uid, key: openAIImageApiKey.value(), data: request.data, Fail: HttpsError });
 });

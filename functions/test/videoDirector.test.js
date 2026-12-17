@@ -63,3 +63,25 @@ test('real request shape accepts first + last PNG only on supported profiles and
   assert.equal(res.proposals[0].motion,'Walk');
   assert.doesNotMatch(JSON.stringify([...db.records]),/base64|Walk/);
 });
+
+test('cold and warm callable checks auth before initializing Admin and reserves before inference', async t => {
+  const { getApps, deleteApp } = require('firebase-admin/app');
+  const { Firestore } = require('firebase-admin/firestore');
+  process.env.OPENAI_API_KEY='test-only';
+  process.env.ALLOWED_FIREBASE_EMAILS='tester@example.com';
+  const fn=require('../index').openAIVideoDirector;
+  const uid='test', auth={uid,token:{email:'tester@example.com'}};
+  const data={...p,expectedUid:uid,requestId:'a'.repeat(36)};
+  const send=t.mock.method(global,'fetch',async()=>{throw Error('unexpected network');});
+  const transaction=t.mock.method(Firestore.prototype,'runTransaction',async()=>{throw Error('offline');});
+  await assert.rejects(fn.run({data}),{code:'unauthenticated'});
+  await assert.rejects(fn.run({data,auth:{uid,token:{email:'other@example.com'}}}),{code:'permission-denied'});
+  assert.equal(getApps().length,0);
+  for(let i=0;i<2;i++) {
+    await assert.rejects(fn.run({auth,data}),e=>e.details?.status==='reservation');
+    assert.equal(getApps().length,1);
+  }
+  assert.equal(transaction.mock.callCount(),2);
+  assert.equal(send.mock.callCount(),0);
+  await deleteApp(getApps()[0]);
+});
