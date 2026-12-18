@@ -30,6 +30,16 @@ const v4Sources = new Map([
 ]);
 
 export function preStudioSource(path, source) {
+  // Reverse the reviewed independent-scroll UI only for these exact bytes.
+  const scrollRevision = {
+    'webapp/src/components/Page1Workspace.jsx': ['79fbbc20db9657c7eeb5cd251ff4fcaf2bfb581d00224307c53488ef0cabe4a0', '9da6f7edb8645a2c50a860321a13ff17728a16ad475cb003206ddab540b4e08a'],
+    'webapp/src/features/page1/page1.css': ['961b1c7d889eb0c0e07ab2dbdf0b653c14e3500f1de1c905e0892363cea3487f', '2445a0a484e54d59305a3433def91b1a3658660fd4fc438198a506f895f4547b'],
+  }[path];
+  if (scrollRevision && hash(source) === scrollRevision[0]) {
+    const before = execFileSync('git', ['show', 'fa96bce65ac93c78b8bb0b8f1a6fca5c65595976:' + path], { cwd: root });
+    assert.equal(hash(before), scrollRevision[1]);
+    source = Buffer.isBuffer(source) ? before : before.toString();
+  }
   // Match only reviewed V4 layout bytes. Older assertions still consume their exact inputs.
   const v4 = v4Sources.get(path);
   // Undo only the narrow navigation label before applying the existing V4 seal.

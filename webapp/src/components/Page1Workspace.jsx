@@ -1325,7 +1325,7 @@ export default function Page1Workspace({ workspace, actions, importDialog, openS
 
   const closeWardrobePicker = () => {
     setActiveWardrobePickerKey('');
-    requestAnimationFrame(() => wardrobePickerTriggerRef.current?.isConnected && wardrobePickerTriggerRef.current.focus());
+    requestAnimationFrame(() => wardrobePickerTriggerRef.current?.isConnected && wardrobePickerTriggerRef.current.focus({ preventScroll: true }));
   };
   const openWardrobePicker = (control, pickerKey = control.key) => {
     wardrobePickerTriggerRef.current = document.activeElement;
@@ -1941,7 +1941,7 @@ export default function Page1Workspace({ workspace, actions, importDialog, openS
       </nav>
       <div className="capture-mode-bar lock-panel"><strong>拍攝模式</strong><button type="button" className="secondary" aria-pressed={!captureActive} onClick={() => { updateLocks({ captureMode: 'standard' }); setActiveSection('character'); }}>一般拍攝</button><button type="button" className="secondary" aria-pressed={captureActive} disabled={!captureActive && Boolean(captureEntryReason)} title={captureEntryReason} onClick={() => { updateLocks({ captureMode: 'observation', observationCapture: captureResult.profile }); setActiveSection('capture'); }}>觀察式抓拍</button><span className="capture-mode-hint">{!captureActive && captureEntryReason || '切回一般拍攝後恢復原設定'}</span></div>
       <section className={`page1-workspace-shell ${isDuoMode ? 'page1-workspace-duo' : ''}`}>
-        <aside ref={sections} tabIndex={-1} aria-label="工作台選區" className="page1-sidebar lock-panel">
+        <aside ref={sections} tabIndex={0} aria-label="工作台選區" className="page1-sidebar lock-panel">
           <div className="page1-sidebar-header">
             <div className="lock-title">Prompt Workspace</div>
             {captureActive ? <button type="button" className="secondary capture-nav-button" onClick={() => setActiveSection('capture')}>觀察式抓拍啟用中</button> : null}
@@ -1973,6 +1973,8 @@ export default function Page1Workspace({ workspace, actions, importDialog, openS
                     setAway(false);
                     if (window.matchMedia('(max-width: 1100px)').matches) {
                       requestAnimationFrame(() => jumpTo(editor.current));
+                    } else {
+                      editor.current.parentElement.scrollTop = 0;
                     }
                     setActiveSubpanels((prev) => ({
                       ...prev,
@@ -2034,7 +2036,7 @@ export default function Page1Workspace({ workspace, actions, importDialog, openS
           </div>
         </aside>
 
-        <main className="page1-center-column">
+        <main className="page1-center-column" tabIndex={0} aria-label="編輯區捲動">
           <section
             ref={editor} tabIndex={-1} aria-label="編輯工作台選項"
             onFocusCapture={event => { lastControl.current = event.target; }}
@@ -2079,7 +2081,7 @@ export default function Page1Workspace({ workspace, actions, importDialog, openS
 
         </main>
 
-        <section ref={output} tabIndex={-1} aria-label="預覽與輸出" className="page1-preview-panel page1-output-panel lock-panel reference-output-panel">
+        <section ref={output} tabIndex={0} aria-label="預覽與輸出" className="page1-preview-panel page1-output-panel lock-panel reference-output-panel">
           <div className="reference-output-header">
             <div>
               <div className="control-section-title">Generation Outputs</div>
@@ -2186,7 +2188,7 @@ export default function Page1Workspace({ workspace, actions, importDialog, openS
           </div>
         </section>
 
-        <aside ref={quick} tabIndex={-1} aria-label="快速生成設定" className="page1-preview-column">
+        <aside ref={quick} tabIndex={0} aria-label="快速生成設定" className="page1-preview-column">
           <DllPicProPanel
               workspaceId="Prompt 工作台"
             title="DLL_PIC Pro"

@@ -17,6 +17,11 @@
 .page1-workspace-shell :is([tabindex="-1"], button, input, select, textarea, summary) {
   scroll-margin-top: 76px;
 }
+.page1-workspace-shell > [tabindex="0"]:focus:not(:focus-visible) { outline: none; }
+.page1-workspace-shell > [tabindex="0"]:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -3px;
+}
 .studio-hint, .studio-scene-review {
   margin: 0;
   font-size: .86rem;
