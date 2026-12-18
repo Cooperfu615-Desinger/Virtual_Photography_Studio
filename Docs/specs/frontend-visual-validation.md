@@ -127,6 +127,8 @@ Run the scenarios affected by the change. For shell/global changes, run at least
 
 ### Prompt 工作台
 
+- For independent desktop scrolling, run `node scripts/workbench_scroll_browser.mjs` with the local Vite server. Check all four columns, their top and bottom boundaries, keyboard focus, modal restoration, desktop and mobile navigation.
+
 - Follow [V4](prompt-workbench-v4.md) and run `node scripts/workbench_v4_browser.mjs` with Playwright available and Vite on port 5175. Verify four columns above 1100px, one column below and at the breakpoint, and five equal main buttons with two equal portrait buttons on the next row. Select each available source before reading the single preview. Check dialog focus and the independent quick source.
 
 - **Open each PAGE1 section and confirm sidebar, editor, output actions, and preview column remain usable.**

@@ -1,5 +1,7 @@
 # Virtual Photography Studio Current Project State
 
+**2026-12-18**　[工作台四欄獨立捲動](specs/workbench-independent-scroll-v1.md) 以方案 A 對齊四欄，手機維持單欄。驗證範圍見[回歸紀錄](reports/workbench-independent-scroll-2026-12-18.md)。
+
 **2026-12-18**　[Prompt 工作台 V4](specs/prompt-workbench-v4.md) 採選區、編輯、輸出及快速生成四欄。七組按鈕只改工作台顯示順序與名稱。詳見[本機驗收](reports/workbench-v4-2026-12-18.md)。
 
 **2026-12-17　[DLL_VIDEO Pro AI 導演助手 v1.0](specs/dll-video-director-v1.md)**　方案 E 共用右欄，支援文字、圖片、整合與三案。影片工作流新增時同步維護 functions/src/videoDirector.js，執行 scripts/video_director_browser.mjs。Phase 11.1 修正 openAIVideoDirector 冷啟動與用量錯誤，新增分段時間軸。正式部署與付費驗收須各自核對授權和執行版本。
