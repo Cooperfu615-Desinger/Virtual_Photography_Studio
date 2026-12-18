@@ -14,7 +14,7 @@
 }
 .studio-jumps button { min-height: 40px; font-size: .86rem; padding: 6px 16px; }
 .studio-jumps + .capture-mode-bar { margin-top: 0; }
-.page1-workspace-shell :is([tabindex="-1"], button, input, select, textarea, summary) {
+.page1-workspace-shell :is([tabindex="-1"], [tabindex="0"], button, input, select, textarea, summary) {
   scroll-margin-top: 76px;
 }
 .page1-workspace-shell > [tabindex="0"]:focus:not(:focus-visible) { outline: none; }
