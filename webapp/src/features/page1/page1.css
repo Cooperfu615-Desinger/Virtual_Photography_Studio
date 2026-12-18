@@ -1214,12 +1214,13 @@ button.secondary.mj-parameter-option-active:hover {
     grid-template-columns: minmax(0, .7fr) minmax(0, 1fr) minmax(0, 1.3fr) minmax(0, 1fr);
     gap: 12px;
   }
-  .page1-workspace-shell > :is(.page1-sidebar, .page1-center-column, .page1-preview-column) {
+  .page1-workspace-shell > :is(.page1-sidebar, .page1-center-column, .page1-output-panel, .page1-preview-column) {
     position: sticky;
     top: 68px;
+    height: calc(100dvh - 80px);
     max-height: calc(100dvh - 80px);
-    overflow: auto;
-    overscroll-behavior: contain;
+    overflow-y: scroll;
+    overscroll-behavior-y: contain;
     scrollbar-width: thin;
   }
   .page1-workspace-shell :is(.page1-sidebar, .page1-editor, .dll-pic-panel) { padding: 14px; }
