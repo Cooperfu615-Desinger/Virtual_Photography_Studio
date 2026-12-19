@@ -1,6 +1,6 @@
 import { groupSceneLocations } from '../page1/sceneLocationOptions.js';
 import { wardrobe, available, garment } from './wardrobe.js';
-import { WORLD_SCENE_LOCATIONS } from '../../data/page3WorldScenes.js';
+import { SPECIAL_SCENE_LOCATIONS, WORLD_SCENE_LOCATIONS } from '../../data/page3WorldScenes.js';
 import { moods } from '../../lib/engine/headGaze.js';
 import { catalogFor, changeModel, modelFor } from '../../lib/engine/performanceCatalog.js';
 
@@ -12,7 +12,7 @@ export function atlasKind(key) {
   const kind = key.match(/^([a-z][a-zA-Z]*?)[AB]?Id$/)?.[1];
   return Object.hasOwn(fields,kind) ? kind : undefined;
 }
-const performanceLabels = { location:'場景', jewelry:'飾品', gesture:'手勢', prop:'道具', head:'頭部姿態參照' };
+const performanceLabels = { location:'場景', special:'特殊地點', jewelry:'飾品', gesture:'手勢', prop:'道具', head:'頭部姿態參照' };
 export const fieldLabel = kind => fields[kind] || labels[kind] || performanceLabels[kind];
 export const variants = {
   expression: { subtle:'細微', natural:'自然', pronounced:'明顯' },
@@ -60,6 +60,17 @@ export function worldSource(value) {
   return {kind:'world', value, variant:'street-only', items:WORLD_SCENE_LOCATIONS.map(o => ({
     id:o.id, zh:o.labelZh, group:countries[o.country], en:[o.city,o.locationName,o.district,o.country].join(' ')
   }))};
+}
+
+// PAGE3 retains sole ownership of location selection and handoff.
+export function locationPreview(mode,profile) {
+  if (mode === 'special') return {
+    kind:'special',value:profile.specialLocation,
+    items:SPECIAL_SCENE_LOCATIONS.map(o => ({id:o.id,zh:o.labelZh,en:[o.district,o.locationName].join(' ')})),
+  };
+  const source = worldSource(profile.worldLocation);
+  if (Object.hasOwn(variants.world,profile.sceneMode)) source.variant = profile.sceneMode;
+  return source;
 }
 
 export function performanceSources(locks, role, controls, context, updateLocks) {

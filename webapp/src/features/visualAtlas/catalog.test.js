@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { getLockControls } from '../../lib/engine.js';
-import { locationSource, assetKey, levels, matches, performanceSources, selectSource, variants, worldSource } from './catalog.js';
+import { locationPreview, locationSource, assetKey, levels, matches, performanceSources, selectSource, variants, worldSource } from './catalog.js';
 
 const index = JSON.parse(readFileSync(new URL('../../../public/visual-atlas/v2.0.0/index.json', import.meta.url)));
 const hair = JSON.parse(readFileSync(new URL('../page1/hairAtlas.json', import.meta.url)));
@@ -79,5 +79,20 @@ test('photography galleries use the prepared optics and film pools without varia
     assert.equal(variants[kind],undefined);
     assert.ok(source.items.every(o => index[o.id]));
     assert.equal(selectSource({control:{...control,options:source.items.slice(0,1)}},assert.fail).items.length,1);
+  }
+});
+
+test('PAGE3 previews have no setter, random draw or import action', () => {
+  const profile = Object.freeze({sceneMode:'cityscape',worldLocation:'none',specialLocation:''});
+  for (const mode of ['world','special']) {
+    const source = locationPreview(mode,profile);
+    assert.equal(source.items.length,mode==='world' ? 54 : 19);
+    assert.equal(source.apply,undefined);
+    assert.equal(source.variant,mode==='world' ? 'cityscape' : undefined);
+    for (const item of source.items) {
+      for (const v of mode==='world' ? Object.keys(variants.world) : ['']) {
+        assert.equal(index[assetKey(item.id,v)].id,item.id);
+      }
+    }
   }
 });

@@ -1,7 +1,7 @@
 .va-photo { display:grid; place-items:center; width:100%; aspect-ratio:1; overflow:hidden; border-radius:10px; background:var(--surface-control); color:var(--text-secondary); }
 .va-photo img { width:100%; height:100%; object-fit:contain; min-height:0; }
 .va-gaze .va-photo { aspect-ratio:2; }
-:is(.va-world,.va-location,.va-fixedCompositionSet,.va-lighting,.va-lightDirection) .va-photo { aspect-ratio:16/9; }
+:is(.va-world,.va-special,.va-location,.va-fixedCompositionSet,.va-lighting,.va-lightDirection) .va-photo { aspect-ratio:16/9; }
 .workbench-shortcuts button.secondary:has(.va-photo) { display:inline-flex; align-items:center; padding:4px 9px 4px 4px; background:var(--surface-raised); }
 .workbench-shortcuts > button > .va-photo { width:auto; height:36px; border-radius:7px; font-size:0; }
 .page1-editor .detail-lock-grid > .va-field { grid-column:1/-1; }
@@ -94,3 +94,7 @@ body:has(.va-dialog[open]) { overflow:hidden; }
 
 .photography-editor .photography-editor-field-slot:has(.va-field) { grid-column:1/-1; }
 :is(.va-lens,.va-aperture,.va-shutter,.va-opticalEffect,.va-film) .va-card .va-photo { aspect-ratio:3/4; }
+
+.location-mode-panel > .va-field { grid-column:1/-1; min-width:0; }
+.location-mode-panel .va-photo { aspect-ratio:16/9; }
+.location-mode-panel .va-pick strong { display:block; margin-bottom:6px; }

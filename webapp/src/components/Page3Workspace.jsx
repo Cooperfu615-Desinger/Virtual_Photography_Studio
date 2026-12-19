@@ -1,3 +1,5 @@
+import { SourceChoice } from '../features/visualAtlas/VisualAtlas.jsx';
+import { locationPreview } from '../features/visualAtlas/catalog.js';
 import { useId, useMemo, useState } from 'react';
 import DllPicProPanel from './DllPicProPanel';
 import '../styles/workspaceLabs.css';
@@ -162,6 +164,7 @@ export default function Page3Workspace({
               options={fieldOptions[activeLocationField.key]}
               onChange={(value) => handleFieldChange(activeLocationField.key, value)}
             />
+            <SourceChoice key={locationMode} source={locationPreview(locationMode,profile)} />
           </div>
           {!architecture.text && <p className="workspace-panel-copy" role="status">目前使用通用場景。選擇地點後可預覽地標與空間配置。</p>}
           <div className="page3-parameter-toolbar">
