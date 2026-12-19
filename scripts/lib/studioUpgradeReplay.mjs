@@ -37,7 +37,19 @@ const atlasWorkbench = new Map([
   ['webapp/src/features/page1/page1.css', { current: '2038275113025215eec0a69ce8f9857766ba49d37e7a904d020dbaad23361de0', original: '961b1c7d889eb0c0e07ab2dbdf0b653c14e3500f1de1c905e0892363cea3487f' }],
 ]);
 
+// Batch 2 only replaces shortcut and select presentation. Verify both exact revisions.
+const sharedAtlas = new Map([
+  ['webapp/src/components/Page1Workspace.jsx', { current: 'ba27259e1ef2500b0565f45c3d536d18b1234556b477f3996f457d583294c3c5', original: 'e2b6495cd629ea7fbe481d5c65e67584e297d8f11ed490648c078d4d16d8ea28' }],
+  ['webapp/src/App.jsx', { current: '95a7c9e00b2d77dfeea5f2ad6e4e792f32be09dc424a4e314dca9d17c3ece52b', original: 'fb6141682683a52870c2457fe7279a1d3d9632c8ffe719aaf842cd66e9c3a888' }],
+]);
+
 export function preStudioSource(path, source) {
+  const shared = sharedAtlas.get(path);
+  if (shared && hash(source) === shared.current) {
+    const before = execFileSync('git', ['show', 'fcb00dbb260ee77c35504f99217a6890e9d8530b:' + path], { cwd: root });
+    assert.equal(hash(before), shared.original, path);
+    source = Buffer.isBuffer(source) ? before : before.toString();
+  }
   const atlas = atlasWorkbench.get(path);
   if (atlas && hash(source) === atlas.current) {
     const before = execFileSync('git', ['show', 'a912bc53cbb94e390df46a39e8ad60d5e46d23a6:' + path], { cwd: root });

@@ -78,17 +78,13 @@ try {
       const shortcuts = page.getByRole('group', { name: '圖鑑快捷入口' });
       const open = name => shortcuts.getByRole('button', { name, exact: true }).click();
       const locks = await page.evaluate(() => localStorage.getItem('vps.locks'));
-      await open('上身');
-      await page.locator('.page1-subpanel-tab-active').filter({ hasText: '上下身單件' }).waitFor();
-      for (const label of ['表情', '眼神', '髮型']) {
+      for (const label of ['上身', '表情', '眼神', '髮型', '世界地點']) {
         await open(label);
-        await page.locator('dialog[open]').waitFor();
+        await page.getByRole('dialog', { name: label + '圖鑑' }).waitFor();
         await page.keyboard.press('Escape');
         await page.locator('dialog[open]').waitFor({ state: 'hidden' });
       }
       assert.equal(await page.evaluate(() => localStorage.getItem('vps.locks')), locks);
-      await open('世界地點');
-      await page.locator('.page3-shell').waitFor();
     }
     assert.deepEqual(errors, []);
     console.log(width, 'shared scroll and navigation passed');

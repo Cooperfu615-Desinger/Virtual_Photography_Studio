@@ -1,4 +1,5 @@
 import {syncClassic} from '../lib/engine/performanceCatalog.js';
+import { AtlasField, AtlasShortcuts } from '../features/visualAtlas/VisualAtlas.jsx';
 import PerformanceEditor from './PerformanceEditor.jsx';
 import { applyJewelryPanelAction } from '../lib/engine/jewelryState.js';
 import JewelryEditor from './JewelryEditor.jsx';
@@ -712,7 +713,7 @@ function WardrobeLayerPanel({ insights }) {
   );
 }
 
-export default function Page1Workspace({ workspace, actions, importDialog, onOpenWorld, openScene = false, previewArchitecture }) {
+export default function Page1Workspace({ workspace, actions, importDialog, worldProfile, openScene = false, previewArchitecture }) {
   const editor = useRef(null);
   const output = useRef(null);
   const quick = useRef(null);
@@ -1394,7 +1395,10 @@ export default function Page1Workspace({ workspace, actions, importDialog, onOpe
     <div className="lock-grid detail-lock-grid">
       {controls.map((rawControl) => {
         const { control, value, disabled, dividerLabel } = prepareControlField(rawControl, inDuoGroup);
-        const field = control.key === 'specifiedActionId' ? (
+        const field = /^(top|hairstyle)[AB]?Id$/.test(control.key) ? (
+          <AtlasField field={{control,value,disabled}} onChange={applyControlValue}
+            onCopy={(text) => handleCopyText(`${control.label} copied`, text)} />
+        ) : control.key === 'specifiedActionId' ? (
           <SpecifiedActionPicker
             control={control}
             value={selectedSpecifiedAction?.id || value}
@@ -1971,19 +1975,13 @@ export default function Page1Workspace({ workspace, actions, importDialog, onOpe
             showEditor('capture', '');
           }}>觀察式抓拍</button>
         {captureActive || captureEntryReason ? <span className="capture-mode-hint">{captureActive ? '切回一般拍攝後恢復原設定' : captureEntryReason}</span> : null}
-        <div className="workbench-shortcuts" role="group" aria-label="圖鑑快捷入口">
-          <button type="button" className="secondary" disabled={importedCaptureActive}
-            onClick={() => showEditor('wardrobe', 'garments')}>上身</button>
-          {['expression', 'gaze'].map(part => (
-            <button key={part} type="button" className="secondary" disabled={captureActive}
-              onClick={() => showEditor('pose', isDuoMode ? 'duo' : 'single', `[data-performance-part="${part}"]`)}>
-              {part === 'expression' ? '表情' : '眼神'}
-            </button>
-          ))}
-          <button type="button" className="secondary" disabled={importedCaptureActive}
-            onClick={() => showEditor('character', 'identity', '.hair-atlas button[aria-haspopup="dialog"]')}>髮型</button>
-          <button type="button" className="secondary" onClick={onOpenWorld}>世界地點</button>
-        </div>
+        <AtlasShortcuts duo={isDuoMode} locks={locks} controls={lockControls} updateLocks={updateLocks}
+          context={{action:activeSpecifiedAction,fixed:fixedScenePosition}} world={worldProfile}
+          capture={captureActive} imported={importedCaptureActive} onChange={applyControlValue}
+          fieldFor={key => {
+            const raw = lockControls.find(control => control.key === key);
+            return raw && prepareControlField(raw);
+          }} />
       </div>
       <section className={`page1-workspace-shell ${isDuoMode ? 'page1-workspace-duo' : ''}`}>
         <aside ref={sections} tabIndex={0} aria-label="工作台選區" className="page1-sidebar lock-panel">

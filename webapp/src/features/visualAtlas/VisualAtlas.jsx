@@ -1,0 +1,194 @@
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { Copy, X, ZoomIn } from 'lucide-react';
+import StudioDialog from '../../components/StudioDialog.jsx';
+import hair from '../page1/hairAtlas.json';
+import { assetKey, labels, levels, matches, variants, selectSource, worldSource, performanceSources } from './catalog.js';
+import './visualAtlas.css';
+
+const files = import.meta.glob('../page1/hairAtlas/*.webp', { eager:true, import:'default' });
+const base = import.meta.env.BASE_URL;
+let pending;
+function useIndex() {
+  const [index,set] = useState(null);
+  useEffect(() => {
+    pending ??= fetch(base + 'visual-atlas/v2.0.0/index.json').then(response => {
+      if (!response.ok) throw Error('index');
+      return response.json();
+    }).catch(() => { pending = undefined; return {}; });
+    pending.then(set);
+  }, []);
+  return index;
+}
+function Photo({index,item,variant,level='thumb',fallback}) {
+  const paths = hair[item?.id] ? [files['../page1/hairAtlas/' + hair[item.id]]]
+    : levels(index?.[assetKey(item?.id,variant)],level).map(path => base + path);
+  return <span className="va-photo"><Picture key={paths.join()} paths={paths} fallback={fallback || item?.zh}/></span>;
+}
+function Picture({paths,fallback}) {
+  const [i,next] = useState(0);
+  return paths[i] ? <img loading="lazy" alt="" src={paths[i]} onError={() => next(i+1)}/> : <span>{fallback}</span>;
+}
+function Gallery({source,index,close,zoom}) {
+  const {items,kind,value,none,random,reason,disabled,apply} = source;
+  const [query,search] = useState('');
+  const [group,filter] = useState('');
+  const [variant,choose] = useState(source.variant);
+  const [large,enlarge] = useState(false);
+  const [stack,setStack] = useState(zoom ? [{item:zoom}] : []);
+  const list = useRef(), body = useRef(), backButton = useRef(), restore = useRef();
+  const current = stack.at(-1);
+  const choices = Object.entries(variants[kind] || {});
+  const filtered = items.filter(o => matches(o,group,query,index?.[assetKey(o.id,variant)]?.code || hair[o.id]));
+  const selected = items.find(o => o.id === value);
+  const readonly = disabled || !!reason || !apply;
+  const blocked = item => readonly || item.disabled;
+  const show = (opener,item,compare=false) => {
+    enlarge(false);
+    setStack([...stack,{item,compare,opener,trigger:opener.textContent,scroll:body.current.scrollTop}]);
+  };
+  const back = () => {
+    if (!current?.opener) return close();
+    restore.current = current;
+    enlarge(false);
+    setStack(stack.slice(0,-1));
+  };
+  useLayoutEffect(() => {
+    if (restore.current) {
+      const {opener,scroll,trigger} = restore.current;
+      restore.current = null;
+      body.current.scrollTop = scroll;
+      const target = opener.isConnected ? opener : [...body.current.closest('.va-shell').querySelectorAll('.va-compare button,.va-variants button')]
+        .find(button => button.textContent === trigger);
+      (target || backButton.current)?.focus({preventScroll:true});
+    } else if (current) {
+      body.current.scrollTop = 0;
+      backButton.current.focus({preventScroll:true});
+    }
+  },[current]);
+  const move = step => {
+    const i = filtered.findIndex(o => o.id === current.item.id);
+    enlarge(false);
+    setStack([...stack.slice(0,-1),{...current,item:filtered[(i+step+filtered.length)%filtered.length]}]);
+  };
+  const commit = id => { apply(id,variant); close(); };
+  const groups = [...new Set(items.map(o => o.group))];
+  return <StudioDialog className="va-dialog" label={labels[kind]+'圖鑑'} onClose={back}>
+    <div className={'va-shell va-'+kind} onKeyDown={e => {
+      if (e.key==='Escape') {
+        e.preventDefault();
+        back();
+      }
+      if (current && ['ArrowLeft','ArrowRight'].includes(e.key)) {
+        e.preventDefault();
+        move(e.key==='ArrowLeft' ? -1 : 1);
+      }
+    }}>
+      <div className="va-bar">
+        {current && <button ref={backButton} onClick={back}>返回</button>}
+        <div className="va-title"><small>共用圖鑑</small><h2>{current?.item.zh || labels[kind]+'圖鑑'}</h2></div>
+        <button aria-label="關閉" onClick={close}><X size={18}/></button>
+      </div>
+      <div className="va-tools" hidden={!!current}>
+        <div className="va-row" role="group" aria-label="分類">
+          {['',...groups].map(g => <button key={g} aria-pressed={group===g} onClick={() => {filter(g); list.current.scrollTop=0;}}>{g||'全部分類'}</button>)}
+        </div>
+        <div className="va-row va-search">
+          <input type="search" aria-label="搜尋圖鑑" placeholder="名稱、英文、別名或編號" onChange={e => {search(e.target.value); list.current.scrollTop=0;}} value={query}/>
+          <button onClick={() => {search('');filter('');list.current.scrollTop=0;}}>清除</button>
+        </div>
+      </div>
+      {choices.length>0 && !current?.compare && <div className="va-row va-variants">
+        {choices.map(([v,name]) => <button key={v} aria-pressed={variant===v} onClick={() => {choose(v);enlarge(false);}}>{name}</button>)}
+        {current && <button onClick={e => stack.at(-2)?.compare ? back() : show(e.currentTarget,current.item,true)}>比較</button>}
+      </div>}
+      {index && !Object.keys(index).length && kind!=='hairstyle' && <span role="status">圖片索引暫時無法載入，仍可使用文字選項。</span>}
+      <div className="va-list" ref={list} hidden={!!current}>
+        {filtered.map(o => <article key={o.id} className={o.id===value?'va-selected':''}>
+          <button className="va-card" aria-current={o.id===value ? 'true' : undefined} disabled={apply && blocked(o)} onClick={e => apply ? commit(o.id) : show(e.currentTarget,o)}>
+            <Photo index={index} item={o} variant={variant}/><strong>{o.zh}</strong>
+          </button>
+          <div className="va-row"><button onClick={e => show(e.currentTarget,o)}><ZoomIn size={15}/>放大</button>
+            {!!choices.length && <button onClick={e => show(e.currentTarget,o,true)}>比較</button>}</div>
+        </article>)}
+        {!filtered.length && <p>沒有符合的項目</p>}
+      </div>
+      <div className="va-view" ref={body} hidden={!current}>
+        {current && (current.compare ? <div className="va-compare">{choices.map(([v,name]) =>
+          <button key={v} onClick={e => {choose(v);show(e.currentTarget,current.item);}}>
+            <Photo index={index} item={current.item} variant={v} level="preview"/>{name}
+          </button>)}</div> :
+          <button className="va-zoom" aria-label={large?'縮小':'放大細節'} aria-pressed={large} onClick={() => enlarge(!large)}>
+            <Photo index={index} item={current.item} variant={variant} level={large?'hd':'preview'}/>
+          </button>)}
+      </div>
+      <div className="va-bar">
+        {current ? <>
+          <button onClick={() => move(-1)} disabled={filtered.length<2}>上一張</button>
+          <button onClick={() => move(1)} disabled={filtered.length<2}>下一張</button>
+          {!current.compare && !readonly && <button className="va-primary" disabled={current.item.disabled} onClick={() => commit(current.item.id)}>套用</button>}
+        </> : <>
+          <span>{reason || selected?.zh || (value===none?'全無':apply?'隨機':'僅供預覽')}</span>
+          {!readonly && random!==undefined && <button onClick={() => commit(random)}>隨機</button>}
+          {!readonly && none!==undefined && <button disabled={value===none} onClick={() => commit(none)}>全無</button>}
+          <button onClick={close}>取消</button>
+        </>}
+      </div>
+    </div>
+  </StudioDialog>;
+}
+
+export function AtlasField({field,onChange,onCopy}) {
+  const index = useIndex();
+  const {control,value,disabled} = field;
+  const source = selectSource(field,onChange);
+  const {kind,items,none,random} = source;
+  const selected = items.find(o => o.id===value);
+  const [open,set] = useState('');
+  return <div className={'field va-field'+(disabled?' field-disabled':'')}>
+    <div className="field-heading-row"><label htmlFor={'va-'+control.key}>{control.displayLabel || control.label}</label>
+      <button className="icon-btn control-copy-icon-btn" disabled={disabled || !selected?.en} aria-label={'Copy '+control.label+' prompt'} onClick={() => onCopy(selected.en)}><Copy size={14}/></button></div>
+    <div className="va-pick">
+      <button disabled={disabled} aria-label={'開啟'+labels[kind]+'圖鑑'} onClick={() => set('list')}>
+        <Photo index={index} item={selected} fallback={selected?.zh || (value===none?'全無':'隨機')}/>
+      </button>
+      <div>
+        <select id={'va-'+control.key} aria-label={control.label} disabled={disabled} value={value || ''} onChange={e => source.apply(e.target.value)}>
+          {random!==undefined && <option value="">隨機</option>}
+          {control.options.map(o => <option key={o.id} disabled={o.disabled} value={o.id}>{o.zh}</option>)}
+        </select>
+        <div className="va-row">
+          {none!==undefined && <button disabled={disabled || value===none} onClick={() => source.apply(none)}>全無</button>}
+          <button className="secondary" disabled={disabled} onClick={() => set('list')}>圖鑑</button>
+          <button disabled={disabled || !selected} onClick={() => set('zoom')}>放大</button>
+        </div>
+      </div>
+    </div>
+    {control.helpText && <small className="field-help">{control.helpText}</small>}
+    {open && <Gallery index={index} source={source} close={() => set('')} zoom={open==='zoom' && selected}/>}
+  </div>;
+}
+
+export function AtlasShortcuts({duo,locks,controls,context,updateLocks,fieldFor,onChange,world,capture,imported}) {
+  const index = useIndex();
+  const [open,set] = useState('');
+  const [person,switchRole] = useState('A');
+  const role = duo ? person : 'single';
+  const sources = {...performanceSources(locks,role,controls,context,updateLocks),world:worldSource(world?.worldLocation)};
+  if (variants.world[world?.sceneMode]) sources.world.variant = world.sceneMode;
+  for (const kind of ['top','hairstyle']) {
+    const field = fieldFor(kind+(duo?role:'')+'Id');
+    if (field) sources[kind] = selectSource(field,onChange);
+  }
+  return <div className="workbench-shortcuts" role="group" aria-label="圖鑑快捷入口">
+    {duo && ['A','B'].map((r,i) => <button key={r} className="secondary" aria-pressed={person===r} onClick={() => switchRole(r)}>人物 {i+1}</button>)}
+    {Object.entries(labels).map(([kind,label]) => {
+      const s = sources[kind];
+      const off = !s || s.disabled || (kind!=='world' && (imported || (capture && ['expression','gaze'].includes(kind))));
+      const item = s?.items.find(o => o.id===s.value) || s?.items[0];
+      return <button key={kind} className={'secondary va-'+kind} disabled={off} aria-haspopup="dialog" aria-label={label} onClick={() => set(kind)}>
+        <Photo index={index} item={item} variant={s?.variant}/>{label}
+      </button>;
+    })}
+    {open && <Gallery source={sources[open]} index={index} close={() => set('')}/>}
+  </div>;
+}

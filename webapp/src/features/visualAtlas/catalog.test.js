@@ -1,0 +1,42 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { getLockControls } from '../../lib/engine.js';
+import { assetKey, levels, matches, performanceSources, selectSource, variants, worldSource } from './catalog.js';
+
+const index = JSON.parse(readFileSync(new URL('../../../public/visual-atlas/v2.0.0/index.json', import.meta.url)));
+const hair = JSON.parse(readFileSync(new URL('../page1/hairAtlas.json', import.meta.url)));
+const controls = getLockControls();
+
+test('each gallery resolves official IDs and all variants, independent of ordering', () => {
+  for (const role of ['single','A','B']) {
+    const {expression,gaze} = performanceSources({},role,controls,{},assert.fail);
+    const sources = [expression,gaze,worldSource(),...['top','hairstyle'].map(key =>
+      selectSource({control:controls.find(c => c.key===key+(role==='single'?'':role)+'Id')},assert.fail))];
+    assert.deepEqual(sources.map(s => s.items.length),[44,48,54,47,31]);
+    for (const {kind,items} of sources) for (const item of items) {
+      for (const v of Object.keys(variants[kind] || {'':''})) assert.ok(index[assetKey(item.id,v)] || hair[item.id],item.id);
+    }
+  }
+});
+test('fallback and category/alias search', () => {
+  assert.deepEqual(levels({hd:'h',preview:'p',thumb:'t',old:'o'},'hd'),
+    ['visual-atlas/v2.0.0/h','visual-atlas/v2.0.0/p','visual-atlas/v2.0.0/t','o']);
+  assert.deepEqual(levels(undefined,'thumb'),[]);
+  assert.ok(matches({legacyIds:['Alias']},'','alias'));
+  assert.ok(!matches({group:'自然'},'笑容','B01','B01'));
+});
+test('mood preserves gaze direction, expression intensity stays scoped to the role', () => {
+  let locks = {performance:{version:2,A:{gaze:{id:'look-camera'}}}};
+  const sources = () => performanceSources(locks,'A',controls,{},fn => { locks=fn(locks); });
+  const {expression,gaze} = sources();
+  assert.equal(expression.random,undefined);
+  expression.apply(expression.items[1].id,'pronounced');
+  gaze.apply('gaze-mood-001');
+  assert.equal(locks.performance.A.gaze.id,'look-camera');
+  assert.equal(sources().gaze.value,'gaze-mood-001');
+  assert.equal(sources().expression.variant,'pronounced');
+  assert.equal(locks.performance.B,undefined);
+  sources().gaze.apply('');
+  assert.equal(sources().gaze.value,'');
+});

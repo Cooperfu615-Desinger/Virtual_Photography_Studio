@@ -671,7 +671,7 @@ function Studio({ useLibrary, storageBlocked }) {
       <Suspense fallback={<WorkspaceFallback />}>
         {pageMode === 'video' ? null : pageMode === 'dll' ? <DllPicWorkspace onReturnVideo={() => setPageMode('video')} workbenchSources={fullWorkspacePromptSources} rawWorkbenchSources={dllPromptSources} incoming={dllIncoming}
           writingVersions={writingVersions} onWritingChange={changeWritingVersion} /> : pageMode === 'page1' ? (
-          <Page1Workspace onOpenWorld={() => setPageMode('page3')} openScene={openScene} previewArchitecture={buildPage1WorldSceneArchitecture(page3Profile)}
+          <Page1Workspace worldProfile={page3Profile} openScene={openScene} previewArchitecture={buildPage1WorldSceneArchitecture(page3Profile)}
             workspace={{
               coreLockControls,
               characterLockControls,

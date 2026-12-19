@@ -1,0 +1,56 @@
+import { WORLD_SCENE_LOCATIONS } from '../../data/page3WorldScenes.js';
+import { moods } from '../../lib/engine/headGaze.js';
+import { catalogFor, changeModel, modelFor } from '../../lib/engine/performanceCatalog.js';
+
+export const labels = { top:'上身', expression:'表情', gaze:'眼神', hairstyle:'髮型', world:'世界地點' };
+export const variants = {
+  expression: { subtle:'細微', natural:'自然', pronounced:'明顯' },
+  world: { 'street-only':'街拍', cityscape:'城市', 'aerial-high-view':'高視角' },
+};
+export const assetKey = (id, variant) => variant ? id + '/' + variant : id;
+export function levels(row, level) {
+  return ['hd','preview','thumb','old'].slice(['hd','preview','thumb'].indexOf(level))
+    .filter(key => row?.[key]).map(key => (key === 'old' ? '' : 'visual-atlas/v2.0.0/') + row[key]);
+}
+export function matches(item, group, query, code) {
+  return (!group || group === item.group) && [item.zh, item.en, item.id, item.group, item.code, code,
+    item.aliases, item.legacyIds, item.legacyPromptAliases].join(' ').toLowerCase().includes(query.trim().toLowerCase());
+}
+const tops = [['襯衫',/襯衫/],['針織',/針織|毛衣/],['背心',/背心|細肩/],['短版',/短版/],['休閒',/恤|帽T|球衣/],['內衣與泳裝',/胸罩|內衣|比基尼|胸貼|睡衣/]];
+function category(kind, zh) {
+  return (kind === 'top' ? tops.find(([,pattern]) => pattern.test(zh))?.[0]
+    : ['鮑伯','短髮','馬尾','編髮','直髮','捲髮','波浪'].find(word => zh.includes(word))) || '其他';
+}
+export function selectSource({control, value, disabled}, onChange) {
+  const kind = control.key.startsWith('top') ? 'top' : 'hairstyle';
+  const none = control.options.find(o => o.zh === '全無');
+  return {kind, value, disabled, none:none && !none.disabled ? none.id : undefined,
+    random:!control.required && !control.suppressDefaultRandomOption ? '' : undefined,
+    items:control.options.filter(o => o !== none && o.zh !== '隨機').map(o => ({...o,group:category(kind,o.zh)})),
+    apply:id => onChange(control,id)};
+}
+const countries = { Taiwan:'台灣', Japan:'日本', 'South Korea':'韓國', 'Hong Kong':'香港', France:'法國',
+  'United Kingdom':'英國', 'United States':'美國', Italy:'義大利', Austria:'奧地利' };
+export function worldSource(value) {
+  return {kind:'world', value, variant:'street-only', items:WORLD_SCENE_LOCATIONS.map(o => ({
+    id:o.id, zh:o.labelZh, group:countries[o.country], en:[o.city,o.locationName,o.district,o.country].join(' ')
+  }))};
+}
+
+export function performanceSources(locks, role, controls, context, updateLocks) {
+  const catalog = catalogFor(controls);
+  const {state,rules,active} = modelFor(locks,role,catalog,context);
+  const blocked = part => state[part].locked ? '已鎖定' :
+    ['由動作決定','雙人互動已指定此部位'].includes(rules[part].reason) ? rules[part].reason : '';
+  const apply = patch => updateLocks(prev => changeModel(prev,role,patch,catalog));
+  const expression = state.expression;
+  return {
+    expression:{kind:'expression',value:expression.id,variant:expression.strength || 'natural',
+      reason:blocked('expression'), none:'none', random:role === 'single' ? 'random' : undefined,
+      items:catalog.expression.filter(o => o.code),
+      apply:(id,strength) => apply({expression:{...(id !== expression.id && {id}), ...(strength && {strength})}})},
+    gaze:{kind:'gaze',value:state.gaze.moodId || '',none:'',items:moods,
+      reason:blocked('gaze') || (rules.expression.closed || active.gaze?.id === 'look-closed' ? '閉眼期間保留氛圍' : ''),
+      apply:id => apply({gaze:{moodId:id || null}})},
+  };
+}

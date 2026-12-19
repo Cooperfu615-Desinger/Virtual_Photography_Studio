@@ -1,0 +1,65 @@
+.va-photo { display:grid; place-items:center; width:100%; aspect-ratio:1; overflow:hidden; border-radius:10px; background:var(--surface-control); color:var(--text-secondary); }
+.va-photo img { width:100%; height:100%; object-fit:contain; min-height:0; }
+.va-gaze .va-photo { aspect-ratio:2; }
+.va-world .va-photo { aspect-ratio:16/9; }
+.workbench-shortcuts button.secondary:has(.va-photo) { display:inline-flex; align-items:center; padding:4px 9px 4px 4px; background:var(--surface-raised); }
+.workbench-shortcuts > button > .va-photo { width:auto; height:36px; border-radius:7px; font-size:0; }
+.page1-editor .detail-lock-grid > .va-field { grid-column:1/-1; }
+.va-pick { display:grid; grid-template-columns: min(32%,92px) minmax(0,1fr); gap:9px; align-items:center; }
+.va-pick > button { padding:0; width:100%; }
+.va-pick select { width:100%; margin-bottom:6px; }
+.va-row, .va-bar { display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
+.va-pick .va-row button, .va-list .va-row button { flex:1; padding:6px 2px; font-size:13px; min-height:34px; }
+.va-pick .va-row { gap:4px; }
+.va-pick .va-row button.secondary { color:var(--accent); background:var(--surface-selected); border-color:var(--accent); }
+dialog.studio-dialog.va-dialog { width:min(1120px,96vw); height:min(880px,94dvh); max-height:96dvh; padding:0; overflow:hidden; border-radius:22px; }
+body:has(.va-dialog[open]) { overflow:hidden; }
+.va-shell { width:100%; height:100%; display:flex; flex-direction:column; text-align:left; color:var(--text-primary); }
+.va-shell [hidden] { display:none; }
+.va-shell button, .va-pick button { display:inline-flex; justify-content:center; align-items:center; gap:5px; border:1px solid var(--border-muted); background:var(--surface-control); color:var(--text-primary); border-radius:10px; }
+.va-shell button { padding:8px 11px; min-height:38px; font-size:14px; }
+.va-shell button:hover:enabled { background:var(--surface-hover); }
+.va-shell button:is([aria-pressed=true],.va-primary):not(.va-zoom), .workbench-shortcuts button[aria-pressed=true] { background:var(--accent); color:white; }
+.va-shell .va-bar { flex:none; padding:14px 20px; border-bottom:1px solid var(--border-muted); gap:9px; }
+.va-bar:last-child { border-top:1px solid var(--border-muted); border-bottom:0; }
+.va-bar > span, .va-title { flex:1; min-width:0; }
+.va-title h2 { margin:0; font-size:21px; }
+.va-title small { color:var(--accent); font-weight:700; letter-spacing:2px; }
+.va-tools { display:flex; align-items:center; gap:10px; padding:12px 20px; flex-wrap:wrap; max-height:32dvh; overflow:auto; flex:none; }
+.va-search { flex:1 1 265px; }
+.va-search input { background:var(--surface-subtle); color:var(--text-primary); font:inherit; border:1px solid var(--border); border-radius:10px; padding:0 10px; flex:1; min-width:0; height:40px; }
+.va-variants { padding:7px 20px; }
+.va-list,.va-view { overflow:auto; flex:1; min-height:0; overscroll-behavior:contain; padding:18px 20px; border-top:1px solid var(--border-muted); }
+.va-list { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:14px; align-content:start; }
+:is(.va-world,.va-gaze) .va-list { grid-template-columns:repeat(4,minmax(0,1fr)); }
+.va-list article { border:1px solid var(--border-muted); padding:6px; border-radius:16px; display:flex; flex-direction:column; gap:7px; }
+.va-list article.va-selected { background:var(--surface-selected); border-color:var(--accent); box-shadow:0 0 0 1px var(--accent); }
+.va-shell .va-card { padding:0; border:0; background:transparent; flex-direction:column; width:100%; align-items:stretch; text-align:left; margin-bottom:auto; }
+.va-card strong { padding:4px 5px; }
+.va-view { display:grid; grid-template-columns:minmax(0,1fr); align-items:center; }
+.va-compare { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; }
+.va-compare button { flex-direction:column; }
+.va-shell .va-zoom { padding:0; width:100%; background:transparent; border:0; cursor:zoom-in; }
+.va-zoom .va-photo { max-height:56dvh; aspect-ratio:auto; background:transparent; }
+.va-zoom img { max-height:56dvh; }
+.va-zoom[aria-pressed=true] { width:175%; cursor:zoom-out; }
+.va-zoom[aria-pressed=true] :is(.va-photo,img) { max-height:none; }
+@media (max-width:850px) {
+  .va-shell .va-list { grid-template-columns:repeat(3,minmax(0,1fr)); }
+  .va-shell .va-bar,.va-tools,.va-list,.va-view,.va-variants { padding:9px; gap:7px; }
+  .va-shell button:not(.va-card,.va-zoom) { padding:6px 8px; font-size:13px; }
+  .workbench-shortcuts > button > .va-photo { height:26px; }
+}
+@media (max-width:600px) {
+  .va-shell .va-list { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .va-compare { grid-template-columns:1fr; }
+  .va-title h2 { font-size:17px; }
+  .va-shell .va-list .va-row button { padding-inline:2px; }
+  .va-tools > .va-row:first-child { display:grid; width:100%; grid-template-columns:repeat(3,minmax(0,1fr)); }
+  .va-tools > .va-row:first-child button { flex:auto; min-height:34px; }
+  .va-tools { max-height:33dvh; }
+  .va-pick { grid-template-columns: min(28%,74px) minmax(0,1fr); }
+}
+.va-shell button,.va-pick button { height:auto; max-height:none; white-space:normal; }
+.va-shell .va-card .va-photo,.va-compare .va-photo { flex:none; height:auto; }
+.va-shell .va-card,.va-shell .va-compare button,.va-shell .va-zoom { height:auto; min-height:fit-content; }
