@@ -1514,9 +1514,9 @@ export default function Page1Workspace({ workspace, actions, importDialog, world
       <button type="button" className="secondary page1-section-random-btn" disabled={disabled}
         title="只隨機化這組欄位；必要欄位與接管型欄位會保留預設狀態。"
         onClick={() => updateLocks(prev => randomizeLockKeys(prev, keys, createEmptyLocks(), lockControls))}>{labels.random}</button>
-      <button type="button" className="secondary subtle-action page1-section-random-btn" disabled={disabled}
+      {scope === 'fixed' && <button type="button" className="secondary subtle-action page1-section-random-btn" disabled={disabled}
         title="清空這組可清除欄位；必要欄位會保留預設值。"
-        onClick={() => updateLocks(prev => setLockKeysToNone(prev, keys, lockControls))}>{labels.none}</button>
+        onClick={() => updateLocks(prev => setLockKeysToNone(prev, keys, lockControls))}>{labels.none}</button>}
     </div>;
   };
 
@@ -1544,7 +1544,8 @@ export default function Page1Workspace({ workspace, actions, importDialog, world
       cameraStatus={getFixedSceneCameraStatus(selectedFixedCompositionSetOption)}
       poseStatus={fixedScenePosition ? '姿勢、拍攝型態與演出狀態由人物位置管理。' : ''}
       renderFields={keys => renderControlGrid(filterControlsByKeys(coreLockControls, keys).map(control => ({
-        ...control, displayLabel: SCENE_EDITOR_FIELD_LABELS[control.key] || control.label,
+        ...control, displayLabel: ({lightingId:'環境光', lightDirectionId:'人物光線'})[control.key]
+          || SCENE_EDITOR_FIELD_LABELS[control.key] || control.label,
       })))}
       renderActions={renderSceneActions}
       wallColorVisible={source.id === 'space' && isOutdoorWall(locks.locationId)}

@@ -45,6 +45,24 @@ const sharedAtlas = new Map([
 
 export function preStudioSource(path, source) {
   // Restore only the approved atlas UI for historical replay.
+  if (path === 'webapp/src/components/SceneLocationField.jsx' && hash(source) === '82d3bbba2706a45a2872fecb42a60249388ade6a287d43bc9a32e5a2b1568511') {
+    const before = execFileSync('git', ['show', '8f47e531ac23c158d5149a3d31da1585fe173789:' + path], { cwd: root });
+    assert.equal(hash(before), '7387bc85ae8b854bcf0b1c0481fe4d863dac92709c53b03dc25079d534af6867', path);
+    source = Buffer.isBuffer(source) ? before : before.toString();
+  }
+  // Restore only the approved atlas UI for historical replay.
+  if (path === 'webapp/src/components/SceneEnvironmentControls.jsx' && hash(source) === '43938f01c1c5332df6918964f2fac818e5667340d17c65c474ef658ab902bbfb') {
+    const before = execFileSync('git', ['show', '8f47e531ac23c158d5149a3d31da1585fe173789:' + path], { cwd: root });
+    assert.equal(hash(before), '21a60aca5bab3d79eeaf67675302cfb86319f53a9ab48c98ed544be889407a06', path);
+    source = Buffer.isBuffer(source) ? before : before.toString();
+  }
+  // Restore only the approved atlas UI for historical replay.
+  if (path === 'webapp/src/components/Page1Workspace.jsx' && hash(source) === 'fba11af71709746e0f0e5c980c8b18fa7a62e08a49dff923421814ae917dc55f') {
+    const before = execFileSync('git', ['show', '8f47e531ac23c158d5149a3d31da1585fe173789:' + path], { cwd: root });
+    assert.equal(hash(before), '2d741114a60da36741aa41e311fa5d4820d82f37eea08ad03c5e7af0eaa4382d', path);
+    source = Buffer.isBuffer(source) ? before : before.toString();
+  }
+  // Restore only the approved atlas UI for historical replay.
   if (path === 'webapp/src/components/Page3Workspace.jsx' && hash(source) === '831b02a7b499cbc8caace96113f4b730980d0e90fbcec440a1a149f0fa0194c2') {
     const before = execFileSync('git', ['show', '730de65cf78564d2096a10b1e40bc908babb8fa2:' + path], { cwd: root });
     assert.equal(hash(before), 'ef547442a7943170e7edfcc974f677c28d32f0f070f735c6e6d6e3a452f1a764', path);

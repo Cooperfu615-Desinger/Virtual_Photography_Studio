@@ -141,16 +141,17 @@ export default function SceneLocationField({ control, value, onChange, onCopy, w
           <Copy size={14} aria-hidden="true" />
         </button>
       </div>
-      <button ref={triggerRef} type="button"
-        className={`scene-location-trigger${isMuted ? ' scene-location-trigger-muted' : ''}`}
-        aria-label={`${control.label}：${selectedLabel}`} aria-haspopup="dialog" aria-expanded={isOpen && !disabled}
-        aria-describedby={control.helpText ? helpId : undefined} disabled={disabled}
-        onClick={() => setIsOpen(true)}>
-        <Search size={16} aria-hidden="true" />
-        <span>{selectedLabel}</span>
-        <ChevronDown size={16} aria-hidden="true" />
-      </button>
-      <SourceChoice source={locationSource(control,value,disabled,onChange)} />
+      <SourceChoice source={locationSource(control,value,disabled,onChange)}>
+        <button ref={triggerRef} type="button"
+          className={`scene-location-trigger${isMuted ? ' scene-location-trigger-muted' : ''}`}
+          aria-label={`${control.label}：${selectedLabel}`} aria-haspopup="dialog" aria-expanded={isOpen && !disabled}
+          aria-describedby={control.helpText ? helpId : undefined} disabled={disabled}
+          onClick={() => setIsOpen(true)}>
+          <Search size={16} aria-hidden="true" />
+          <span>{selectedLabel}</span>
+          <ChevronDown size={16} aria-hidden="true" />
+        </button>
+      </SourceChoice>
       {control.helpText ? <small id={helpId} className="field-help">{control.helpText}</small> : null}
       {isOpen && !disabled ? <SceneLocationDialog control={control} value={value} onClose={closeDialog}
         onSelect={(optionId) => { onChange(optionId); closeDialog(); }} /> : null}

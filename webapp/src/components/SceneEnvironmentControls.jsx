@@ -120,7 +120,9 @@ export default function SceneEnvironmentControls({
               <p>自動安排依姿勢選擇合適位置；手動姿勢、支撐物和道具保留。</p>
             </div>
           ) : null}
-          <IndoorSeatField model={indoorLean || indoorKneel ? null : indoorSeat} onChange={onSeatChange} />
+          {!indoorLean && !indoorKneel && (indoorSeat?.mode === 'pending'
+            ? <p className="scene-seat-hint">選擇坐姿後可指定坐在哪裡。</p>
+            : <IndoorSeatField model={indoorSeat} onChange={onSeatChange} />)}
           <IndoorLeanField model={indoorLean} onChange={onLeanChange} />
           <IndoorKneelField model={indoorKneel} onChange={onKneelChange} />
           {lyingSurfaceNote ? (
@@ -188,15 +190,8 @@ export default function SceneEnvironmentControls({
           <h3 id={`${headingId}-lighting`}>光線設定</h3>
           {renderActions('light')}
         </header>
-        <div className="scene-editor-light-grid">
-          <section className="scene-editor-card" aria-labelledby={`${headingId}-ambient`}>
-            <h4 id={`${headingId}-ambient`}>環境光</h4>
-            <div className="scene-editor-fields scene-editor-fields--single">{renderFields(['lightingId'])}</div>
-          </section>
-          <section className="scene-editor-card" aria-labelledby={`${headingId}-subject-light`}>
-            <h4 id={`${headingId}-subject-light`}>人物光線</h4>
-            <div className="scene-editor-fields scene-editor-fields--single">{renderFields(['lightDirectionId'])}</div>
-          </section>
+        <div className="scene-editor-light-grid scene-editor-fields">
+          {renderFields(['lightingId', 'lightDirectionId'])}
         </div>
         <button type="button" className="secondary scene-editor-light-reference" onClick={onShowLightingReference}>
           <Sun size={18} aria-hidden="true" />查看光線定位對照

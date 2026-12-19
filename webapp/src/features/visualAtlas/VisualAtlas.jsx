@@ -150,12 +150,12 @@ export function AtlasField({field,onChange,onCopy}) {
   return <VisualChoice source={source} index={index} control={control} onCopy={onCopy}/>;
 }
 
-export function SourceChoice({source}) {
+export function SourceChoice({source,children}) {
   const index = useIndex();
-  return <VisualChoice source={source} index={index}/>;
+  return <VisualChoice source={source} index={index} controlSlot={children}/>;
 }
 
-function VisualChoice({source,index,control,onCopy}) {
+function VisualChoice({source,index,control,onCopy,controlSlot}) {
   const {kind,items,value,none,random,reason} = source;
   const disabled = source.disabled || !!reason;
   const label = control?.label || fieldLabel(kind);
@@ -171,7 +171,7 @@ function VisualChoice({source,index,control,onCopy}) {
         <Photo index={index} item={selected} variant={source.variant} fallback={selected?.zh || (value===none?'全無':control && random==='random' && !value?'未指定':source.apply?'隨機':'參照')}/>
       </button>
       <div>
-        {source.externalSelect ? null : source.apply ? <select id={id} aria-label={label} disabled={disabled} value={value ?? ''} onChange={e => source.apply(e.target.value,source.variant)}>
+        {source.externalSelect ? controlSlot : source.apply ? <select id={id} aria-label={label} disabled={disabled} value={value ?? ''} onChange={e => source.apply(e.target.value,source.variant)}>
           {control && random==='random' && <option value="">未指定</option>}
           {random!==undefined && <option value={random}>隨機</option>}
           {source.legacy && <option value={source.legacy.id} disabled>{source.legacy.zh}</option>}

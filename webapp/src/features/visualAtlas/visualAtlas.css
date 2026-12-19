@@ -79,10 +79,30 @@ body:has(.va-dialog[open]) { overflow:hidden; }
 .va-part:has(#va-gaze) .va-pick > button { max-width:208px; }
 .bp .bp-art .va-photo { height:100%; }
 
-/* Size the lighting cards to the editor column, independent of viewport width. */
-.page1-editor .scene-editor-light-grid {
-  grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));
+/* Keep the scene and lighting pickers readable inside the narrow workbench column. */
+.page1-editor .scene-editor :is(.scene-editor-fields--base,.scene-editor-light-grid) .lock-grid,
+.page1-editor .scene-editor-light-grid { grid-template-columns:minmax(0,1fr); }
+.scene-editor .va-field { container-type:inline-size; min-width:0; }
+.scene-editor .va-pick > div { min-width:0; }
+.scene-editor .va-pick .va-row button { white-space:nowrap; }
+.scene-editor .scene-location-trigger {
+  margin-bottom:6px;
+  gap:5px;
+  padding:7px;
+  height:auto;
+  white-space:normal;
 }
+.scene-editor .scene-seat-hint { margin:12px 0 0; color:var(--text-secondary); font-size:13px; }
+.scene-editor .scene-lying-note { margin:8px 0 0; padding:4px 8px; }
+.scene-editor .scene-location-trigger span { text-wrap:balance; }
+@container (width < 212px) {
+  .scene-editor .va-pick { grid-template-columns:26% minmax(0,1fr); gap:6px; }
+}
+@container (width < 170px) {
+  .scene-editor .va-pick { grid-template-columns:minmax(0,1fr); }
+  .scene-editor .va-pick > button { width:76px; justify-self:center; }
+}
+
 .va-location .va-tools > [role=group] {
   display:flex;
   flex-wrap:nowrap;
