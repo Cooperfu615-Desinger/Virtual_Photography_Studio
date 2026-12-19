@@ -1,3 +1,5 @@
+import { AtlasField } from '../features/visualAtlas/VisualAtlas.jsx';
+import { atlasKind } from '../features/visualAtlas/catalog.js';
 import { useId } from 'react';
 import { Check, ChevronRight, Copy, LockKeyhole } from 'lucide-react';
 import SelectControlField from './SelectControlField.jsx';
@@ -144,13 +146,15 @@ function PhotographyField({ field, onChange, onCopy }) {
 
   return (
     <div className="photography-editor-select-field" data-photography-field={field.control.key}>
-      <SelectControlField
+      {atlasKind(field.control.key) ? (
+        <AtlasField field={field} onChange={onChange} onCopy={text => onCopy(field.control,text)} />
+      ) : <SelectControlField
         control={field.control}
         value={field.value}
         disabled={field.disabled}
         onChange={(value) => onChange(field.control, value)}
         onCopy={(text) => onCopy(field.control, text)}
-      />
+      />}
     </div>
   );
 }

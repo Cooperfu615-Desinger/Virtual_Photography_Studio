@@ -69,3 +69,15 @@ test('scene galleries respect prepared controls and dispatch original IDs only',
     assert.equal(value,control.options.find(o => o.zh==='全無').id);
   }
 });
+
+test('photography galleries use the prepared optics and film pools without variants', () => {
+  for (const [kind,count] of Object.entries({lens:12,aperture:5,shutter:6,opticalEffect:19,film:25})) {
+    const control = controls.find(c => c.key === kind+'Id');
+    const source = selectSource({control},assert.fail);
+    assert.equal(source.kind,kind);
+    assert.equal(source.items.length,count);
+    assert.equal(variants[kind],undefined);
+    assert.ok(source.items.every(o => index[o.id]));
+    assert.equal(selectSource({control:{...control,options:source.items.slice(0,1)}},assert.fail).items.length,1);
+  }
+});
