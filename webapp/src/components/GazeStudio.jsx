@@ -1,3 +1,4 @@
+import {PerformancePhoto} from '../features/visualAtlas/VisualAtlas.jsx';
 import {useState} from 'react';
 import {directions,moodGroups,moods} from '../lib/engine/headGaze.js';
 
@@ -11,7 +12,7 @@ export default function GazeStudio({model,targets,apply,scale,photo,mutual,filte
     <h4>注視方向</h4>
     <div className="hg-grid hg-dir">{directions.map((o,i)=>choice(scale<0&&[7,8].includes(i)?directions[15-i]:o,o.zh))}</div>
     {!!targets.length&&<><h4>看向特定目標</h4><div className="hg-wrap">{targets.map(o=>choice(o))}</div></>}
-    <div className="hg-wrap"><h4>眼神氛圍 · {matches.length}</h4>
+    <div className="hg-wrap"><h4>眼神氛圍</h4>
       <button aria-pressed={!gaze.moodId} onClick={()=>apply({gaze:{moodId:null}})}>自然決定</button>
       <button onClick={()=>apply({gaze:{id:'none',moodId:null}})}>清除眼神</button>
     </div>
@@ -20,12 +21,14 @@ export default function GazeStudio({model,targets,apply,scale,photo,mutual,filte
       onClick={()=>{filter(g);search('')}}>{g||'全部'}</button>)}</div>
     {!matches.length&&<button onClick={()=>{filter('');search('')}}>查無眼神 · 顯示全部</button>}
     <div className="hg-grid">{matches.map(m=><button key={m.id} aria-pressed={gaze.moodId===m.id}
-      onClick={()=>apply({gaze:{moodId:m.id}})}>{photo(m.code,m.zh)}{m.code} · {m.zh}</button>)}</div>
+      onClick={()=>apply({gaze:{moodId:m.id}})}>{photo(m.code,m.zh)}{m.zh}</button>)}</div>
   </fieldset>;
 }
 
 export function AtlasPhoto({code,label}){
   const [failed,setFailed]=useState(false);
+  const mood=moods.find(m=>m.code===code);
+  if(mood)return <span className="va-gaze"><PerformancePhoto item={mood}/></span>;
   return failed?<span>{label} · 圖片未載入</span>:<img alt={label||code} loading="lazy"
     src={import.meta.env.BASE_URL+'head-gaze/'+code+'.webp'} onError={()=>setFailed(true)}/>;
 }

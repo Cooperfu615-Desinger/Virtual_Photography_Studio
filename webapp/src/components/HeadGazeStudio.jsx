@@ -21,7 +21,7 @@ function Viewer({list,start,close}){
   return <dialog className="hg-zoom" ref={dialog} aria-label="放大參照" onCancel={e=>{e.preventDefault();e.stopPropagation();close()}}
     onKeyDown={e=>{if(e.key==='ArrowLeft')step(-1);if(e.key==='ArrowRight')step(1)}}>
     <AtlasPhoto key={m.code+retry} code={m.code} label={m.zh}/>
-    <p aria-live="polite">{m.code} {m.zh} · {index+1} / {list.length}</p>
+    <p aria-live="polite">{m.zh}</p>
     <div className="hg-wrap"><button onClick={()=>step(-1)}>上一張</button><button onClick={()=>step(1)}>下一張</button>
       <button onClick={()=>reload(retry+1)}>重試</button><button onClick={close}>返回圖鑑</button></div>
   </dialog>;
@@ -61,12 +61,12 @@ export default function HeadGazeStudio({model,locks,context,role,catalog,part,ap
   }])));
   return <div className="hg-body">
     <aside>
-      <div><b>頭部 · 參照 {card}</b>
+      <div><b>頭部參照</b>
         {card&&<button aria-label="放大頭部" onClick={()=>open(photos,'head-'+card)}>{photo('head-'+card,card)}</button>}
         <small>{pose}</small><button onClick={()=>choose('head')}>調整頭部</button>
         {pair?.eye!=null&&directions[pair.eye].id!==state.gaze.id&&<small>搭配圖保留原視線，實際設定以注視欄為準</small>}</div>
       <div><b>眼神 · {mood?.group||'自然決定'}</b>
-        {mood&&<button aria-label="放大眼神" onClick={()=>open(matches.includes(mood)?matches:moods,mood.code)}>{photo(mood.code,mood.zh)}{mood.code} · {mood.zh}</button>}
+        {mood&&<button aria-label="放大眼神" onClick={()=>open(matches.includes(mood)?matches:moods,mood.code)}>{photo(mood.code,mood.zh)}{mood.zh}</button>}
         <small>{heading} · {rules.expression.closed||model.active.gaze?.id==='look-closed'?'閉眼':rules.expression.wink?'單眼':'自然開合'}</small>
         <button onClick={()=>choose('gaze')}>調整眼神</button></div>
     </aside>

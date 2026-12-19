@@ -1,3 +1,4 @@
+import { createPortal } from 'react-dom';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Copy, X, ZoomIn } from 'lucide-react';
 import StudioDialog from '../../components/StudioDialog.jsx';
@@ -20,10 +21,15 @@ function useIndex() {
   return index;
 }
 function Photo({index,item,variant,level='thumb',fallback}) {
-  const paths = hair[item?.id] ? [files['../page1/hairAtlas/' + hair[item.id]]]
+  const paths = item?.image ? [base+item.image] : hair[item?.id] ? [files['../page1/hairAtlas/' + hair[item.id]]]
     : levels(index?.[assetKey(item?.id,variant)],level).map(path => base + path);
   return <span className="va-photo"><Picture key={paths.join()} paths={paths} fallback={fallback || item?.zh}/></span>;
 }
+export function PerformancePhoto({item,variant,level='thumb'}) {
+  const index = useIndex();
+  return <Photo index={index} item={item} variant={variant} level={level}/>;
+}
+
 function Picture({paths,fallback}) {
   const [i,next] = useState(0);
   return paths[i] ? <img loading="lazy" alt="" src={paths[i]} onError={() => next(i+1)}/> : <span>{fallback}</span>;
@@ -139,27 +145,40 @@ function Gallery({source,index,close,zoom}) {
 
 export function AtlasField({field,onChange,onCopy}) {
   const index = useIndex();
-  const {control,value,disabled} = field;
+  const {control} = field;
   const source = selectSource(field,onChange);
-  const {kind,items,none,random} = source;
+  return <VisualChoice source={source} index={index} control={control} onCopy={onCopy}/>;
+}
+
+export function PerformanceChoice({source}) {
+  const index = useIndex();
+  return <VisualChoice source={source} index={index}/>;
+}
+
+function VisualChoice({source,index,control,onCopy}) {
+  const {kind,items,value,none,random,reason} = source;
+  const disabled = source.disabled || !!reason;
+  const label = control?.label || fieldLabel(kind);
+  const id = 'va-'+(control?.key || kind);
+  const options = control?.options || [...(none!==undefined ? [{id:none,zh:'全無'}] : []),...items];
   const selected = items.find(o => o.id===value);
   const [open,set] = useState('');
   return <div className={'field va-field'+(disabled?' field-disabled':'')}>
-    <div className="field-heading-row"><label htmlFor={'va-'+control.key}>{control.displayLabel || control.label}</label>
-      <button className="icon-btn control-copy-icon-btn" disabled={disabled || !selected?.en} aria-label={'Copy '+control.label+' prompt'} onClick={() => onCopy(selected.en)}><Copy size={14}/></button></div>
+    {control && <div className="field-heading-row"><label htmlFor={id}>{control.displayLabel || control.label}</label>
+      <button className="icon-btn control-copy-icon-btn" disabled={disabled || !selected?.en} aria-label={'Copy '+control.label+' prompt'} onClick={() => onCopy(selected.en)}><Copy size={14}/></button></div>}
     <div className="va-pick">
-      <button disabled={disabled} aria-label={'開啟'+fieldLabel(kind)+'圖鑑'} onClick={() => set('list')}>
-        <Photo index={index} item={selected} fallback={selected?.zh || (value===none?'全無':'隨機')}/>
+      <button disabled={source.disabled} aria-label={'開啟'+fieldLabel(kind)+'圖鑑'} onClick={() => set('list')}>
+        <Photo index={index} item={selected} variant={source.variant} fallback={selected?.zh || (value===none?'全無':source.apply?'隨機':'參照')}/>
       </button>
       <div>
-        <select id={'va-'+control.key} aria-label={control.label} disabled={disabled} value={value || ''} onChange={e => source.apply(e.target.value)}>
-          {random!==undefined && <option value="">隨機</option>}
-          {control.options.map(o => <option key={o.id} disabled={o.disabled} value={o.id}>{o.zh}</option>)}
-        </select>
+        {source.apply ? <select id={id} aria-label={label} disabled={disabled} value={value ?? ''} onChange={e => source.apply(e.target.value,source.variant)}>
+          {random!==undefined && <option value={random}>隨機</option>}
+          {options.map(o => <option key={o.id} disabled={o.disabled} value={o.id}>{o.zh}</option>)}
+        </select> : <strong>{selected?.zh || label}</strong>}
         <div className="va-row">
           {none!==undefined && <button disabled={disabled || value===none} onClick={() => source.apply(none)}>全無</button>}
-          <button className="secondary" disabled={disabled} onClick={() => set('list')}>圖鑑</button>
-          <button disabled={disabled || !selected} onClick={() => set('zoom')}>放大</button>
+          <button className="secondary" disabled={source.disabled} onClick={() => set('list')}>圖鑑</button>
+          <button disabled={source.disabled || !selected} onClick={() => set('zoom')}>放大</button>
         </div>
       </div>
     </div>
@@ -169,8 +188,8 @@ export function AtlasField({field,onChange,onCopy}) {
         <Photo index={index} item={item}/>{item.zh}
       </button>)}
     </div>}
-    {control.helpText && <small className="field-help">{control.helpText}</small>}
-    {open && <Gallery index={index} source={source} close={() => set('')} zoom={open==='zoom' && selected}/>}
+    {control?.helpText && <small className="field-help">{control.helpText}</small>}
+    {open && createPortal(<Gallery index={index} source={source} close={() => set('')} zoom={open==='zoom' && selected}/>,document.body)}
   </div>;
 }
 

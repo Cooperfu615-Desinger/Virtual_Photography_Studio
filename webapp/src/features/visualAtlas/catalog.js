@@ -8,7 +8,8 @@ export function atlasKind(key) {
   const kind = key.match(/^([a-z][a-zA-Z]*?)[AB]?Id$/)?.[1];
   return Object.hasOwn(fields,kind) ? kind : undefined;
 }
-export const fieldLabel = kind => fields[kind] || labels[kind];
+const performanceLabels = { gesture:'手勢', prop:'道具', head:'頭部姿態參照' };
+export const fieldLabel = kind => fields[kind] || labels[kind] || performanceLabels[kind];
 export const variants = {
   expression: { subtle:'細微', natural:'自然', pronounced:'明顯' },
   world: { 'street-only':'街拍', cityscape:'城市', 'aerial-high-view':'高視角' },

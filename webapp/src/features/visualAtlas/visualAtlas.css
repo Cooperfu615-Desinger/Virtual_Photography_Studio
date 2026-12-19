@@ -69,3 +69,12 @@ body:has(.va-dialog[open]) { overflow:hidden; }
 .va-styles button { background:var(--surface-subtle); border:1px solid var(--border); padding:3px; font-size:12px; }
 .va-styles button[aria-pressed=true] { background:var(--surface-selected); color:var(--accent); border-color:var(--accent); }
 .va-styles .va-photo { margin-bottom:4px; }
+.va-part { padding:8px 0 14px; border-bottom:1px solid var(--border-muted); }
+.va-part .va-edit { width:100%; margin-top:7px; }
+.va-part .va-pick > button { padding:0; }
+.va-part .va-pick select { width:100%; background:var(--surface-raised); }
+.va-part .va-row button { flex:1; padding:5px 2px; }
+.va-part:has(#va-gaze) .va-photo { aspect-ratio:2; }
+.va-part:has(#va-gaze) .va-pick { grid-template-columns:1fr; }
+.va-part:has(#va-gaze) .va-pick > button { max-width:208px; }
+.bp .bp-art .va-photo { height:100%; }
