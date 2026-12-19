@@ -87,7 +87,7 @@ export default function JewelryEditor({preview,locks,controls,role,updateLocks,d
       const restricted = value.locked?.some(k=>k!=='id');
       const valid = field==='id' && restricted ? rows.filter(o=>o.id===value.id) : allowed ? rows.filter(o=>allowed.includes(o.id)) : rows;
       if (field==='id') return <div key={field}>
-        <JewelryPreview item={item || choices.find(o=>o.id===effective(slot,value).id) || value} disabled={Boolean(value.locked?.length)} options={valid} onSelect={id=>change('id',id)}/>
+        <JewelryPreview value={value.id} item={item || choices.find(o=>o.id===effective(slot,value).id) || value} disabled={Boolean(value.locked?.length)} options={valid} onSelect={id=>change('id',id)}/>
         <Picker field={field} options={valid} value={value} change={change}/>
       </div>;
       const control = <Picker field={field} options={valid} value={value} change={change}

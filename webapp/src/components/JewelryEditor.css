@@ -9,15 +9,6 @@
 .jewel-actions { display:flex; flex-wrap:wrap; gap:4px }
 .jewelry-editor button { font:inherit; font-size:12px; color:inherit; background:transparent; padding:7px; border:1px solid currentColor; border-radius:8px }
 .jewelry-editor button:disabled { opacity:.5 }
-.jewel-preview { display:flex; align-items:center; gap:10px; margin-block:8px }
-.jewel-preview small { display:block; margin-top:5px; font-size:12px; opacity:.75 }
-.jewelry-editor .jewel-photo { padding:0; overflow:hidden; border:1px solid #a0aac044; background:white; cursor:zoom-in }
-.jewel-placeholder { display:grid; place-items:center; width:104px; height:104px; color:#505f70; background:#eef2f7; font-size:14px }
-.jewel-preview img { display:block; max-width:100%; height:auto; margin:auto; border-radius:8px }
-.jewel-dialog { color:inherit; background:Canvas; color:CanvasText; border:0; border-radius:18px; width:min(760px,94vw); max-height:84dvh; padding:0 16px 16px; overscroll-behavior:contain }
-.jewel-dialog[aria-label="原款放大"] { width:min(300px,90vw) }
-.jewel-dialog header { position:sticky; top:0; background:Canvas; display:flex; justify-content:space-between; align-items:center; padding-block:12px; z-index:1 }
-.jewel-dialog::backdrop { background:rgb(12 20 36 / .55) }
-.jewel-gallery { display:grid; grid-template-columns:repeat(auto-fit,minmax(120px,1fr)); gap:8px }
-.jewel-gallery button { display:grid; justify-items:center; align-content:start; gap:8px; border-color:#8792ac55 }
-.jewel-gallery button[aria-pressed=true],.jewel-gallery button:hover { background:#3683ff22; border-color:#3683ff }
+.jewelry-editor .va-pick { grid-template-columns:1fr; margin-block:8px; }
+.jewelry-editor .va-pick > button { width:min(100%,140px); justify-self:center; padding:0; }
+.jewelry-editor .va-row button { padding:5px 2px; }

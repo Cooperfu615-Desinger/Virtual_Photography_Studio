@@ -61,9 +61,9 @@ try {
       await page.getByRole('button', { name: '回到編輯', exact: true }).click();
     }
     if (width === 1440 || width === 390) {
-      const trigger = page.getByRole('button', { name: '套裝：隨機' });
+      const trigger = page.getByRole('button', { name: '開啟套裝圖鑑', exact: true });
       await trigger.click();
-      const dialog = page.getByRole('dialog', { name: '套裝' });
+      const dialog = page.getByRole('dialog', { name: '套裝圖鑑', exact: true });
       await dialog.waitFor();
       await page.keyboard.press('Escape');
       await dialog.waitFor({ state: 'hidden' });

@@ -1,10 +1,13 @@
 // Scope shared galleries to each original field. Presets also carry legacy
 // dress IDs for restore; those belong to the separate dress picker.
 export const wardrobe = {
+  outerwear:'外套', legwear:'襪類', shoes:'鞋款', headAccessory:'頭部配件', headphones:'耳機',
+  faceCovering:'口鼻配件', eyewear:'眼鏡', nosePiercing:'鼻部穿孔', lipPiercing:'唇部穿孔',
   specialOutfit:'特殊穿搭', outfitPreset:'套裝', dress:'連身', skirt:'裙裝', pants:'褲裝'
 };
 
 export function available(kind,o) {
+  if (kind==='outerwear' && o.meta?.outerwear?.retired) return false;
   if (kind==='outfitPreset') return o.zh.startsWith('套裝：');
   if (kind==='dress') return o.zh.startsWith('連身：');
   if (kind==='specialOutfit') return !!o.meta?.referenceImage;
@@ -12,6 +15,12 @@ export function available(kind,o) {
 }
 
 const categories = {
+  outerwear:[['西裝',/西裝/],['皮衣',/皮衣/],['風衣與大衣',/風衣|大衣/],['連帽',/連帽/]],
+  legwear:[['絲襪',/絲襪/],['短襪',/短襪/],['長襪',/長筒|過膝/]],
+  shoes:[['赤腳',/^赤腳$/],['靴子',/靴|Boots/],['高跟鞋',/高跟/],['涼鞋',/涼鞋|拖鞋/],
+    ['運動鞋',/球鞋|慢跑|ADIZERO|Nike|Tiger|Samba/]],
+  eyewear:[['鏡框',/框/],['眼布',/眼布/]],
+  headAccessory:[['帽子',/帽/],['髮飾',/髮箍|髮夾|頭飾/]],
   skirt:[['長裙',/長裙/],['短裙',/短裙|迷你/]],
   pants:[['牛仔',/牛仔/],['短褲',/短褲/],['緊身',/緊身|貼身/],['寬褲',/寬褲|寬管/]],
   dress:[['短版',/短版/],['長版',/長版/]],

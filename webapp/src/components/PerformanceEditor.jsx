@@ -1,6 +1,6 @@
 import {randomPerformance} from '../lib/engine/performanceProjection.js';
 import HeadGazeStudio from './HeadGazeStudio.jsx';
-import {PerformanceChoice,PerformancePhoto} from '../features/visualAtlas/VisualAtlas.jsx';
+import {SourceChoice,PerformancePhoto} from '../features/visualAtlas/VisualAtlas.jsx';
 import {performanceSources} from '../features/visualAtlas/catalog.js';
 import {performanceImage,headReferences,partSource} from '../features/visualAtlas/performance.js';
 import {moodFor,directions} from '../lib/engine/headGaze.js';
@@ -101,7 +101,7 @@ export default function PerformanceEditor({locks,controls,duo,context,updateLock
         </button>
         {toggle(k)}
       </div>
-      <PerformanceChoice source={sources[k]}/>
+      <SourceChoice source={sources[k]}/>
       <button className="va-edit" type="button" onClick={()=>choose(k)}>調整{sections[k]}細節</button>
     </div>)}
     {!!count && <button type="button" onClick={()=>choose(Object.keys(paused)[0])}>查看 {count} 項暫停</button>}

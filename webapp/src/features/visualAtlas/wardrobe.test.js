@@ -40,3 +40,24 @@ test('separate tops, skirts and trousers retain official ID order and per-role n
     }
   }
 });
+
+test('layers and accessory galleries honor retirement, legacy display, and barefoot as a real choice', () => {
+  for (const [kind,count] of Object.entries({outerwear:18,legwear:11,shoes:35,headAccessory:13,
+    headphones:3,faceCovering:2,eyewear:11,nosePiercing:4,lipPiercing:4})) {
+    for (const role of kind.endsWith('Piercing') ? [''] : ['','A','B']) {
+      const row=source(kind,role);
+      assert.equal(row.items.length,count);
+      for (const o of row.items) {
+        if (o.zh==='赤腳') assert.notEqual(o.id,row.none);
+        else assert.equal(index[o.id].id,o.id);
+      }
+    }
+  }
+  const retired = controls.find(c=>c.key==='outerwearId').options.filter(o=>o.meta?.outerwear?.retired);
+  assert.equal(retired.length,4);
+  for (const old of retired) {
+    const row=source('outerwear','',old.id);
+    assert.equal(row.legacy.id,old.id);
+    assert.ok(!row.items.some(o=>o.id===old.id));
+  }
+});

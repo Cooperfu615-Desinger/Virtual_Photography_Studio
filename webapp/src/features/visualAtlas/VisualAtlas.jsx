@@ -150,7 +150,7 @@ export function AtlasField({field,onChange,onCopy}) {
   return <VisualChoice source={source} index={index} control={control} onCopy={onCopy}/>;
 }
 
-export function PerformanceChoice({source}) {
+export function SourceChoice({source}) {
   const index = useIndex();
   return <VisualChoice source={source} index={index}/>;
 }
@@ -161,7 +161,7 @@ function VisualChoice({source,index,control,onCopy}) {
   const label = control?.label || fieldLabel(kind);
   const id = 'va-'+(control?.key || kind);
   const options = source.options || [...(none!==undefined ? [{id:none,zh:'全無'}] : []),...items];
-  const selected = items.find(o => o.id===value) || source.legacy;
+  const selected = source.preview || items.find(o => o.id===value) || source.legacy;
   const [open,set] = useState('');
   return <div className={'field va-field'+(disabled?' field-disabled':'')}>
     {control && <div className="field-heading-row"><label htmlFor={id}>{control.displayLabel || control.label}</label>
@@ -171,7 +171,7 @@ function VisualChoice({source,index,control,onCopy}) {
         <Photo index={index} item={selected} variant={source.variant} fallback={selected?.zh || (value===none?'全無':control && random==='random' && !value?'未指定':source.apply?'隨機':'參照')}/>
       </button>
       <div>
-        {source.apply ? <select id={id} aria-label={label} disabled={disabled} value={value ?? ''} onChange={e => source.apply(e.target.value,source.variant)}>
+        {source.externalSelect ? null : source.apply ? <select id={id} aria-label={label} disabled={disabled} value={value ?? ''} onChange={e => source.apply(e.target.value,source.variant)}>
           {control && random==='random' && <option value="">未指定</option>}
           {random!==undefined && <option value={random}>隨機</option>}
           {source.legacy && <option value={source.legacy.id} disabled>{source.legacy.zh}</option>}
