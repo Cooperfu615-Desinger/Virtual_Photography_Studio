@@ -1,4 +1,5 @@
 import {syncClassic} from '../lib/engine/performanceCatalog.js';
+import { atlasKind } from '../features/visualAtlas/catalog.js';
 import { AtlasField, AtlasShortcuts } from '../features/visualAtlas/VisualAtlas.jsx';
 import PerformanceEditor from './PerformanceEditor.jsx';
 import { applyJewelryPanelAction } from '../lib/engine/jewelryState.js';
@@ -1273,15 +1274,6 @@ export default function Page1Workspace({ workspace, actions, importDialog, world
     });
   };
 
-  const handleSetActiveSectionNone = () => {
-    const keys = activeSection === 'wardrobe' && locks.subjectCount === '1' && ['overall', 'garments', 'layers', 'accessories'].includes(resolvedActiveSubpanel?.id)
-      ? getWardrobePanelKeys(resolvedActiveSubpanel.id, '') : activeSubpanelKeys;
-    updateLocks((prev) => {
-      const editable=keys.filter(key=>!pausesWardrobeControl(key)&&(!fixedScenePosition||!FIXED_SCENE_MANAGED_POSE_KEYS.includes(key)));
-      return syncClassic(prev,setLockKeysToNone(prev,editable,lockControls),editable,lockControls);
-    });
-  };
-
   const clearImportedWorldSceneArchitecture = () => {
     updateLocks((prev) => ({
       ...prev,
@@ -1305,22 +1297,9 @@ export default function Page1Workspace({ workspace, actions, importDialog, world
     </button>
   );
 
-  const renderSectionNoneButton = ({ disabled = false } = {}) => (
-    <button
-      className="secondary subtle-action page1-section-random-btn"
-      type="button"
-      disabled={disabled}
-      title="清空可清除欄位；必要欄位會保留預設值。"
-      onClick={handleSetActiveSectionNone}
-    >
-      {activeSectionActionLabels.none}
-    </button>
-  );
-
   const renderSectionActionButtons = ({ disabled = false } = {}) => (
     <div className="page1-section-header-actions">
       {renderSectionRandomButton({ disabled })}
-      {renderSectionNoneButton({ disabled })}
     </div>
   );
 
@@ -1395,7 +1374,8 @@ export default function Page1Workspace({ workspace, actions, importDialog, world
     <div className="lock-grid detail-lock-grid">
       {controls.map((rawControl) => {
         const { control, value, disabled, dividerLabel } = prepareControlField(rawControl, inDuoGroup);
-        const field = /^(top|hairstyle)[AB]?Id$/.test(control.key) ? (
+        const atlas = atlasKind(control.key);
+        const input = atlas ? (
           <AtlasField field={{control,value,disabled}} onChange={applyControlValue}
             onCopy={(text) => handleCopyText(`${control.label} copied`, text)} />
         ) : control.key === 'specifiedActionId' ? (
@@ -1435,6 +1415,16 @@ export default function Page1Workspace({ workspace, actions, importDialog, world
           />
         );
 
+        const none = !atlas && ['character','pose','wardrobe'].includes(activeSection) &&
+          !['subjectCount','specifiedActionId'].includes(control.key) && !control.required && control.options.find(o => o.zh === '全無');
+        const field = none ? (
+          <div className="va-clearable">
+            {input}
+            <button type="button" className="secondary" aria-label={control.label + '全無'}
+              disabled={disabled || none.disabled || value === none.id}
+              onClick={() => applyControlValue(control, none.id)}>全無</button>
+          </div>
+        ) : input;
         if (control.key === 'propId' && activeSection === 'pose' && indoorSeat?.extraSeat) {
           const { extraSeat } = indoorSeat;
           return <div key={control.key}>
@@ -1707,9 +1697,8 @@ export default function Page1Workspace({ workspace, actions, importDialog, world
           {DUO_ROLES.map(role => {
             const allGroups = getDuoEditorGroups(panelId, role.id, getCompleteLookOwner(locks, lockControls, role.id));
             const roleKeys = getDuoRoleActionKeys(panelId, role.id, prepared);
-            const applyRoleAction = random => updateLocks(previous => random
-              ? randomizeLockKeys(previous, roleKeys, createEmptyLocks(), lockControls)
-              : setLockKeysToNone(previous, roleKeys, lockControls));
+            const randomizeRole = () => updateLocks(previous =>
+              randomizeLockKeys(previous, roleKeys, createEmptyLocks(), lockControls));
             const complete = ['specialOutfit', 'outfitPreset', 'dress'].map(prefix => getControlOptionLabel(lockControls, `${prefix}${role.id}Id`, locks[`${prefix}${role.id}Id`])).find(Boolean);
             return (
               <section key={role.id} className="duo-person" data-role={role.id} aria-labelledby={`duo-${activeSection}-${role.id}`}>
@@ -1717,8 +1706,7 @@ export default function Page1Workspace({ workspace, actions, importDialog, world
                   <div className="duo-person-heading"><h3 id={`duo-${activeSection}-${role.id}`} tabIndex={-1}><span className="duo-person-number">{role.number}</span>{role.label}</h3><button type="button" className="secondary duo-mobile-switch" onClick={() => focusRole(role.id === 'A' ? 'B' : 'A')}>切換至人物{role.id === 'A' ? 2 : 1}</button></div>
                   <p className="duo-person-summary">{getDuoRoleSummary(activeSection, role.id, locks, prepared.filter(control => !control.disabled))}</p>
                   <div className="duo-person-actions">
-                    <button type="button" className="secondary" disabled={!roleKeys.length} aria-label={`${role.label}本頁設為隨機`} onClick={() => applyRoleAction(true)}>本頁設為隨機</button>
-                    <button type="button" className="secondary" disabled={!roleKeys.length} aria-label={`清空${role.label}本頁可清除項目`} onClick={() => applyRoleAction(false)}>清空可清除項目</button>
+                    <button type="button" className="secondary" disabled={!roleKeys.length} aria-label={`${role.label}本頁設為隨機`} onClick={randomizeRole}>本頁設為隨機</button>
                   </div>
                   {activeSection === 'wardrobe' && complete ? <p className="duo-takeover">目前造型：{complete}</p> : null}
                 </header>

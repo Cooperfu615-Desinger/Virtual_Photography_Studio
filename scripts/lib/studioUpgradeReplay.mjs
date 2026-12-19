@@ -44,6 +44,12 @@ const sharedAtlas = new Map([
 ]);
 
 export function preStudioSource(path, source) {
+  // Reverse only the reviewed field dispatch and item-level reset UI.
+  if (path === 'webapp/src/components/Page1Workspace.jsx' && hash(source) === '2d741114a60da36741aa41e311fa5d4820d82f37eea08ad03c5e7af0eaa4382d') {
+    const before = execFileSync('git', ['show', 'eb2a3158d1ea9d60da1c415194500ecd3e4443fa:' + path], { cwd: root });
+    assert.equal(hash(before), sharedAtlas.get(path).current, path);
+    source = Buffer.isBuffer(source) ? before : before.toString();
+  }
   const shared = sharedAtlas.get(path);
   if (shared && hash(source) === shared.current) {
     const before = execFileSync('git', ['show', 'fcb00dbb260ee77c35504f99217a6890e9d8530b:' + path], { cwd: root });

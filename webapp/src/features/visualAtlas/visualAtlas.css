@@ -63,3 +63,9 @@ body:has(.va-dialog[open]) { overflow:hidden; }
 .va-shell button,.va-pick button { height:auto; max-height:none; white-space:normal; }
 .va-shell .va-card .va-photo,.va-compare .va-photo { flex:none; height:auto; }
 .va-shell .va-card,.va-shell .va-compare button,.va-shell .va-zoom { height:auto; min-height:fit-content; }
+.va-clearable { min-width:0; display:flex; flex-direction:column; gap:5px; }
+.va-clearable > button.secondary { align-self:end; min-height:32px; padding:4px 10px; font-size:13px; }
+.va-styles { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:4px; }
+.va-styles button { background:var(--surface-subtle); border:1px solid var(--border); padding:3px; font-size:12px; }
+.va-styles button[aria-pressed=true] { background:var(--surface-selected); color:var(--accent); border-color:var(--accent); }
+.va-styles .va-photo { margin-bottom:4px; }

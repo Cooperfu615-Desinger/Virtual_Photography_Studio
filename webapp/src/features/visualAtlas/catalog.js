@@ -3,6 +3,12 @@ import { moods } from '../../lib/engine/headGaze.js';
 import { catalogFor, changeModel, modelFor } from '../../lib/engine/performanceCatalog.js';
 
 export const labels = { top:'上身', expression:'表情', gaze:'眼神', hairstyle:'髮型', world:'世界地點' };
+const fields = { top:labels.top, hairstyle:labels.hairstyle, hairColor:'髮色', hairStylingState:'髮絲整理' };
+export function atlasKind(key) {
+  const kind = key.match(/^([a-z][a-zA-Z]*?)[AB]?Id$/)?.[1];
+  return Object.hasOwn(fields,kind) ? kind : undefined;
+}
+export const fieldLabel = kind => fields[kind] || labels[kind];
 export const variants = {
   expression: { subtle:'細微', natural:'自然', pronounced:'明顯' },
   world: { 'street-only':'街拍', cityscape:'城市', 'aerial-high-view':'高視角' },
@@ -18,13 +24,14 @@ export function matches(item, group, query, code) {
 }
 const tops = [['襯衫',/襯衫/],['針織',/針織|毛衣/],['背心',/背心|細肩/],['短版',/短版/],['休閒',/恤|帽T|球衣/],['內衣與泳裝',/胸罩|內衣|比基尼|胸貼|睡衣/]];
 function category(kind, zh) {
+  if (kind !== 'hairstyle' && kind !== 'top') return '';
   return (kind === 'top' ? tops.find(([,pattern]) => pattern.test(zh))?.[0]
     : ['鮑伯','短髮','馬尾','編髮','直髮','捲髮','波浪'].find(word => zh.includes(word))) || '其他';
 }
 export function selectSource({control, value, disabled}, onChange) {
-  const kind = control.key.startsWith('top') ? 'top' : 'hairstyle';
+  const kind = atlasKind(control.key);
   const none = control.options.find(o => o.zh === '全無');
-  return {kind, value, disabled, none:none && !none.disabled ? none.id : undefined,
+  return {kind, value, disabled, none:kind !== 'hairStylingState' && none && !none.disabled ? none.id : undefined,
     random:!control.required && !control.suppressDefaultRandomOption ? '' : undefined,
     items:control.options.filter(o => o !== none && o.zh !== '隨機').map(o => ({...o,group:category(kind,o.zh)})),
     apply:id => onChange(control,id)};

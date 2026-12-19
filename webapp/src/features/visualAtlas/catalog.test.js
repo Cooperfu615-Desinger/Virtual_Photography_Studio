@@ -40,3 +40,16 @@ test('mood preserves gaze direction, expression intensity stays scoped to the ro
   sources().gaze.apply('');
   assert.equal(sources().gaze.value,'');
 });
+
+test('hair fields share the same official options for each person, styling has no none', () => {
+  for (const suffix of ['', 'A', 'B']) {
+    for (const [kind,count] of [['hairColor',13],['hairStylingState',4]]) {
+      const control = controls.find(c => c.key === kind+suffix+'Id');
+      const source = selectSource({control},assert.fail);
+      assert.equal(source.kind,kind);
+      assert.equal(source.items.length,count);
+      assert.equal(source.none===undefined,kind==='hairStylingState');
+      for (const item of source.items) assert.equal(index[item.id].id,item.id);
+    }
+  }
+});

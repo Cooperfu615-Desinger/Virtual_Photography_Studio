@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Copy, X, ZoomIn } from 'lucide-react';
 import StudioDialog from '../../components/StudioDialog.jsx';
 import hair from '../page1/hairAtlas.json';
-import { assetKey, labels, levels, matches, variants, selectSource, worldSource, performanceSources } from './catalog.js';
+import { assetKey, fieldLabel, labels, levels, matches, variants, selectSource, worldSource, performanceSources } from './catalog.js';
 import './visualAtlas.css';
 
 const files = import.meta.glob('../page1/hairAtlas/*.webp', { eager:true, import:'default' });
@@ -71,8 +71,8 @@ function Gallery({source,index,close,zoom}) {
     setStack([...stack.slice(0,-1),{...current,item:filtered[(i+step+filtered.length)%filtered.length]}]);
   };
   const commit = id => { apply(id,variant); close(); };
-  const groups = [...new Set(items.map(o => o.group))];
-  return <StudioDialog className="va-dialog" label={labels[kind]+'圖鑑'} onClose={back}>
+  const groups = [...new Set(items.map(o => o.group).filter(Boolean))];
+  return <StudioDialog className="va-dialog" label={fieldLabel(kind)+'圖鑑'} onClose={back}>
     <div className={'va-shell va-'+kind} onKeyDown={e => {
       if (e.key==='Escape') {
         e.preventDefault();
@@ -85,13 +85,13 @@ function Gallery({source,index,close,zoom}) {
     }}>
       <div className="va-bar">
         {current && <button ref={backButton} onClick={back}>返回</button>}
-        <div className="va-title"><small>共用圖鑑</small><h2>{current?.item.zh || labels[kind]+'圖鑑'}</h2></div>
+        <div className="va-title"><small>共用圖鑑</small><h2>{current?.item.zh || fieldLabel(kind)+'圖鑑'}</h2></div>
         <button aria-label="關閉" onClick={close}><X size={18}/></button>
       </div>
       <div className="va-tools" hidden={!!current}>
-        <div className="va-row" role="group" aria-label="分類">
+        {groups.length > 1 && <div className="va-row" role="group" aria-label="分類">
           {['',...groups].map(g => <button key={g} aria-pressed={group===g} onClick={() => {filter(g); list.current.scrollTop=0;}}>{g||'全部分類'}</button>)}
-        </div>
+        </div>}
         <div className="va-row va-search">
           <input type="search" aria-label="搜尋圖鑑" placeholder="名稱、英文、別名或編號" onChange={e => {search(e.target.value); list.current.scrollTop=0;}} value={query}/>
           <button onClick={() => {search('');filter('');list.current.scrollTop=0;}}>清除</button>
@@ -148,7 +148,7 @@ export function AtlasField({field,onChange,onCopy}) {
     <div className="field-heading-row"><label htmlFor={'va-'+control.key}>{control.displayLabel || control.label}</label>
       <button className="icon-btn control-copy-icon-btn" disabled={disabled || !selected?.en} aria-label={'Copy '+control.label+' prompt'} onClick={() => onCopy(selected.en)}><Copy size={14}/></button></div>
     <div className="va-pick">
-      <button disabled={disabled} aria-label={'開啟'+labels[kind]+'圖鑑'} onClick={() => set('list')}>
+      <button disabled={disabled} aria-label={'開啟'+fieldLabel(kind)+'圖鑑'} onClick={() => set('list')}>
         <Photo index={index} item={selected} fallback={selected?.zh || (value===none?'全無':'隨機')}/>
       </button>
       <div>
@@ -163,6 +163,12 @@ export function AtlasField({field,onChange,onCopy}) {
         </div>
       </div>
     </div>
+    {kind==='hairStylingState' && <div className="va-styles">
+      {items.map(item => <button key={item.id} type="button" aria-pressed={item.id===value}
+        disabled={disabled || item.disabled} onClick={() => source.apply(item.id)}>
+        <Photo index={index} item={item}/>{item.zh}
+      </button>)}
+    </div>}
     {control.helpText && <small className="field-help">{control.helpText}</small>}
     {open && <Gallery index={index} source={source} close={() => set('')} zoom={open==='zoom' && selected}/>}
   </div>;
