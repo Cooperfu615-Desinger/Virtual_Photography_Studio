@@ -1,15 +1,16 @@
+import { groupSceneLocations } from '../page1/sceneLocationOptions.js';
 import { wardrobe, available, garment } from './wardrobe.js';
 import { WORLD_SCENE_LOCATIONS } from '../../data/page3WorldScenes.js';
 import { moods } from '../../lib/engine/headGaze.js';
 import { catalogFor, changeModel, modelFor } from '../../lib/engine/performanceCatalog.js';
 
 export const labels = { top:'上身', expression:'表情', gaze:'眼神', hairstyle:'髮型', world:'世界地點' };
-const fields = { ...wardrobe, top:labels.top, hairstyle:labels.hairstyle, hairColor:'髮色', hairStylingState:'髮絲整理' };
+const fields = { fixedCompositionSet:"固定構圖場景", lighting:"環境光條件", lightDirection:"光線表現", ...wardrobe, top:labels.top, hairstyle:labels.hairstyle, hairColor:'髮色', hairStylingState:'髮絲整理' };
 export function atlasKind(key) {
   const kind = key.match(/^([a-z][a-zA-Z]*?)[AB]?Id$/)?.[1];
   return Object.hasOwn(fields,kind) ? kind : undefined;
 }
-const performanceLabels = { jewelry:'飾品', gesture:'手勢', prop:'道具', head:'頭部姿態參照' };
+const performanceLabels = { location:'場景', jewelry:'飾品', gesture:'手勢', prop:'道具', head:'頭部姿態參照' };
 export const fieldLabel = kind => fields[kind] || labels[kind] || performanceLabels[kind];
 export const variants = {
   expression: { subtle:'細微', natural:'自然', pronounced:'明顯' },
@@ -30,6 +31,14 @@ function category(kind, zh) {
   return (kind === 'top' ? tops.find(([,pattern]) => pattern.test(zh))?.[0]
     : ['鮑伯','短髮','馬尾','編髮','直髮','捲髮','波浪'].find(word => zh.includes(word))) || '其他';
 }
+// Keep the text picker and its wall-colour copy action in SceneLocationField.
+export function locationSource(control,value,disabled,apply) {
+  const source = selectSource({control,value,disabled},(_,id) => apply(id));
+  const items = groupSceneLocations(source.items).flatMap(group =>
+    group.options.map(item => ({...item,group:group.label})));
+  return {...source,kind:'location',externalSelect:true,items};
+}
+
 export function selectSource({control, value, disabled}, onChange) {
   const kind = atlasKind(control.key);
   const none = control.options.find(o => o.zh === '全無');

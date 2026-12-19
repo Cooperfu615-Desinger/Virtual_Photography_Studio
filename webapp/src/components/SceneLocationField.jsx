@@ -1,3 +1,5 @@
+import { SourceChoice } from '../features/visualAtlas/VisualAtlas.jsx';
+import { locationSource } from '../features/visualAtlas/catalog.js';
 import { resolveOutdoorWall } from '../lib/engine/outdoorWalls.js';
 import { useEffect, useId, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
@@ -148,6 +150,7 @@ export default function SceneLocationField({ control, value, onChange, onCopy, w
         <span>{selectedLabel}</span>
         <ChevronDown size={16} aria-hidden="true" />
       </button>
+      <SourceChoice source={locationSource(control,value,disabled,onChange)} />
       {control.helpText ? <small id={helpId} className="field-help">{control.helpText}</small> : null}
       {isOpen && !disabled ? <SceneLocationDialog control={control} value={value} onClose={closeDialog}
         onSelect={(optionId) => { onChange(optionId); closeDialog(); }} /> : null}

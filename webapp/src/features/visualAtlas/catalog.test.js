@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { getLockControls } from '../../lib/engine.js';
-import { assetKey, levels, matches, performanceSources, selectSource, variants, worldSource } from './catalog.js';
+import { locationSource, assetKey, levels, matches, performanceSources, selectSource, variants, worldSource } from './catalog.js';
 
 const index = JSON.parse(readFileSync(new URL('../../../public/visual-atlas/v2.0.0/index.json', import.meta.url)));
 const hair = JSON.parse(readFileSync(new URL('../page1/hairAtlas.json', import.meta.url)));
@@ -51,5 +51,21 @@ test('hair fields share the same official options for each person, styling has n
       assert.equal(source.none===undefined,kind==='hairStylingState');
       for (const item of source.items) assert.equal(index[item.id].id,item.id);
     }
+  }
+});
+
+test('scene galleries respect prepared controls and dispatch original IDs only', () => {
+  for (const [kind,count] of Object.entries({location:161,fixedCompositionSet:14,lighting:36,lightDirection:31})) {
+    const control = controls.find(c => c.key === kind+'Id');
+    let value;
+    const source = kind === 'location' ? locationSource(control,'',false,id => {value=id;})
+      : selectSource({control},(_,id) => {value=id;});
+    assert.equal(source.kind,kind);
+    assert.equal(source.items.length,count);
+    assert.ok(source.items.every(o => index[o.id]));
+    source.apply(source.items[0].id);
+    assert.equal(value,source.items[0].id);
+    source.apply(source.none);
+    assert.equal(value,control.options.find(o => o.zh==='全無').id);
   }
 });

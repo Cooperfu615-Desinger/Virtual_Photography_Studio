@@ -44,6 +44,12 @@ const sharedAtlas = new Map([
 ]);
 
 export function preStudioSource(path, source) {
+  // Restore only the approved atlas UI for historical replay.
+  if (path === 'webapp/src/components/SceneLocationField.jsx' && hash(source) === '7387bc85ae8b854bcf0b1c0481fe4d863dac92709c53b03dc25079d534af6867') {
+    const before = execFileSync('git', ['show', '730de65cf78564d2096a10b1e40bc908babb8fa2:' + path], { cwd: root });
+    assert.equal(hash(before), 'c5b1be18217348a57eee2622e137a08f995b1c2725d13dfb0ae51d8999a2a166', path);
+    source = Buffer.isBuffer(source) ? before : before.toString();
+  }
   // Reverse only the reviewed field dispatch and item-level reset UI.
   if (path === 'webapp/src/components/Page1Workspace.jsx' && hash(source) === '2d741114a60da36741aa41e311fa5d4820d82f37eea08ad03c5e7af0eaa4382d') {
     const before = execFileSync('git', ['show', 'eb2a3158d1ea9d60da1c415194500ecd3e4443fa:' + path], { cwd: root });
