@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import { presentOutputs } from '../features/page1/page1OutputPresentation.js';
 import { WRITING_VERSIONS } from '../lib/promptWritingVersions.js';
 import StudioDialog from './StudioDialog';
@@ -39,6 +39,22 @@ function Reader({ card, version, changeVersion, status }) {
   const [feedback, setFeedback] = useState(null);
   const options = WRITING_VERSIONS[card.id];
 
+  const preview = useRef(null);
+  useLayoutEffect(() => {
+    if (CSS.supports('field-sizing', 'content')) return;
+    const node = preview.current;
+    const desktop = window.matchMedia('(min-width: 1101px)');
+    function resize() {
+      node.style.height = '';
+      if (desktop.matches) {
+        node.style.height = (node.scrollHeight + node.offsetHeight - node.clientHeight) + 'px';
+      }
+    }
+    resize();
+    window.addEventListener('resize', resize);
+    return () => window.removeEventListener('resize', resize);
+  }, [card.value]);
+
   async function copy() {
     try {
       await copyTextToClipboard(card.value);
@@ -59,7 +75,7 @@ function Reader({ card, version, changeVersion, status }) {
         <button type="button" className="primary-copy-btn" onClick={copy}>複製 Prompt</button>
       </div>
       {status && <p className="studio-source-hint">{status}</p>}
-      <textarea className="prompt-preview-textarea" readOnly aria-label={card.title + ' 預覽'} value={card.value} />
+      <textarea ref={preview} className="prompt-preview-textarea" readOnly aria-label={card.title + ' 預覽'} value={card.value} />
       <div className="output-controls">
         <button type="button" className="secondary" onClick={() => setExpanded(true)}>放大閱讀</button>
         {!expanded && result}

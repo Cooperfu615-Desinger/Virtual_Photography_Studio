@@ -1,6 +1,6 @@
 # Virtual Photography Studio Current Project State
 
-**2026-12-18**　[工作台四欄獨立捲動](specs/workbench-independent-scroll-v1.md) 以方案 A 對齊四欄，手機維持單欄。驗證範圍見[回歸紀錄](reports/workbench-independent-scroll-2026-12-18.md)。
+**2026-12-20**　[Visual Atlas V2.0 第一批](specs/visual-atlas-v2.md) 採固定導覽、四欄同步捲動及自動延伸的桌機預覽。手機維持單欄。原型已核准，正式工作台待本機操作確認，共用圖鑑分批接入。
 
 **2026-12-18**　[Prompt 工作台 V4](specs/prompt-workbench-v4.md) 採選區、編輯、輸出及快速生成四欄。七組按鈕只改工作台顯示順序與名稱。詳見[本機驗收](reports/workbench-v4-2026-12-18.md)。
 

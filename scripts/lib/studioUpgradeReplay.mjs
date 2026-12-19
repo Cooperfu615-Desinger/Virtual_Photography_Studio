@@ -29,7 +29,21 @@ const v4Sources = new Map([
   ['webapp/src/features/page1/page1.css', { current: '2445a0a484e54d59305a3433def91b1a3658660fd4fc438198a506f895f4547b', original: '4214365fb7a06b2df0b75f6241317c8c11f5a3aaa6d78967f113509321972ce8' }],
 ]);
 
+// Visual Atlas batch 1 only changes workbench UI. Check both ends before
+// passing the original V4 source to the existing independent-scroll inverse.
+const atlasWorkbench = new Map([
+  ['webapp/src/App.jsx', { current: 'fb6141682683a52870c2457fe7279a1d3d9632c8ffe719aaf842cd66e9c3a888', original: 'e09dcfe6ef6782e17b2ef92ac39b88e59b74f2be8ae936982e9e0630991d47ce' }],
+  ['webapp/src/components/Page1Workspace.jsx', { current: 'e2b6495cd629ea7fbe481d5c65e67584e297d8f11ed490648c078d4d16d8ea28', original: '79fbbc20db9657c7eeb5cd251ff4fcaf2bfb581d00224307c53488ef0cabe4a0' }],
+  ['webapp/src/features/page1/page1.css', { current: '2038275113025215eec0a69ce8f9857766ba49d37e7a904d020dbaad23361de0', original: '961b1c7d889eb0c0e07ab2dbdf0b653c14e3500f1de1c905e0892363cea3487f' }],
+]);
+
 export function preStudioSource(path, source) {
+  const atlas = atlasWorkbench.get(path);
+  if (atlas && hash(source) === atlas.current) {
+    const before = execFileSync('git', ['show', 'a912bc53cbb94e390df46a39e8ad60d5e46d23a6:' + path], { cwd: root });
+    assert.equal(hash(before), atlas.original, path);
+    source = Buffer.isBuffer(source) ? before : before.toString();
+  }
   // Reverse the reviewed independent-scroll UI only for these exact bytes.
   const scrollRevision = {
     'webapp/src/components/Page1Workspace.jsx': ['79fbbc20db9657c7eeb5cd251ff4fcaf2bfb581d00224307c53488ef0cabe4a0', '9da6f7edb8645a2c50a860321a13ff17728a16ad475cb003206ddab540b4e08a'],

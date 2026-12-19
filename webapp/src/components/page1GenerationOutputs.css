@@ -77,3 +77,17 @@ dialog.studio-dialog.output-dialog { width: min(820px, 96vw); max-height: 94dvh;
 @container (max-width: 679px) {
   .page1-appendix-and-notes > details { grid-column: 1 / -1; }
 }
+@media (min-width: 1101px) {
+  .page1-generation-grid .output-sheet .prompt-preview-textarea {
+    field-sizing: content;
+    height: auto;
+    min-height: 280px;
+    max-height: none;
+    resize: none;
+    overflow: hidden;
+  }
+  .page1-generation-grid .output-summary .prompt-preview-summary-box {
+    max-height: none;
+    overflow: visible;
+  }
+}

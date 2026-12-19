@@ -712,7 +712,7 @@ function WardrobeLayerPanel({ insights }) {
   );
 }
 
-export default function Page1Workspace({ workspace, actions, importDialog, openScene = false, previewArchitecture }) {
+export default function Page1Workspace({ workspace, actions, importDialog, onOpenWorld, openScene = false, previewArchitecture }) {
   const editor = useRef(null);
   const output = useRef(null);
   const quick = useRef(null);
@@ -1931,6 +1931,27 @@ export default function Page1Workspace({ workspace, actions, importDialog, openS
     showToast?.('一般選項已全部設為全無');
   };
 
+  function showEditor(section, panel, selector) {
+    returnPoint.current = null;
+    setAway(false);
+    setActiveSection(section);
+    setActiveSubpanels(prev => ({ ...prev, [section]: panel }));
+    requestAnimationFrame(() => {
+      const node = editor.current;
+      if (!node) return;
+      const shortcut = selector && node.querySelector(selector);
+      if (shortcut && !shortcut.disabled) {
+        shortcut.focus({ preventScroll: true });
+        shortcut.scrollIntoView({ block: 'nearest' });
+        shortcut.click();
+      } else if (window.matchMedia('(max-width: 1100px), (max-height: 520px)').matches) {
+        jumpTo(node);
+      } else {
+        node.closest('.page1-workspace-shell').scrollTop = 0;
+      }
+    });
+  }
+
   return (
     <>
       <nav className="studio-jumps" aria-label="工作台快速導覽">
@@ -1939,7 +1960,31 @@ export default function Page1Workspace({ workspace, actions, importDialog, openS
         <button type="button" className="tab-primary-active" onClick={() => leaveEditor(output)}>看預覽</button>
         <button className="secondary" type="button" onClick={() => leaveEditor(quick)}>生成設定</button>
       </nav>
-      <div className="capture-mode-bar lock-panel"><strong>拍攝模式</strong><button type="button" className="secondary" aria-pressed={!captureActive} onClick={() => { updateLocks({ captureMode: 'standard' }); setActiveSection('character'); }}>一般拍攝</button><button type="button" className="secondary" aria-pressed={captureActive} disabled={!captureActive && Boolean(captureEntryReason)} title={captureEntryReason} onClick={() => { updateLocks({ captureMode: 'observation', observationCapture: captureResult.profile }); setActiveSection('capture'); }}>觀察式抓拍</button><span className="capture-mode-hint">{!captureActive && captureEntryReason || '切回一般拍攝後恢復原設定'}</span></div>
+      <div className="capture-mode-bar lock-panel">
+        <strong>拍攝模式</strong>
+        <button type="button" className="secondary" aria-pressed={!captureActive}
+          onClick={() => { updateLocks({ captureMode: 'standard' }); showEditor('character', activeSubpanels.character); }}>一般拍攝</button>
+        <button type="button" className="secondary" aria-pressed={captureActive}
+          disabled={!captureActive && Boolean(captureEntryReason)} title={captureEntryReason}
+          onClick={() => {
+            updateLocks({ captureMode: 'observation', observationCapture: captureResult.profile });
+            showEditor('capture', '');
+          }}>觀察式抓拍</button>
+        {captureActive || captureEntryReason ? <span className="capture-mode-hint">{captureActive ? '切回一般拍攝後恢復原設定' : captureEntryReason}</span> : null}
+        <div className="workbench-shortcuts" role="group" aria-label="圖鑑快捷入口">
+          <button type="button" className="secondary" disabled={importedCaptureActive}
+            onClick={() => showEditor('wardrobe', 'garments')}>上身</button>
+          {['expression', 'gaze'].map(part => (
+            <button key={part} type="button" className="secondary" disabled={captureActive}
+              onClick={() => showEditor('pose', isDuoMode ? 'duo' : 'single', `[data-performance-part="${part}"]`)}>
+              {part === 'expression' ? '表情' : '眼神'}
+            </button>
+          ))}
+          <button type="button" className="secondary" disabled={importedCaptureActive}
+            onClick={() => showEditor('character', 'identity', '.hair-atlas button[aria-haspopup="dialog"]')}>髮型</button>
+          <button type="button" className="secondary" onClick={onOpenWorld}>世界地點</button>
+        </div>
+      </div>
       <section className={`page1-workspace-shell ${isDuoMode ? 'page1-workspace-duo' : ''}`}>
         <aside ref={sections} tabIndex={0} aria-label="工作台選區" className="page1-sidebar lock-panel">
           <div className="page1-sidebar-header">
@@ -1967,22 +2012,11 @@ export default function Page1Workspace({ workspace, actions, importDialog, openS
                   type="button"
                   aria-pressed={activeSection === section.id}
                   className={`page1-section-card ${activeSection === section.id ? 'page1-section-card-active' : ''}`}
-                  onClick={() => {
-                    setActiveSection(section.id);
-                    returnPoint.current = null;
-                    setAway(false);
-                    if (window.matchMedia('(max-width: 1100px)').matches) {
-                      requestAnimationFrame(() => jumpTo(editor.current));
-                    } else {
-                      editor.current.parentElement.scrollTop = 0;
-                    }
-                    setActiveSubpanels((prev) => ({
-                      ...prev,
-                      [section.id]: section.id === 'scene' && activeSection !== 'scene'
-                        ? (getSceneEditorSource(locks, lockControls, supineSurfaceOnly).id === 'surface' ? 'space' : getSceneEditorSource(locks, lockControls).id)
-                        : prev[section.id] || SECTION_SUBPANELS[section.id]?.[0]?.id || '',
-                    }));
-                  }}
+                  onClick={() => showEditor(section.id,
+                    section.id === 'scene' && activeSection !== 'scene'
+                      ? (getSceneEditorSource(locks, lockControls, supineSurfaceOnly).id === 'surface' ? 'space' : getSceneEditorSource(locks, lockControls).id)
+                      : activeSubpanels[section.id] || SECTION_SUBPANELS[section.id]?.[0]?.id || ''
+                  )}
                 >
                   <span className="page1-section-heading">
                     <span className="page1-section-label">{section.label}</span>

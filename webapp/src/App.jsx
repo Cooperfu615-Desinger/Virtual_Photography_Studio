@@ -68,10 +68,6 @@ const APPEARANCE_STORAGE_KEY = 'vps.appearance';
 const PAGE_MODE_COPY = {
   video: { title: 'DLL_VIDEO Pro', subtitle: '讓圖片動起來，集中生成、播放與整理影片。' },
   dll: { title: 'DLL_PIC Pro', subtitle: '集中生成、比較與整理圖片，保留每次創作的設定與成果。' },
-  page1: {
-    title: 'Prompt Control Deck',
-    subtitle: '選人物與場景，預覽文字，再複製、收藏或生成圖片。',
-  },
   page2: {
     title: 'Character Card Lab',
     subtitle: '選擇角色卡、髮型與穿搭，確認設定後帶回工作台。',
@@ -565,7 +561,7 @@ function Studio({ useLibrary, storageBlocked }) {
     };
   }, [isSettingsMenuOpen]);
 
-  const pageHeaderCopy = PAGE_MODE_COPY[pageMode] || PAGE_MODE_COPY.page1;
+  const pageHeaderCopy = PAGE_MODE_COPY[pageMode];
 
   useEffect(() => {
     const open = () => setPageMode('video');
@@ -577,9 +573,13 @@ function Studio({ useLibrary, storageBlocked }) {
     <div className={`container ${pageMode === 'dll' ? 'dll-page' : pageMode === 'video' ? 'video-page' : ''}`}>
       <header className="page-header">
         <div className="page-header-content">
-          <p className="eyebrow">Virtual Photography Studio</p>
-          <h1>{pageHeaderCopy.title}</h1>
-          <p className="subtitle">{pageHeaderCopy.subtitle}</p>
+          {pageHeaderCopy ? (
+            <>
+              <p className="eyebrow">Virtual Photography Studio</p>
+              <h1>{pageHeaderCopy.title}</h1>
+              <p className="subtitle">{pageHeaderCopy.subtitle}</p>
+            </>
+          ) : <h1 className="eyebrow workbench-brand">Virtual Photography Studio</h1>}
           <div className="page-header-toolbar">
             <div className="page-mode-switch" role="group" aria-label="切換工作區">
               <button
@@ -671,7 +671,7 @@ function Studio({ useLibrary, storageBlocked }) {
       <Suspense fallback={<WorkspaceFallback />}>
         {pageMode === 'video' ? null : pageMode === 'dll' ? <DllPicWorkspace onReturnVideo={() => setPageMode('video')} workbenchSources={fullWorkspacePromptSources} rawWorkbenchSources={dllPromptSources} incoming={dllIncoming}
           writingVersions={writingVersions} onWritingChange={changeWritingVersion} /> : pageMode === 'page1' ? (
-          <Page1Workspace openScene={openScene} previewArchitecture={buildPage1WorldSceneArchitecture(page3Profile)}
+          <Page1Workspace onOpenWorld={() => setPageMode('page3')} openScene={openScene} previewArchitecture={buildPage1WorldSceneArchitecture(page3Profile)}
             workspace={{
               coreLockControls,
               characterLockControls,

@@ -1,6 +1,6 @@
 # 新 session 入口與新增內容導引
 
-**2026-12-18**　工作台四欄捲動與焦點依 [方案 A 規格](specs/workbench-independent-scroll-v1.md)。執行 scripts/workbench_scroll_browser.mjs 測試斷點、獨立捲動及焦點。
+**2026-12-20**　工作台依 [Visual Atlas V2.0](specs/visual-atlas-v2.md) 與[同步捲動規格](specs/workbench-independent-scroll-v1.md)。執行 scripts/workbench_scroll_browser.mjs 和 scripts/workbench_v4_browser.mjs 檢查同步捲動、斷點、焦點、七組輸出與快速導覽。
 
 **2026-12-18**　[工作台 V4](specs/prompt-workbench-v4.md) 的版面在 Page1Workspace.jsx 與 page1.css，預覽在 Page1GenerationOutputs.jsx。只在 page1OutputPresentation.js 調整工作台名稱與順序。用 scripts/workbench_v4_browser.mjs 檢查選取、複製、放大與斷點。
 

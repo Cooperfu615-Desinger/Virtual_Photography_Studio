@@ -40,7 +40,7 @@
 
 ### 03　辨認工作區與歷史名稱
 
-六區包含 Prompt 工作台、角色建模、場景建模、DLL_PIC Pro、DLL_VIDEO Pro 和 Saved Cards。Gpt 對應 grokPrompt，Grok/Z-Image 對應 zImagePrompt，AI 對應 midjourneyPrompt。欄位名稱不能用來判斷最終送出的模型。[Prompt 工作台 V4](specs/prompt-workbench-v4.md) 採四欄與手機單欄。僅在視窗寬度 1100px 以下（含）顯示「選區、編輯本區、看預覽、生成設定」。點「生成設定」只定位，不送出任務。輸出面板第一排為 GPT Image、Z-Image、Midjourney、Grok Imagine、NanoBanana，第二排為胸上特寫照、全身照。桌機四欄頂端對齊並各自捲動，手機維持單欄。切換只改預覽。預覽、複製和明確帶入完整版包含生效附加，快速生成與收藏使用原稿。
+六區包含 Prompt 工作台、角色建模、場景建模、DLL_PIC Pro、DLL_VIDEO Pro 和 Saved Cards。Gpt 對應 grokPrompt，Grok/Z-Image 對應 zImagePrompt，AI 對應 midjourneyPrompt。欄位名稱不能用來判斷最終送出的模型。[Prompt 工作台 V4](specs/prompt-workbench-v4.md) 採四欄與手機單欄。僅在視窗寬度 1100px 以下（含）顯示「選區、編輯本區、看預覽、生成設定」。點「生成設定」只定位，不送出任務。輸出面板第一排為 GPT Image、Z-Image、Midjourney、Grok Imagine、NanoBanana，第二排為胸上特寫照、全身照。依 Visual Atlas V2.0 方案 A，桌機固定上方導覽與拍攝模式，四欄連同外框同步捲動，Prompt 預覽自動延伸。手機維持單欄。切換只改預覽。預覽、複製和明確帶入完整版包含生效附加，快速生成與收藏使用原稿。
 
 ### 04　如何讀驗收結果
 

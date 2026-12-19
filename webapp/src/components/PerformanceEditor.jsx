@@ -96,7 +96,7 @@ export default function PerformanceEditor({locks,controls,duo,context,updateLock
   }).filter(o=>group==='@atlas'||all||!o.reason||o.id===details.id);
   return <section className="bp">
     {tabs}
-    {keys.map(k=><div key={k} className="bp-row"><button type="button" onClick={()=>choose(k)}>
+    {keys.map(k=><div key={k} className="bp-row"><button type="button" data-performance-part={k} onClick={()=>choose(k)}>
        {k==='head'&&headCard||k==='gaze'&&mood?<span className="hg-summary"><AtlasPhoto key={k==='head'?headCard:mood.code} code={k==='head'?'head-'+headCard:mood.code} label={k==='head'?headCard:mood.zh}/></span>:<Preview part={k} option={item[k] && {...item[k],count:state[k].count,strength:state[k].strength}}/>}<span><b>{sections[k]} · {k==='gaze'&&directions.find(o=>o.id===state.gaze.id)?.zh||item[k]?.zh||'原設定'}</b><span className="bp-detail">{detailSummary(k)}</span><small data-paused={!!paused[k]}>{summary(k)}</small></span></button>{toggle(k)}</div>)}
     {!!count && <button type="button" onClick={()=>choose(Object.keys(paused)[0])}>查看 {count} 項暫停</button>}
     <dialog ref={dialog} aria-label="神情姿態編輯" onCancel={e=>{e.preventDefault();if(zoom)enlarge(null);else choose('')}}>
