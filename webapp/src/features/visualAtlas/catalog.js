@@ -1,9 +1,10 @@
+import { wardrobe, available, garment } from './wardrobe.js';
 import { WORLD_SCENE_LOCATIONS } from '../../data/page3WorldScenes.js';
 import { moods } from '../../lib/engine/headGaze.js';
 import { catalogFor, changeModel, modelFor } from '../../lib/engine/performanceCatalog.js';
 
 export const labels = { top:'上身', expression:'表情', gaze:'眼神', hairstyle:'髮型', world:'世界地點' };
-const fields = { top:labels.top, hairstyle:labels.hairstyle, hairColor:'髮色', hairStylingState:'髮絲整理' };
+const fields = { ...wardrobe, top:labels.top, hairstyle:labels.hairstyle, hairColor:'髮色', hairStylingState:'髮絲整理' };
 export function atlasKind(key) {
   const kind = key.match(/^([a-z][a-zA-Z]*?)[AB]?Id$/)?.[1];
   return Object.hasOwn(fields,kind) ? kind : undefined;
@@ -32,9 +33,14 @@ function category(kind, zh) {
 export function selectSource({control, value, disabled}, onChange) {
   const kind = atlasKind(control.key);
   const none = control.options.find(o => o.zh === '全無');
+  const explicitRandom = control.options.find(o => o.id==='random' || o.random);
+  const random = explicitRandom?.id ?? (!control.required && !control.suppressDefaultRandomOption ? '' : undefined);
+  const options = control.options.filter(o => o!==none && o!==explicitRandom && o.zh!=='隨機');
+  const items = options.filter(o => available(kind,o)).map(o => wardrobe[kind]
+    ? garment(kind,o) : {...o,group:category(kind,o.zh)});
+  const legacy = options.find(o => o.id===value && !available(kind,o));
   return {kind, value, disabled, none:kind !== 'hairStylingState' && none && !none.disabled ? none.id : undefined,
-    random:!control.required && !control.suppressDefaultRandomOption ? '' : undefined,
-    items:control.options.filter(o => o !== none && o.zh !== '隨機').map(o => ({...o,group:category(kind,o.zh)})),
+    random, items, legacy, options:control.options.filter(o => o===none || (o!==explicitRandom && available(kind,o))),
     apply:id => onChange(control,id)};
 }
 const countries = { Taiwan:'台灣', Japan:'日本', 'South Korea':'韓國', 'Hong Kong':'香港', France:'法國',

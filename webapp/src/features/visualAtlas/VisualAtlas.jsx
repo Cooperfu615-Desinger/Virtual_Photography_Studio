@@ -133,7 +133,7 @@ function Gallery({source,index,close,zoom}) {
           <button onClick={() => move(1)} disabled={filtered.length<2}>下一張</button>
           {!current.compare && !readonly && <button className="va-primary" disabled={current.item.disabled} onClick={() => commit(current.item.id)}>套用</button>}
         </> : <>
-          <span>{reason || selected?.zh || (value===none?'全無':apply?'隨機':'僅供預覽')}</span>
+          <span>{reason || selected?.zh || (value===none?'全無':source.options && random==='random' && !value?'未指定':apply?'隨機':'僅供預覽')}</span>
           {!readonly && random!==undefined && <button onClick={() => commit(random)}>隨機</button>}
           {!readonly && none!==undefined && <button disabled={value===none} onClick={() => commit(none)}>全無</button>}
           <button onClick={close}>取消</button>
@@ -160,25 +160,27 @@ function VisualChoice({source,index,control,onCopy}) {
   const disabled = source.disabled || !!reason;
   const label = control?.label || fieldLabel(kind);
   const id = 'va-'+(control?.key || kind);
-  const options = control?.options || [...(none!==undefined ? [{id:none,zh:'全無'}] : []),...items];
-  const selected = items.find(o => o.id===value);
+  const options = source.options || [...(none!==undefined ? [{id:none,zh:'全無'}] : []),...items];
+  const selected = items.find(o => o.id===value) || source.legacy;
   const [open,set] = useState('');
   return <div className={'field va-field'+(disabled?' field-disabled':'')}>
     {control && <div className="field-heading-row"><label htmlFor={id}>{control.displayLabel || control.label}</label>
       <button className="icon-btn control-copy-icon-btn" disabled={disabled || !selected?.en} aria-label={'Copy '+control.label+' prompt'} onClick={() => onCopy(selected.en)}><Copy size={14}/></button></div>}
     <div className="va-pick">
       <button disabled={source.disabled} aria-label={'開啟'+fieldLabel(kind)+'圖鑑'} onClick={() => set('list')}>
-        <Photo index={index} item={selected} variant={source.variant} fallback={selected?.zh || (value===none?'全無':source.apply?'隨機':'參照')}/>
+        <Photo index={index} item={selected} variant={source.variant} fallback={selected?.zh || (value===none?'全無':control && random==='random' && !value?'未指定':source.apply?'隨機':'參照')}/>
       </button>
       <div>
         {source.apply ? <select id={id} aria-label={label} disabled={disabled} value={value ?? ''} onChange={e => source.apply(e.target.value,source.variant)}>
+          {control && random==='random' && <option value="">未指定</option>}
           {random!==undefined && <option value={random}>隨機</option>}
+          {source.legacy && <option value={source.legacy.id} disabled>{source.legacy.zh}</option>}
           {options.map(o => <option key={o.id} disabled={o.disabled} value={o.id}>{o.zh}</option>)}
         </select> : <strong>{selected?.zh || label}</strong>}
         <div className="va-row">
           {none!==undefined && <button disabled={disabled || value===none} onClick={() => source.apply(none)}>全無</button>}
           <button className="secondary" disabled={source.disabled} onClick={() => set('list')}>圖鑑</button>
-          <button disabled={source.disabled || !selected} onClick={() => set('zoom')}>放大</button>
+          <button disabled={source.disabled || !selected || !!source.legacy} onClick={() => set('zoom')}>放大</button>
         </div>
       </div>
     </div>
