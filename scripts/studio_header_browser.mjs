@@ -15,14 +15,36 @@ try {
   page.on('console',message => { if (message.type() === 'error') errors.push(message.text()); });
   await page.route('**/*',route => new URL(route.request().url()).origin === origin && route.request().method() === 'GET'
     ? route.continue() : route.abort());
+  // Hold the first lazy import to inspect the fallback before resolving it.
+  let resume;
+  const ready = new Promise(resolve => { resume = resolve; });
+  await page.route('**/Page2Workspace.jsx*', async route => {
+    await ready;
+    await route.fallback();
+  });
   await page.goto(origin+'/Virtual_Photography_Studio/');
   const brand = await page.waitForSelector('.page-header h1');
   const settings = page.locator('.settings-trigger');
   const menu = page.locator('.settings-menu');
+  const tabs = page.locator('.page-mode-button');
+  const header = page.locator('.page-header');
+  await page.locator('.page1-workspace-shell').waitFor();
+  const original = await header.boundingBox();
+  await tabs.nth(1).click();
+  try {
+    const loading = page.locator('.container > .workspace-loading');
+    await loading.waitFor();
+    assert.deepEqual(await header.boundingBox(),original);
+    assert(await loading.evaluate(el => el.getBoundingClientRect().bottom >= innerHeight-1));
+  } finally {
+    resume();
+  }
+  await page.locator('.page2-shell').waitFor();
+  assert.deepEqual(await header.boundingBox(),original);
   const reference = new Map();
   const shells = ['page1-workspace-shell','page2-shell','page3-shell','dll-workspace','video-workspace','saved-cards-shell'];
   for (const [i,shell] of shells.entries()) {
-    await page.locator('.page-mode-button').nth(i).click();
+    await tabs.nth(i).click();
     await page.locator('.'+shell).first().waitFor();
     for (const width of [2048,1920,1440,1280,1101,1100,966,965,821,820,819,390,375,374,360,320]) {
       await page.setViewportSize({width,height:width === 1280 ? 500 : 900});
@@ -57,7 +79,7 @@ try {
           header:rect(query('.page-header')), title:rect(query('.workbench-brand')),
           settings:rect(query('.settings-trigger')), content:rect(first).slice(0,3),
           buttons:[...document.querySelectorAll('.page-mode-button')].flatMap(rect),
-          overflow:document.documentElement.scrollWidth-innerWidth
+          viewport:document.body.clientWidth, overflow:Math.max(0,document.documentElement.scrollWidth-innerWidth)
         };
       },shell);
       const context = JSON.stringify({shell,width,layout});
@@ -66,7 +88,7 @@ try {
       assert.equal(layout.overflow,0,context);
       assert.equal(layout.buttons.length,24,context);
       assert.equal(top,28,context);
-      assert.equal(span,Math.min(width,1960)-2*gutter,context);
+      assert.equal(span,Math.min(layout.viewport,1960)-2*gutter,context);
       assert.deepEqual(layout.content,[left,top+height+20,span],context);
       if (!i) reference.set(width,layout);
       for (const key of ['header','title','settings','buttons','content']) {
@@ -91,7 +113,56 @@ try {
       await page.keyboard.press('Escape');
       await menu.waitFor({state:'hidden'});
     }
+    // A long settings column leaves room for the preview to stick. With
+    // equal columns it must scroll away so its lower controls stay reachable.
+    if (shell === 'dll-workspace') {
+      await page.setViewportSize({width:1440,height:900});
+      const form = page.locator('.dll-workspace-form');
+      await form.evaluate(el => el.style.minHeight = '1600px');
+      await page.evaluate(() => window.scrollTo(0,300));
+      assert.equal((await page.locator('.dll-workspace-main').boundingBox()).y,153);
+      await form.evaluate(el => el.style.removeProperty('min-height'));
+    }
+    for (const [width,height,fixed] of [[1440,900,true],[1101,521,true],[1101,520,false],[1100,700,false],[390,720,false]]) {
+      await page.setViewportSize({width,height});
+      await page.evaluate(() => window.scrollTo(0,0));
+      await page.waitForTimeout(100);
+      const before = await header.boundingBox();
+      const result = await page.evaluate(({shell,fixed}) => {
+        const target = fixed && shell === 'page1-workspace-shell'
+          ? document.querySelector('.'+shell) : document.scrollingElement;
+        target.scrollTop = 360;
+        return {offset:target.scrollTop, range:target.scrollHeight-target.clientHeight,
+          position:getComputedStyle(document.querySelector('.page-header')).position};
+      },{shell,fixed});
+      assert.equal(result.position === 'sticky',fixed);
+      if (result.range > 0) assert(result.offset > 0);
+      const after = await header.boundingBox();
+      assert(Math.abs(after.y-before.y+(fixed ? 0 : result.offset)) <= 1,JSON.stringify({shell,width,before,after,result}));
+      if (fixed) {
+        assert(await settings.evaluate(el => {
+          const r = el.getBoundingClientRect();
+          return el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
+        }));
+        if (shell === 'dll-workspace') {
+          const main = await page.locator('.dll-workspace-main').boundingBox();
+          const grid = await page.locator('.dll-workspace-grid').boundingBox();
+          assert(Math.abs(main.y-Math.min(153,grid.y+grid.height-main.height)) <= 1);
+        }
+        if (evidence && width === 1440) await page.screenshot({path:join(evidence,shell+'-scroll.png')});
+      }
+    }
+    await page.evaluate(() => window.scrollTo(0,0));
     console.log(shell,'passed');
+  }
+  await page.setViewportSize({width:1440,height:900});
+  const start = await header.boundingBox();
+  for (const i of [0,3,4,1,2,5,0]) {
+    await tabs.nth(i).click();
+    await page.locator('.'+shells[i]).first().waitFor();
+    assert.deepEqual(await header.boundingBox(),start);
+    assert.equal(await tabs.nth(i).getAttribute('aria-pressed'),'true');
+    assert.equal(await page.evaluate(() => window.scrollY),0);
   }
   assert.deepEqual(errors,[]);
 } finally {

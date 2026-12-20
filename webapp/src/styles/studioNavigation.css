@@ -1,7 +1,48 @@
+/* Keep the document width stable across short, long and loading views. */
+html {
+  --studio-top: 28px;
+}
+@media (min-width: 821px) {
+  html { scrollbar-gutter: stable; }
+}
+#root .container:has(> .workspace-loading) {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+  padding-bottom: 0;
+}
+.container > .workspace-loading {
+  flex: 1;
+  min-height: 0;
+  background: var(--bg-color);
+}
+
+/* Match the workbench breakpoint. Other workspaces keep document scrolling. */
+@media (min-width: 1101px) and (min-height: 521px) {
+  html {
+    /* Top inset, settings row, row gap, tabs and content gap. */
+    --studio-content-top: calc(var(--studio-top) + 48px + 12px + 45px + 20px);
+    scroll-padding-top: var(--studio-content-top);
+  }
+  .container > .page-header {
+    position: sticky;
+    top: var(--studio-top);
+    z-index: 30;
+  }
+  .container > .page-header::before {
+    content: "";
+    position: absolute;
+    inset: calc(-1 * var(--studio-top)) -14px -12px;
+    background: var(--bg-color);
+    z-index: -1;
+  }
+  .container .dll-workspace-main { top: var(--studio-content-top); }
+}
+
 /* Keep the frame independent of the loaded workspace and its editor grids. */
 #root .container:has(> .page-header) {
   max-width: 1960px;
-  padding-top: 28px;
+  padding-top: var(--studio-top);
   padding-inline: 14px;
 }
 #root .page-mode-button:hover { transform: none; }
