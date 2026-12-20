@@ -68,3 +68,36 @@ export function garmentDetails(group, fields, locks, role, paired, managed) {
   return {primary,secondary,mode,name:name ? selected(name).zh : '',
     summary:secondary.filter(concrete).map(c => selected(c).zh).join(' / ')};
 }
+
+// The combined picker is a view of two existing locks, never a saved field.
+export function bottomPicker(fields, role, lastScope = 'all') {
+  const slots = fields.map(({control,value},i) => {
+    const none = control.options.find(o => o.zh === '全無');
+    const items = control.options.filter(o => o !== none && o.id && !o.random && o.id !== 'random');
+    return {control,value,none,items,kind:i ? 'skirt' : 'pants',
+      chosen:items.find(o => o.id === value)};
+  });
+  const chosen = slots.find(s => s.chosen);
+  const active = slots.filter(s => s.value !== s.none?.id || !s.none);
+  const empty = !active.length;
+  const scope = chosen?.kind || (empty ? lastScope : active.length === 1 ? active[0].kind : 'all');
+  const slot = slots.find(s => s.kind === scope);
+  const none = (slot || slots[0]).none;
+  const control = slot?.control || {
+    key:'bottomChoice'+role+'Id', label:'下身款式',
+    options:[...(none ? [none] : []), ...slots.flatMap(s => s.items.map(o => ({
+      ...o, bottomGroup:s.kind === 'pants' ? '褲裝' : '裙裝'
+    })))]
+  };
+  const disabled = fields.some(f => f.disabled) || slots.some(s => !s.none || s.none.disabled);
+  function patch(target, id = '') {
+    const clear = slots.some(s => s.none?.id === id);
+    const item = slots.find(s => s.items.some(o => o.id === id && !o.disabled));
+    if (disabled || (id && !clear && !item)) return null;
+    return Object.fromEntries(slots.map(s => {
+      const include = item ? s === item : !clear && (target === 'all' || target === s.kind);
+      return [s.control.key,include ? id : s.none.id];
+    }));
+  }
+  return {scope,patch,field:{control,disabled,value:chosen?.value || (empty ? none?.id : '')}};
+}

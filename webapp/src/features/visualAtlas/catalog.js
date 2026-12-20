@@ -6,6 +6,7 @@ import { catalogFor, changeModel, modelFor } from '../../lib/engine/performanceC
 
 export const labels = { top:'上身', expression:'表情', gaze:'眼神', hairstyle:'髮型', world:'世界地點' };
 const fields = {
+  bottomChoice:'下身',
   lens:'鏡頭焦段', aperture:'光圈景深', shutter:'快門動態', opticalEffect:'光學效果', film:'底片與相機',
   fixedCompositionSet:"固定構圖場景", lighting:"環境光條件", lightDirection:"光線表現", ...wardrobe, top:labels.top, hairstyle:labels.hairstyle, hairColor:'髮色', hairStylingState:'髮絲整理' };
 export function atlasKind(key) {
@@ -48,7 +49,7 @@ export function selectSource({control, value, disabled}, onChange) {
   const random = explicitRandom?.id ?? (!control.required && !control.suppressDefaultRandomOption ? '' : undefined);
   const options = control.options.filter(o => o!==none && o!==explicitRandom && o.zh!=='隨機');
   const items = options.filter(o => available(kind,o)).map(o => wardrobe[kind]
-    ? garment(kind,o) : {...o,group:category(kind,o.zh)});
+    ? garment(kind,o) : {...o,group:o.bottomGroup || category(kind,o.zh)});
   const legacy = options.find(o => o.id===value && !available(kind,o));
   return {kind, value, disabled, none:kind !== 'hairStylingState' && none && !none.disabled ? none.id : undefined,
     random, items, legacy, options:control.options.filter(o => o===none || (o!==explicitRandom && available(kind,o))),

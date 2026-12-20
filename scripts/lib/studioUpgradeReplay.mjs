@@ -45,6 +45,12 @@ const sharedAtlas = new Map([
 
 export function preStudioSource(path, source) {
   // Restore only the approved atlas UI for historical replay.
+  if (path === 'webapp/src/components/Page1Workspace.jsx' && hash(source) === '81290e4dadcc4330b0c262180e598f4b9c14ea0d576cc4b2f6ef01867b51b322') {
+    const before = execFileSync('git', ['show', '027a87232489bdc384657265fa0dceff97c60749:' + path], { cwd: root });
+    assert.equal(hash(before), '4c6660e9ac4efbdec8e106b95d5e5ed3bdf06187726434542ccf5f045654550e', path);
+    source = Buffer.isBuffer(source) ? before : before.toString();
+  }
+  // Restore only the approved atlas UI for historical replay.
   if (path === 'webapp/src/components/Page1Workspace.jsx' && hash(source) === '4c6660e9ac4efbdec8e106b95d5e5ed3bdf06187726434542ccf5f045654550e') {
     const before = execFileSync('git', ['show', '540ce94307a366883a8838ab3d2722e2d116674c:' + path], { cwd: root });
     assert.equal(hash(before), '17b25f338e177eede75b712c56c90a3e6242246ad9e6d78742bdec865663d68b', path);

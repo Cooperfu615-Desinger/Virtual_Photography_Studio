@@ -141,9 +141,11 @@ try {
         await tab(2);
         const panel = (name) => editor.getByText(name, { exact: true }).first().click();
         await panel('上下身單件');
+        await click(editor.locator('.va-bottom-tabs'),'裙裝');
         await choose('skirt', 18);
         assert((await chosen('skirt')).includes('開衩長裙'));
         await click(field('skirt'), '全無');
+        await click(editor.locator('.va-bottom-tabs'),'褲裝');
         await choose('pants');
         await snap('pants', field('pants'));
         await panel('完整造型');
@@ -172,6 +174,7 @@ try {
         await editor.locator('select').first().selectOption('2');
         await tab(2);
         await panel('上下身單件');
+        for (const role of ['A','B']) await click(editor.locator('[data-role="'+role+'"] .va-bottom-tabs'),'裙裝');
         await choose('skirtB');
         assert.notEqual(await chosen('skirtB'), await chosen('skirtA'));
         await panel('完整造型');

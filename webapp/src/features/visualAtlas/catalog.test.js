@@ -1,4 +1,4 @@
-import { garmentDetails, visibleWardrobeKeys } from './wardrobe.js';
+import { bottomPicker, garmentDetails, visibleWardrobeKeys } from './wardrobe.js';
 import { getWardrobeEditorGroups } from '../page1/wardrobeEditor.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -137,6 +137,33 @@ test('separate garment disclosures follow both selectors, role, restored locks a
         assert.equal(model(restored,true).secondary.length,3);
         assert.equal(model(restored,false,true).mode,'hidden');
       }
+    }
+  }
+});
+
+test('bottom categories round trip original locks without changing unrelated values', () => {
+  for (const role of ['','A','B']) {
+    const keys = ['pants','skirt'].map(kind => kind+role+'Id');
+    const model = (locks={},last) => bottomPicker(keys.map(key => ({
+      control:controls.find(c => c.key === key),value:locks[key]
+    })),role,last);
+    const all = model();
+    const gallery = selectSource(all.field,assert.fail);
+    assert.equal(gallery.items.length,64);
+    assert.equal(new Set(gallery.items.map(o => o.id)).size,64);
+    assert.deepEqual(all.patch('all'),{[keys[0]]:'',[keys[1]]:''});
+    for (const kind of ['pants','skirt']) {
+      const limited = model(all.patch(kind));
+      assert.equal(limited.scope,kind);
+      const item = selectSource(limited.field,assert.fail).items[0];
+      const selected = model(all.patch('all',item.id));
+      assert.equal(selected.scope,kind);
+      assert.equal(selected.field.value,item.id);
+      const cleared = selected.patch(kind,selectSource(selected.field,assert.fail).none);
+      assert.equal(model(cleared,kind).scope,kind);
+      assert.equal(model(cleared).scope,'all');
+      assert.equal(model(cleared).field.value,gallery.none);
+      assert.equal(model(selected.patch('all')).scope,'all');
     }
   }
 });

@@ -1,4 +1,4 @@
-import { garmentDetails, visibleWardrobeKeys } from '../features/visualAtlas/wardrobe.js';
+import { bottomPicker, garmentDetails, visibleWardrobeKeys } from '../features/visualAtlas/wardrobe.js';
 import {syncClassic} from '../lib/engine/performanceCatalog.js';
 import { atlasKind } from '../features/visualAtlas/catalog.js';
 import { AtlasField, AtlasShortcuts } from '../features/visualAtlas/VisualAtlas.jsx';
@@ -794,6 +794,7 @@ export default function Page1Workspace({ workspace, actions, importDialog, world
   const displayPrompt = useMemo(() => referencePrompt
     ? applyWritingVersions(referencePrompt, writingVersions) : versionedPreview, [referencePrompt, versionedPreview, writingVersions]);
   const wardrobePickerTriggerRef = useRef(null);
+  const [bottomScopes, setBottomScopes] = useState({});
   const [activeWardrobePickerKey, setActiveWardrobePickerKey] = useState('');
   const [wardrobePickerQuery, setWardrobePickerQuery] = useState('');
   const [activeSection, setActiveSection] = useState(openScene ? 'scene' : locks.captureMode === 'observation' ? 'capture' : 'character');
@@ -1607,6 +1608,26 @@ export default function Page1Workspace({ workspace, actions, importDialog, world
     />;
   };
 
+  const renderBottom = (primary, role, prefix) => {
+    if (primary.length !== 2) return renderControlGrid(primary, true);
+    const {scope,field,patch} = bottomPicker(primary.map(c => prepareControlField(c,true)),role,bottomScopes[role]);
+    const change = (target,id) => {
+      const values = patch(target,id);
+      if (!values) return;
+      setBottomScopes(previous => ({...previous,[role]:target}));
+      updateLocks(previous => syncClassic(previous,{...previous,...values},Object.keys(values),lockControls));
+    };
+    return <div className="lock-grid detail-lock-grid">
+      <div className="va-bottom-tabs" role="group" aria-label={prefix+'下身分類'}>
+        {Object.entries({all:'不限',pants:'褲裝',skirt:'裙裝'}).map(([key,label]) =>
+          <button key={key} type="button" aria-pressed={scope === key} disabled={field.disabled}
+            onClick={() => { if (scope !== key) change(key); }}>{label}</button>)}
+      </div>
+      <AtlasField field={field} onChange={(_,id) => change(scope,id)}
+        onCopy={text => handleCopyText(field.control.label+' copied',text)} />
+    </div>;
+  };
+
   const renderWardrobeGroup = (group, prepared, role = '') => {
     const prefix = role ? `人物${role === 'A' ? 1 : 2}・` : '';
     const owner = getCompleteLookOwner(wardrobeLocks, lockControls, role);
@@ -1661,7 +1682,7 @@ export default function Page1Workspace({ workspace, actions, importDialog, world
         <JewelryEditor preview={previewPrompt?.selection} locks={wardrobeLocks} controls={lockControls} role={role} updateLocks={updateLocks} disabled={allDisabled}/>}
       {!fields.length ? <p className="wardrobe-card-note">目前由完整造型管理，請先解除完整造型再調整。</p>
         : detail ? <>
-          {renderControlGrid(detail.primary, true)}
+          {group.id === 'bottom' ? renderBottom(detail.primary,role,prefix) : renderControlGrid(detail.primary, true)}
           {detail.mode === 'open' && renderControlGrid(detail.secondary, true)}
           {detail.mode === 'optional' && <details className="garment-disclosure">
             <summary><strong>細節設定</strong><span>{detail.summary}</span></summary>
