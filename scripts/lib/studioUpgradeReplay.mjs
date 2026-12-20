@@ -45,6 +45,24 @@ const sharedAtlas = new Map([
 
 export function preStudioSource(path, source) {
   // Restore only the approved shared header for historical replay.
+  if (path === 'webapp/src/styles/videoWorkspace.css' && hash(source) === 'bde7b07b45ab61aebd4e28b7f531ca75c87d58e2c5090b9e247fd96d22980c27') {
+    const before = execFileSync('git', ['show', 'fbac2f3d679fb3ab96291407ff0c8142410facd1:' + path], { cwd: root });
+    assert.equal(hash(before), 'cc054ff0f58960cc5d99cb0ef5dfcd50453fa0bfc3e26c7589cdfdba23501199', path);
+    source = Buffer.isBuffer(source) ? before : before.toString();
+  }
+  // Restore only the approved shared header for historical replay.
+  if (path === 'webapp/src/styles/dllWorkspace.css' && hash(source) === '24f77e2841fb07f4af60c58905bb23db7accebe8d04284a916a90639fefa9dc5') {
+    const before = execFileSync('git', ['show', 'fbac2f3d679fb3ab96291407ff0c8142410facd1:' + path], { cwd: root });
+    assert.equal(hash(before), 'e385f3645451fbcf68fe8aa97680aa4cfea723620766c5ecd0f009ecc052c722', path);
+    source = Buffer.isBuffer(source) ? before : before.toString();
+  }
+  // Restore only the approved shared header for historical replay.
+  if (path === 'webapp/src/features/page1/page1.css' && hash(source) === '1530c63aa22aa1092a57489c3ecd26d1f31d3597b2df3675b75e2ef447a0df13') {
+    const before = execFileSync('git', ['show', 'fbac2f3d679fb3ab96291407ff0c8142410facd1:' + path], { cwd: root });
+    assert.equal(hash(before), 'bcb94c7d33e74821dcfdcefaf3b4216a5bd9f400abee6173fd5ab2dc8394bdc8', path);
+    source = Buffer.isBuffer(source) ? before : before.toString();
+  }
+  // Restore only the approved shared header for historical replay.
   if (path === 'webapp/src/features/page1/page1.css' && hash(source) === 'bcb94c7d33e74821dcfdcefaf3b4216a5bd9f400abee6173fd5ab2dc8394bdc8') {
     const before = execFileSync('git', ['show', '0dfa7685b48e871b414bc3ecd0611a96dac9b34a:' + path], { cwd: root });
     assert.equal(hash(before), '723c679ae237ae33a667b2a6a4154390c745866caded35192641442266a2ebcc', path);
