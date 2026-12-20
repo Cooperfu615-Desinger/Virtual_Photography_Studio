@@ -2,11 +2,11 @@ import { createPortal } from 'react-dom';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Copy, X, ZoomIn } from 'lucide-react';
 import StudioDialog from '../../components/StudioDialog.jsx';
+import { HairPhoto } from '../../components/HairAtlas.jsx';
 import hair from '../page1/hairAtlas.json';
 import { assetKey, fieldLabel, labels, levels, matches, variants, selectSource, worldSource, performanceSources } from './catalog.js';
 import './visualAtlas.css';
 
-const files = import.meta.glob('../page1/hairAtlas/*.webp', { eager:true, import:'default' });
 const base = import.meta.env.BASE_URL;
 let pending;
 function useIndex() {
@@ -21,7 +21,12 @@ function useIndex() {
   return index;
 }
 function Photo({index,item,variant,level='thumb',fallback}) {
-  const paths = item?.image ? [base+item.image] : hair[item?.id] ? [files['../page1/hairAtlas/' + hair[item.id]]]
+  if (hair[item?.id]) {
+    const detail = level !== 'thumb';
+    return <span className="va-photo"><HairPhoto key={item.id + detail} id={item.id}
+      detail={detail} alt="" fallback={fallback || item.zh} /></span>;
+  }
+  const paths = item?.image ? [base+item.image]
     : levels(index?.[assetKey(item?.id,variant)],level).map(path => base + path);
   return <span className="va-photo"><Picture key={paths.join()} paths={paths} fallback={fallback || item?.zh}/></span>;
 }

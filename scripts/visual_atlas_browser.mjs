@@ -12,13 +12,14 @@ if (evidence) await mkdir(evidence, { recursive: true });
 try {
   for (const width of [1440,390,320]) {
     const page = await browser.newPage({ viewport:{width,height:900}, serviceWorkers:'block' });
-    const errors = [], images = [];
+    const errors = [], images = [], hairDetails = [];
     page.setDefaultTimeout(6500);
     page.on('pageerror', error => errors.push(error.message));
     page.on('console', m => { if (m.type()==='error') errors.push(m.text()); });
     await page.route('**/*', route => {
       const request = route.request();
       const url = new URL(request.url());
+      if (url.pathname.includes('/hair-v1/hd/')) hairDetails.push(url.pathname);
       if (url.pathname.endsWith('.avif')) images.push(url.pathname);
       return url.origin===origin && request.method()==='GET' ? route.continue() : route.abort();
     });
@@ -77,6 +78,32 @@ try {
       if (corrupt) await page.unroute(path);
       assert.equal(await locks(),start);
     }
+    await open('髮型');
+    assert.equal(await modal.locator('article img[src*="/hair-v1/thumb/"]').count(),31);
+    await snap('color-hair');
+    await search('蓬鬆高馬尾');
+    assert.equal(hairDetails.length,0);
+    await tap('放大');
+    const waitHair = (path,size) => page.waitForFunction(([part,n]) => {
+      const img = document.querySelector('.va-zoom img');
+      return img?.src.includes(part) && img.naturalWidth === n && img.naturalHeight === n;
+    },[path,size]);
+    await waitHair('/hair-v1/hd/C02.webp',1024);
+    await snap('pony');
+    await tap('放大細節');
+    await waitHair('/hair-v1/hd/C02.webp',1024);
+    await escape();
+    await tap('取消');
+    assert.equal(await locks(),start);
+    const badHair = route => route.fulfill({contentType:'image/webp',body:'bad'});
+    await page.route('**/hair-v1/hd/H01.webp',badHair);
+    await open('髮型');
+    await search('低馬尾');
+    await tap('放大');
+    await waitHair('/hair-v1/thumb/H01.webp',256);
+    await escape();
+    await tap('取消');
+    await page.unroute('**/hair-v1/hd/H01.webp',badHair);
     await open('世界地點');
     await search('紅樓');
     await tap('比較');
