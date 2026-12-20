@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>VPS · Session 使用手冊</title><style>body{margin:auto;max-width:1120px;padding:4vw;background:#f5f6f4;color:#192f35;font:16px/1.75 system-ui;display:grid;grid-template-columns:235px minmax(0,1fr);gap:5vw}nav{position:sticky;top:22px;align-self:start}a{display:block;text-decoration:none;color:#006c64;padding:6px}a:hover{background:#deeee9}small{letter-spacing:2px;color:#08776a;font-weight:bold}h1{font-size:clamp(28px,4vw,46px);line-height:1.3;margin:12px 0}section{padding-top:14px;overflow-wrap:anywhere}h2{border-bottom:2px solid #a9cfc6;padding-bottom:10px}article{background:white;border:1px solid #dde3df;border-radius:14px;margin:14px 0;padding:22px}h3{margin:0}p{color:#496166;margin:6px 0}button,input{font:inherit;border-radius:8px;padding:7px 14px}input{width:100%;box-sizing:border-box;border:1px solid #adc6be;margin:16px 0}button{background:#056a61;color:white;border:none;cursor:pointer;float:right}pre{background:#f1f6f5;padding:16px;white-space:pre-wrap;font:15px/1.8 system-ui;user-select:all;clear:both}button:hover{background:#164745}@media(max-width:760px){body{display:block}nav{position:static}a{display:inline-block}button{float:none;margin-bottom:8px}}@media print{nav,button{display:none}body{display:block}article{break-inside:avoid}}</style><nav><small>VPS / FIELD GUIDE</small><input type="search" id="q" aria-label="搜尋手冊" placeholder="搜尋，例如 滑肩">
+<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>VPS · Session 使用手冊</title><style>body{margin:auto;max-width:1120px;padding:4vw;background:#f5f6f4;color:#192f35;font:16px/1.75 system-ui;display:grid;grid-template-columns:235px minmax(0,1fr);gap:5vw}nav{position:sticky;top:22px;align-self:start}a{display:block;text-decoration:none;color:#006c64;padding:6px}a:hover{background:#deeee9}small{letter-spacing:2px;color:#08776a;font-weight:bold}h1{font-size:clamp(28px,4vw,46px);line-height:1.3;margin:12px 0}section{padding-top:14px;overflow-wrap:anywhere}h2{border-bottom:2px solid #a9cfc6;padding-bottom:10px}article{background:white;border:1px solid #dde3df;border-radius:14px;margin:14px 0;padding:22px}h3{margin:0}p{color:#496166;margin:6px 0}button,input{font:inherit;border-radius:8px;padding:7px 14px}input{width:100%;box-sizing:border-box;border:1px solid #adc6be;margin:16px 0}button{background:#056a61;color:white;border:none;cursor:pointer;float:right}pre{background:#f1f6f5;padding:16px;white-space:pre-wrap;font:15px/1.8 system-ui;user-select:all;clear:both}button:hover{background:#164745}@media(max-width:760px){body{display:block}nav{position:static}a{display:inline-block}button{float:none;margin-bottom:8px}}@media print{nav,button{display:none}body{display:block}article{break-inside:avoid}}article p a{display:inline;padding:0;text-decoration:underline}</style><nav><small>VPS / FIELD GUIDE</small><input type="search" id="q" aria-label="搜尋手冊" placeholder="搜尋，例如 滑肩">
 <a href="#quick">01　快速開始</a>
 <a href="#map">02　如何理解目前專案</a>
 <a href="#tasks">03　工作專用 Session</a>
@@ -6,7 +6,7 @@
 <a href="#parallel">05　同時開多個 Session</a>
 <a href="#switch">06　何時換新 Session</a>
 <a href="#advice">07　最終建議</a>
-<a href="VPS-Session-Starter.md">↗ Markdown 版</a></nav><main><small>VIRTUAL PHOTOGRAPHY STUDIO　/　2026.12.17</small><h1>新 Session 使用手冊</h1><p>選一份唯讀範本 → 確認方案 → 授權實作 → 驗收與交付</p><p id="msg" role="status"></p>
+<a href="VPS-Session-Starter.md">↗ Markdown 版</a></nav><main><small>VIRTUAL PHOTOGRAPHY STUDIO　/　2026.12.20</small><h1>新 Session 使用手冊</h1><p>選一份唯讀範本 → 確認方案 → 授權實作 → 驗收與交付</p><p id="msg" role="status"></p>
 <section id="quick"><h2>快速開始</h2><p>在 Codex 選擇原專案，開一個新對話。複製通用指令或一份專用範本即可，兩者不必重複貼。把方括號換成你的需求。不確定的欄位填「待確認」。搜尋可用「手勢」「滑肩」「CI」或模型名稱。</p>
 <article><button>複製指令</button><h3>通用開場指令</h3><p>還不確定要改哪個模組時，從這裡開始。</p><pre>本次在 Virtual Photography Studio 要處理 [目標]。目前 [操作與實際結果]，希望 [可驗收的結果]。請保留 [不可改變的行為]。參考資料在 [路徑或連結]。
 
@@ -17,7 +17,7 @@
 先提供方案，等我確認再實作。不要修改檔案、提交、推送、部署、付費生成或操作真實收藏。Chrome 的 IndexedDB 切換維持暫緩。</pre></article>
 <article><h3>建議的 Session 分類</h3><p>標題用「工作類型｜對象｜可驗收結果」。一批同類資料、一條操作流程、一個模型版本各開一個 Session。模型必要的控制項可以一起處理。若改動會影響所有模型，另開共用引擎任務。例「神情姿態｜左手臉旁 V｜換寫法後保留左右手」。</p></article>
 </section>
-<section id="map"><h2>如何理解目前專案</h2><p>專案路徑　/Users/cooperfu/Projects/Virtual_Photography_Studio　｜　本次核對基準為 afadb7e5（Prompt Engine v3.0）。每次以實際 checkout 與遠端為準。</p>
+<section id="map"><h2>如何理解目前專案</h2><p>專案路徑　/Users/cooperfu/Projects/Virtual_Photography_Studio　｜　Prompt Engine v3.0 基準 afadb7e5，圖鑑 V2.0 本機驗收 7046726a。每次以實際 checkout 與遠端為準。</p>
 <article><h3>01　先讀規範，再看程式</h3><p>依序讀 AGENTS.md、Docs/current_project_state.md、Docs/session_onboarding.md，再查對應規格與實際來源。只有缺少歷史脈絡時才讀 Docs/conversation_handoff.md。舊對話與交接摘要是線索，不能代替目前程式或新授權。</p></article>
 <article><h3>02　分清資料、輸出和送出</h3><p>目錄選值與鎖定 → 鏡位、姿勢及穿搭解析 → 各模型文字與寫法 → 預覽或複製 → DLL_PIC Pro 排隊與送出。Saved Cards 另存選值和當時原文。追查問題時先找第一個產生差異的環節。</p></article>
 <article><h3>03　辨認工作區與歷史名稱</h3><p>六區包含 Prompt 工作台、角色建模、場景建模、DLL_PIC Pro、DLL_VIDEO Pro 和 Saved Cards。Gpt 對應 grokPrompt，Grok/Z-Image 對應 zImagePrompt，AI 對應 midjourneyPrompt。欄位名稱不能用來判斷最終送出的模型。<a href="specs/prompt-workbench-v4.md">Prompt 工作台 V4</a> 採四欄與手機單欄。僅在視窗寬度 1100px 以下（含）顯示「選區、編輯本區、看預覽、生成設定」。點「生成設定」只定位，不送出任務。輸出面板第一排為 GPT Image、Z-Image、Midjourney、Grok Imagine、NanoBanana，第二排為胸上特寫照、全身照。依 Visual Atlas V2.0 方案 A，桌機固定上方導覽與拍攝模式，四欄連同外框同步捲動，Prompt 預覽自動延伸。手機維持單欄。切換只改預覽。預覽、複製和明確帶入完整版包含生效附加，快速生成與收藏使用原稿。</p></article>
@@ -26,6 +26,7 @@
 <article><h3>06　B 神情姿態 v2.0｜先判斷是否生效</h3><p>一般人物依外觀、表情、頭向、注視方向、眼神氛圍、手勢、道具用法、頭頸配件排列。performanceProjection.js 逐人解析占手、接觸與遮擋。胸上可省略髖部道具。指定動作、自拍及舊版原生描述沿用原來源。詳見 Docs/specs/prompt-engine-v3.md。</p></article>
 <article><h3>07　C 穿搭｜鏡位、分層與飾品</h3><p>依 Wardrobe v2.1 檢查每位人物的前後面、內搭、外套、單雙肩與手動替換。腰鍊、褲鏈、身體鍊依固定點及穿戴層次處理。不可只因裁切刪除整件服裝。全身角色照保留完整造型。</p></article>
 <article><h3>08　DLL 與收藏｜先確認資料邊界</h3><p>DLL_PIC Pro 分開核對文字來源、圖片、實際模型及請求。DLL_VIDEO Pro 方案 E 分開驗收素材帶入、AI 導演助手分析、套用與影片生成。快速優化會直接發送文字請求，分段時間軸由影片秒數決定。Saved Cards 保留原文與選值，匯入、再生成、跨裝置同步分別測試。內建瀏覽器與 Chrome 的儲存狀態分開核對。</p></article>
+<article><h3>09　共用圖鑑 V2.0｜圖片、選值與回退</h3><p>工作台採方案 A，桌機四欄同步捲動，1100px 以下單欄。縮圖開圖鑑，放大與比較只預覽。PAGE3 地點由原選單選取，須另行確認套用。圖片依正式 ID 與變體查找，不改 Prompt 或舊收藏。 參閱<a href="visual-atlas-maintenance.md">維護指南</a>。</p></article>
 </section>
 <section id="tasks"><h2>工作專用 Session</h2><p>每張卡片都是可獨立貼上的唯讀開場指令。先確認方案，再選下一節的實作授權。</p>
 <article><button>複製指令</button><h3>資料庫｜一批內容</h3><p>例：外套與皮帶的背面可見細節</p><pre>本次要在 Virtual Photography Studio 新增或調整 [項目清單、用途、參考圖或原文]。預期 [適用情境、鏡位、是否參與隨機]。
@@ -35,6 +36,11 @@
 先讀 knowledge_base/catalog/index.json。一般目錄的內容只改索引指定的分類 JSON，保留 ID、別名順序與 meta.semantic，新增 ID 登錄 id_registry.json。資料庫與六份知識庫 Markdown 由工具產生。指出 REGISTRY_BASE_COMMIT 選取、同步、歷史及嚴格完整性檢查方式。先查重並指出每項的實際維護來源。一般目錄依 knowledge_base/catalog/README.md，指定動作、角色專屬資料或固定場景按各自來源處理。若涉及穿搭，依 Docs/specs/prompt-engine-wardrobe-v2.md 及 Docs/specs/wardrobe-layering-v2.1.md 檢查 garmentStructure、construction、八方位、遮擋與配色。請以一個代表項目示範預期結果，說明對 ID、排序、語意、舊收藏回填及輸出的影響，以及本批需要的驗證。
 
 先提供方案，等我確認再實作。不要修改檔案、提交、推送、部署、付費生成或操作真實收藏。Chrome 的 IndexedDB 切換維持暫緩。</pre></article>
+<article><button>複製指令</button><h3>共用圖鑑｜素材與操作驗收</h3><p>例：檢查表情強度、地點視角或縮圖失敗。</p><pre>本次要檢查 Virtual Photography Studio 共用圖鑑的 [欄位、選項、變體與問題]。
+
+請先唯讀確認目錄、main、HEAD、worktree 與未提交差異。讀 AGENTS.md、Docs/current_project_state.md、Docs/session_onboarding.md、Docs/specs/visual-atlas-v2.md 和 Docs/visual-atlas-maintenance.md。核對正式 ID、變體、素材版本、選值與鎖定規則。分開說明公開縮圖、放大圖、舊圖及文字回退。
+
+提出最小修改、容量預算、桌機與手機驗收、同種子比對及版本回退方案，等我確認再實作。不要產圖、上傳、覆寫原圖、操作真實收藏、切換 IndexedDB、提交、推送或部署。</pre></article>
 <article><button>複製指令</button><h3>UI/UX｜一條使用流程</h3><p>例：縮短從 Prompt 預覽到 DLL_PIC Pro 的操作</p><pre>本次要改善 Virtual Photography Studio 的 [使用流程]。目前從 [入口] 經過 [操作] 到 [結果]，困擾是 [問題]。希望 [驗收時能觀察到的改變]，保留 [必要行為]。
 
 請先唯讀核對目錄、main、HEAD、遠端 main、worktree、未提交內容和相關差異。先讀 AGENTS.md、Docs/current_project_state.md、Docs/session_onboarding.md，再讀 Docs/specs/studio-integrated-upgrade-v1.md、Docs/specs/frontend-visual-validation.md 與功能規格。工作台另讀 Docs/specs/prompt-workbench-v4.md，檢查七組輸出切換、放大閱讀與快速生成來源。區分歷史紀錄、已提交版本與本機修改，保留其他 Session 的工作。

@@ -1,6 +1,6 @@
 # Virtual Photography Studio 新 Session 使用手冊
 
-2026-12-17 · [開啟可搜尋、可複製的 HTML 版](VPS-Session-Starter.html)
+2026-12-20 · [開啟可搜尋、可複製的 HTML 版](VPS-Session-Starter.html)
 
 選一份唯讀範本 → 確認方案 → 授權實作 → 驗收與交付
 
@@ -28,7 +28,7 @@
 
 ## 如何理解目前專案
 
-專案路徑　/Users/cooperfu/Projects/Virtual_Photography_Studio　｜　本次核對基準為 afadb7e5（Prompt Engine v3.0）。每次以實際 checkout 與遠端為準。
+專案路徑　/Users/cooperfu/Projects/Virtual_Photography_Studio　｜　Prompt Engine v3.0 基準 afadb7e5，圖鑑 V2.0 本機驗收 7046726a。每次以實際 checkout 與遠端為準。
 
 ### 01　先讀規範，再看程式
 
@@ -62,6 +62,10 @@
 
 DLL_PIC Pro 分開核對文字來源、圖片、實際模型及請求。DLL_VIDEO Pro 方案 E 分開驗收素材帶入、AI 導演助手分析、套用與影片生成。快速優化會直接發送文字請求，分段時間軸由影片秒數決定。Saved Cards 保留原文與選值，匯入、再生成、跨裝置同步分別測試。內建瀏覽器與 Chrome 的儲存狀態分開核對。
 
+### 09　共用圖鑑 V2.0｜圖片、選值與回退
+
+工作台採方案 A，桌機四欄同步捲動，1100px 以下單欄。縮圖開圖鑑，放大與比較只預覽。PAGE3 地點由原選單選取，須另行確認套用。圖片依正式 ID 與變體查找，不改 Prompt 或舊收藏。 參閱[維護指南](visual-atlas-maintenance.md)。
+
 ## 工作專用 Session
 
 每張卡片都是可獨立貼上的唯讀開場指令。先確認方案，再選下一節的實作授權。
@@ -78,6 +82,18 @@ DLL_PIC Pro 分開核對文字來源、圖片、實際模型及請求。DLL_VIDE
 先讀 knowledge_base/catalog/index.json。一般目錄的內容只改索引指定的分類 JSON，保留 ID、別名順序與 meta.semantic，新增 ID 登錄 id_registry.json。資料庫與六份知識庫 Markdown 由工具產生。指出 REGISTRY_BASE_COMMIT 選取、同步、歷史及嚴格完整性檢查方式。先查重並指出每項的實際維護來源。一般目錄依 knowledge_base/catalog/README.md，指定動作、角色專屬資料或固定場景按各自來源處理。若涉及穿搭，依 Docs/specs/prompt-engine-wardrobe-v2.md 及 Docs/specs/wardrobe-layering-v2.1.md 檢查 garmentStructure、construction、八方位、遮擋與配色。請以一個代表項目示範預期結果，說明對 ID、排序、語意、舊收藏回填及輸出的影響，以及本批需要的驗證。
 
 先提供方案，等我確認再實作。不要修改檔案、提交、推送、部署、付費生成或操作真實收藏。Chrome 的 IndexedDB 切換維持暫緩。
+```
+
+### 共用圖鑑｜素材與操作驗收
+
+例：檢查表情強度、地點視角或縮圖失敗。
+
+```text
+本次要檢查 Virtual Photography Studio 共用圖鑑的 [欄位、選項、變體與問題]。
+
+請先唯讀確認目錄、main、HEAD、worktree 與未提交差異。讀 AGENTS.md、Docs/current_project_state.md、Docs/session_onboarding.md、Docs/specs/visual-atlas-v2.md 和 Docs/visual-atlas-maintenance.md。核對正式 ID、變體、素材版本、選值與鎖定規則。分開說明公開縮圖、放大圖、舊圖及文字回退。
+
+提出最小修改、容量預算、桌機與手機驗收、同種子比對及版本回退方案，等我確認再實作。不要產圖、上傳、覆寫原圖、操作真實收藏、切換 IndexedDB、提交、推送或部署。
 ```
 
 ### UI/UX｜一條使用流程
