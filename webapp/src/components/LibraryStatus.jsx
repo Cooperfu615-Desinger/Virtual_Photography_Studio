@@ -52,12 +52,16 @@ function LegacyStatus({ library, cloudLabel, retry, retrying }) {
   const [request, setRequest] = useState(null);
   const missing = library.review || [];
   const info = library.storageInfo;
+  const nearLimit = info && info.storedBytes >= info.budget * 0.9;
+  const showCount = nearLimit || library.warning || library.cloudOnly;
+  const showCloud = !['signed-out', 'loading'].includes(library.actor?.status);
+  if (!showCount && !showCloud && !library.pending && !library.canRetryCloud && !missing.length && !request) return null;
   return <div className="library-legacy">
     <div role="status">
-      {info && <p>本機已保存 {info.saved} 張
-        {info.storedBytes >= info.budget * 0.9 && <span> · 舊版清單已用 {Math.floor(info.storedBytes / info.budget * 100)}%</span>}
+      {showCount && info && <p>本機已保存 {info.saved} 張
+        {nearLimit && <span> · 舊版清單已用 {Math.floor(info.storedBytes / info.budget * 100)}%</span>}
       </p>}
-      <p>{cloudLabel}{library.actor?.status === 'disabled' ? ' · 使用瀏覽器本機收藏' : ''}</p>
+      {showCloud && <p>{cloudLabel}{library.actor?.status === 'disabled' ? ' · 使用瀏覽器本機收藏' : ''}</p>}
       {!!library.cloudOnly && <p>其中 {library.cloudOnly} 張只在雲端，本頁仍可檢視與下載。</p>}
       {!!library.pending && <p>尚有 {library.pending} 項變更等待確認，請先保留這個分頁。</p>}
     </div>

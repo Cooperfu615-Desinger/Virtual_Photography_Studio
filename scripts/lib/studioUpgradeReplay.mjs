@@ -44,6 +44,12 @@ const sharedAtlas = new Map([
 ]);
 
 export function preStudioSource(path, source) {
+  // Restore only the approved Saved Cards header for historical replay.
+  if (path === 'webapp/src/components/SavedCardsWorkspace.jsx' && hash(source) === '7453f81b4c029827216979858f0d6606bc7c144150209c191f3a362bcafcde60') {
+    const before = execFileSync('git', ['show', '61231e1c66b1946d990e492fb84e0bcad3068fb7:' + path], { cwd: root });
+    assert.equal(hash(before), '3a6cc767036bce30fa4005f897482e9b5bda2baef424edee003d3ebec5bb51c7', path);
+    source = Buffer.isBuffer(source) ? before : before.toString();
+  }
   // Restore only the approved shared header for historical replay.
   if (path === 'webapp/src/styles/videoWorkspace.css' && hash(source) === 'bde7b07b45ab61aebd4e28b7f531ca75c87d58e2c5090b9e247fd96d22980c27') {
     const before = execFileSync('git', ['show', 'fbac2f3d679fb3ab96291407ff0c8142410facd1:' + path], { cwd: root });

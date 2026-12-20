@@ -68,13 +68,7 @@ export default function SavedCardsWorkspace({
   return (
     <section className="saved-cards-shell">
       <section className="saved-cards-hero lock-panel">
-        <div>
-          <div className="lock-title">Saved Cards 收藏庫</div>
-          <p className="lock-subtitle">
-            Download 下載目前篩選的 ZIP。選擇來源即可只清除該來源的收藏。
-          </p>
-        </div>
-
+        <h2 className="lock-title">收藏庫</h2>
         <div className="saved-cards-stats" aria-label="收藏張數">
           <div className="saved-cards-stat">
             <span>全部收藏</span>

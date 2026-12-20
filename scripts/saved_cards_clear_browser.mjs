@@ -215,7 +215,17 @@ try {
     const page = await context.newPage();
     page.setDefaultTimeout(15000);
     await page.goto(url);
-    await page.getByText(/Favorites 僅存本機/).first().waitFor();
+    await button(page, '全部來源 (43)').waitFor();
+    assert.deepEqual(await page.locator('.saved-cards-hero h2').evaluate(el => [
+      el.textContent, getComputedStyle(el).fontSize,
+    ]), ['收藏庫', '18px']);
+    assert.deepEqual(await page.locator('.saved-cards-stat strong').allTextContents(), ['43','43']);
+    assert(await page.locator('.saved-cards-stat').evaluateAll(stats => stats.every(stat => {
+      const label = stat.querySelector('span').getBoundingClientRect();
+      const count = stat.querySelector('strong').getBoundingClientRect();
+      return count.left > label.right && Math.abs(label.y + label.height/2 - count.y - count.height/2) < 1;
+    })));
+    assert.equal(await page.locator('.saved-cards-hero .lock-subtitle, .library-legacy').count(), 0);
     await check(page, page.getByRole('dialog', { name: '確認刪除收藏' }));
     await context.close();
     assert.deepEqual(errors, []);

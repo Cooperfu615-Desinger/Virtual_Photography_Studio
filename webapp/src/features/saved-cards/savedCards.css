@@ -3,23 +3,34 @@
   gap: 18px;
 }
 
-.saved-cards-hero {
+.saved-cards-hero.lock-panel {
   display: grid;
+  padding: 14px 18px;
   grid-template-columns: minmax(0, 1fr) minmax(360px, 0.58fr);
   gap: 18px;
-  align-items: end;
+  align-items: center;
 }
 
-.saved-cards-stats {
+.saved-cards-hero .lock-title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 800;
+  line-height: 1.35;
+}
+
+.saved-cards-hero .saved-cards-stats {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px;
 }
 
 .saved-cards-stat {
-  display: grid;
-  gap: 4px;
-  padding: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  min-height: 46px;
+  padding: 6px 14px;
   border-radius: 16px;
   border: 1px solid var(--border-muted);
   background: var(--surface-translucent);
@@ -174,7 +185,6 @@
 
 
 @media (max-width: 1100px) {
-  .saved-cards-hero,
   .saved-cards-toolbar {
     grid-template-columns: 1fr;
   }
@@ -190,8 +200,21 @@
     width: 100%;
   }
 
-  .saved-cards-list,
-  .saved-cards-stats {
+  .saved-cards-list {
     grid-template-columns: 1fr;
   }
+}
+
+
+@media (max-width: 680px) {
+  .saved-cards-hero.lock-panel {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+    padding: 12px;
+  }
+  .saved-cards-stat {
+    flex-wrap: wrap;
+    padding-inline: 8px;
+  }
+  .saved-cards-stat strong { margin-left: auto; }
 }
