@@ -44,6 +44,18 @@ const sharedAtlas = new Map([
 ]);
 
 export function preStudioSource(path, source) {
+  // Restore only the approved shared header for historical replay.
+  if (path === 'webapp/src/features/page1/page1.css' && hash(source) === 'bcb94c7d33e74821dcfdcefaf3b4216a5bd9f400abee6173fd5ab2dc8394bdc8') {
+    const before = execFileSync('git', ['show', '0dfa7685b48e871b414bc3ecd0611a96dac9b34a:' + path], { cwd: root });
+    assert.equal(hash(before), '723c679ae237ae33a667b2a6a4154390c745866caded35192641442266a2ebcc', path);
+    source = Buffer.isBuffer(source) ? before : before.toString();
+  }
+  // Restore only the approved shared header for historical replay.
+  if (path === 'webapp/src/App.jsx' && hash(source) === 'bbfaa0cb8c719d22b789158f445d1eb9491aced93f007f327cb2f4f8b9813829') {
+    const before = execFileSync('git', ['show', '0dfa7685b48e871b414bc3ecd0611a96dac9b34a:' + path], { cwd: root });
+    assert.equal(hash(before), '95a7c9e00b2d77dfeea5f2ad6e4e792f32be09dc424a4e314dca9d17c3ece52b', path);
+    source = Buffer.isBuffer(source) ? before : before.toString();
+  }
   // Restore only the approved atlas UI for historical replay.
   if (path === 'webapp/src/components/Page1Workspace.jsx' && hash(source) === '81290e4dadcc4330b0c262180e598f4b9c14ea0d576cc4b2f6ef01867b51b322') {
     const before = execFileSync('git', ['show', '027a87232489bdc384657265fa0dceff97c60749:' + path], { cwd: root });

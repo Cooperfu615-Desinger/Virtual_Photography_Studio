@@ -65,23 +65,6 @@ const PAGE_MODE_KEY = 'vps.pageMode';
 const PAGE2_PROFILE_KEY = 'vps.page2Profile';
 const PAGE3_PROFILE_KEY = 'vps.page3Profile';
 const APPEARANCE_STORAGE_KEY = 'vps.appearance';
-const PAGE_MODE_COPY = {
-  video: { title: 'DLL_VIDEO Pro', subtitle: '讓圖片動起來，集中生成、播放與整理影片。' },
-  dll: { title: 'DLL_PIC Pro', subtitle: '集中生成、比較與整理圖片，保留每次創作的設定與成果。' },
-  page2: {
-    title: 'Character Card Lab',
-    subtitle: '選擇角色卡、髮型與穿搭，確認設定後帶回工作台。',
-  },
-  page3: {
-    title: 'World Street Scene Builder',
-    subtitle: '選擇地點與拍攝條件，建立場景文字，或到工作台 D 區預覽。',
-  },
-  page4: {
-    title: 'Saved Cards',
-    subtitle: '依來源整理收藏，複製文字或將已存選項帶回工作台。',
-  },
-};
-
 function createEmptyPage3Profile() {
   return createEmptyPage3WorldSceneProfile();
 }
@@ -561,7 +544,6 @@ function Studio({ useLibrary, storageBlocked }) {
     };
   }, [isSettingsMenuOpen]);
 
-  const pageHeaderCopy = PAGE_MODE_COPY[pageMode];
 
   useEffect(() => {
     const open = () => setPageMode('video');
@@ -573,13 +555,7 @@ function Studio({ useLibrary, storageBlocked }) {
     <div className={`container ${pageMode === 'dll' ? 'dll-page' : pageMode === 'video' ? 'video-page' : ''}`}>
       <header className="page-header">
         <div className="page-header-content">
-          {pageHeaderCopy ? (
-            <>
-              <p className="eyebrow">Virtual Photography Studio</p>
-              <h1>{pageHeaderCopy.title}</h1>
-              <p className="subtitle">{pageHeaderCopy.subtitle}</p>
-            </>
-          ) : <h1 className="eyebrow workbench-brand">Virtual Photography Studio</h1>}
+          <h1 className="eyebrow workbench-brand">Virtual Photography Studio</h1>
           <div className="page-header-toolbar">
             <div className="page-mode-switch" role="group" aria-label="切換工作區">
               <button

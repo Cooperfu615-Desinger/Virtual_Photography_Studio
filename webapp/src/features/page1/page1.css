@@ -1256,32 +1256,14 @@ button.secondary.mj-parameter-option-active:hover {
 }
 
 /* Visual Atlas A: keep header and mode bar outside the shared scroll area. */
-#root .page-header-content:has(.workbench-brand) {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 12px 8px;
-  align-items: center;
-}
-#root .page-header-content .workbench-brand {
-  display: block;
-  margin: 0;
-  font-size: 20px;
-  font-weight: 900;
-  letter-spacing: 1.5px;
-  line-height: 1.35;
-  white-space: normal;
-}
-.workbench-brand + .page-header-toolbar { display: contents; }
-.workbench-brand + .page-header-toolbar .site-settings { grid-area: 1 / 2; }
-#root .workbench-brand + .page-header-toolbar .page-mode-switch { grid-area: 2 / 1 / auto / -1; }
 .workbench-shortcuts { display: flex; flex-wrap: wrap; gap: 6px; margin-left: auto; }
 .workbench-shortcuts button.secondary { padding: 8px 12px; min-height: 40px; }
-#root .container:has(.workbench-brand) :is(input, select, textarea):focus {
+#root .container:has(.page1-workspace-shell) :is(input, select, textarea):focus {
   outline: none;
   box-shadow: none;
   border-color: var(--text-secondary);
 }
-#root .container:has(.workbench-brand) :is(button, [tabindex], summary):focus-visible {
+#root .container:has(.page1-workspace-shell) :is(button, [tabindex], summary):focus-visible {
   outline: 2px solid var(--text-secondary);
   outline-offset: -2px;
 }
