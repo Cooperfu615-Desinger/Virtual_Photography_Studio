@@ -32,3 +32,20 @@ export function garment(kind,option) {
   const group = categories[kind]?.find(([,pattern]) => pattern.test(option.zh))?.[0] || '其他';
   return {...option,group,image,code:image?.split('/').at(-1).split('_')[0]};
 }
+
+const conditionalGroups = new Set(['outerwear','legwear','shoes','head','headphones','eyewear','face']);
+
+// Filter only the rendered fields. Randomization, restore and locks use the full group.
+export function visibleWardrobeKeys(group, locks, controls, owner) {
+  const [primary] = group.keys;
+  if (group.id === 'dress') return owner === 'dress' ? group.keys : [primary];
+  if (!conditionalGroups.has(group.id)) return group.keys;
+
+  const id = locks[primary];
+  const item = controls.find(c => c.key === primary)?.options.find(o => o.id === id);
+  if (item && id && id !== 'random' && id !== 'none' && !item.random &&
+      item.zh !== '全無' && id !== 'wardrobe:鞋款-shoes:赤腳:1') return group.keys;
+
+  // Piercings are independent of the face covering.
+  return group.keys.filter(key => key === primary || key === 'nosePiercingId' || key === 'lipPiercingId');
+}

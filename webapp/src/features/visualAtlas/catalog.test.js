@@ -1,3 +1,5 @@
+import { visibleWardrobeKeys } from './wardrobe.js';
+import { getWardrobeEditorGroups } from '../page1/wardrobeEditor.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -93,6 +95,23 @@ test('PAGE3 previews have no setter, random draw or import action', () => {
       for (const v of mode==='world' ? Object.keys(variants.world) : ['']) {
         assert.equal(index[assetKey(item.id,v)].id,item.id);
       }
+    }
+  }
+});
+
+test('wearable details follow each role without hiding piercings or changing stored values', () => {
+  for (const role of ['', 'A', 'B']) {
+    const groups = ['layers','accessories'].flatMap(panel => getWardrobeEditorGroups(panel,role));
+    for (const group of groups.filter(g => g.id !== 'jewelry')) {
+      const [key] = group.keys;
+      const options = controls.find(c => c.key === key).options;
+      const independent = !role && group.id === 'face' ? ['nosePiercingId','lipPiercingId'] : [];
+      const concrete = options.find(o => o.id && !['全無','隨機','赤腳'].includes(o.zh));
+      for (const id of ['', 'random', ...options.filter(o => ['全無','赤腳'].includes(o.zh)).map(o => o.id)]) {
+        const locks = Object.freeze({[key]:id, [group.keys[1]]:'saved'});
+        assert.deepEqual(visibleWardrobeKeys(group,locks,controls,''),[key,...independent]);
+      }
+      assert.deepEqual(visibleWardrobeKeys(group,{[key]:concrete.id},controls,''),group.keys);
     }
   }
 });

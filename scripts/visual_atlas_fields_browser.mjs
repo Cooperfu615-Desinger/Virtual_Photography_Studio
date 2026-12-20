@@ -152,10 +152,21 @@ try {
         assert.equal(await chosen('outfitPreset'), 'random');
         await presetSelect.selectOption('');
         assert.equal(await chosen('outfitPreset'), '');
+        const colour = (key) => field(key).locator('xpath=ancestor::section[1]').locator('.field-heading-row').filter({hasText:'連身配色'});
+        assert.equal(await colour('dress').count(), 0);
         for (const key of ['outfitPreset', 'specialOutfit', 'dress']) {
           await choose(key);
           await snap(key, field(key));
+          if (key === 'dress') {
+            const row = await field(key).boundingBox();
+            const below = await colour(key).boundingBox();
+            assert(below && below.y >= row.y + row.height - 1);
+            await field(key).locator('select').selectOption('random');
+            assert.equal(await colour(key).count(), 0);
+            await choose(key);
+          }
           await click(field(key), '全無');
+          assert.equal(await colour('dress').count(), 0);
         }
         await tab(0);
         await editor.locator('select').first().selectOption('2');
@@ -163,20 +174,58 @@ try {
         await panel('上下身單件');
         await choose('skirtB');
         assert.notEqual(await chosen('skirtB'), await chosen('skirtA'));
+        await panel('完整造型');
+        for (const key of ['dressA','dressB']) {
+          assert.equal(await colour(key).count(), 0);
+          await choose(key);
+          assert(await colour(key).isVisible());
+          assert.equal(await colour(key === 'dressA' ? 'dressB' : 'dressA').count(), 0);
+          await click(field(key), '全無');
+          assert.equal(await colour(key).count(), 0);
+        }
       }
       if (phase === 7) {
         await tab(2);
         await editor.getByText('鞋襪與外層', { exact: true }).first().click();
-        await choose('outerwear');
-        await choose('legwear');
-        await choose('shoes', 1);
+        const details = key => field(key).locator('xpath=ancestor::section[1]')
+          .locator('.field-heading-row').filter({hasText:/配色|版型|開合|穿法|圖案|配戴方式/});
+        const panel = name => editor.getByText(name, {exact:true}).first().click();
+        await panel('完整造型');
+        await field('outfitPreset').locator('select').selectOption({label:'套裝：短版運動T熱褲'});
+        await panel('鞋襪與外層');
+        for (const key of ['legwear','shoes']) {
+          assert.match(await field(key).innerText(), /套裝內含/);
+          assert.equal(await details(key).count(), 0);
+          await choose(key, 1);
+          assert(await details(key).first().isVisible());
+          await click(field(key), '全無');
+          assert.match(await field(key).innerText(), /保留原搭配/);
+          assert.equal(await details(key).count(), 0);
+        }
+        await snap('preset-layers', field('shoes'));
+        await panel('完整造型');
+        await click(field('outfitPreset'), '全無');
+        await panel('鞋襪與外層');
+        const checkItem = async (key, index = 0) => {
+          assert.equal(await details(key).count(), 0, key);
+          await choose(key, index);
+          assert(await details(key).first().isVisible(), key);
+          await click(field(key), '全無');
+          assert.equal(await details(key).count(), 0, key);
+          await choose(key, index);
+        };
+        await checkItem('outerwear');
+        await snap('outerwear',field('outerwear'));
+        await checkItem('legwear');
+        await checkItem('shoes', 1);
         await field('shoes').locator('select').selectOption({ label: '赤腳' });
         assert((await chosen('shoes')).includes('赤腳'));
+        assert.equal(await details('shoes').count(), 0);
         await snap('shoes', field('shoes'));
         await click(field('shoes'), '全無');
         assert((await chosen('shoes')).includes('全無'));
         await editor.getByText('配件細節', { exact: true }).first().click();
-        for (const key of ['headAccessory', 'eyewear', 'headphones', 'faceCovering']) await choose(key);
+        for (const key of ['headAccessory', 'eyewear', 'headphones', 'faceCovering']) await checkItem(key);
         await snap('accessory', field('eyewear'));
         const jewels = editor.locator('.jewelry-editor');
         await jewels.locator('summary').filter({ hasText: '耳環' }).first().click();
@@ -202,7 +251,8 @@ try {
         await editor.locator('select').first().selectOption('2');
         await tab(2);
         await editor.getByText('鞋襪與外層', { exact: true }).first().click();
-        await choose('shoesB', 1);
+        await checkItem('shoesB', 1);
+        assert.equal(await details('shoesA').count(), 0);
         assert.notEqual(await chosen('shoesB'), await chosen('shoesA'));
       }
       assert.deepEqual(errors, []);

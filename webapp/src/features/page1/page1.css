@@ -1020,7 +1020,6 @@ button.secondary.mj-parameter-option-active:hover {
 .wardrobe-editor-card .wardrobe-picker-trigger { flex-wrap: wrap; gap: 5px; padding: 10px; }
 .wardrobe-editor-card .wardrobe-picker-trigger-main { overflow-wrap: anywhere; }
 .wardrobe-editor-card select, .wardrobe-editor-card .wardrobe-picker-trigger { font-size: 13px; min-height: 42px; }
-.wardrobe-single-grid > .wardrobe-editor-card--dress,
 .wardrobe-single-grid > .wardrobe-editor-card--palette { grid-column: 1 / -1; }
 .wardrobe-single-grid > .wardrobe-editor-card--outerwear { grid-column: 1 / -1; }
 .page1-editor .wardrobe-single-grid .wardrobe-editor-card--outerwear .detail-lock-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
@@ -1037,7 +1036,7 @@ button.secondary.mj-parameter-option-active:hover {
 .page1-editor .wardrobe-single-grid .wardrobe-editor-card--jewelry .detail-lock-grid > :first-child { grid-column: auto; }
 .page1-editor .duo-person .wardrobe-editor-card--jewelry .detail-lock-grid { grid-template-columns: minmax(0, 1fr); }
 .wardrobe-editor-card .field-help { font-size: 12px; line-height: 1.6; overflow-wrap: anywhere; }
-.page1-editor .wardrobe-single-grid .wardrobe-editor-card--dress .detail-lock-grid > :first-child { grid-column: auto; }
+.page1-editor .wardrobe-editor-card--dress .detail-lock-grid { grid-template-columns: minmax(0, 1fr); }
 .wardrobe-card-note { margin: 12px 0 0; font-size: 12px; line-height: 1.6; color: var(--text-secondary); overflow-wrap: anywhere; }
 .wardrobe-palette-heading { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 14px; }
 .wardrobe-palette-heading h4 { margin: 0; }

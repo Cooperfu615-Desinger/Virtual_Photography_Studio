@@ -1,3 +1,4 @@
+import { visibleWardrobeKeys } from '../features/visualAtlas/wardrobe.js';
 import {syncClassic} from '../lib/engine/performanceCatalog.js';
 import { atlasKind } from '../features/visualAtlas/catalog.js';
 import { AtlasField, AtlasShortcuts } from '../features/visualAtlas/VisualAtlas.jsx';
@@ -1609,7 +1610,8 @@ export default function Page1Workspace({ workspace, actions, importDialog, world
   const renderWardrobeGroup = (group, prepared, role = '') => {
     const prefix = role ? `人物${role === 'A' ? 1 : 2}・` : '';
     const owner = getCompleteLookOwner(wardrobeLocks, lockControls, role);
-    const fields = group.keys.map(key => prepared.find(control => control.key === key)).filter(Boolean);
+    const fields = visibleWardrobeKeys(group, wardrobeLocks, lockControls, owner)
+      .map(key => prepared.find(control => control.key === key)).filter(Boolean);
     const allDisabled = fields.length === 0 || fields.every(control => control.disabled || isControlDisabled(control));
     const active = resolvedActiveSubpanel.id === 'overall' && group.id === owner;
     const selected = ['jewelry', 'face'].includes(group.id) ? '' : getControlOptionLabel(lockControls, group.keys[0], wardrobeLocks[group.keys[0]]);
