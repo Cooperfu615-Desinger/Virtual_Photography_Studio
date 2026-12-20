@@ -1,4 +1,4 @@
-import { visibleWardrobeKeys } from './wardrobe.js';
+import { garmentDetails, visibleWardrobeKeys } from './wardrobe.js';
 import { getWardrobeEditorGroups } from '../page1/wardrobeEditor.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -112,6 +112,31 @@ test('wearable details follow each role without hiding piercings or changing sto
         assert.deepEqual(visibleWardrobeKeys(group,locks,controls,''),[key,...independent]);
       }
       assert.deepEqual(visibleWardrobeKeys(group,{[key]:concrete.id},controls,''),group.keys);
+    }
+  }
+});
+
+test('separate garment disclosures follow both selectors, role, restored locks and palette ownership', () => {
+  for (const role of ['','A','B']) {
+    for (const group of getWardrobeEditorGroups('garments',role).filter(g => g.id !== 'palette')) {
+      const fields = group.keys.map(key => controls.find(c => c.key === key));
+      const model = (locks,paired=false,managed=false) =>
+        garmentDetails(group,fields,Object.freeze(locks),role,paired,managed);
+      const {primary,secondary} = model({});
+      assert.equal(primary.length,group.id === 'top' ? 1 : 2);
+      assert.equal(secondary.length,4);
+      const empty = Object.fromEntries(primary.map(c => [c.key,c.options.find(o => o.zh === '全無').id]));
+      assert.equal(model(empty).mode,'hidden');
+      for (const item of primary) {
+        const locks = {...empty,[item.key]:'',[secondary[0].key]:'fitted',[secondary[2].key]:'black'};
+        assert.equal(model(locks).mode,'optional');
+        assert.equal(model(locks).summary,'合身 / 黑色');
+        assert.equal(model(locks,true).summary,'合身');
+        const restored = {...locks,[item.key]:item.options.find(o => o.zh !== '全無').id};
+        assert.equal(model(restored).mode,'open');
+        assert.equal(model(restored,true).secondary.length,3);
+        assert.equal(model(restored,false,true).mode,'hidden');
+      }
     }
   }
 });

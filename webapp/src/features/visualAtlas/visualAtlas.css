@@ -118,3 +118,36 @@ body:has(.va-dialog[open]) { overflow:hidden; }
 .location-mode-panel > .va-field { grid-column:1/-1; min-width:0; }
 .location-mode-panel .va-photo { aspect-ratio:16/9; }
 .location-mode-panel .va-pick strong { display:block; margin-bottom:6px; }
+
+.wardrobe-editor-card .garment-disclosure > summary {
+  display:grid;
+  grid-template-columns:auto auto minmax(0,1fr);
+  align-items:center;
+  gap:8px;
+  min-height:40px;
+  cursor:pointer;
+  list-style:none;
+}
+.garment-disclosure > summary::-webkit-details-marker { display:none; }
+.garment-disclosure > summary::before {
+  content:'';
+  width:7px;
+  height:7px;
+  border:solid currentColor;
+  border-width:0 2px 2px 0;
+  transform:rotate(-45deg);
+}
+.garment-disclosure[open] > summary::before { transform:rotate(45deg); }
+.garment-disclosure > summary span {
+  text-align:right;
+  overflow-wrap:anywhere;
+  color:var(--text-secondary);
+  font-size:13px;
+}
+.garment-disclosure[open] > summary { margin-bottom:12px; }
+.wardrobe-editor-card .detail-lock-grid + .garment-disclosure {
+  border-top:1px solid var(--border-muted);
+  margin-top:12px;
+  padding-top:6px;
+}
+.page1-editor .wardrobe-editor-card .detail-lock-grid + .detail-lock-grid { margin-top:16px; }

@@ -49,3 +49,22 @@ export function visibleWardrobeKeys(group, locks, controls, owner) {
   // Piercings are independent of the face covering.
   return group.keys.filter(key => key === primary || key === 'nosePiercingId' || key === 'lipPiercingId');
 }
+
+// One shared detail set serves both bottom selectors. Keep these decisions
+// local to the editor so disclosures never change the generator's inputs.
+export function garmentDetails(group, fields, locks, role, paired, managed) {
+  const mainKeys = group.keys.slice(0,group.id === 'top' ? 1 : 2);
+  const primary = fields.filter(c => mainKeys.includes(c.key));
+  const secondary = fields.filter(c => !mainKeys.includes(c.key) &&
+    !(paired && c.key === group.id + role + 'ColorId'));
+  const selected = c => c.options.find(o => o.id === locks[c.key]);
+  const concrete = c => {
+    const item = selected(c);
+    return item && item.id && item.id !== 'random' && !item.random && item.zh !== '全無';
+  };
+  const name = primary.find(concrete);
+  const random = primary.some(c => !locks[c.key] || locks[c.key] === 'random' || selected(c)?.random);
+  const mode = managed || !secondary.length ? 'hidden' : name ? 'open' : random ? 'optional' : 'hidden';
+  return {primary,secondary,mode,name:name ? selected(name).zh : '',
+    summary:secondary.filter(concrete).map(c => selected(c).zh).join(' / ')};
+}

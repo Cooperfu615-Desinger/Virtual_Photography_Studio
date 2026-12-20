@@ -1,4 +1,4 @@
-import { visibleWardrobeKeys } from '../features/visualAtlas/wardrobe.js';
+import { garmentDetails, visibleWardrobeKeys } from '../features/visualAtlas/wardrobe.js';
 import {syncClassic} from '../lib/engine/performanceCatalog.js';
 import { atlasKind } from '../features/visualAtlas/catalog.js';
 import { AtlasField, AtlasShortcuts } from '../features/visualAtlas/VisualAtlas.jsx';
@@ -1619,25 +1619,28 @@ export default function Page1Workspace({ workspace, actions, importDialog, world
       const control = fields[0];
       const pairs = control?.options.filter(option => option.topColor && option.bottomColor) || [];
       const chosen = pairs.find(option => option.id === wardrobeLocks[control?.key]);
+      const paletteName = wardrobeLocks[control?.key] === 'random' ? '隨機' : chosen?.zh || '未套用';
       const previews = chosen && !pairs.slice(0, 8).includes(chosen) ? [...pairs.slice(0, 7), chosen] : pairs.slice(0, 8);
       return <section key={group.id} className="wardrobe-editor-card wardrobe-editor-card--palette" aria-label={`${prefix}${group.label}`}>
-        <header className="wardrobe-palette-heading"><h4>{group.label}</h4><span>{coverGestureActive ? '全無' : allDisabled ? '暫不適用' : chosen?.zh || '未套用'}</span></header>
-        {control ? <>
-          <div className="wardrobe-palette-preview-row">
-            {previews.map(option => {
-              const colors = getOptionSwatches(option);
-              return <button key={option.id} type="button" className="wardrobe-palette-preview" aria-label={`${prefix}${option.zh}`} title={option.zh}
-                aria-pressed={chosen?.id === option.id} disabled={allDisabled || option.disabled} onClick={() => applyControlValue(control, option.id)}>
-                {colors.slice(0, 2).map((color, index) => <span key={index} style={{ backgroundColor: color.color }} />)}
-                {chosen?.id === option.id ? <Check size={14} aria-hidden="true" /> : null}
-              </button>;
-            })}
-          </div>
-          <div className="wardrobe-palette-actions">
-            <button type="button" className="secondary" disabled={allDisabled || !chosen} onClick={() => applyControlValue(control, control.options.find(option => option.zh === '全無')?.id || 'none')}>解除配色</button>
-            <button type="button" className="secondary" aria-label={`${prefix}選擇特殊上下身配色`} disabled={allDisabled} onClick={() => openWardrobePicker(control)}>選擇配色</button>
-          </div>
-        </> : <p className="wardrobe-card-note">目前由完整造型管理。</p>}
+        <details className="garment-disclosure">
+          <summary><strong>{group.label}</strong><span>{coverGestureActive ? '全無' : allDisabled ? '暫不適用' : paletteName}</span></summary>
+          {control ? <>
+            <div className="wardrobe-palette-preview-row">
+              {previews.map(option => {
+                const colors = getOptionSwatches(option);
+                return <button key={option.id} type="button" className="wardrobe-palette-preview" aria-label={`${prefix}${option.zh}`} title={option.zh}
+                  aria-pressed={chosen?.id === option.id} disabled={allDisabled || option.disabled} onClick={() => applyControlValue(control, option.id)}>
+                  {colors.slice(0, 2).map((color, index) => <span key={index} style={{ backgroundColor: color.color }} />)}
+                  {chosen?.id === option.id ? <Check size={14} aria-hidden="true" /> : null}
+                </button>;
+              })}
+            </div>
+            <div className="wardrobe-palette-actions">
+              <button type="button" className="secondary" disabled={allDisabled || (!chosen && wardrobeLocks[control.key] !== 'random')} onClick={() => applyControlValue(control, control.options.find(option => option.zh === '全無')?.id || 'none')}>解除配色</button>
+              <button type="button" className="secondary" aria-label={`${prefix}選擇特殊上下身配色`} disabled={allDisabled} onClick={() => openWardrobePicker(control)}>選擇配色</button>
+            </div>
+          </> : <p className="wardrobe-card-note">目前由完整造型管理。</p>}
+        </details>
       </section>;
     }
     const fixedPresetPalette = group.id === 'preset' && lockControls.find(control => control.key === `outfitPreset${role}Id`)
@@ -1646,12 +1649,25 @@ export default function Page1Workspace({ workspace, actions, importDialog, world
     const paletteKey = `topBottomPalette${role}Id`;
     const gestureOwnsTop = !role && group.id === 'top' && gestureTop;
     const gestureOwnsBottom = !role && group.id === 'bottom' && waistbandLift;
-    const paired = !gestureOwnsTop && !gestureOwnsBottom && ['top', 'bottom'].includes(group.id) && getControlOptionLabel(lockControls, paletteKey, wardrobeLocks[paletteKey]);
+    const separate = group.id === 'top' || group.id === 'bottom';
+    const managed = allDisabled || coverGestureActive || gestureOwnsTop || gestureOwnsBottom;
+    const paired = separate && !managed && wardrobeLocks[paletteKey] &&
+      !isNoneSelected(paletteKey, wardrobeLocks[paletteKey], wardrobeLockControls);
+    const detail = separate && garmentDetails(group, fields, wardrobeLocks, role, paired, managed);
+    const title = detail ? detail.name : selected;
     return <section key={group.id} className={`wardrobe-editor-card wardrobe-editor-card--${group.id}${active ? ' wardrobe-editor-card-active' : ''}`} aria-label={`${prefix}${group.label}`}>
-      <h4>{group.label}{selected ? <span> · {selected}</span> : null}</h4>
+      <h4>{group.label}{title ? <span> · {title}</span> : null}</h4>
       {group.id === 'jewelry' && fields.some(c=>c.key==='earrings'+role+'Id') &&
         <JewelryEditor preview={previewPrompt?.selection} locks={wardrobeLocks} controls={lockControls} role={role} updateLocks={updateLocks} disabled={allDisabled}/>}
-      {fields.length ? group.id==='jewelry' ? null : renderControlGrid(fields, true) : <p className="wardrobe-card-note">目前由完整造型管理，請先解除完整造型再調整。</p>}
+      {!fields.length ? <p className="wardrobe-card-note">目前由完整造型管理，請先解除完整造型再調整。</p>
+        : detail ? <>
+          {renderControlGrid(detail.primary, true)}
+          {detail.mode === 'open' && renderControlGrid(detail.secondary, true)}
+          {detail.mode === 'optional' && <details className="garment-disclosure">
+            <summary><strong>細節設定</strong><span>{detail.summary}</span></summary>
+            {renderControlGrid(detail.secondary, true)}
+          </details>}
+        </> : group.id !== 'jewelry' && renderControlGrid(fields, true)}
       {legacyDressPalette ? <div className="legacy-dress-palette">
         <p className="wardrobe-card-note" role="status">保留的連身配色：{legacyDressPalette.zh}。上半部：{legacyDressPalette.topColor.zh}；下擺：{legacyDressPalette.bottomColor.zh}。</p>
         <p className="wardrobe-card-note">此配色優先於連身配色；改款式或連身配色時會解除。</p>
@@ -1660,7 +1676,7 @@ export default function Page1Workspace({ workspace, actions, importDialog, world
             onClick={() => applyControlValue(lockControls.find(control => control.key === 'topBottomPaletteId'), 'none')}>解除連身舊配色</button>
         </div>
       </div> : null}
-      {paired ? <p className="wardrobe-card-note">配色由「特殊上下身配色」控制。</p> : null}
+      {paired && detail.mode !== 'hidden' ? <p className="wardrobe-card-note">配色由「特殊上下身配色」控制。</p> : null}
       {!role && group.id === 'top' && liftNotice ? <p className="wardrobe-card-note" role="status">{liftNotice}</p> : null}
       {fields.length > 0 && allDisabled && !coverGestureActive ? <p className="wardrobe-card-note">{gestureOwnsTop
         ? '此手勢使用 B 區的上身與配色，取消手勢後恢復上身設定。'
