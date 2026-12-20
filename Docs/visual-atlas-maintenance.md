@@ -33,7 +33,7 @@ python3 scripts/visual_atlas.py --build --output "$atlas_dir"
 python3 scripts/visual_atlas.py --output "$atlas_dir"
 ```
 
-WebP 縮圖 Q78。現版僅八個位置有 AVIF 預覽 Q55 與高清 Q72，超限重試 Q66。圖檔以內容 SHA-256 前 24 碼命名。使用 --extended 只可輸出至 public 外的獨立目錄，不得直接上傳或放入部署包。上線預算為 public 合計 15 MiB、單檔 512 KiB。剩餘空間不足以放兩個完整版本，勿直接複製整包進 public。
+WebP 縮圖 Q78。902 個位置均有 AVIF 預覽 Q55，僅八個示範位置有高清 Q72，超限重試 Q66。圖檔以內容 SHA-256 前 24 碼命名。使用 --extended 只可輸出至 public 外的獨立目錄，不得直接上傳或放入部署包。上線預算為 public 合計 32 MiB、單檔 512 KiB。剩餘空間不足以放兩個完整版本，勿直接複製整包進 public。
 
 ## 版本變更與驗收
 

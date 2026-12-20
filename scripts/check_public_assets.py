@@ -7,7 +7,7 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 PUBLIC_ROOT = BASE_DIR / 'webapp' / 'public'
 WARDROBE_PREVIEW_ROOT = PUBLIC_ROOT / 'reference' / 'wardrobe'
 CHARACTER_PREVIEW_ROOT = PUBLIC_ROOT / 'character-cards'
-MAX_PUBLIC_BYTES = 15 * 1024 * 1024
+MAX_PUBLIC_BYTES = 32 * 1024 * 1024
 MAX_SINGLE_FILE_BYTES = 512 * 1024
 
 

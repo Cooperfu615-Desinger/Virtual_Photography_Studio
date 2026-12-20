@@ -152,8 +152,8 @@ def render(record, source, extended):
     require(image.size == expected, f'wrong size {path}')
     image = image.convert('RGB')
     result = {'thumb': encode(image, sizes[0], 78, 'WEBP')}
+    result['preview'] = encode(image, sizes[1], 55, 'AVIF')
     if extended or record['id'] in PILOT:
-        result['preview'] = encode(image, sizes[1], 55, 'AVIF')
         width = sizes[2]
         if not extended and group == '世界地點':
             width = 1200
@@ -187,7 +187,7 @@ def check(directory, extended=False):
     expected, totals = {'index.json'}, Counter()
     for key, record in records.items():
         for level in ('thumb', 'preview', 'hd'):
-            if level != 'thumb' and not extended and record['id'] not in PILOT:
+            if level == 'hd' and not extended and record['id'] not in PILOT:
                 require(level not in record, key)
                 continue
             name = record[level]
@@ -206,7 +206,7 @@ if __name__ == '__main__':
     parser.add_argument('--trace', metavar='KEY', help='show the local source, crop and checksum for an ID/variant')
     parser.add_argument('--build', action='store_true', help='default is read-only verification')
     parser.add_argument('--output', type=Path, default=BUNDLE)
-    parser.add_argument('--extended', action='store_true', help='full offline preview/HD pack outside public')
+    parser.add_argument('--extended', action='store_true', help='full offline HD pack outside public')
     args = parser.parse_args()
     if args.extended:
         require(not args.output.resolve().is_relative_to(PUBLIC.resolve()), 'extended bundle outside public only')

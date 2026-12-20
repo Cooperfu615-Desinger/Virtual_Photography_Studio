@@ -14,6 +14,7 @@ class AtlasTests(unittest.TestCase):
     def test_published_assets(self):
         atlas.check(atlas.BUNDLE)
         self.assertEqual(len({r['thumb'] for r in self.rows.values()}), 902)
+        self.assertEqual(len({r['preview'] for r in self.rows.values()}), 902)
         self.assertEqual(sum('hd' in r for r in self.rows.values()), 8)
 
     def test_duplicate_and_unknown(self):

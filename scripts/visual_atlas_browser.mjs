@@ -1,10 +1,11 @@
 // Isolated local browser validation. Provider requests and real collections are blocked.
 import assert from 'node:assert/strict';
-import { mkdir } from 'node:fs/promises';
+import { mkdir, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
 const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || 'playwright');
 const origin = 'http://127.0.0.1:5175';
+const atlas = JSON.parse(await readFile(new URL('../webapp/public/visual-atlas/v2.0.0/index.json',import.meta.url),'utf8'));
 const browser = await chromium.launch();
 const evidence = process.env.STUDIO_EVIDENCE;
 if (evidence) await mkdir(evidence, { recursive: true });
@@ -56,6 +57,26 @@ try {
     await tap('取消');
     assert.equal(await locks(),start);
     assert.ok(images.length>=2);
+    // Verify a non-pilot preview and recovery when its AVIF cannot decode.
+    for (const corrupt of [true,false]) {
+      // ArrowRight may already have cached the long shirt, so corrupt a different item.
+      const name = corrupt ? '短袖上衣' : '長版襯衫';
+      const row = atlas[corrupt ? 'wardrobe:上身-tops:短袖上衣:4' : 'wardrobe:上身-tops:長版襯衫:2'];
+      const path = '**/' + row.preview;
+      if (corrupt) await page.route(path,route => route.fulfill({contentType:'image/avif',body:'bad'}));
+      await open('上身');
+      await search(name);
+      await tap('放大');
+      await page.waitForFunction(file => {
+        const img = document.querySelector('.va-zoom img');
+        return img?.naturalWidth > 0 && img.src.endsWith(file);
+      },corrupt ? row.thumb : row.preview);
+      await snap(corrupt ? 'fallback' : 'preview');
+      await escape();
+      await tap('取消');
+      if (corrupt) await page.unroute(path);
+      assert.equal(await locks(),start);
+    }
     await open('世界地點');
     await search('紅樓');
     await tap('比較');
