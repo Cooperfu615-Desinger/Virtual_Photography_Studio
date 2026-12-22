@@ -63,7 +63,7 @@ export default function JewelryEditor({preview,locks,controls,role,updateLocks,d
     const colors=['metal','gem','pearl','color'].map(k=>options[k].find(o=>o.id===actual[k])?.zh).filter(Boolean);
     return [value.id==='random'?'隨機選中':'',shape.zh,...colors].filter(Boolean).join(' · ');
   }
-  function fields(slot,value,keys,item,choices=items,onLayer) {
+  function fields(slot,value,keys,item,choices=items,onLayer,slotLabel) {
     function change(field,next) {
       const updated = {...value,[field]:next};
       if (field==='id' && next!==value.id) {
@@ -87,7 +87,7 @@ export default function JewelryEditor({preview,locks,controls,role,updateLocks,d
       const restricted = value.locked?.some(k=>k!=='id');
       const valid = field==='id' && restricted ? rows.filter(o=>o.id===value.id) : allowed ? rows.filter(o=>allowed.includes(o.id)) : rows;
       if (field==='id') return <div key={field}>
-        <JewelryPreview value={value.id} item={item || choices.find(o=>o.id===effective(slot,value).id) || value} disabled={Boolean(value.locked?.length)} options={valid} onSelect={id=>change('id',id)}/>
+        <JewelryPreview label={slotLabel} value={value.id} item={item || choices.find(o=>o.id===effective(slot,value).id) || value} disabled={Boolean(value.locked?.length)} options={valid} onSelect={id=>change('id',id)}/>
         <Picker field={field} options={valid} value={value} change={change}/>
       </div>;
       const control = <Picker field={field} options={valid} value={value} change={change}
@@ -99,7 +99,7 @@ export default function JewelryEditor({preview,locks,controls,role,updateLocks,d
     const item = get(value.id);
     const material = item?.materials.includes(value.material) ? value.material : item?.materials[0];
     const keys = item ? jewelryFields(item,material) : [];
-    return <fieldset><legend>{title}</legend>{fields(slot,value,['id',...keys],item)}</fieldset>;
+    return <fieldset><legend>{title}</legend>{fields(slot,value,['id',...keys],item,items,null,title)}</fieldset>;
   }
   function layerGroup(title,legacyKey,slots,catalog,slotNames) {
     const selected = getId=>catalog.find(o=>o.id===getId);
@@ -128,7 +128,7 @@ export default function JewelryEditor({preview,locks,controls,role,updateLocks,d
         const keys = shape ? [...jewelryFields(shape,material),...Object.keys(shape.controls)] : [];
         return <fieldset key={slot}><legend>{slotNames[index]}</legend>
           {slot==='navel' && shape && <small>微型飾品 · 固定比例</small>}
-          {fields(slot,value,['id',...keys],shape,rows,next=>update(slot,next))}
+          {fields(slot,value,['id',...keys],shape,rows,next=>update(slot,next),slotNames[index])}
           {shape?.slots.length>1 && shape.slots.map(k=>k!==slot && <button type="button" key={k}
             disabled={Boolean(value.locked?.length || occupied.has(k) || values[k].locked?.length)}
             onClick={()=>save({...values,[slot]:none,[k]:value})}>移到{slotNames[slots.indexOf(k)]}</button>)}

@@ -71,7 +71,22 @@ const workbenchV6 = new Map([
   ['webapp/src/components/DllPicProPanel.jsx', { current: '349dee2a76345a605fb20a599ab9d83dd092b49c14a6c9c701cc2146dc81fb68', original: 'e3368d5e79caf4b82229e7d7a9d2720b8d982c8dc0792379c4b2613593f3fe59' }],
 ]);
 
+// Restore the reviewed pre-filter UI only for historical test inputs.
+const detailIsolation = new Map([
+  ['webapp/src/components/DuoStudio.jsx', { current: '04dcfb2984ef05ca0901390f6b8ed73907a16ea3c1db113e8c528d268438e641', original: 'aea2312d95befffc5f8c900d20bb853498493524d718cb2a1bcf477b13332f7d' }],
+  ['webapp/src/components/ObservationCapturePanel.jsx', { current: 'fd39968c4b2cc8c0a0fb3cce066579cb06a7e1bb9ae3016ff74fe13e17b3052a', original: 'd3abba8b39b42ac0ea087b6c17804817a6235a69339ef24e5ccb2863fd55d125' }],
+  ['webapp/src/components/Page1Workspace.jsx', { current: 'fef5579666524f77e89fe64eb218b84c1bb8631b4624046fc03828950410d7b7', original: '9830a3226c54ae47179e2527c2c4335b8bcfa83e99941fa2368a2af197301d16' }],
+  ['webapp/src/components/PerformanceEditor.jsx', { current: '41af59a1e19555021a5e59f71a041abe7eff88667dc51e36caf801790334e546', original: 'd01a8595624f5c11f75c8795d0af95d467c7ea4d9484d20749a544faee8da3c0' }],
+  ['webapp/src/components/SceneEnvironmentControls.jsx', { current: '8dfce88f3670489dbafc75d5f7d1c631a3b7bdaab072d03bd28cbb94f70c45dd', original: '43938f01c1c5332df6918964f2fac818e5667340d17c65c474ef658ab902bbfb' }],
+]);
+
 export function preStudioSource(path, source) {
+  const details = detailIsolation.get(path);
+  if (details && hash(source) === details.current) {
+    const bytes = execFileSync('git', ['show', '1152390d274b9c83a7d9538d27bd7491e53559bc:' + path], { cwd: root });
+    assert.equal(hash(bytes), details.original, path);
+    source = Buffer.isBuffer(source) ? bytes : bytes.toString();
+  }
   const v6 = workbenchV6.get(path);
   if (v6 && hash(source) === v6.current) {
     const bytes = execFileSync('git', ['show', '4cb1bf87c8f6342c5b8b61bc9de050e0505474ba:' + path], { cwd: root });

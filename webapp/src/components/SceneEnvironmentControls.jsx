@@ -1,3 +1,4 @@
+import DetailTab from '../features/page1/DetailTab.jsx';
 import { WALL_COLORS } from '../lib/engine/outdoorWalls.js';
 import IndoorSeatField from './IndoorSeatField.jsx';
 import IndoorLeanField from './IndoorLeanField.jsx';
@@ -166,6 +167,7 @@ export default function SceneEnvironmentControls({
         )
       ) : (
         <section className="scene-editor-card scene-editor-card--imported" aria-labelledby={`${headingId}-imported`}>
+          <DetailTab field="importedScene" label="場景建模匯入"/>
           <header className="scene-editor-card-header">
             <h3 id={`${headingId}-imported`}>場景建模匯入</h3>
             <span className="scene-editor-badge">{importedActive ? importedEffective ? '已套用' : '已匯入・目前未使用' : '未套用'}</span>
@@ -204,6 +206,7 @@ export default function SceneEnvironmentControls({
           <span className="scene-editor-visible-text-state">{supineSurfaceOnly ? '暫不適用' : visibleTextEnabled ? '已啟用' : '未啟用'}</span>
           <ChevronDown size={17} className="scene-editor-details-chevron" aria-hidden="true" />
         </summary>
+        <DetailTab field="visibleText" label="精確畫面文字"/>
         <div className="scene-editor-visible-text-content">
           {supineSurfaceOnly
             ? <p className="scene-editor-card-copy">仰躺構圖目前不使用精確畫面文字，原設定保留。</p>

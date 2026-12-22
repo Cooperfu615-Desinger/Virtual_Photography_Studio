@@ -1,3 +1,4 @@
+import DetailTab from '../features/page1/DetailTab.jsx';
 import {SourceChoice} from '../features/visualAtlas/VisualAtlas.jsx';
 import { LockKeyhole, Shuffle, UserRound, Shirt, RefreshCw, ArrowLeft } from 'lucide-react';
 import {
@@ -41,6 +42,7 @@ export default function ObservationCapturePanel({ locks, controls, updateLocks, 
   return <div className="capture-panel">
     <div className="capture-heading"><div><h2>觀察式抓拍</h2><p>保留人物與穿搭，組合自然的生活瞬間。</p></div><span className="page1-section-chip">原設定已保留</span></div>
     <section className="capture-group capture-person">
+      {importedSource && <DetailTab field="captureCard" label="拍攝人物"/>}
       <h3>拍攝人物 {!importedSource && <span className="page1-section-chip">與 A 區同步</span>}</h3>
       <div className="capture-source-row">
         <label className="field"><span>人物來源</span><select value={importedSource ? 'full-body' : 'card'} onChange={event => {

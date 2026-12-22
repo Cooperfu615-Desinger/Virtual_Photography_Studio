@@ -1,3 +1,4 @@
+import DetailTab from '../features/page1/DetailTab.jsx';
 import { presentOutputs } from '../features/page1/page1OutputPresentation.js';
 import AtlasLayout from '../features/page1/AtlasLayout.jsx';
 import '../features/page1/workbenchV5.css';
@@ -1414,14 +1415,14 @@ export default function Page1Workspace({ workspace, actions, importDialog, openS
               onClick={() => applyControlValue(control, none.id)}>全無</button>
           </div>
         ) : input;
-        const field = legacyPart ? <details className="v5-classic">
+        const field = legacyPart ? <details className="v5-classic" data-classic={control.key}>
           <summary>{control.label} · 經典選項</summary>{originalField}
         </details> : originalField;
         if (control.key === 'propId' && activeSection === 'pose' && indoorSeat?.extraSeat) {
           const { extraSeat } = indoorSeat;
           return <div key={control.key}>
             {field}
-            <SelectControlField
+            <div className="pose-extra-seat"><SelectControlField
               control={{
                 key: 'indoorSeatId', label: '坐具', suppressDefaultRandomOption: true,
                 options: [{ id: '', zh: '未指定' }, { id: extraSeat.id, zh: extraSeat.label, en: extraSeat.phrase }],
@@ -1430,7 +1431,7 @@ export default function Page1Workspace({ workspace, actions, importDialog, openS
               value={indoorSeat.mode === 'portable' || indoorSeat.mode === 'paused' ? indoorSeatLockId(indoorSeat) : ''}
               onChange={id => updateLocks({ indoorSeatId: id })}
               onCopy={text => handleCopyText('坐具 copied', text)}
-            />
+            /></div>
           </div>;
         }
         const skirtGestureField = !selectedPoseActionLocksOrbit && isSkirtLiftGesture(locks.gestureId) && underlayerField(locks, lockControls, 'gestureId');
@@ -1635,6 +1636,7 @@ export default function Page1Workspace({ workspace, actions, importDialog, openS
       return <section key={group.id} className="wardrobe-editor-card wardrobe-editor-card--palette" aria-label={`${prefix}${group.label}`}>
         <details className="garment-disclosure">
           <summary><strong>{group.label}</strong><span>{coverGestureActive ? '全無' : allDisabled ? '暫不適用' : paletteName}</span></summary>
+          <DetailTab field="topBottomPalette" label={group.label}/>
           {control ? <>
             <div className="wardrobe-palette-preview-row">
               {previews.map(option => {

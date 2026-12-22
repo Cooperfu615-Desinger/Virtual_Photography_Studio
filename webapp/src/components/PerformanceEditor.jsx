@@ -7,7 +7,8 @@ import {performanceSources} from '../features/visualAtlas/catalog.js';
 import {performanceImage,headReferences,partSource} from '../features/visualAtlas/performance.js';
 import {moodFor,directions} from '../lib/engine/headGaze.js';
 import {artwork,featureArt} from '../lib/engine/performanceArt.js';
-import {useState} from 'react';
+import {AtlasContext} from '../features/page1/atlasContext.js';
+import {useContext,useState} from 'react';
 import {sections as labels,keys,swapPerformance} from '../lib/engine/performanceState.js';
 import {catalogFor,fieldsFor,modelFor,changeModel} from '../lib/engine/performanceCatalog.js';
 import './performance.css';
@@ -48,7 +49,9 @@ function DetailChoice({field,label,options,details,edit}){
 export default function PerformanceEditor({locks,controls,duo,context,updateLocks,wardrobe,back}) {
   const [person,setPerson]=useState(back?.role || 'A');
   const role=duo ? person==='B'?'B':'A' : 'single';
-  const [part,setPart]=useState(back?.part || '');
+  const layout=useContext(AtlasContext);
+  const [localPart,setPart]=useState(back?.part || '');
+  const part=layout ? (keys.includes(layout.field) ? layout.field : '') : localPart;
   const [query,search]=useState(back?.query || '');
   const [group,filter]=useState(back?.group || '');
   const [all]=useState(!!back?.all);
@@ -58,7 +61,11 @@ export default function PerformanceEditor({locks,controls,duo,context,updateLock
   const model=modelFor(locks,role,catalog,context);
   const {state,item,active,paused,notes,rules}=model;
   const apply=(patch,pool)=>updateLocks(prev=>changeModel(prev,role,patch,catalog,pool));
-  const choose=(k)=>{setPart(k);search('');filter('')};
+  const choose=k=>{
+    if(layout) layout.rail?.querySelector(`[data-field="${k}"]`)?.click();
+    else setPart(k);
+    search('');filter('');
+  };
   const toggle=k=><button type="button" aria-label={sections[k]+'鎖定'} aria-pressed={!!state[k].locked} onClick={()=>apply({[k]:{locked:!state[k].locked}})}>{state[k].locked?'已鎖定':'鎖定'}</button>;
   const tabs=duo && <div className="bp-tabs">{['A','B'].map((r,i)=><button type="button" key={r} aria-pressed={r===role} onClick={()=>setPerson(r)}>人物 {i+1}</button>)}</div>;
   const details=part && state[part];
@@ -85,8 +92,7 @@ export default function PerformanceEditor({locks,controls,duo,context,updateLock
   };
   sources.head.disabled=state.head.locked&&state.gaze.locked;
   for(const key of keys)sources[key].onFocus=()=>{
-    choose(key);
-    requestAnimationFrame(()=>document.querySelector('.v5-performance')?.scrollIntoView({block:'nearest'}));
+    search('');filter('');
   };
   for(const key of ['gesture','expression','prop']){
     const src=sources[key];
@@ -100,21 +106,21 @@ export default function PerformanceEditor({locks,controls,duo,context,updateLock
   return <section className="bp">
     {tabs}
     {keys.map(k=><div className="va-part" key={k}>
-      <div className="bp-row">
+      {!layout && <div className="bp-row">
         <button type="button" data-performance-part={k} onClick={()=>choose(k)}>
           <span><b>{sections[k]} · {k==='gaze'&&directions.find(o=>o.id===state.gaze.id)?.zh||item[k]?.zh||'原設定'}</b>
             <span className="bp-detail">{detailSummary(k)}</span><small data-paused={!!paused[k]}>{summary(k)}</small>
           </span>
         </button>
         {toggle(k)}
-      </div>
+      </div>}
       <SourceChoice source={sources[k]}/>
       <button className="va-edit" type="button" onClick={()=>choose(k)}>調整{sections[k]}細節</button>
     </div>)}
     {!!count && <button type="button" onClick={()=>choose(Object.keys(paused)[0])}>查看 {count} 項暫停</button>}
     {part&&<section className="v5-performance"><strong>{sections[part]}細節</strong>
       <div className={'bp-main'+(studio?' hg-layout':'')}>
-        <nav>{tabs}{keys.map(k=><button type="button" key={k} aria-pressed={part===k} onClick={()=>choose(k)}>{sections[k]}{paused[k]?' · 暫停':''}</button>)}
+        <nav>{!layout && tabs}{!layout && keys.map(k=><button type="button" key={k} aria-pressed={part===k} onClick={()=>choose(k)}>{sections[k]}{paused[k]?' · 暫停':''}</button>)}
           {role==='single' && <button type="button" onClick={()=>apply(Object.fromEntries(keys.filter(k=>!state[k].locked).map(k=>[k,{id:'random'}])),'classic')}>經典隨機</button>}
           <button type="button" onClick={()=>{
             const next=randomPerformance(locks,role,catalog,context);

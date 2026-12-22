@@ -13,7 +13,7 @@ export default function InlineGallery({layout,id,field,label,source,photo,copy,z
   const unavailable=matches.length>0&&matches.every(x=>x.disabled);
   const name=current?.zh||(value==='any'?'任意':'')||(value===none?'全無':'隨機');
   const scenePreview=!!current && ['location','lightingId','lightDirectionId'].includes(field);
-  return <div id={id} className="v5-choice" data-scene-preview={scenePreview || undefined}>
+  return <div id={id} className="v5-choice" data-detail-active={active} data-choice={field} data-scene-preview={scenePreview || undefined}>
     {layout.rail&&createPortal(<button data-target={id} data-field={field} aria-pressed={active} onClick={()=>{layout.select(id);source.onFocus?.()}}>
       {label}<small>{blocked?'暫停 · ':''}{name}</small>
     </button>,layout.rail)}

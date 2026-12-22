@@ -36,6 +36,17 @@ async function modes(width) {
   const p=await session(width)
   const loc=s=>p.locator(s)
   const press=name=>p.getByRole('button',{name,exact:true}).first().click()
+  async function checkDetail(field) {
+    await loc(`.v5-rail [data-field="${field}"]`).first().click()
+    const detail=loc('.v5-details')
+    assert.equal(await detail.getAttribute('data-current'),field)
+    assert.equal(await detail.locator('[data-detail-active=true]').count(),1)
+    assert.equal(await detail.locator('.v5-choice:visible').count(),
+      await detail.locator('[data-text-field][data-detail-active=true]').count()?0:1,field)
+    assert.equal(await detail.locator('[data-detail-active=false]:visible').count(),0,field)
+    assert.equal(await detail.locator('.v5-classic:visible').count()<=1,true)
+    assert.ok(await detail.evaluate(node=>node.scrollWidth<=node.clientWidth+1),field)
+  }
   const source=loc('[aria-label="Prompt 來源"]').first()
   const ratio=loc('select[aria-label=比例]').first()
   const tabs=loc('.output-switch button')
@@ -80,11 +91,24 @@ async function modes(width) {
       await press('復原')
       await press('重做')
       await inspect(p,width+mode+' B')
+      for(const key of ['gesture','prop','head','gaze','expression']){
+        await checkDetail(key)
+        assert.equal(await loc('.va-part:visible').count(),1)
+        assert.equal(await loc('.v5-performance:visible').count(),1)
+        assert.equal(await loc('.page1-pose-controls .va-clearable:visible').count()<=1,true)
+      }
+      await loc('.v5-tiles button:enabled').first().click()
+      await loc('.v5-performance .bp-levels').waitFor()
+      await checkDetail(mode==='單人'?'specifiedActionId':'duoAction')
+      assert.equal(await loc('.v5-performance:visible,.va-part:visible').count(),0)
       if(mode==='單人'){
         await p.keyboard.press('Escape')
         await loc('.v5-thumbs [title=手勢]').click()
         assert.equal(await loc('.v5-rail [aria-pressed=true]').getAttribute('data-field'),'gesture')
         await press('A 人物設定')
+        await checkDetail('hairColorId')
+        await checkDetail('bodyTypeId')
+        assert.equal(await loc('.single-identity-card:visible').count(),1)
         await press('角色卡')
         assert.equal(await loc('.v5-tiles button').count(),33)
         await press('身份基底')
@@ -97,24 +121,53 @@ async function modes(width) {
         await p.keyboard.press('Escape')
         await loc('.v5-block').filter({hasText:'穿搭設定'}).locator('.v5-thumbs button').first().click()
         assert.equal(await loc('.v5-rail [aria-pressed=true]').getAttribute('data-field'),bottom)
+        assert.equal(await loc('.wardrobe-editor-card:visible').count(),1)
+        assert.ok(await loc('.wardrobe-editor-card--bottom').isVisible())
         await press('鞋襪與外層')
         await loc('.v5-tiles button:enabled').first().click()
         await loc('.v5-details summary').filter({hasText:'外套穿法'}).first().click()
         await loc('.v5-details summary').filter({hasText:'外套配色'}).first().click()
         await loc('.v5-swatch-list i').first().waitFor({state:'attached'})
         await inspect(p,width+' wardrobe')
+        await press('配件細節')
+        await checkDetail('eyewearId')
+        await loc('.v5-tiles button:enabled').first().click()
+        assert.ok(await loc('.wardrobe-editor-card--eyewear').getByText('眼鏡配戴方式',{exact:false}).first().isVisible())
+        await checkDetail('jewelry')
+        assert.equal(await loc('.jewel-columns>fieldset:visible').count(),1)
+        assert.equal(await loc('.wardrobe-editor-card--eyewear:visible').count(),0)
       }else{
         await press('A 人物設定')
+        await checkDetail('hairColorAId')
         await press('雙人對照')
+        await checkDetail('hairColorBId')
         assert.equal(await loc('.duo-person').count(),2)
       }
       for(const tab of ['A 人物設定','C 穿搭設定','D 場景環境','E 攝影成像','F MJ 參數設定']){
         await press(tab)
         if(tab==='D 場景環境'){
+          if(mode==='單人'){
+            await press('固定構圖')
+            await checkDetail('fixedCompositionSetId')
+            await press('場景建模匯入')
+            await checkDetail('importedScene')
+            await press('一般場景')
+            await checkDetail('location')
+          }
+          await checkDetail('visibleText')
+          await checkDetail('lightDirectionId')
+          await checkDetail('lightingId')
+          assert.equal(await loc('.scene-editor-card:visible').count(),0)
           await loc('.scene-editor-light-reference').click()
           assert.ok(await loc('dialog.reference-modal').evaluate(el=>el.matches(':modal')))
           await p.keyboard.press('Escape')
           assert.ok(await loc('dialog.v5-modal').isVisible())
+        }
+        if(tab==='E 攝影成像'){
+          for(const key of ['angleId','framingId','apertureId','lensId']){
+            await checkDetail(key)
+            assert.equal(await loc('.photography-editor-field-slot:visible').count(),1)
+          }
         }
         await inspect(p,width+mode+tab)
       }
@@ -123,6 +176,11 @@ async function modes(width) {
       await loc('.v5-tiles button:enabled').first().click()
       await loc('[data-field="scene"]').click()
       await loc('.v5-tiles button:enabled').first().click()
+      for(const key of ['action','discovery','position','foreground','lens','lighting','texture','scene']){
+        await checkDetail(key)
+        assert.equal(await loc('.capture-group:visible').count(),1)
+        assert.equal(await loc('.capture-imagine-composition:visible').count(),Number(key==='lens'))
+      }
       await inspect(p,width+mode+' scene')
     }
     await press('完成')

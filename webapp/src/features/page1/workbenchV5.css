@@ -215,3 +215,36 @@ dialog.studio-dialog:is(.wardrobe-picker-modal,.reference-modal){width:min(1100p
   .v5-layout .v5-details {grid-area:2/1}
   .v5-layout .v5-grid {grid-area:2/2}
 }
+
+/* Keep fields mounted: each supplies a rail portal, locks and conditional inputs.
+   Only the owner of the current choice is visible in the detail pane. */
+#root .v5-details:has([data-detail-active=true]) :is(
+  .single-identity-card,.duo-item,.wardrobe-editor-card,.va-part,
+  .photography-editor-card,.photography-editor-field-slot,
+  .scene-editor-card,.scene-editor-lighting,.scene-editor-visible-text,
+  .capture-group,.capture-group>.capture-grid>.capture-field,
+  div.pair-tools,.jewel-columns>fieldset
+):not(:has([data-detail-active=true])) {display:none}
+#root .v5-details .v5-choice[data-detail-active=false] {display:none}
+#root .v5-details .jewelry-editor>details:has(.jewel-columns>fieldset):not(:has([data-detail-active=true])),
+#root .v5-details:not([data-current=lens]) .capture-imagine-composition,
+#root .v5-details:not([data-current=specifiedActionId]) .specified-action-context-note,
+#root .v5-details:not([data-current=gesture]) :is([data-classic=gestureId],.page1-pose-controls .manual-underlayer-fields),
+#root .v5-details:not([data-current=expression]) [data-classic=expressionId],
+#root .v5-details:not([data-current=head]) [data-classic=headPostureId],
+#root .v5-details:not([data-current=gaze]) [data-classic=gazeId],
+#root .v5-details:not([data-current=prop]) [data-classic=propId] {display:none}
+#root .v5-details :is(.capture-group>.capture-grid,.jewel-columns) {grid-template-columns:minmax(0,1fr)}
+#root .v5-details .v5-performance .bp-main {display:block}
+#root .v5-details .v5-performance .bp-main>nav {margin-block:8px}
+#root .v5-details :is(.single-identity-card header,.photography-editor-summary,.duo-item h4,.duo-person-summary) {display:none}
+@media(min-width:801px) and (min-height:581px) {
+  .v5-layout:has([data-text-field][data-detail-active=true]) .v5-details {grid-column-end:-1}
+  .v5-layout:has([data-text-field][data-detail-active=true]) .v5-grid {display:none}
+}
+
+#root .v5-details:not([data-current=duoAction]) .page1-pose-controls>.lock-grid>.va-clearable,
+#root .v5-details:not([data-current=specifiedActionId]) .pose-extra-seat,
+#root .v5-details:is([data-current=nosePiercingId],[data-current=lipPiercingId]) .wardrobe-editor-card--face .lock-grid>details,
+#root .v5-details[data-current=head] .hg-body>aside>div:nth-child(2),
+#root .v5-details[data-current=gaze] .hg-body>aside>div:first-child {display:none}

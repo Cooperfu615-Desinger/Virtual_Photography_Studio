@@ -1,3 +1,4 @@
+import DetailTab from '../features/page1/DetailTab.jsx';
 import {SourceChoice} from '../features/visualAtlas/VisualAtlas.jsx';
 import {useState} from 'react';
 import {getLockControls} from '../lib/engine.js';
@@ -65,6 +66,7 @@ export default function DuoStudio({locks,updateLocks,section}) {
     set({action:alternative(pool.map(a=>a.id),s.action)});
   };
   return <div className="pair-tools">
+    {!pose && <DetailTab field="duoComposition" label="雙人構圖與抓拍"/>}
     <strong>{pose?'雙人互動':'雙人構圖與抓拍'}</strong>
     <div className="pair-grid">
       {pose&&<SourceChoice source={{kind:'duoAction',onGroup:setFilter,value:s.action,none:'',items:actions,

@@ -1,3 +1,4 @@
+import DetailTab from '../features/page1/DetailTab.jsx';
 import { AtlasField } from '../features/visualAtlas/VisualAtlas.jsx';
 import { atlasKind } from '../features/visualAtlas/catalog.js';
 import { useId } from 'react';
@@ -219,6 +220,8 @@ export default function PhotographyControls({ model, onChange, onCopy, onAction,
                 key={field.control.key}
                 className={`photography-editor-field-slot${quickFields.includes(field.control.key) ? ' photography-editor-field-slot--full' : ''}`}
               >
+                {(field.management || quickFields.includes(field.control.key) || !atlasKind(field.control.key)) &&
+                  <DetailTab field={field.control.key} label={field.control.displayLabel || field.control.label}/>}
                 <PhotographyField field={field} onChange={onChange} onCopy={onCopy} />
               </div>
             ))}
