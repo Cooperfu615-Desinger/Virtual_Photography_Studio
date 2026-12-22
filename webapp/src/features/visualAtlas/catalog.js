@@ -19,11 +19,7 @@ export const variants = {
   expression: { subtle:'細微', natural:'自然', pronounced:'明顯' },
   world: { 'street-only':'街拍', cityscape:'城市', 'aerial-high-view':'高視角' },
 };
-export const assetKey = (id, variant) => variant ? id + '/' + variant : id;
-export function levels(row, level) {
-  return ['hd','preview','thumb','old'].slice(['hd','preview','thumb'].indexOf(level))
-    .filter(key => row?.[key]).map(key => (key === 'old' ? '' : 'visual-atlas/v2.0.0/') + row[key]);
-}
+export { assetKey, levels } from './imageSources.js';
 export function matches(item, group, query, code) {
   return (!group || group === item.group) && [item.zh, item.en, item.id, item.group, item.code, code,
     item.aliases, item.legacyIds, item.legacyPromptAliases].join(' ').toLowerCase().includes(query.trim().toLowerCase());

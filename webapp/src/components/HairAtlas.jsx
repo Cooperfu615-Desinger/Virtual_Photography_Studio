@@ -1,22 +1,16 @@
 import { useRef, useState } from 'react';
 import atlas from '../features/page1/hairAtlas.json';
+import { hairPaths } from '../features/visualAtlas/imageSources.js';
+import TieredImage from '../features/visualAtlas/TieredImage.jsx';
 import './HairAtlas.css';
 
 const images = import.meta.glob('../features/page1/hairAtlas/*.webp', { eager: true, import: 'default' });
 
-const base = import.meta.env.BASE_URL + 'visual-atlas/hair-v1/';
-
 export function HairPhoto({ id, detail = false, fallback, ...props }) {
   const file = atlas[id];
-  const [attempt, setAttempt] = useState(0);
-  const paths = [
-    ...(detail ? [base + 'hd/' + file] : []),
-    base + 'thumb/' + file,
-    images[`../features/page1/hairAtlas/${file}`],
-  ];
-  return paths[attempt]
-    ? <img {...props} loading="lazy" src={paths[attempt]} onError={() => setAttempt(attempt + 1)} />
-    : <span>{fallback}</span>;
+  const paths = hairPaths(file, detail, import.meta.env.BASE_URL, images[`../features/page1/hairAtlas/${file}`]);
+  return <TieredImage {...props} fallback={fallback}
+    small={paths.slice(detail ? 1 : 0)} upgrades={detail ? paths.slice(0, 1) : []}/>;
 }
 
 export default function HairAtlas({ control, value, disabled, onChange }) {

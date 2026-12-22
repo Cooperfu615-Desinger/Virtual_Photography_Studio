@@ -17,7 +17,7 @@ export default function InlineGallery({layout,id,field,label,source,photo,copy})
       {label}<small>{blocked?'暫停 · ':''}{name}</small>
     </button>,layout.rail)}
     <strong>{label}</strong>
-    <button className="v5-link" onClick={()=>{layout.select(id);source.onFocus?.()}}>{current&&photo(current)}{name}</button>
+    <button className="v5-link" onClick={()=>{layout.select(id);source.onFocus?.()}}>{current&&photo(current, active)}{name}</button>
     <div className="va-row">
       {none!==undefined&&<button disabled={blocked} onClick={()=>apply(none)}>全無</button>}
       {random!==undefined&&<button disabled={blocked} onClick={()=>apply(random)}>隨機</button>}
@@ -37,7 +37,7 @@ export default function InlineGallery({layout,id,field,label,source,photo,copy})
       </div>}
       <div className="v5-tiles" key={group}>
         {list.map(x=><button key={x.id} aria-pressed={x.id===value} disabled={blocked||x.disabled} onClick={()=>{apply(x.id,source.variant);source.onFocus?.()}}>
-          {photo(x)}{x.zh}{x.disabled&&<small>{x.reason||'目前不適用'}</small>}
+          {photo(x, true)}{x.zh}{x.disabled&&<small>{x.reason||'目前不適用'}</small>}
         </button>)}
         {!list.length&&<p>沒有符合的選項，請調整分類或顯示全部。</p>}
       </div>

@@ -1,0 +1,111 @@
+// Read-only. An option without artwork is a planning item; a broken published reference is a failure.
+import {readFileSync, readdirSync} from 'node:fs';
+import {resolve, relative} from 'node:path';
+import {createHash} from 'node:crypto';
+import {fileURLToPath} from 'node:url';
+import {getLockControls} from '../webapp/src/lib/engine.js';
+import {actions} from '../webapp/src/lib/engine/duoActions.js';
+import {CAPTURE_GROUPS} from '../webapp/src/lib/observationCaptureMode.js';
+import {getCharacterCardOptions} from '../webapp/src/lib/characterCardLab.js';
+import {atlasKind, selectSource, locationSource, performanceSources, variants, worldSource, locationPreview} from '../webapp/src/features/visualAtlas/catalog.js';
+import {assetKey, bundle, indexPath, localPath, hairRoot, targetsKiB} from '../webapp/src/features/visualAtlas/imageSources.js';
+import hair from '../webapp/src/features/page1/hairAtlas.json' with {type:'json'};
+import jewelry from '../webapp/src/data/jewelryThumbnails.json' with {type:'json'};
+import performance from '../webapp/src/components/performanceAtlas.json' with {type:'json'};
+import {headCards} from '../webapp/src/lib/engine/headCards.js';
+
+const root = fileURLToPath(new URL('../webapp/public/', import.meta.url));
+const hash = data => createHash('sha256').update(data).digest('hex');
+
+export function inventory(directory = root) {
+  const files = new Map(), referenced = new Set(), usedKeys = new Set(), hashes = new Map();
+  const errors = [], missing = [], oversized = [], totals = {};
+  for (const file of readdirSync(directory,{recursive:true,withFileTypes:true})) {
+    if (!file.isFile() || !/\.(webp|avif|png|jpe?g|gif|svg)$/i.test(file.name)) continue;
+    const path = resolve(file.parentPath,file.name);
+    const name = relative(directory,path).replaceAll('\\','/');
+    const data = readFileSync(path);
+    const digest = hash(data);
+    files.set(name,{bytes:data.length,digest});
+    if (!hashes.has(digest)) hashes.set(digest,[]);
+    hashes.get(digest).push(name);
+  }
+  function reference(name, owner, tier) {
+    referenced.add(name);
+    const file = files.get(name);
+    if (!localPath(name) || !file?.bytes) {
+      errors.push({owner,name,reason:'missing or invalid file'});
+      return;
+    }
+    if (tier) {
+      const bucket = totals[tier] ??= {count:0, bytes:0};
+      bucket.count++;
+      bucket.bytes += file.bytes;
+      if (file.bytes > targetsKiB[tier]*1024) oversized.push({owner,name,tier,bytes:file.bytes});
+    }
+  }
+  const index = JSON.parse(readFileSync(resolve(directory,indexPath),'utf8'));
+  for (const [key,row] of Object.entries(index)) {
+    if (!row.id || key!==assetKey(row.id,row.variant)) errors.push({key,reason:'ID or variant mismatch'});
+    for (const tier of ['thumb','preview','hd']) {
+      if (tier==='hd' && !row.hd) continue;
+      const path = bundle+row[tier];
+      reference(path,key,tier);
+      const file = files.get(path);
+      if (file && row[tier]!==file.digest.slice(0,24)+(tier==='thumb'?'.webp':'.avif'))
+        errors.push({key,path,reason:'content hash or format mismatch'});
+    }
+    if (row.old) reference(row.old,key);
+  }
+  const controls = getLockControls();
+  function check(field, items, variant) {
+    for (const item of items) {
+      const key = assetKey(item.sourceLocationId || item.id,variant);
+      if (Object.hasOwn(hair,item.id)) continue;
+      if (item.image) reference(item.image,key);
+      else if (Object.hasOwn(index,key)) usedKeys.add(key);
+      else missing.push({field,id:item.id,label:item.zh,group:item.group,variant});
+    }
+  }
+  for (const control of controls) {
+    const key = control.key;
+    if (/[AB]Id$/.test(key)) continue;
+    if (key==='locationId') check(key,locationSource(control,'',false,()=>{}).items);
+    else if (atlasKind(key) || key==='specialSubjectId') check(key,selectSource({control},()=>{}).items);
+    else if (key==='specifiedActionId') for (const item of control.options)
+      if (item.id?.startsWith('specified-')) reference('reference/specified-actions/'+item.id+'.webp',item.id);
+  }
+  for (const [id,file] of Object.entries(hair)) {
+    for (const tier of ['thumb','hd']) reference(hairRoot+tier+'/'+file,id,tier);
+  }
+  for (const [id,file] of Object.entries(jewelry)) reference('jewelry/'+file,id);
+  for (const [sheet,ids] of Object.entries(performance))
+    ids.forEach((id,i)=>reference('performance-atlas/'+sheet+String(i+1).padStart(2,'0')+'.webp',id));
+  for (const card of headCards) reference('head-gaze/head-'+card.code+'.webp',card.code);
+  for (const card of getCharacterCardOptions(controls)) reference(card.primaryReferenceImage,card.id);
+  const {expression,gaze} = performanceSources({},'single',controls,{},()=>{});
+  for (const v of Object.keys(variants.expression)) check('expression',expression.items,v);
+  check('gaze',gaze.items);
+  for (const v of Object.keys(variants.world)) check('world',worldSource().items,v);
+  check('special',locationPreview('special',{}).items);
+  check('duoAction', actions);
+  for (const g of CAPTURE_GROUPS) check('capture.'+g.key,g.options);
+  return {images:files.size, indexed:Object.keys(index).length, totals, errors, missing, oversized,
+    duplicates:[...hashes.values()].filter(group=>group.length>1),
+    unlinkedFiles:[...files.keys()].filter(name=>!referenced.has(name)).sort(),
+    unlinkedKeys:Object.keys(index).filter(key=>!usedKeys.has(key))};
+}
+
+if (process.argv[1] && resolve(process.argv[1])===fileURLToPath(import.meta.url)) {
+  const report = inventory();
+  if (process.argv.includes('--json')) console.log(JSON.stringify(report,null,2));
+  else {
+    console.log('公開圖片',report.images,'圖鑑鍵',report.indexed);
+    console.table(report.totals);
+    for (const name of ['errors','missing','oversized','duplicates','unlinkedFiles','unlinkedKeys']) {
+      console.log(name, report[name].length);
+      for (const row of report[name]) console.log(JSON.stringify(row));
+    }
+  }
+  if (report.errors.length) process.exitCode=1;
+}

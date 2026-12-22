@@ -6,19 +6,23 @@ import { Copy, X, ZoomIn } from 'lucide-react';
 import StudioDialog from '../../components/StudioDialog.jsx';
 import { HairPhoto } from '../../components/HairAtlas.jsx';
 import hair from '../page1/hairAtlas.json';
-import { assetKey, fieldLabel, labels, levels, matches, variants, selectSource, worldSource, performanceSources } from './catalog.js';
+import { assetKey, fieldLabel, labels, matches, variants, selectSource, worldSource, performanceSources } from './catalog.js';
+import TieredImage from './TieredImage.jsx';
+import { imagePlan, indexPath } from './imageSources.js';
 import './visualAtlas.css';
 
-const base = import.meta.env.BASE_URL;
+const delivery = { base: import.meta.env.BASE_URL };
 let pending;
 function useIndex() {
   const [index,set] = useState(null);
   useEffect(() => {
-    pending ??= fetch(base + 'visual-atlas/v2.0.0/index.json').then(response => {
+    pending ??= fetch(delivery.base + indexPath).then(response => {
       if (!response.ok) throw Error('index');
       return response.json();
     }).catch(() => { pending = undefined; return {}; });
-    pending.then(set);
+    let active = true;
+    pending.then(index => { if (active) set(index); });
+    return () => { active = false; };
   }, []);
   return index;
 }
@@ -28,19 +32,14 @@ function Photo({index,item,variant,level='thumb',fallback}) {
     return <span className="va-photo"><HairPhoto key={item.id + detail} id={item.id}
       detail={detail} alt="" fallback={fallback || item.zh} /></span>;
   }
-  const paths = item?.image ? [base+item.image]
-    : levels(index?.[assetKey(item?.sourceLocationId || item?.id,variant)],level).map(path => base + path);
-  return <span className="va-photo"><Picture key={paths.join()} paths={paths} fallback={fallback || item?.zh}/></span>;
+  const plan = imagePlan(item, index, variant, level, delivery);
+  return <span className="va-photo"><TieredImage {...plan} alt="" fallback={fallback || item?.zh}/></span>;
 }
 export function PerformancePhoto({item,variant,level='thumb'}) {
   const index = useIndex();
   return <Photo index={index} item={item} variant={variant} level={level}/>;
 }
 
-function Picture({paths,fallback}) {
-  const [i,next] = useState(0);
-  return paths[i] ? <img loading="lazy" alt="" src={paths[i]} onError={() => next(i+1)}/> : <span>{fallback}</span>;
-}
 function Gallery({source,index,close,zoom}) {
   const {items,kind,value,none,random,reason,disabled,apply} = source;
   const [query,search] = useState('');
@@ -173,7 +172,7 @@ function VisualChoice({source,index,control,onCopy,controlSlot}) {
   const layout=useContext(AtlasContext);
   const uid=useId();
   if(layout&&source.apply)return <InlineGallery layout={layout} id={uid} field={control?.key||kind} label={label} source={source} copy={onCopy}
-    photo={item=><Photo item={item} index={index} variant={source.variant}/>}/>;
+    photo={(item,preview)=><Photo item={item} index={index} level={preview && !hair[item.id] ? 'preview' : 'thumb'} variant={source.variant}/>}/>;
   return <div className={'field va-field'+(disabled?' field-disabled':'')}>
     {control && <div className="field-heading-row"><label htmlFor={id}>{control.displayLabel || control.label}</label>
       <button className="icon-btn control-copy-icon-btn" disabled={disabled || !selected?.en} aria-label={'Copy '+control.label+' prompt'} onClick={() => onCopy(selected.en)}><Copy size={14}/></button></div>}

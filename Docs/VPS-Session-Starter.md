@@ -64,7 +64,7 @@ DLL_PIC Pro 分開核對文字來源、圖片、實際模型及請求。DLL_VIDE
 
 ### 09　共用圖鑑 V2.0｜圖片、選值與回退
 
-工作台以固定 100×100 縮圖進入拍攝設定，選圖即套用，可在同次編輯中復原或重做。PAGE3 地點由原選單選取，須另行確認套用。圖片依正式 ID 與變體查找，不改 Prompt 或舊收藏。 參閱[維護指南](visual-atlas-maintenance.md)。
+工作台以固定 100×100 縮圖進入拍攝設定，選圖即套用，可在同次編輯中復原或重做。PAGE3 地點由原選單選取，須另行確認套用。圖片依正式 ID 與變體查找，不改 Prompt 或舊收藏。公開資產上限 64 MiB，單檔 512 KiB。根目錄執行 python3 scripts/check_public_assets.py 與 node scripts/atlas_inventory.mjs，區分未配圖與失效檔案。圖鑑依可見範圍分級載入，外部 CDN 預設關閉。 參閱[維護指南](visual-atlas-maintenance.md)。
 
 ## 工作專用 Session
 

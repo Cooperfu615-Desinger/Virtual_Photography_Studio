@@ -1,0 +1,43 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {imagePlan, levels, hairPaths, bundle, localPath} from './imageSources.js';
+import {inventory} from '../../../../scripts/atlas_inventory.mjs';
+
+const row = {thumb:'s.webp',preview:'m.avif',hd:'l.avif',old:'legacy.webp'};
+const base = '/studio/';
+const cdn = 'https://assets.example.invalid/demo';
+const site = base+bundle;
+const remote = cdn+'/'+bundle;
+
+test('local summaries never request preview, HD or CDN; detail has ordered fallback', () => {
+  assert.deepEqual(levels(row,'thumb',{base,cdn}),[site+'s.webp',base+'legacy.webp']);
+  assert.deepEqual(levels(row,'hd',{base,cdn}),[remote+'l.avif',site+'l.avif',
+    remote+'m.avif',site+'m.avif',site+'s.webp',base+'legacy.webp']);
+  assert.deepEqual(levels({...row,hd:null},'hd',{base}),[site+'m.avif',site+'s.webp',base+'legacy.webp']);
+  assert.deepEqual(hairPaths('A.webp',true,base,'old'),['/studio/visual-atlas/hair-v1/hd/A.webp','/studio/visual-atlas/hair-v1/thumb/A.webp','old']);
+});
+
+test('source location, variant and direct image preserve stable identity', () => {
+  const plan = imagePlan({id:'capture',sourceLocationId:'scene'},{'scene/cityscape':row},'cityscape','preview',{base});
+  assert.deepEqual(plan,{small:[site+'s.webp',base+'legacy.webp'],upgrades:[site+'m.avif']});
+  assert.deepEqual(imagePlan({image:'wardrobe/example.avif'},null,null,'hd',{base,cdn}),
+    {small:[base+'wardrobe/example.avif'],upgrades:[]});
+  assert.deepEqual(imagePlan({},null),{small:[],upgrades:[]});
+});
+
+test('a manifest cannot enable external access or escape the base directory', () => {
+  for (const bad of ['../x','/x','//other.test/p','https://other.test','a/%2e%2e','a\\b','x#frag','x?query','a\nb'])
+    assert.equal(localPath(bad),false);
+  for (const bad of ['http://cdn.invalid','https://user@cdn.invalid','https://cdn.invalid?q=x'])
+    assert.throws(()=>levels(row,'preview',{cdn:bad}));
+});
+
+test('inventory checks all published mappings, allowing planned unillustrated options', () => {
+  const report = inventory();
+  assert.deepEqual(report.errors,[]);
+  assert.equal(report.totals.preview.count,report.indexed);
+  assert.ok(report.indexed>0);
+  console.log('Image inventory',report.images,'missing artwork',report.missing.length,
+    'duplicate groups',report.duplicates.length,'over targets',report.oversized.length,
+    'review files',report.unlinkedFiles.length,'review keys',report.unlinkedKeys.length);
+});
