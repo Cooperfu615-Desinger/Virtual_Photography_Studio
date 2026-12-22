@@ -1,7 +1,8 @@
+import '../features/page1/workbenchV5.css';
 import { bottomPicker, garmentDetails, visibleWardrobeKeys } from '../features/visualAtlas/wardrobe.js';
 import {syncClassic} from '../lib/engine/performanceCatalog.js';
 import { atlasKind } from '../features/visualAtlas/catalog.js';
-import { AtlasField, AtlasShortcuts } from '../features/visualAtlas/VisualAtlas.jsx';
+import { AtlasField, PerformancePhoto } from '../features/visualAtlas/VisualAtlas.jsx';
 import PerformanceEditor from './PerformanceEditor.jsx';
 import { applyJewelryPanelAction } from '../lib/engine/jewelryState.js';
 import JewelryEditor from './JewelryEditor.jsx';
@@ -715,44 +716,16 @@ function WardrobeLayerPanel({ insights }) {
   );
 }
 
-export default function Page1Workspace({ workspace, actions, importDialog, worldProfile, openScene = false, previewArchitecture }) {
+export default function Page1Workspace({ workspace, actions, importDialog, openScene = false, previewArchitecture }) {
   const editor = useRef(null);
   const output = useRef(null);
   const quick = useRef(null);
   const sections = useRef(null);
-  const returnPoint = useRef(null);
-  const lastControl = useRef(null);
-  const [away, setAway] = useState(false);
+  const [editing,setEditing] = useState(openScene);
   function jumpTo(node) {
-    node?.focus({ preventScroll: true });
-    node?.scrollIntoView({ block: 'start', behavior: 'instant' });
+    node?.focus({preventScroll:true});
+    node?.scrollIntoView({block:'start',behavior:'instant'});
   }
-  function leaveEditor(target) {
-    if (!returnPoint.current) {
-      const control = lastControl.current;
-      const visible = control?.isConnected && control.getBoundingClientRect().bottom > 60
-        && control.getBoundingClientRect().top < window.innerHeight;
-      returnPoint.current = { y: window.scrollY, editorY: editor.current.parentElement.scrollTop, control: visible ? control : document.activeElement };
-      setAway(true);
-    }
-    jumpTo(target.current);
-  }
-  function goBack() {
-    const point = returnPoint.current;
-    returnPoint.current = null;
-    setAway(false);
-    if (!point) return jumpTo(editor.current);
-    editor.current.parentElement.scrollTop = point.editorY;
-    const node = point.control?.isConnected ? point.control : editor.current;
-    node?.focus({ preventScroll: true });
-    window.scrollTo({ top: point.y, behavior: 'instant' });
-    if (node?.getBoundingClientRect().top >= window.innerHeight) jumpTo(node);
-  }
-  useEffect(() => {
-    if (!openScene) return;
-    const frame = requestAnimationFrame(() => jumpTo(editor.current));
-    return () => cancelAnimationFrame(frame);
-  }, [openScene]);
   const {
     coreLockControls,
     characterLockControls,
@@ -1963,105 +1936,69 @@ export default function Page1Workspace({ workspace, actions, importDialog, world
     showToast?.('一般選項已全部設為全無');
   };
 
-  function showEditor(section, panel, selector) {
-    returnPoint.current = null;
-    setAway(false);
+  function showEditor(section,panel=activeSubpanels[section]) {
     setActiveSection(section);
-    setActiveSubpanels(prev => ({ ...prev, [section]: panel }));
-    requestAnimationFrame(() => {
-      const node = editor.current;
-      if (!node) return;
-      const shortcut = selector && node.querySelector(selector);
-      if (shortcut && !shortcut.disabled) {
-        shortcut.focus({ preventScroll: true });
-        shortcut.scrollIntoView({ block: 'nearest' });
-        shortcut.click();
-      } else if (window.matchMedia('(max-width: 1100px), (max-height: 520px)').matches) {
-        jumpTo(node);
-      } else {
-        node.closest('.page1-workspace-shell').scrollTop = 0;
-      }
-    });
+    if(panel)setActiveSubpanels(prev=>({...prev,[section]:panel}));
+    setEditing(true);
+    if(editor.current)editor.current.scrollTop=0;
   }
-
+  function standard(subjectCount){
+    if(!captureActive && subjectCount===locks.subjectCount)return;
+    updateLocks({subjectCount,captureMode:'standard'});
+    setActiveSection('character');
+  }
+  function chooseSection(section){
+    const source=getSceneEditorSource(locks,lockControls,supineSurfaceOnly).id;
+    showEditor(section.id,section.id==='scene'?(source==='surface'?'space':source):activeSubpanels[section.id]);
+  }
   return (
     <>
-      <nav className="studio-jumps" aria-label="工作台快速導覽">
-        <button className="secondary" type="button" onClick={() => jumpTo(sections.current)}>選區</button>
-        <button className="secondary" type="button" onClick={goBack}>{away ? '回到編輯' : '編輯本區'}</button>
-        <button type="button" className="tab-primary-active" onClick={() => leaveEditor(output)}>看預覽</button>
-        <button className="secondary" type="button" onClick={() => leaveEditor(quick)}>生成設定</button>
-      </nav>
-      <div className="capture-mode-bar lock-panel">
-        <strong>拍攝模式</strong>
-        <button type="button" className="secondary" aria-pressed={!captureActive}
-          onClick={() => { updateLocks({ captureMode: 'standard' }); showEditor('character', activeSubpanels.character); }}>一般拍攝</button>
-        <button type="button" className="secondary" aria-pressed={captureActive}
-          disabled={!captureActive && Boolean(captureEntryReason)} title={captureEntryReason}
-          onClick={() => {
-            updateLocks({ captureMode: 'observation', observationCapture: captureResult.profile });
-            showEditor('capture', '');
+      <div className="capture-mode-bar lock-panel v5-modes">
+        <button aria-pressed={!captureActive&&!isDuoMode} onClick={()=>standard('1')}>單人</button>
+        <button aria-pressed={!captureActive&&isDuoMode} onClick={()=>standard('2')}>雙人</button>
+        <button aria-pressed={captureActive} disabled={!captureActive&&Boolean(captureEntryReason)} title={captureEntryReason}
+          onClick={()=>{
+            if(!captureActive)updateLocks({captureMode:'observation',observationCapture:captureResult.profile});
+            showEditor('capture');
           }}>觀察式抓拍</button>
         {captureActive || captureEntryReason ? <span className="capture-mode-hint">{captureActive ? '切回一般拍攝後恢復原設定' : captureEntryReason}</span> : null}
-        <AtlasShortcuts duo={isDuoMode} locks={locks} controls={lockControls} updateLocks={updateLocks}
-          context={{action:activeSpecifiedAction,fixed:fixedScenePosition}} world={worldProfile}
-          capture={captureActive} imported={importedCaptureActive} onChange={applyControlValue}
-          fieldFor={key => {
-            const raw = lockControls.find(control => control.key === key);
-            return raw && prepareControlField(raw);
-          }} />
+        <nav className="v5-jumps">
+          <button onClick={()=>jumpTo(sections.current)}>拍攝設定</button>
+          <button onClick={()=>jumpTo(output.current)}>Prompt 輸出</button>
+          <button onClick={()=>jumpTo(quick.current)}>生成圖片</button>
+        </nav>
       </div>
-      <section className={`page1-workspace-shell ${isDuoMode ? 'page1-workspace-duo' : ''}`}>
+      <section className={`page1-workspace-shell v5-shell ${isDuoMode ? 'page1-workspace-duo' : ''}`}>
         <aside ref={sections} tabIndex={0} aria-label="工作台選區" className="page1-sidebar lock-panel">
           <div className="page1-sidebar-header">
-            <div className="lock-title">Prompt Workspace</div>
-            {captureActive ? <button type="button" className="secondary capture-nav-button" onClick={() => setActiveSection('capture')}>觀察式抓拍啟用中</button> : null}
-            {currentModeBadges.length > 0 ? (
-              <div className="page1-mode-stack">
-                <span className="page1-mode-label">Current Modes</span>
-                <div className="page1-mode-chip-row">
-                  {(captureActive ? currentModeBadges.filter(badge => !badge.startsWith('指定動作')) : currentModeBadges).map((badge) => (
-                    <span key={badge} className="page1-mode-chip">{badge}</span>
-                  ))}
-                </div>
-              </div>
-            ) : null}
+            <strong>拍攝設定</strong>
+            <button className="primary-copy-btn" onClick={()=>showEditor(captureActive?'capture':activeSection)}>編輯設定 ↗</button>
           </div>
-
+          <small>{currentModeBadges.join(' · ')}</small>
           <div className="page1-section-nav">
-            {WORKSPACE_SECTIONS.map((section) => {
-              const snapshot = workspaceSummary[section.id];
-              const diagnostics = sectionDiagnostics[section.id];
-              return (
-                <button
-                  key={section.id}
-                  type="button"
-                  aria-pressed={activeSection === section.id}
-                  className={`page1-section-card ${activeSection === section.id ? 'page1-section-card-active' : ''}`}
-                  onClick={() => showEditor(section.id,
-                    section.id === 'scene' && activeSection !== 'scene'
-                      ? (getSceneEditorSource(locks, lockControls, supineSurfaceOnly).id === 'surface' ? 'space' : getSceneEditorSource(locks, lockControls).id)
-                      : activeSubpanels[section.id] || SECTION_SUBPANELS[section.id]?.[0]?.id || ''
-                  )}
-                >
-                  <span className="page1-section-heading">
-                    <span className="page1-section-label">{section.label}</span>
-                    <span className="page1-section-status">{importedCaptureActive && ['character','wardrobe'].includes(section.id) ? locks.observationCapture?.importedPerson ? '已匯入' : '尚未匯入' : captureActive && ['pose','scene','photography'].includes(section.id) ? section.id === 'photography' ? '部分接管' : '抓拍接管' : diagnostics.status}</span>
-                  </span>
-                  {snapshot.roles ? <span className="duo-sidebar-summary">{snapshot.roles.map(role => <span key={role.id}><b>{role.label}</b><span>{role.summary}</span></span>)}</span> : <strong className="page1-section-value">{captureActive && ['pose','scene','photography'].includes(section.id) ? section.id === 'pose' ? captureResult.selections?.action.zh : section.id === 'scene' ? captureResult.selections?.scene.zh : captureResult.selections?.lens.zh : snapshot.summary}</strong>}
-                  {snapshot.meta ? <span className="page1-section-meta">{snapshot.meta}</span> : null}
-                  {diagnostics.chips.length > 0 ? (
-                    <span className="page1-section-chip-row">
-                      {diagnostics.chips.map((chip) => (
-                        <span key={chip} className="page1-section-chip">{chip}</span>
-                      ))}
-                    </span>
-                  ) : null}
-                </button>
-              );
+            {WORKSPACE_SECTIONS.map(section=>{
+              const snapshot=workspaceSummary[section.id];
+              const panels=SECTION_SUBPANELS[section.id]||[];
+              const cards=lockControls.flatMap(control=>{
+                const panel=panels.find(item=>item.keys?.includes(control.key));
+                if(!panel||control.compatibilityOnly||control.key==='subjectCount')return [];
+                if(['character','wardrobe'].includes(section.id)&&Boolean(getDuoFieldRole(control.key))!==isDuoMode)return [];
+                if(!atlasKind(control.key)&&!['specifiedActionId','locationId','pantsId','skirtId','characterProfileId','gestureId','propId','expressionId'].includes(control.key))return [];
+                const item=control.options?.find(x=>x.id===locks[control.key]);
+                if(!item||['全無','隨機'].includes(item.zh))return [];
+                return [{control,item,panel}];
+              });
+              return <details key={section.id} open className="v5-block">
+                <summary>{section.label} <small>{sectionDiagnostics[section.id].status}</small></summary>
+                <button className="v5-link" onClick={()=>chooseSection(section)}>{cards.length? '編輯'+section.label.slice(2):snapshot.summary||'選擇設定'} ↗</button>
+                <div className="v5-thumbs">{cards.map(({control,item,panel})=>
+                  <button key={control.key} title={control.label} onClick={()=>showEditor(section.id,panel.id)}>
+                    <PerformancePhoto item={item}/><span>{item.zh}</span>
+                  </button>)}</div>
+              </details>;
             })}
           </div>
-
+          <details><summary>更多操作</summary>
           <p className="studio-hint">以下操作影響整個工作台。只改一組選項時，請使用該組的隨機按鈕。</p>
           <div className="page1-sidebar-actions">
             <button
@@ -2094,12 +2031,15 @@ export default function Page1Workspace({ workspace, actions, importDialog, world
               回填 Prompt
             </button>
           </div>
+          </details>
         </aside>
-
-        <main className="page1-center-column" tabIndex={0} aria-label="編輯區捲動">
-          <section
-            ref={editor} tabIndex={-1} aria-label="編輯工作台選項"
-            onFocusCapture={event => { lastControl.current = event.target; }}
+        {editing&&<StudioDialog className="v5-modal" label="拍攝設定" onClose={()=>setEditing(false)}>
+          <div className="v5-tabs">
+            {captureActive&&<button aria-pressed={captureShowing} onClick={()=>showEditor('capture')}>抓拍</button>}
+            {WORKSPACE_SECTIONS.map(section=><button key={section.id} aria-pressed={section.id===activeSection} onClick={()=>chooseSection(section)}>{section.label}</button>)}
+          </div>
+          <main className="page1-center-column">
+          <section ref={editor} tabIndex={0} aria-label="編輯工作台選項"
             className="page1-editor lock-panel"
             data-active-section={activeSection}
             data-subject-count={locks.subjectCount}
@@ -2140,7 +2080,10 @@ export default function Page1Workspace({ workspace, actions, importDialog, world
           </section>
 
         </main>
-
+          <div className="v5-bottom"><button onClick={()=>{setEditing(false);requestAnimationFrame(()=>jumpTo(output.current))}}>查看 Prompt</button>
+          <button className="primary-copy-btn" onClick={()=>setEditing(false)}>完成</button></div>
+        </StudioDialog>}
+        <div className="v5-right">
         <section ref={output} tabIndex={0} aria-label="預覽與輸出" className="page1-preview-panel page1-output-panel lock-panel reference-output-panel">
           <div className="reference-output-header">
             <div>
@@ -2261,6 +2204,7 @@ export default function Page1Workspace({ workspace, actions, importDialog, world
           />
 
         </aside>
+        </div>
       </section>
 
       {isImportPromptOpen ? (

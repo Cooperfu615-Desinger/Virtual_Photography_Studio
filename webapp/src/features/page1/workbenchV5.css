@@ -1,0 +1,55 @@
+#root .v5-modes{display:flex;justify-content:center;gap:6px;align-items:center;flex-wrap:wrap;padding:6px;margin:0}
+.v5-modes button,.v5-tabs button,.v5-bottom button,.v5-link{font:inherit;font-size:14px;font-weight:650;min-height:40px;padding:6px 14px;border:1px solid #cedaea;border-radius:9px;color:#182b47;background:white;cursor:pointer}
+.v5-modes button:disabled{opacity:.55}
+.v5-modes button[aria-pressed=true],.v5-tabs button[aria-pressed=true],.v5-link:hover{color:#075bd7;background:#edf5ff;border-color:#639aff}
+.v5-jumps{display:none}
+#root .v5-shell{display:grid;grid-template-columns:360px minmax(0,1.08fr) minmax(0,1fr);gap:12px;align-items:stretch;min-height:0;overflow:hidden}
+.v5-right{display:contents}
+#root .v5-shell :is(.page1-sidebar,.page1-output-panel,.page1-preview-column){position:static;width:auto;height:auto;max-height:none;min-width:0;min-height:0;overflow:auto;display:block;scrollbar-width:thin;overscroll-behavior:contain}
+#root .v5-shell .page1-sidebar{padding:12px}
+#root .v5-shell .page1-sidebar-header{display:flex;align-items:center;justify-content:space-between;flex-flow:row}
+#root .v5-shell .page1-section-nav{display:block}
+.v5-block{border-block-start:1px solid #dce4ef;margin-top:12px}
+.v5-block summary{font-size:15px;font-weight:700;cursor:pointer;padding:12px 0}
+.v5-block small{float:right;font-weight:500;color:#61728c}
+.v5-link{width:100%;text-align:left;overflow-wrap:anywhere}
+.v5-thumbs{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.v5-thumbs button{width:100px;background:transparent;padding:0;overflow:hidden;text-overflow:ellipsis;font-size:12px;border:none;cursor:pointer;color:inherit}
+.v5-thumbs .va-photo,.v5-thumbs img{display:grid;place-items:center;width:100px;height:100px;object-fit:cover;border-radius:9px;background:#edf2f7;overflow:hidden;margin-bottom:5px}
+dialog.v5-modal[open]{display:grid;grid-template-rows:auto minmax(0,1fr) auto;width:min(96vw,1680px);max-width:none;height:94dvh;max-height:none;overflow:hidden;padding:12px;gap:10px;background:#fff}
+.v5-tabs,.v5-bottom{display:flex;gap:6px;overflow:auto}
+.v5-tabs button{flex:1;white-space:nowrap}
+.v5-bottom{justify-content:flex-end}
+.v5-bottom button:last-child{background:#1366eb;color:#fff}
+.v5-modal .page1-center-column{display:block;min-height:0;min-width:0;overflow:auto;overscroll-behavior:contain}
+.v5-modal .page1-editor{height:auto;overflow:visible}
+@media(min-width:1600px){#root .v5-shell{grid-template-columns:468px minmax(0,1.1fr) minmax(0,1fr)}}
+@media(max-width:1279px){
+.v5-jumps{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;width:100%}
+#root .v5-shell{grid-template-columns:360px minmax(0,1fr)}
+.v5-right{display:block;overflow:auto;min-width:0}
+#root .v5-right :is(.page1-output-panel,.page1-preview-column){overflow:visible;margin-bottom:12px}
+}
+@media(min-width:801px){
+#root .container:has(>.v5-shell){display:flex;flex-direction:column;height:100dvh;overflow:hidden;gap:8px}
+#root .container:has(>.v5-shell)>:not(.v5-shell){flex-shrink:0}
+#root .v5-shell{flex:1}
+}
+@media(max-width:800px){
+#root .v5-shell,#root .v5-shell .page1-sidebar,.v5-right{display:block;overflow:visible;height:auto}
+#root .v5-modes{position:sticky;top:0;z-index:20;background:white}
+.v5-modes button,.v5-tabs button{font-size:13px;padding:5px;min-height:44px}
+.v5-modes>button{flex:1;white-space:nowrap}
+.v5-shell [tabindex]{scroll-margin-top:136px}
+dialog.v5-modal[open]{width:100vw;height:100dvh;margin:0;padding:8px;border-radius:0}
+}
+@media(min-width:801px){
+ #root .v5-shell{grid-template-rows:minmax(0,1fr);padding-block:0}
+ #root .container:has(>.v5-shell){padding-block:8px}
+}
+@media(min-width:801px) and (max-height:600px){
+ #root .container:has(>.v5-shell){height:auto;min-height:100dvh;overflow:visible}
+ #root .v5-shell{flex:none;height:90dvh}
+}
+.v5-block .va-photo img{object-fit:cover!important;width:100%;height:100%;margin:0}
+#root .v5-modes .capture-mode-hint{font-size:12px;overflow-wrap:anywhere}
