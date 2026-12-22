@@ -43,7 +43,21 @@ const sharedAtlas = new Map([
   ['webapp/src/App.jsx', { current: '95a7c9e00b2d77dfeea5f2ad6e4e792f32be09dc424a4e314dca9d17c3ece52b', original: 'fb6141682683a52870c2457fe7279a1d3d9632c8ffe719aaf842cd66e9c3a888' }],
 ]);
 
+const workbenchV5 = new Map([
+  ['webapp/src/components/Page1Workspace.jsx', { current: '3086406ee7a1e874c610e8a461ca85b791f48db388d15f98d808438fca33825d', original: '81290e4dadcc4330b0c262180e598f4b9c14ea0d576cc4b2f6ef01867b51b322' }],
+  ['webapp/src/components/DuoStudio.jsx', { current: 'aea2312d95befffc5f8c900d20bb853498493524d718cb2a1bcf477b13332f7d', original: '36fe3a2088d63e8481f57550cce7276a69ffd8ef3e7a2f4426ed22d51d321386' }],
+  ['webapp/src/components/PerformanceEditor.jsx', { current: 'd01a8595624f5c11f75c8795d0af95d467c7ea4d9484d20749a544faee8da3c0', original: '80e5879f27e8e3839a20a3a6b5843f097f0a4014730b5cc5cb41a44faffc6fc4' }],
+  ['webapp/src/components/SpecifiedActionPicker.jsx', { current: '8121f3f15d7a005f856ce1690a24ff74ab8e89bc64bf0ee50b211e0b537fca48', original: 'dd67ffb89cbe2bb9fdcb8b57c695bf390c2e2895c4c487f14b774cdab2cdc220' }],
+]);
+
 export function preStudioSource(path, source) {
+  // Only in historical tests. Check both ends and pass unknown revisions through.
+  const revision = workbenchV5.get(path);
+  if (revision && hash(source) === revision.current) {
+    const bytes = execFileSync('git', ['show', '605474fd4d59f940fef221163600d8d10c40800f:' + path], { cwd: root });
+    assert.equal(hash(bytes), revision.original, path);
+    source = Buffer.isBuffer(source) ? bytes : bytes.toString();
+  }
   // Restore only the approved Saved Cards header for historical replay.
   if (path === 'webapp/src/components/SavedCardsWorkspace.jsx' && hash(source) === '7453f81b4c029827216979858f0d6606bc7c144150209c191f3a362bcafcde60') {
     const before = execFileSync('git', ['show', '61231e1c66b1946d990e492fb84e0bcad3068fb7:' + path], { cwd: root });

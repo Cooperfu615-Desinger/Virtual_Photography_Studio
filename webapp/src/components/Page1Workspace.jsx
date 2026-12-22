@@ -1710,6 +1710,7 @@ export default function Page1Workspace({ workspace, actions, importDialog, openS
     </div>;
   };
 
+  const [duoView,setDuoView]=useState('A');
   const renderDuoEditor = (controls) => {
     const panelId = resolvedActiveSubpanel.id;
     const prepared = controls.map(prepareDuoControl);
@@ -1717,17 +1718,19 @@ export default function Page1Workspace({ workspace, actions, importDialog, openS
     const groups = getDuoEditorGroups(panelId, 'A').filter((group, index) => integratedWardrobe || DUO_ROLES.some(role =>
       getDuoEditorGroups(panelId, role.id)[index].keys.some(key => prepared.some(control => control.key === key))));
     const focusRole = role => {
+      setDuoView(role);
       const heading = document.getElementById(`duo-${activeSection}-${role}`);
       heading?.focus({ preventScroll: true });
       heading?.closest('.duo-person')?.scrollIntoView({ block: 'start', behavior: 'instant' });
     };
     return (
       <>
-        <nav className="duo-jump-nav" aria-label="跳至人物設定">
-          {DUO_ROLES.map(role => <button key={role.id} type="button" className="secondary" onClick={() => focusRole(role.id)}>前往{role.label}</button>)}
+        <nav className="v5-filters" aria-label="人物選擇">
+          {DUO_ROLES.map(role=><button key={role.id} aria-pressed={duoView===role.id} onClick={()=>focusRole(role.id)}>{role.label}</button>)}
+          <button aria-pressed={duoView==='both'} onClick={()=>setDuoView('both')}>雙人對照</button>
         </nav>
         <div className="duo-editor-grid" style={{ '--duo-rows': Math.max(1, groups.length) + 1 }}>
-          {DUO_ROLES.map(role => {
+          {DUO_ROLES.filter(role=>duoView==='both'||duoView===role.id).map(role => {
             const allGroups = getDuoEditorGroups(panelId, role.id, getCompleteLookOwner(locks, lockControls, role.id));
             const roleKeys = getDuoRoleActionKeys(panelId, role.id, prepared);
             const randomizeRole = () => updateLocks(previous =>
@@ -1740,6 +1743,7 @@ export default function Page1Workspace({ workspace, actions, importDialog, openS
                   <p className="duo-person-summary">{getDuoRoleSummary(activeSection, role.id, locks, prepared.filter(control => !control.disabled))}</p>
                   <div className="duo-person-actions">
                     <button type="button" className="secondary" disabled={!roleKeys.length} aria-label={`${role.label}本頁設為隨機`} onClick={randomizeRole}>本頁設為隨機</button>
+                    <button className="secondary" disabled={!roleKeys.length} onClick={()=>updateLocks(prev=>setLockKeysToNone(prev,roleKeys,lockControls))}>清空可清除項目</button>
                   </div>
                   {activeSection === 'wardrobe' && complete ? <p className="duo-takeover">目前造型：{complete}</p> : null}
                 </header>
@@ -1971,6 +1975,7 @@ export default function Page1Workspace({ workspace, actions, importDialog, openS
   }
   function showEditor(section,panel=activeSubpanels[section],field='') {
     targetField(field);
+    if(getDuoFieldRole(field))setDuoView(getDuoFieldRole(field));
     if(!editing)setHistory({past:[],next:[]});
     setActiveSection(section);
     if(panel)setActiveSubpanels(prev=>({...prev,[section]:panel}));
@@ -2028,7 +2033,7 @@ export default function Page1Workspace({ workspace, actions, importDialog, openS
                 <button className="v5-link" onClick={()=>chooseSection(section)}>{cards.length? '編輯'+section.label.slice(2):snapshot.summary||'選擇設定'} ↗</button>
                 <div className="v5-thumbs">{cards.map(({control,item,panel})=>
                   <button key={control.key} title={control.label} onClick={()=>showEditor(section.id,panel.id,control.key)}>
-                    {control.key==='specifiedActionId'&&item.id.startsWith('specified-')?<img alt="" src={import.meta.env.BASE_URL+'reference/specified-actions/'+item.id+'.webp'}/>:<PerformancePhoto item={item}/>}<span>{item.zh}</span>
+                    {control.key==='specifiedActionId'&&item.id.startsWith('specified-')?<img alt="" src={import.meta.env.BASE_URL+'reference/specified-actions/'+item.id+'.webp'}/>:<PerformancePhoto item={item}/>}<span>{isDuoMode&&getDuoFieldRole(control.key)?(getDuoFieldRole(control.key)==='A'?'① ':'② '):''}{item.zh}</span>
                   </button>)}</div>
               </details>;
             })}
@@ -2108,7 +2113,7 @@ export default function Page1Workspace({ workspace, actions, importDialog, openS
                 );
               })}
             </div> : null}
-            <AtlasLayout key={activeSection+activeSubpanelId} initialKey={initialKey}>
+            <AtlasLayout key={activeSection+activeSubpanelId+duoView} initialKey={initialKey}>
             {isDuoMode && !captureActive && !fixedCompositionSetActive && ['pose','photography','character','wardrobe'].includes(activeSection) &&
               <DuoStudio key={activeSection} section={activeSection} locks={locks} updateLocks={updateLocks} />}
             {performanceReturn && activeSection==='wardrobe' && <button type="button" className="secondary" onClick={()=>setActiveSection('pose')}>返回神情姿態搭配</button>}

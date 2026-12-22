@@ -119,3 +119,11 @@ dialog.v5-modal[open]{width:100vw;height:100dvh;margin:0;padding:8px;border-radi
 #root .v5-tiles button:has(.specified-action-slot) img{object-fit:contain}
 .v5-layout .v5-choice button{overflow-wrap:anywhere}
 .v5-details .page1-section-header-actions{flex-wrap:wrap}
+#root .v5-layout .duo-editor-grid,#root .v5-layout .duo-person{display:flex;flex-direction:column;gap:10px}
+#root .v5-layout .duo-person{border-top:3px solid #2774ef}
+#root .v5-layout .duo-person[data-role=B]{border-color:#8557ce}
+.v5-layout .pair-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(135px,100%),1fr))}
+.v5-layout .duo-person-actions{display:flex;flex-wrap:wrap}
+.v5-tiles button:has(.va-photo>span:only-child) .va-photo{height:auto!important;aspect-ratio:auto;min-height:45px}
+.v5-tiles button:has(.va-photo>span:only-child){background:#eff4fb}
+.v5-tiles button:has(.va-photo>span:only-child) .va-photo{display:none!important}

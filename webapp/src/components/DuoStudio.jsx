@@ -1,3 +1,4 @@
+import {SourceChoice} from '../features/visualAtlas/VisualAtlas.jsx';
 import {useState} from 'react';
 import {getLockControls} from '../lib/engine.js';
 import {actions} from '../lib/engine/duoActions.js';
@@ -29,7 +30,7 @@ function fillUnsetColors(locks, colors) {
   }
   return changes;
 }
-const groups=[...new Set(actions.map(a=>a.group))];
+
 export default function DuoStudio({locks,updateLocks,section}) {
   const s=readStudio(locks.duoStudio)||{};
   const [filter,setFilter]=useState('');
@@ -66,11 +67,8 @@ export default function DuoStudio({locks,updateLocks,section}) {
   return <div className="pair-tools">
     <strong>{pose?'雙人互動':'雙人構圖與抓拍'}</strong>
     <div className="pair-grid">
-      {pose&&<><label>動作分類<select value={filter} onChange={e=>setFilter(e.target.value)}><option value="">全部動作</option>{groups.map(g=><option key={g}>{g}</option>)}</select></label>
-      <label>雙人指定動作<select value={s.action||''} onChange={e=>set({action:e.target.value})}>
-        <option value="">未指定</option>
-        {groups.map(g=><optgroup label={g} key={g}>{actions.filter(a=>a.group===g&&(!filter||filter===g||s.action===a.id)).map(a=><option key={a.id} value={a.id}>{a.zh}</option>)}</optgroup>)}
-      </select></label></>}
+      {pose&&<SourceChoice source={{kind:'duoAction',onGroup:setFilter,value:s.action,none:'',items:actions,
+        apply:id=>{set({action:id})}}}/>}
       {Object.entries(fields).filter(([k])=>k!=='action').map(field)}
     </div>
     {pose&&<details><summary>分別調整人物神情、視線、頭部與手部</summary>

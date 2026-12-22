@@ -26,7 +26,7 @@ export default function InlineGallery({layout,id,field,label,source,photo,copy})
     <small>{reason||current?.descriptionZh||current?.desc}</small>
     {active&&layout.grid&&createPortal(<>
       <div className="v5-filters">
-        {groups.length>1&&['',...groups].map(g=><button key={g} aria-pressed={g===group} onClick={()=>setGroup(g)}>{g||'全部'}</button>)}
+        {groups.length>1&&['',...groups].map(g=><button key={g} aria-pressed={g===group} onClick={()=>{setGroup(g);source.onGroup?.(g)}}>{g||'全部'}</button>)}
         {items.some(x=>x.disabled)&&<button aria-pressed={all} onClick={()=>showAll(!all)}>{all?'只看相容':'顯示全部'}</button>}
       </div>
       <div className="v5-tiles" key={group}>

@@ -165,7 +165,7 @@ export function SourceChoice({source,children}) {
 function VisualChoice({source,index,control,onCopy,controlSlot}) {
   const {kind,items,value,none,random,reason} = source;
   const disabled = source.disabled || !!reason;
-  const label = control?.label || fieldLabel(kind);
+  const label = control?.label || (kind==='duoAction'?'雙人指定動作':fieldLabel(kind));
   const id = 'va-'+(control?.key || kind);
   const options = source.options || [...(none!==undefined ? [{id:none,zh:'全無'}] : []),...items];
   const selected = source.preview || items.find(o => o.id===value) || source.legacy;
