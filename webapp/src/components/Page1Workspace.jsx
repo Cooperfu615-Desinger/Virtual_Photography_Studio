@@ -2161,7 +2161,7 @@ export default function Page1Workspace({ workspace, actions, importDialog, openS
               <summary>生成摘要</summary>
               <div className="prompt-preview-summary-box">{generationSummary || '尚未形成明確選項。'}</div>
             </details>
-            <Page1GenerationOutputs cards={generationPromptCards} writingVersions={writingVersions}
+            <Page1GenerationOutputs generation={previewPrompt?.structured||previewPrompt} cards={generationPromptCards} writingVersions={writingVersions}
               changeWritingVersion={changeWritingVersion} status={appendixStatus.join(' · ')} />
             <p className="studio-source-hint">預覽與複製包含已套用的附加。加入最愛及快速生成使用原始版本。</p>
             <div className="page1-appendix-and-notes">

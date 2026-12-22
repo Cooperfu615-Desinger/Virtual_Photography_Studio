@@ -77,17 +77,25 @@ dialog.studio-dialog.output-dialog { width: min(820px, 96vw); max-height: 94dvh;
 @container (max-width: 679px) {
   .page1-appendix-and-notes > details { grid-column: 1 / -1; }
 }
-@media (min-width: 1101px) {
-  .page1-generation-grid .output-sheet .prompt-preview-textarea {
-    field-sizing: content;
-    height: auto;
-    min-height: 280px;
-    max-height: none;
-    resize: none;
-    overflow: hidden;
-  }
-  .page1-generation-grid .output-summary .prompt-preview-summary-box {
-    max-height: none;
-    overflow: visible;
-  }
+#root .v5-shell .output-sheet .prompt-preview-textarea {
+  height:300px; min-height:300px; max-height:300px; overflow:auto;
+  resize:none; scrollbar-gutter:stable; padding:12px; background:#f8faff;
+  border:1px solid #dce4ef; border-radius:10px; overflow-wrap:anywhere;
 }
+.output-reader {container-type:inline-size}
+.output-switch {grid-template-columns:repeat(10,minmax(0,1fr))}
+.output-switch button {grid-column:span 2}
+.output-switch button:nth-child(n+6){grid-column:span 5}
+.v5-reader-actions {margin-top:10px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,100px),1fr))}
+.v5-reader-actions button {width:100%;min-height:44px;padding:5px}
+@container(max-width:470px){
+ .output-switch{grid-template-columns:repeat(6,minmax(0,1fr))}
+ .output-switch button:nth-child(n+4){grid-column:span 3}
+ .v5-reader-actions{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+ .v5-reader-actions button{font-size:13px}
+}
+#root .v5-shell .page1-generation-grid {display:grid;grid-template-columns:minmax(0,1fr);height:auto;max-height:none;overflow:visible;gap:12px}
+#root .v5-shell .page1-appendix-and-notes{grid-template-columns:minmax(0,1fr)}
+#root .v5-shell .page1-output-panel {padding:14px}
+#root .v5-shell .reference-output-header {margin-bottom:12px}
+#root .v5-shell .reference-output-header p{display:none}

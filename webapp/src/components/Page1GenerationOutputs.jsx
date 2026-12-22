@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState } from 'react';
+import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { presentOutputs } from '../features/page1/page1OutputPresentation.js';
 import { WRITING_VERSIONS } from '../lib/promptWritingVersions.js';
 import StudioDialog from './StudioDialog';
@@ -11,7 +11,8 @@ function outputLabel(title) {
   return title;
 }
 
-export default function Page1GenerationOutputs({ cards, writingVersions, changeWritingVersion, status }) {
+export default function Page1GenerationOutputs({ generation, cards, writingVersions, changeWritingVersion, status }) {
+  const positions=useMemo(()=>({generation,scroll:new Map()}),[generation]);
   const [selectedId, setSelectedId] = useState('gpt');
   const { available, selected } = presentOutputs(cards, selectedId);
   if (selectedId !== selected?.id) setSelectedId(selected?.id);
@@ -19,41 +20,32 @@ export default function Page1GenerationOutputs({ cards, writingVersions, changeW
   return (
     <div className="output-reader">
       <div className="output-switch" role="group" aria-label="Prompt 輸出類型">
-        {available.map(({ id, title, row }) => (
-          <button key={id} type="button" className="secondary" style={{ gridRow: row }}
+        {available.map(({ id, title }) => (
+          <button key={id} type="button" className="secondary"
             aria-pressed={id === selectedId} onClick={() => setSelectedId(id)}>
             {outputLabel(title)}
           </button>
         ))}
       </div>
       {selected ? (
-        <Reader key={selected.id} card={selected} version={writingVersions[selected.id]}
+        <Reader positions={positions} key={selected.id} card={selected} version={writingVersions[selected.id]}
           changeVersion={value => changeWritingVersion(selected.id, value)} status={status} />
       ) : <div role="status">尚無可預覽的 Prompt <button type="button" disabled>複製 Prompt</button></div>}
     </div>
   );
 }
 
-function Reader({ card, version, changeVersion, status }) {
+function Reader({ positions, card, version, changeVersion, status }) {
   const [expanded, setExpanded] = useState(false);
   const [feedback, setFeedback] = useState(null);
   const options = WRITING_VERSIONS[card.id];
 
   const preview = useRef(null);
   useLayoutEffect(() => {
-    if (CSS.supports('field-sizing', 'content')) return;
-    const node = preview.current;
-    const desktop = window.matchMedia('(min-width: 1101px)');
-    function resize() {
-      node.style.height = '';
-      if (desktop.matches) {
-        node.style.height = (node.scrollHeight + node.offsetHeight - node.clientHeight) + 'px';
-      }
-    }
-    resize();
-    window.addEventListener('resize', resize);
-    return () => window.removeEventListener('resize', resize);
-  }, [card.value]);
+    const node=preview.current;
+    node.scrollTop=positions.scroll.get(card.id)||0;
+    return ()=>{positions.scroll.set(card.id,node.scrollTop)};
+  },[card.id,positions]);
 
   async function copy() {
     try {
@@ -72,12 +64,14 @@ function Reader({ card, version, changeVersion, status }) {
           onChange={event => changeVersion(event.target.value)}>
           {options.map(([id, name]) => <option key={id} value={id}>V{id} · {name}</option>)}
         </select>}
+      </div>
+      <div className="output-controls v5-reader-actions">
+        <button type="button" className="secondary" onClick={() => setExpanded(true)}>放大閱讀</button>
         <button type="button" className="primary-copy-btn" onClick={copy}>複製 Prompt</button>
       </div>
       {status && <p className="studio-source-hint">{status}</p>}
       <textarea ref={preview} className="prompt-preview-textarea" readOnly aria-label={card.title + ' 預覽'} value={card.value} />
       <div className="output-controls">
-        <button type="button" className="secondary" onClick={() => setExpanded(true)}>放大閱讀</button>
         {!expanded && result}
       </div>
       {expanded && (
