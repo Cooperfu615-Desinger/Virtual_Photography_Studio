@@ -1,10 +1,10 @@
 :root {
   color-scheme: light;
   --atlas-tile: #dbdbdb;
-  --action-fill: #;
-  --action-hover: 0;
-  --accent-text: 7;
-  --role-alt:  ;
+  --action-fill: #075bd7;
+  --action-hover: #054fb9;
+  --accent-text: #0753bc;
+  --role-alt: #7440b0;
   --bg-color: #f5f5f7;
   --bg-panel: #ffffff;
   --card-bg: #f2f2f7;
@@ -44,10 +44,10 @@
 :root[data-theme="dark"] {
   color-scheme: dark;
   --atlas-tile: var(--surface-control);
-  --action-fill: #;
-  --action-hover: 1;
-  --accent-text: 0;
-  --role-alt:  ;
+  --action-fill: #1060ce;
+  --action-hover: #084ea9;
+  --accent-text: #8dc6ff;
+  --role-alt: #ccacff;
   --bg-color: #1c1c1e;
   --bg-panel: #2c2c2e;
   --card-bg: #3a3a3c;

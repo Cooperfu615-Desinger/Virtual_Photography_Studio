@@ -1,0 +1,56 @@
+{
+  "components/HairAtlas.css": {
+    "white": 1,
+    "#8792ac55": 1,
+    "rgb(12 20 36 / 55%)": 1
+  },
+  "components/performance.css": {
+    "#101b3277": 1
+  },
+  "components/sceneLocationField.css": {
+    "#a3a3a3": 1
+  },
+  "components/specifiedActionPicker.css": {
+    "#fff": 1
+  },
+  "features/page1/page1.css": {
+    "#ffffff18": 1,
+    "#00000008": 1,
+    "white": 2,
+    "#8b65c5": 1,
+    "#bd9cf0": 1
+  },
+  "features/page1/photographyEditor.css": {
+    "white": 1
+  },
+  "index.css": {
+    "rgba(255, 255, 255, 0.32)": 1,
+    "rgba(0, 0, 0, 0.72)": 1,
+    "#151515": 1,
+    "rgba(0, 0, 0, 0.45)": 1,
+    "rgba(255, 255, 255, 0.2)": 2,
+    "rgba(0, 0, 0, 0.08)": 2,
+    "rgba(0, 0, 0, 0.18)": 1,
+    "white": 2,
+    "rgba(0, 0, 0, 0.65)": 1,
+    "rgba(255, 255, 255, 0.18)": 1,
+    "rgba(255, 255, 255, 0.22)": 1,
+    "rgb(0 0 0 / 55%)": 1,
+    "#cc782a": 1
+  },
+  "styles/dllWorkspace.css": {
+    "rgba(0,0,0,.6)": 1
+  },
+  "styles/generation.css": {
+    "#007aff": 1,
+    "#666": 1,
+    "#fff": 1,
+    "rgba(255, 250, 241, 0.055)": 4,
+    "#0f0d0b": 1,
+    "#b9b9b9": 2,
+    "#9f9f9f": 1
+  },
+  "styles/modelNavigation.css": {
+    "white": 1
+  }
+}

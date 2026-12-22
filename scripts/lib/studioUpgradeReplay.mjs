@@ -54,7 +54,18 @@ const workbenchV5 = new Map([
   ['webapp/src/components/LightingReferenceModal.jsx', { current: '77ee8c0a810774a446d349ca1f8e211ca42ce10b0dd037fb1bd4f75e4537b459', original: '8698ba6ce6a82cd5764165190b669145112216cefcf2fbbcfbbcbcb07cee55e1' }],
 ]);
 
+const workbenchTheme = new Map([
+  ['webapp/src/App.jsx', { current: '5a76e9d0fad8aaba898f5858e9efe86308d8316336d30c5489bd1da12a556f03', original: 'bbfaa0cb8c719d22b789158f445d1eb9491aced93f007f327cb2f4f8b9813829' }],
+  ['webapp/src/components/Page1Workspace.jsx', { current: '2b887492a985c98033da5ea967c7ea0c4a9420b23f5bd09d45341e744d03b837', original: 'ad6b0b5486e6d9f60734747fb1dbb3cd55c1311ac3175c4650ccf17e82a850de' }],
+]);
+
 export function preStudioSource(path, source) {
+  const theme = workbenchTheme.get(path);
+  if (theme && hash(source) === theme.current) {
+    const bytes = execFileSync('git', ['show', '1b2d10d335082c20f2cad5108f8dc2dd643c54ea:' + path], { cwd: root });
+    assert.equal(hash(bytes), theme.original, path);
+    source = Buffer.isBuffer(source) ? bytes : bytes.toString();
+  }
   // Only in historical tests. Check both ends and pass unknown revisions through.
   const revision = workbenchV5.get(path);
   if (revision && hash(source) === revision.current) {

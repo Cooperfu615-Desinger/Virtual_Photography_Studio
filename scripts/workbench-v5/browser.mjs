@@ -169,3 +169,6 @@ try{
   if(errors.length)console.error(errors.slice(0,5))
   await browser.close()
 }
+
+// Theme and mode geometry are required for every UI acceptance run.
+await import("./theme.mjs")
