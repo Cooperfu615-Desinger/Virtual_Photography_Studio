@@ -35,7 +35,7 @@ python3 scripts/visual_atlas.py --output "$atlas_dir"
 
 髮型另由 `webapp/src/features/page1/hairAtlas.json` 對應 `webapp/public/visual-atlas/hair-v1/{thumb,hd}` 的 31 組 WebP，依序為 256、1024 px。蓬鬆高馬尾用 H04 V2 正面版，正式檔名為 C02.webp。保留原灰階目錄做回退。更換素材時同步核對 ID、檔名和版本路徑。
 
-其餘 902 組使用 WebP 縮圖 Q78。902 個位置均有 AVIF 預覽 Q55，僅八個示範位置有高清 Q72，超限重試 Q66。圖檔以內容 SHA-256 前 24 碼命名。使用 --extended 只可輸出至 public 外的獨立目錄，不得直接上傳或放入部署包。上線預算為 public 合計 32 MiB、單檔 512 KiB。剩餘空間不足以放兩個完整版本，勿直接複製整包進 public。
+其餘 902 組使用 WebP 縮圖 Q78。902 個位置均有 AVIF 預覽 Q55，僅八個示範位置有高清 Q72，超限重試 Q66。圖檔以內容 SHA-256 前 24 碼命名。使用 --extended 只可輸出至 public 外的獨立目錄，不得直接上傳或放入部署包。上線預算為 public 合計 64 MiB、單檔 512 KiB。達 75% 與 90% 時分級預警，超限阻擋部署。保留回退空間，勿直接複製整包進 public。
 
 ## 版本變更與驗收
 

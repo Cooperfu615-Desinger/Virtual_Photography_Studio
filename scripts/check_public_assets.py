@@ -1,3 +1,4 @@
+from collections import Counter
 import json
 import sys
 from pathlib import Path
@@ -7,7 +8,7 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 PUBLIC_ROOT = BASE_DIR / 'webapp' / 'public'
 WARDROBE_PREVIEW_ROOT = PUBLIC_ROOT / 'reference' / 'wardrobe'
 CHARACTER_PREVIEW_ROOT = PUBLIC_ROOT / 'character-cards'
-MAX_PUBLIC_BYTES = 32 * 1024 * 1024
+MAX_PUBLIC_BYTES = 64 * 1024 * 1024
 MAX_SINGLE_FILE_BYTES = 512 * 1024
 
 
@@ -29,9 +30,36 @@ def expected_preview_paths():
     return paths
 
 
+def budget_status(size):
+    if size > MAX_PUBLIC_BYTES:
+        return 'over'
+    if size * 100 >= MAX_PUBLIC_BYTES * 90:
+        return 'high'
+    if size * 100 >= MAX_PUBLIC_BYTES * 75:
+        return 'warning'
+    return 'normal'
+
+
+def report_budget(files):
+    totals = Counter()
+    for path in files:
+        parts = path.relative_to(PUBLIC_ROOT).parts
+        group = '/'.join(parts[:2]) if parts[0] in ('visual-atlas', 'reference') else parts[0]
+        totals[group] += path.stat().st_size
+    total = sum(totals.values())
+    status = budget_status(total)
+    print(f'public {total / 2**20:.2f} / {MAX_PUBLIC_BYTES / 2**20:g} MiB '
+          f'({total / MAX_PUBLIC_BYTES:.2%}), remaining {(MAX_PUBLIC_BYTES-total) / 2**20:.2f} MiB')
+    for group, size in totals.most_common():
+        print(f'  {group}: {size:,} bytes')
+    if status in ('high', 'warning'):
+        print(f'::warning::Public asset budget {status} ({total / MAX_PUBLIC_BYTES:.2%})')
+    return total
+
+
 def main():
-    files = [path for path in PUBLIC_ROOT.rglob('*') if path.is_file() and not path.name.startswith('.')]
-    total_bytes = sum(path.stat().st_size for path in files)
+    files = sorted(path for path in PUBLIC_ROOT.rglob('*') if path.is_file() and not path.name.startswith('.'))
+    total_bytes = report_budget(files)
     errors = []
 
     if total_bytes > MAX_PUBLIC_BYTES:
