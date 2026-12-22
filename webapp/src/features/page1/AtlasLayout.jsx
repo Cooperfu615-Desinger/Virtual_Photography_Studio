@@ -22,6 +22,8 @@ export default function AtlasLayout({children,initialKey}) {
   },[rail,initialKey]);
   function select(id){
     choose(id);
+    const button=[...rail.children].find(entry=>entry.dataset.target===id);
+    button?.scrollIntoView({block:'nearest',inline:'nearest'});
     requestAnimationFrame(()=>{
       const node=document.getElementById(id);
       if(!node||!detail.current)return; if(id===rail.firstElementChild?.dataset.target){detail.current.scrollTop=0;return;}

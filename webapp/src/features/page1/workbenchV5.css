@@ -140,3 +140,33 @@ dialog.v5-modal[open]{width:100vw;height:100dvh;margin:0;padding:8px;border-radi
 #root .v5-right .dll-pic-header{display:flex;flex-wrap:wrap;gap:6px}
 #root .v5-right .dll-pic-header-actions{flex-wrap:wrap}
 #root .v5-right .dll-pic-field select{min-height:44px}
+.v5-reason{padding:8px;background:#fff4df;color:#764609;border-radius:8px;font-size:14px}
+.v5-reason button{margin-inline-start:8px}
+.v5-thumbs button{position:relative;align-self:flex-start}
+.v5-thumbs button strong{position:absolute;top:4px;right:4px;padding:3px 6px;background:#243c57;color:white;border-radius:5px}
+.v5-bottom button:first-child{margin-right:auto}
+.v5-bottom button{white-space:nowrap;flex:none}
+@media(max-width:420px){
+ .v5-bottom{justify-content:flex-start;gap:3px}
+ .v5-bottom button{min-height:44px;padding:4px}
+ .v5-bottom button:first-child{display:none}
+}
+/* The workbench already holds its header outside the scrolling panes. */
+#root .container:has(>.v5-shell)>.page-header{position:relative;top:auto;margin-bottom:0}
+#root .container:has(>.v5-shell)>.page-header::before{display:none}
+#root .v5-shell{margin-block:0}
+#root .v5-shell .primary-copy-btn{color:white;background:#095cd8}
+#root .v5-block>.v5-link+.v5-link{margin-top:5px}
+.v5-thumbs .va-photo:has(>span:only-child)+span{display:none}
+dialog.studio-dialog:is(.wardrobe-picker-modal,.reference-modal){width:min(1100px,96vw);max-height:92dvh;overflow:auto}
+#root .v5-performance .bp-main nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
+#root .v5-performance .bp-main nav button{width:auto;padding:6px}
+#root .v5-performance .bp-main nav .bp-tabs{grid-column:1/-1}
+@media(max-width:800px){
+ #root .container:has(>.v5-shell)>.page-header{margin-bottom:10px}
+ #root .v5-modes{margin-bottom:10px}
+ #root .v5-shell [tabindex="0"]{scroll-margin-top:160px}
+ #root .v5-modal .page1-subpanel-tabs{display:flex;flex-wrap:nowrap;overflow-x:auto}
+ .v5-modal .page1-subpanel-tab{white-space:nowrap;flex:none}
+ #root .v5-bottom{justify-content:space-between}
+}

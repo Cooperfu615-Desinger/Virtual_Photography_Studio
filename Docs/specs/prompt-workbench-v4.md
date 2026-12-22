@@ -1,5 +1,7 @@
 # Prompt 工作台 V4
 
+> 2026-12-22 起，Prompt 工作台的版面、捲動與選圖入口依[工作台 V5](prompt-workbench-v5.md)。下方保留舊版紀錄及其他適用規則。
+
 2026-12-17 核准。適用於 [工作台](../../webapp/src/components/Page1Workspace.jsx)，沿用[整合契約](studio-integrated-upgrade-v1.md)、[附加及筆記](page1-prompt-appendices-v1.md)與[生成前核對](model-generation-preflight-v2.md)。本規格取代舊版工作台的卡片排列與附加位置。
 
 ## 版面與操作

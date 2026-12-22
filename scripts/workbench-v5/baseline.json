@@ -1,6 +1,7 @@
 {
   "controls": "6c417f7977a2baad9cf5d1a7d25a45f4d2a6664ad26ec04b24c359bd61b083c0",
   "actions": "191c9d1a572870f5fdeafa1a2146525449ec7914af1b701caacf365bc5bf1791",
+  "captureGroups": "d48d896d5997d91061b0484a40921e27bd2afb2cb9355963e81fe2cf85c4d7e8",
   "capture": {
     "gpt": "ba250087f2d0ebdb7ce21f4a97b84a0b1360b88c3bb03a13c5114d8c02b36178",
     "grok": "9cb1299de17294246ef0f6d915d4449ca884bbdfde4418f58c17385c9b0aa8bd",

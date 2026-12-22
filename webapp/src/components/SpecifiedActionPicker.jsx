@@ -31,8 +31,9 @@ const isMenuChoice = option => Boolean(option?.meta?.tags?.includes('menu_choice
 export default function SpecifiedActionPicker({control,value,disabled,disabledReason,onChange,onCopy}){
  const layout=useContext(AtlasContext);
  const uid=useId();
+ const shown=control.options.find(o=>o.id===value&&o.id!=='none') || NONE_CARD;
  const items=control.options.filter(o=>o.id!=='none'&&!isMenuChoice(o)).map(o=>({...o,group:isMenuChoice(o)?'其他':CATEGORIES.find(c=>c.baseId===o.baseId)?.label}));
  return <InlineGallery layout={layout} id={uid} field={control.key} label="指定動作" copy={onCopy}
-   source={{items,value:value||NONE_CARD.id,none:'none',random:'random',any:'any',disabled,reason:disabledReason,apply:onChange}}
+   source={{items,value:shown.id,legacy:shown,description:shown.descriptionZh,none:'none',random:'random',any:'any',disabled,reason:disabledReason,apply:onChange}}
    photo={item=><ActionImageSlot option={item}/>}/>;
 }

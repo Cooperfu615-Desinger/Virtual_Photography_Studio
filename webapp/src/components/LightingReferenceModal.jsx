@@ -1,3 +1,4 @@
+import StudioDialog from './StudioDialog.jsx';
 const POSITIONING_ROWS = [
   {
     topic: '主要回答的問題',
@@ -119,8 +120,7 @@ export default function LightingReferenceModal({ open, onClose }) {
   if (!open) return null;
 
   return (
-    <div className="modal-backdrop" onClick={onClose}>
-      <div className="modal-panel reference-modal" onClick={(event) => event.stopPropagation()}>
+    <StudioDialog label="光線定位對照" className="reference-modal" onClose={onClose}>
       <div className="reference-modal-body">
           <div className="modal-header">
             <div>
@@ -209,7 +209,6 @@ export default function LightingReferenceModal({ open, onClose }) {
             </div>
           </section>
         </div>
-      </div>
-    </div>
+    </StudioDialog>
   );
 }

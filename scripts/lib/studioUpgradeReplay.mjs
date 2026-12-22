@@ -44,13 +44,14 @@ const sharedAtlas = new Map([
 ]);
 
 const workbenchV5 = new Map([
-  ['webapp/src/components/Page1Workspace.jsx', { current: '5500fb20ada04243483bb15137fe09e6c49d5893360a8bfae257ee753a518af2', original: '81290e4dadcc4330b0c262180e598f4b9c14ea0d576cc4b2f6ef01867b51b322' }],
+  ['webapp/src/components/Page1Workspace.jsx', { current: 'ad6b0b5486e6d9f60734747fb1dbb3cd55c1311ac3175c4650ccf17e82a850de', original: '81290e4dadcc4330b0c262180e598f4b9c14ea0d576cc4b2f6ef01867b51b322' }],
   ['webapp/src/components/DuoStudio.jsx', { current: 'aea2312d95befffc5f8c900d20bb853498493524d718cb2a1bcf477b13332f7d', original: '36fe3a2088d63e8481f57550cce7276a69ffd8ef3e7a2f4426ed22d51d321386' }],
   ['webapp/src/components/ObservationCapturePanel.jsx', { current: 'd3abba8b39b42ac0ea087b6c17804817a6235a69339ef24e5ccb2863fd55d125', original: '4dfc4aced042229b423f66f4c69065def320dd6707ef7d6f6d5c05455c14d82c' }],
   ['webapp/src/components/Page1GenerationOutputs.jsx', { current: '212c43f2e461c39c74b84e562b0fab91e7d2e6d4c5ca6fff4de95b241a29b0b4', original: 'd35f2035f10d282f3724b22bfdd36e32b3f340e493aa63e08cb262c49290b00f' }],
   ['webapp/src/components/DllPicProPanel.jsx', { current: 'e3368d5e79caf4b82229e7d7a9d2720b8d982c8dc0792379c4b2613593f3fe59', original: '25005d8ba92b82c405a2242013c628f9a7747a3d51ad5ffbaf73e46e1ab198cd' }],
   ['webapp/src/components/PerformanceEditor.jsx', { current: 'd01a8595624f5c11f75c8795d0af95d467c7ea4d9484d20749a544faee8da3c0', original: '80e5879f27e8e3839a20a3a6b5843f097f0a4014730b5cc5cb41a44faffc6fc4' }],
-  ['webapp/src/components/SpecifiedActionPicker.jsx', { current: '8121f3f15d7a005f856ce1690a24ff74ab8e89bc64bf0ee50b211e0b537fca48', original: 'dd67ffb89cbe2bb9fdcb8b57c695bf390c2e2895c4c487f14b774cdab2cdc220' }],
+  ['webapp/src/components/SpecifiedActionPicker.jsx', { current: '84c1dd07a0d91f853bc6bc31e2bb153eda11d19539d089d5c6da67bf45eba060', original: 'dd67ffb89cbe2bb9fdcb8b57c695bf390c2e2895c4c487f14b774cdab2cdc220' }],
+  ['webapp/src/components/LightingReferenceModal.jsx', { current: '77ee8c0a810774a446d349ca1f8e211ca42ce10b0dd037fb1bd4f75e4537b459', original: '8698ba6ce6a82cd5764165190b669145112216cefcf2fbbcfbbcbcb07cee55e1' }],
 ]);
 
 export function preStudioSource(path, source) {

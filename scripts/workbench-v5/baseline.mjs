@@ -9,7 +9,7 @@ import {actions} from '../../webapp/src/lib/engine/duoActions.js'
 const digest=data=>createHash('sha256').update(JSON.stringify(data)).digest('hex')
 const controls=getLockControls()
 const base=createEmptyLocks()
-const data={controls:digest(controls.map(c=>[c.key,c.options?.map(o=>o.id)])),actions:digest(actions),capture:digest(CAPTURE_GROUPS)}
+const data={controls:digest(controls.map(c=>[c.key,c.options?.map(o=>o.id)])),actions:digest(actions),captureGroups:digest(CAPTURE_GROUPS)}
 Math.random=createSeededRandom('capture-v5')
 const fixed=Object.fromEntries(CAPTURE_GROUPS.map(g=>[g.key,true]))
 const selected=resolveCapture({selected:{scene:'cafe-corner',action:'holding-drink'},fixed:{scene:true,action:true}}).profile.selected

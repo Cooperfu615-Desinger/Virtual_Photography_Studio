@@ -72,7 +72,8 @@ import {
   normalizeCharacterCardLayerIds,
   withLiftTopPreview,
 } from '../lib/page1WorkspaceSummary.js';
-import { CHARACTER_CARD_LAYER_LABELS } from '../lib/characterCardLab.js';
+import { performanceCards, galleryTarget } from '../features/page1/workbenchSelections.js';
+import { getCharacterCardOptions, CHARACTER_CARD_LAYER_LABELS } from '../lib/characterCardLab.js';
 import {
   isPage1PoseSubpanelDisabled,
   resolvePage1ActiveSubpanel,
@@ -498,7 +499,6 @@ function WardrobePickerModal({ control, contextLabel, value, query, onQueryChang
       ? `搜尋${control.label}預覽圖或 prompt 關鍵字`
       : '搜尋套裝、連身、配色或 prompt 關鍵字';
   const modalClassName = [
-    'modal-panel',
     'wardrobe-picker-modal',
     singleColorMode ? 'wardrobe-picker-modal--colors' : '',
     pairedColorMode ? 'wardrobe-picker-modal--paired-colors' : '',
@@ -506,18 +506,7 @@ function WardrobePickerModal({ control, contextLabel, value, query, onQueryChang
   ].filter(Boolean).join(' ');
 
   return (
-    <div className="modal-backdrop" onClick={onClose}>
-      <div className={modalClassName} role="dialog" aria-modal="true" aria-label={contextLabel || control.label}
-        onClick={(event) => event.stopPropagation()}
-        onKeyDown={(event) => {
-          if (event.key === 'Escape') { event.stopPropagation(); onClose(); }
-          if (event.key !== 'Tab') return;
-          const focusable = [...event.currentTarget.querySelectorAll('button:not(:disabled), input:not(:disabled), select:not(:disabled), [tabindex="0"]')].filter(element => element.getClientRects().length);
-          const first = focusable[0];
-          const last = focusable[focusable.length - 1];
-          if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last?.focus(); }
-          if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first?.focus(); }
-        }}>
+    <StudioDialog className={modalClassName} label={contextLabel || control.label} onClose={onClose}>
         <div className="modal-header">
           <div>
             <div className="lock-title">{contextLabel || control.label}</div>
@@ -534,7 +523,7 @@ function WardrobePickerModal({ control, contextLabel, value, query, onQueryChang
             value={query}
             onChange={(event) => onQueryChange(event.target.value)}
             placeholder={searchPlaceholder}
-            autoFocus
+            data-initial-focus
           />
         </div>
 
@@ -683,8 +672,7 @@ function WardrobePickerModal({ control, contextLabel, value, query, onQueryChang
             );
           })}
         </div>
-      </div>
-    </div>
+    </StudioDialog>
   );
 }
 
@@ -1348,13 +1336,16 @@ export default function Page1Workspace({ workspace, actions, importDialog, openS
     return { control, value, disabled, dividerLabel };
   };
 
+  const portraits = new Map(getCharacterCardOptions(lockControls).map(card => [card.id, card.primaryReferenceImage]));
   const renderControlGrid = (controls, inDuoGroup = false) => (
     <div className="lock-grid detail-lock-grid">
       {controls.map((rawControl) => {
         const { control, value, disabled, dividerLabel } = prepareControlField(rawControl, inDuoGroup);
-        const atlas = atlasKind(control.key);
+        const portrait = control.key === 'characterProfileId';
+        const atlas = portrait || control.key === 'specialSubjectId' || atlasKind(control.key);
+        const visualControl = portrait ? { ...control, options: control.options.map(o => ({...o, image: portraits.get(o.id)})) } : control;
         const input = atlas ? (
-          <AtlasField field={{control,value,disabled}} onChange={applyControlValue}
+          <AtlasField field={{control:visualControl,value,disabled}} onChange={applyControlValue}
             onCopy={(text) => handleCopyText(`${control.label} copied`, text)} />
         ) : control.key === 'specifiedActionId' ? (
           <SpecifiedActionPicker
@@ -1414,7 +1405,8 @@ export default function Page1Workspace({ workspace, actions, importDialog, openS
         }
         const none = !atlas && ['character','pose','wardrobe'].includes(activeSection) &&
           !['subjectCount','specifiedActionId'].includes(control.key) && !control.required && control.options.find(o => o.zh === '全無');
-        const field = none ? (
+        const legacyPart = activeSection === 'pose' && ['gestureId','propId','headPostureId','expressionId','gazeId'].includes(control.key);
+        const originalField = none ? (
           <div className="va-clearable">
             {input}
             <button type="button" className="secondary" aria-label={control.label + '全無'}
@@ -1422,6 +1414,9 @@ export default function Page1Workspace({ workspace, actions, importDialog, openS
               onClick={() => applyControlValue(control, none.id)}>全無</button>
           </div>
         ) : input;
+        const field = legacyPart ? <details className="v5-classic">
+          <summary>{control.label} · 經典選項</summary>{originalField}
+        </details> : originalField;
         if (control.key === 'propId' && activeSection === 'pose' && indoorSeat?.extraSeat) {
           const { extraSeat } = indoorSeat;
           return <div key={control.key}>
@@ -1847,7 +1842,7 @@ export default function Page1Workspace({ workspace, actions, importDialog, openS
       ) : null}
       {selectedSpecifiedAction && !fixedScenePosition && specifiedActionCameraConflict ? <div className="context-note specified-action-context-note"><span>指定動作「{selectedSpecifiedAction.zh}」暫停：{specifiedActionCameraConflict}。E 區選值已保留；調整鏡位後恢復動作，目前使用原本姿勢。</span><button type="button" className="secondary" onClick={() => updateLocks(prev => ({...prev, specifiedActionId: 'none', actionPoseCardId: ''}))}>取消指定動作</button></div> : null}
       <PerformanceEditor locks={locks} controls={lockControls} duo={isDuoMode} context={{action:activeSpecifiedAction,fixed:fixedScenePosition}} updateLocks={updateLocks}
-        back={performanceReturn} wardrobe={info=>{setPerformanceReturn(info);setActiveSection('wardrobe');setActiveSubpanels(p=>({...p,wardrobe:'accessories'}))}}/>
+        back={initialKey ? {role:duoView} : performanceReturn} wardrobe={info=>{setPerformanceReturn(info);setActiveSection('wardrobe');setActiveSubpanels(p=>({...p,wardrobe:'accessories'}))}}/>
       {renderControlGrid((resolvedActiveSubpanel?.keys || []).filter(key => key !== 'specifiedActionId')
         .map(key => characterLockControls.find(control => control.key === key)).filter(Boolean))}
     </div>
@@ -2029,17 +2024,28 @@ export default function Page1Workspace({ workspace, actions, importDialog, openS
                 const panel=panels.find(item=>item.keys?.includes(control.key));
                 if(!panel||control.compatibilityOnly||control.key==='subjectCount')return [];
                 if(['character','wardrobe'].includes(section.id)&&Boolean(getDuoFieldRole(control.key))!==isDuoMode)return [];
-                if(!atlasKind(control.key)&&!['specifiedActionId','locationId','pantsId','skirtId','characterProfileId','gestureId','propId','expressionId'].includes(control.key))return [];
+                if(section.id==='pose' && (isDuoMode || control.key!=='specifiedActionId'))return [];
+                if(!atlasKind(control.key)&&!['specifiedActionId','locationId','specialSubjectId','characterProfileId'].includes(control.key))return [];
                 const item=control.options?.find(x=>x.id===locks[control.key]);
                 if(!item||['全無','隨機'].includes(item.zh))return [];
-                return [{control,item,panel}];
+                return [{control, panel, field:galleryTarget(control.key), role:getDuoFieldRole(control.key),
+                  item:{...item,image:portraits.get(item.id)||item.meta?.referenceImage||item.image},
+                  status:control.key==='specifiedActionId'&&!activeSpecifiedAction?'暫停':''}];
               });
+              if(section.id==='pose')cards.push(...performanceCards(locks,lockControls,{action:activeSpecifiedAction,fixed:fixedScenePosition},isDuoMode));
+              const status = sectionDiagnostics[section.id].status;
+              const badge = cards.length && status === '未設定' ? '已選 ' + cards.length : status;
               return <details key={section.id} open className="v5-block">
-                <summary>{section.label} <small>{sectionDiagnostics[section.id].status}</small></summary>
+                <summary>{section.label} <small>{badge}</small></summary>
                 <button className="v5-link" onClick={()=>chooseSection(section)}>{cards.length? '編輯'+section.label.slice(2):snapshot.summary||'選擇設定'} ↗</button>
-                <div className="v5-thumbs">{cards.map(({control,item,panel})=>
-                  <button key={control.key} title={control.label} onClick={()=>showEditor(section.id,panel.id,control.key)}>
-                    {control.key==='specifiedActionId'&&item.id.startsWith('specified-')?<img alt="" src={import.meta.env.BASE_URL+'reference/specified-actions/'+item.id+'.webp'}/>:<PerformancePhoto item={item}/>}<span>{isDuoMode&&getDuoFieldRole(control.key)?(getDuoFieldRole(control.key)==='A'?'① ':'② '):''}{item.zh}</span>
+                <div className="v5-thumbs">{cards.map(({control,item,panel,field,role,status})=>
+                  <button key={control.key} title={control.label} onClick={()=>{
+                    if(isDuoMode && role)setDuoView(role);
+                    showEditor(section.id,panel.id,field||control.key);
+                  }}>
+                    {control.key==='specifiedActionId'&&item.id.startsWith('specified-')?<img alt="" src={import.meta.env.BASE_URL+'reference/specified-actions/'+item.id+'.webp'}/>:<PerformancePhoto item={item}/>}
+                    {status&&<strong>{status}</strong>}
+                    <span>{isDuoMode&&role?(role==='A'?'① ':'② '):''}{item.zh}</span>
                   </button>)}</div>
               </details>;
             })}
@@ -2122,7 +2128,7 @@ export default function Page1Workspace({ workspace, actions, importDialog, openS
             <AtlasLayout key={activeSection+activeSubpanelId+duoView} initialKey={initialKey}>
             {isDuoMode && !captureActive && !fixedCompositionSetActive && ['pose','photography','character','wardrobe'].includes(activeSection) &&
               <DuoStudio key={activeSection} section={activeSection} locks={locks} updateLocks={updateLocks} />}
-            {performanceReturn && activeSection==='wardrobe' && <button type="button" className="secondary" onClick={()=>setActiveSection('pose')}>返回神情姿態搭配</button>}
+            {performanceReturn && activeSection==='wardrobe' && <button type="button" className="secondary" onClick={()=>{setDuoView(performanceReturn.role);showEditor('pose',isDuoMode?'duo':'single',performanceReturn.part)}}>返回神情姿態搭配</button>}
             {captureActive && ['pose','scene','photography'].includes(activeSection) ? <p className="context-note">觀察式抓拍接管本區的有效輸出；以下原選值保留，切回一般拍攝後恢復。</p> : null}
             {importedCaptureActive && ['character', 'wardrobe'].includes(activeSection) ? <p className="context-note">人物與穿搭使用已匯入的全身角色照。請回一般拍攝調整，再重新匯入。</p> : null}
             {captureActive && ['pose','scene'].includes(activeSection) || importedCaptureActive && ['character', 'wardrobe'].includes(activeSection) ? <fieldset className="capture-owned-fields" disabled>{renderEditorPanel()}</fieldset> : renderEditorPanel()}
@@ -2132,6 +2138,7 @@ export default function Page1Workspace({ workspace, actions, importDialog, openS
 
         </main>
           <div className="v5-bottom">
+          <button aria-label="關閉拍攝設定" onClick={()=>setEditing(false)}>關閉</button>
           <button disabled={!history.past.length} onClick={()=>travel(false)}>復原</button>
           <button disabled={!history.next.length} onClick={()=>travel(true)}>重做</button><button onClick={()=>{setEditing(false);requestAnimationFrame(()=>jumpTo(output.current))}}>查看 Prompt</button>
           <button className="primary-copy-btn" onClick={()=>setEditing(false)}>完成</button></div>

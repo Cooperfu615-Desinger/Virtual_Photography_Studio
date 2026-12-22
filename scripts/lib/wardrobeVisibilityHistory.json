@@ -17389,6 +17389,120 @@
           ]
         }
       ]
+    },
+    {
+      "base": "605474fd4d59f940fef221163600d8d10c40800f",
+      "files": [
+        {
+          "path": "webapp/src/components/DllPicProPanel.jsx",
+          "beforeHash": "25005d8ba92b82c405a2242013c628f9a7747a3d51ad5ffbaf73e46e1ab198cd",
+          "afterHash": "e3368d5e79caf4b82229e7d7a9d2720b8d982c8dc0792379c4b2613593f3fe59",
+          "afterBytes": 54403,
+          "edits": [
+            {
+              "line": 8,
+              "before": [
+                "import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';\n"
+              ],
+              "after": [
+                "import { useImperativeHandle, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';\n"
+              ]
+            },
+            {
+              "line": 144,
+              "before": [],
+              "after": [
+                "  handoff, reading,\n"
+              ]
+            },
+            {
+              "line": 192,
+              "before": [
+                "  const aspectRatio = requestedAspectRatio;\n"
+              ],
+              "after": [
+                "  const [sent,setSent]=useState('');\n",
+                "  const activeId=handoff&&!availableSources.some(x=>x.id===selectedSourceId)\n",
+                "    ? availableSources[0]?.id||selectedSourceId : selectedSourceId;\n",
+                "  const fixedRatio=handoff&&promptSources.find(x=>x.id===activeId&&x.lockAspectRatio)?.aspectRatio;\n",
+                "  const aspectRatio = fixedRatio || requestedAspectRatio;\n"
+              ]
+            },
+            {
+              "line": 268,
+              "before": [
+                "    promptSources.find((source) => source.id === selectedSourceId) || availableSources[0] || promptSources[0] || null\n",
+                "  ), [availableSources, promptSources, selectedSourceId]);\n"
+              ],
+              "after": [
+                "    promptSources.find((source) => source.id === activeId) || availableSources[0] || promptSources[0] || null\n",
+                "  ), [availableSources, promptSources, activeId]);\n"
+              ]
+            },
+            {
+              "line": 320,
+              "before": [
+                "  const draftSignature = JSON.stringify({ sources: promptSources, draftAppendix, projection, modelKey, loraStrength, selectedSourceId, aspectRatio, resolution: activeResolution, count, thinkingMode, ...(isFlux31 ? { flux31Mode } : {}), ...(is55 ? { ...seedreamSettings, referenceImages: undefined } : isFlux31 ? { referenceRoles: fluxRefs.referenceRoles } : {}), ...(is26 ? openaiSettings : {}), quality, custom, customPrompt, directInput, seed: isFlux31 ? '' : seed, workspaceId });\n"
+              ],
+              "after": [
+                "  const draftSignature = JSON.stringify({ sources: promptSources, draftAppendix, projection, modelKey, loraStrength, selectedSourceId:activeId, aspectRatio, resolution: activeResolution, count, thinkingMode, ...(isFlux31 ? { flux31Mode } : {}), ...(is55 ? { ...seedreamSettings, referenceImages: undefined } : isFlux31 ? { referenceRoles: fluxRefs.referenceRoles } : {}), ...(is26 ? openaiSettings : {}), quality, custom, customPrompt, directInput, seed: isFlux31 ? '' : seed, workspaceId });\n"
+              ]
+            },
+            {
+              "line": 351,
+              "before": [
+                "    if (sourceAspectRatio) setAspectRatio(sourceAspectRatio);\n",
+                "  }, [sourceAspectRatio, selectedSource?.id]);\n"
+              ],
+              "after": [
+                "    if (!handoff && sourceAspectRatio) setAspectRatio(sourceAspectRatio);\n",
+                "  }, [handoff, sourceAspectRatio, selectedSource?.id]);\n",
+                "\n",
+                "  useImperativeHandle(handoff,()=>({\n",
+                "    select(id) {\n",
+                "      if(isGenerating||!availableSources.some(x=>x.id===id))return false;\n",
+                "      setSelectedSourceId(id);\n",
+                "      setSent(id);\n",
+                "      setProjection({});\n",
+                "      return true;\n",
+                "    },\n",
+                "  }));\n"
+              ]
+            },
+            {
+              "line": 613,
+              "before": [
+                "          {!full && <button type=\"button\" className=\"secondary\" onClick={() => openDllWorkspace({ sources: fullWorkspacePromptSources ?? promptSources, settings: { modelKey, loraStrength, selectedSourceId, aspectRatio, resolution: activeResolution, count, thinkingMode, ...(isFlux31 ? { flux31Mode } : {}), ...openaiSettings, ...(is55 ? seedreamSettings : isFlux31 ? fluxRefs : {}), seed: isFlux31 ? '' : seed, quality }, workspaceId, taskId: sharedTask?.id })}>開啟完整版</button>}\n"
+              ],
+              "after": [
+                "          {!full && <button type=\"button\" className=\"secondary\" onClick={() => openDllWorkspace({ sources: fullWorkspacePromptSources ?? promptSources, settings: { modelKey, loraStrength, selectedSourceId:activeId, aspectRatio, resolution: activeResolution, count, thinkingMode, ...(isFlux31 ? { flux31Mode } : {}), ...openaiSettings, ...(is55 ? seedreamSettings : isFlux31 ? fluxRefs : {}), seed: isFlux31 ? '' : seed, quality }, workspaceId, taskId: sharedTask?.id })}>開啟完整版</button>}\n"
+              ]
+            },
+            {
+              "line": 625,
+              "before": [
+                "            onChange={(event) => { setSelectedSourceId(event.target.value); setProjection({}); }}\n"
+              ],
+              "after": [
+                "            onChange={(event) => { setSent(''); setSelectedSourceId(event.target.value); setProjection({}); }}\n"
+              ]
+            },
+            {
+              "line": 633,
+              "before": [
+                "        </label>{writingField}</div>}\n"
+              ],
+              "after": [
+                "        </label>{writingField}\n",
+                "          {handoff&&<small className=\"v5-source\" role=\"status\" data-different={reading!==activeId}>\n",
+                "            {!selectedPrompt?'尚無原稿':(reading!==activeId?'與閱讀版本不同':sent===activeId?'已帶入目前閱讀版本':'與閱讀版本相同')+' · '+selectedSource.label+' 原稿（不含附加）'+(fixedRatio?' · 固定 '+fixedRatio:'')}\n",
+                "          </small>}\n",
+                "        </div>}\n"
+              ]
+            }
+          ]
+        }
+      ]
     }
   ]
 }

@@ -10,6 +10,7 @@ export default function InlineGallery({layout,id,field,label,source,photo,copy})
   const blocked=disabled||!!reason||!apply;
   const matches=items.filter(x=>!group||!groups.includes(group)||x.group===group);
   const list=matches.some(x=>!x.disabled)?matches.filter(x=>all||!x.disabled||x.id===value):matches;
+  const unavailable=matches.length>0&&matches.every(x=>x.disabled);
   const name=current?.zh||(value==='any'?'任意':'')||(value===none?'全無':'隨機');
   return <div id={id} className="v5-choice">
     {layout.rail&&createPortal(<button data-target={id} data-field={field} aria-pressed={active} onClick={()=>{layout.select(id);source.onFocus?.()}}>
@@ -23,12 +24,17 @@ export default function InlineGallery({layout,id,field,label,source,photo,copy})
       {source.any&&<button disabled={blocked} onClick={()=>apply(source.any)}>任意</button>}
       {copy&&current?.en&&<button onClick={()=>copy(current.en)}>複製</button>}
     </div>
-    <small>{reason||current?.descriptionZh||current?.desc}</small>
+    <small>{reason||source.description||current?.descriptionZh||current?.desc}</small>
     {active&&layout.grid&&createPortal(<>
       <div className="v5-filters">
         {groups.length>1&&['',...groups].map(g=><button key={g} aria-pressed={g===group} onClick={()=>{setGroup(g);source.onGroup?.(g)}}>{g||'全部'}</button>)}
         {items.some(x=>x.disabled)&&<button aria-pressed={all} onClick={()=>showAll(!all)}>{all?'只看相容':'顯示全部'}</button>}
       </div>
+      {(blocked||unavailable)&&<div role="status" className="v5-reason">
+        {reason || (unavailable && field==='gesture' ? '請先選擇支援手勢的指定動作。' : matches[0]?.reason || '目前設定由其他選項接管。')}
+        {unavailable&&field==='gesture'&&layout.rail?.querySelector('[data-field="specifiedActionId"]')&&
+          <button type="button" onClick={()=>layout.rail.querySelector('[data-field="specifiedActionId"]').click()}>選擇指定動作</button>}
+      </div>}
       <div className="v5-tiles" key={group}>
         {list.map(x=><button key={x.id} aria-pressed={x.id===value} disabled={blocked||x.disabled} onClick={()=>{apply(x.id,source.variant);source.onFocus?.()}}>
           {photo(x)}{x.zh}{x.disabled&&<small>{x.reason||'目前不適用'}</small>}
