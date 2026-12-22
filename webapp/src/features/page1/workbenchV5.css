@@ -83,9 +83,14 @@ dialog.v5-modal[open]{width:100vw;height:100dvh;margin:0;padding:8px;border-radi
 .v5-tiles .specified-action-image,.v5-choice .specified-action-image{object-fit:contain}
 .v5-choice .v5-link{display:flex;align-items:center;gap:8px}
 .v5-choice .v5-link>span{width:100px;flex-shrink:0}
+.v5-choice[data-scene-preview]>strong{display:block;overflow-wrap:anywhere;margin-bottom:6px}
+.v5-choice[data-scene-preview]>.v5-link{padding:0;overflow:hidden}
+.v5-choice[data-scene-preview]>.v5-link>.va-photo{width:100%;aspect-ratio:16/9;border-radius:0}
+.v5-choice[data-scene-preview]>.v5-link>.va-photo img{object-fit:cover}
 .v5-filters{display:flex;gap:5px;overflow-x:auto;flex-shrink:0}
 .v5-filters button{white-space:nowrap}
 .v5-layout button[aria-pressed=true]{border-color:var(--accent-text);box-shadow:inset 0 0 0 1px var(--accent);color:var(--accent-text)}
+.v5-layout .scene-editor-source-nav button[aria-pressed=true]{color:var(--on-accent)}
 .v5-tiles button[aria-pressed=true]:after{content:'✓';position:absolute;top:6px;right:6px;background:var(--action-fill);color:var(--on-accent);border-radius:50%;padding:3px 7px}
 .v5-layout button:disabled,.v5-bottom button:disabled{opacity:.55;cursor:default}
 @media(max-width:1100px){
@@ -111,6 +116,14 @@ dialog.v5-modal[open]{width:100vw;height:100dvh;margin:0;padding:8px;border-radi
 .v5-performance button{white-space:normal}
 .v5-details .va-part:has(.v5-choice) .va-edit{display:none}
 .v5-details .v5-choice{min-width:0}
+.v5-choice>.va-row{margin-top:5px}
+#root .v5-layout .v5-choice>.va-row>button{
+  color:var(--on-accent);background:var(--action-fill);
+  min-width:46px;min-height:34px;padding:4px 9px;font-size:13px;border-radius:8px
+}
+@media(max-width:800px),(pointer:coarse){
+  #root .v5-layout .v5-choice>.va-row>button{min-height:44px}
+}
 .v5-layout:has(.v5-rail:empty) .v5-details{overflow:visible}
 .v5-tabs button:focus-visible,.v5-tiles button:focus-visible{outline:2px solid var(--accent-text);outline-offset:-3px}
 #root .v5-layout .v5-tiles{grid-auto-rows:max-content}
@@ -149,6 +162,14 @@ dialog.v5-modal[open]{width:100vw;height:100dvh;margin:0;padding:8px;border-radi
 #root .v5-right .dll-pic-header{display:flex;flex-wrap:wrap;gap:6px}
 #root .v5-right .dll-pic-header-actions{flex-wrap:wrap}
 #root .v5-right .dll-pic-field select{min-height:44px}
+/* Quick generation omits the full panel's captions. Match the adjacent .field span. */
+.v5-right .dll-pic-settings-grid>.dll-pic-field:not(:has(>span))::before{
+  color:var(--text-label);font-size:.8rem;font-weight:600
+}
+.v5-right .dll-pic-field:not(:has(>span)):has(>select[aria-label="模型"])::before{content:"模型"}
+.v5-right .dll-pic-field:not(:has(>span)):has(>select[aria-label="比例"])::before{content:"比例"}
+.v5-right .dll-pic-field:not(:has(>span)):has(>select[aria-label="張數"])::before{content:"張數"}
+.v5-right .dll-prompt-source-fields>.v5-source{flex-basis:100%}
 .v5-reason{padding:8px;background:var(--warning-soft);color:var(--warning);border-radius:8px;font-size:14px}
 .v5-reason button{margin-inline-start:8px}
 .v5-thumbs button{position:relative;align-self:flex-start}

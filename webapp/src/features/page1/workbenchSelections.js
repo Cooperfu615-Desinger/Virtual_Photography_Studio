@@ -23,9 +23,12 @@ export function performanceCards(locks, controls, context, duo) {
         item = refs.items.find(x => x.id === refs.value) || item;
       }
       if (!item || ['none', 'random', ''].includes(item.id)) continue;
-      const image = item.image || performanceImage(part, { ...item, ...state });
+      // A direct mannequin URL would override the atlas portrait and its fallback chain.
+      const photo = part === 'expression' && item.code
+        ? { atlasVariant: state.strength || 'natural', image: undefined }
+        : { image: item.image || performanceImage(part, { ...item, ...state }) };
       cards.push({
-        panel, role, field: part, item: { ...item, image },
+        panel, role, field: part, item: { ...item, ...photo },
         control: { key: role + '-' + part, label: sections[part] },
         status: model.paused[part] ? '暫停' : state.locked ? '鎖定' : '',
       });

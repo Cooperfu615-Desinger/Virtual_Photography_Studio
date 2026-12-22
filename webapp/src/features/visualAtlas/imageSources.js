@@ -41,7 +41,7 @@ export function hairPaths(file, detail, base, legacy) {
 export function imagePlan(item, index, variant, level, config = {}) {
   if (item?.image && localPath(item.image))
     return {small: [(config.base || '') + item.image], upgrades: []};
-  const row = index?.[assetKey(item?.sourceLocationId || item?.id, variant)];
+  const row = index?.[assetKey(item?.sourceLocationId || item?.id, variant ?? item?.atlasVariant)];
   const small = levels(row, 'thumb', config);
   return {small, upgrades: levels(row, level, config).filter(url => !small.includes(url))};
 }

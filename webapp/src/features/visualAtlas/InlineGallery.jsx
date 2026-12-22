@@ -12,12 +12,15 @@ export default function InlineGallery({layout,id,field,label,source,photo,copy})
   const list=matches.some(x=>!x.disabled)?matches.filter(x=>all||!x.disabled||x.id===value):matches;
   const unavailable=matches.length>0&&matches.every(x=>x.disabled);
   const name=current?.zh||(value==='any'?'任意':'')||(value===none?'全無':'隨機');
-  return <div id={id} className="v5-choice">
+  const scenePreview=!!current && ['location','lightingId','lightDirectionId'].includes(field);
+  return <div id={id} className="v5-choice" data-scene-preview={scenePreview || undefined}>
     {layout.rail&&createPortal(<button data-target={id} data-field={field} aria-pressed={active} onClick={()=>{layout.select(id);source.onFocus?.()}}>
       {label}<small>{blocked?'暫停 · ':''}{name}</small>
     </button>,layout.rail)}
-    <strong>{label}</strong>
-    <button className="v5-link" onClick={()=>{layout.select(id);source.onFocus?.()}}>{current&&photo(current, active)}{name}</button>
+    <strong>{scenePreview ? name : label}</strong>
+    <button className="v5-link" aria-label={scenePreview ? name : undefined} onClick={()=>{layout.select(id);source.onFocus?.()}}>
+      {current&&photo(current, active)}{!scenePreview&&name}
+    </button>
     <div className="va-row">
       {none!==undefined&&<button disabled={blocked} onClick={()=>apply(none)}>全無</button>}
       {random!==undefined&&<button disabled={blocked} onClick={()=>apply(random)}>隨機</button>}
