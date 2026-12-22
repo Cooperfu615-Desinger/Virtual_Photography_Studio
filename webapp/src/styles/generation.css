@@ -94,7 +94,7 @@
   min-height: 18px;
   margin: 0;
   padding: 0;
-  accent-color: var(--accent);
+  accent-color: var(--accent-text);
 }
 
 .dll-pic-lora-control span { min-width: 0; }
@@ -135,7 +135,7 @@
   background: var(--surface-control);
 }
 .dll-pic-lora-strength small { line-height: 1.5; color: var(--text-secondary); }
-.dll-pic-lora-strength small[role="alert"] { color: #c62828; }
+.dll-pic-lora-strength small[role="alert"] { color: var(--danger); }
 
 .dll-pic-field select,
 .dll-pic-field input {
@@ -258,7 +258,7 @@
 .dll-pic-generate-btn {
   flex: 0 0 auto;
   min-height: 42px;
-  background: var(--accent);
+  background: var(--action-fill);
   color: var(--on-accent);
 }
 
@@ -424,7 +424,7 @@
 }
 
 .dll-pic-lightbox .dll-pic-download-btn {
-  background: var(--accent);
+  background: var(--action-fill);
   border-color: var(--border-muted);
   color: var(--text-primary);
 }
@@ -481,7 +481,7 @@
 }
 
 .prompt-preview-eyebrow {
-  color: var(--accent);
+  color: var(--accent-text);
   font-size: 0.68rem;
   font-weight: 800;
   letter-spacing: 0.12em;
@@ -527,7 +527,7 @@
 
 .prompt-preview-description {
   margin: 10px 0 0;
-  color: var(--accent);
+  color: var(--accent-text);
   font-size: 0.82rem;
   line-height: 1.45;
 }

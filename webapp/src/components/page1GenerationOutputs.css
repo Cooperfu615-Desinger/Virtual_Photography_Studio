@@ -20,7 +20,7 @@
 .output-switch button[aria-pressed="true"] {
   background: var(--surface-selected);
   border-color: var(--accent);
-  color: var(--accent-hover);
+  color: var(--accent-text);
 }
 @container (max-width: 389px) {
   .output-switch { gap: 3px; }
@@ -79,8 +79,8 @@ dialog.studio-dialog.output-dialog { width: min(820px, 96vw); max-height: 94dvh;
 }
 #root .v5-shell .output-sheet .prompt-preview-textarea {
   height:300px; min-height:300px; max-height:300px; overflow:auto;
-  resize:none; scrollbar-gutter:stable; padding:12px; background:#f8faff;
-  border:1px solid #dce4ef; border-radius:10px; overflow-wrap:anywhere;
+  resize:none; scrollbar-gutter:stable; padding:12px; background:var(--surface-subtle); color:var(--text-primary);
+  border:1px solid var(--border); border-radius:10px; overflow-wrap:anywhere;
 }
 .output-reader {container-type:inline-size}
 .output-switch {grid-template-columns:repeat(10,minmax(0,1fr))}

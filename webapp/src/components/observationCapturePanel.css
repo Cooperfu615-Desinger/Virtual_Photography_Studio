@@ -1,13 +1,13 @@
 .capture-mode-bar { display:flex; align-items:center; gap:12px; flex-wrap:wrap; padding:14px 18px; margin-bottom:18px; }
-.capture-mode-bar .capture-mode-hint { margin-left:auto; font-size:12px; color:var(--text-muted, #777); }
-.capture-mode-bar button[aria-pressed="true"] { background:var(--accent, #3165ed); color:white; }
+.capture-mode-bar .capture-mode-hint { margin-left:auto; font-size:12px; color:var(--text-secondary); }
+.capture-mode-bar button[aria-pressed="true"] { background:var(--action-fill); color:var(--on-accent); }
 .capture-panel { min-width:0; }
 .capture-heading { display:flex; align-items:flex-start; justify-content:space-between; gap:12px; margin-bottom:18px; }
 .capture-heading h2 { margin:0 0 6px; font-size:22px; }
-.capture-heading p, .capture-muted { color:var(--text-muted, #777); font-size:12px; line-height:1.6; margin:8px 0; }
+.capture-heading p, .capture-muted { color:var(--text-secondary); font-size:12px; line-height:1.6; margin:8px 0; }
 .capture-group { padding:14px; border:1px solid var(--border, #dedee5); border-radius:14px; margin-bottom:12px; background:var(--surface-muted, rgba(127,127,150,.035)); }
 .capture-group h3 { display:flex; align-items:center; gap:8px; font-size:14px; margin:0 0 12px; }
-.capture-number { display:inline-flex; justify-content:center; align-items:center; border-radius:50%; width:25px; height:25px; background:var(--accent, #3165ed); color:white; font-size:12px; }
+.capture-number { display:inline-flex; justify-content:center; align-items:center; border-radius:50%; width:25px; height:25px; background:var(--action-fill); color:var(--on-accent); font-size:12px; }
 .capture-grid { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:12px; }
 .capture-field { min-width:0; }
 .capture-field-heading { display:flex; justify-content:space-between; gap:8px; align-items:center; margin-bottom:6px; font-size:13px; }
@@ -19,7 +19,7 @@
 .capture-lock[aria-pressed="true"] { background:rgba(49,101,237,.16); }
 .capture-person-row { display:flex; gap:16px; align-items:center; }
 .capture-person-row img { width:86px; height:108px; object-fit:cover; border-radius:10px; }
-.capture-person-placeholder { font-size:12px; color:var(--text-muted, #777); flex-shrink:0; }
+.capture-person-placeholder { font-size:12px; color:var(--text-secondary); flex-shrink:0; }
 .capture-person-fields { min-width:0; flex:1; }
 .capture-wardrobe { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; font-size:12px; margin-top:12px; }
 .capture-future { display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:8px; width:100%; margin-top:16px; }
