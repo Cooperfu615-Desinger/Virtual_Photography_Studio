@@ -1991,13 +1991,15 @@ export default function Page1Workspace({ workspace, actions, importDialog, openS
   return (
     <>
       <div className="capture-mode-bar lock-panel v5-modes">
-        <button aria-pressed={!captureActive&&!isDuoMode} onClick={()=>standard('1')}>單人</button>
-        <button disabled={captureActive||Boolean(locks.specialSubjectId&&locks.specialSubjectId!=='none'||locks.characterProfileId&&locks.characterProfileId!=='none')} title="雙人拍攝須先解除角色卡或特殊角色，並離開抓拍" aria-pressed={!captureActive&&isDuoMode} onClick={()=>standard('2')}>雙人</button>
-        <button aria-pressed={captureActive} disabled={!captureActive&&Boolean(captureEntryReason)} title={captureEntryReason}
-          onClick={()=>{
-            if(!captureActive)updateLocks({captureMode:'observation',observationCapture:captureResult.profile});
-            showEditor('capture');
-          }}>觀察式抓拍</button>
+        <div className="v5-switch" role="group" aria-label="拍攝模式">
+          <button aria-pressed={!captureActive&&!isDuoMode} onClick={()=>standard('1')}>單人</button>
+          <button disabled={captureActive||Boolean(locks.specialSubjectId&&locks.specialSubjectId!=='none'||locks.characterProfileId&&locks.characterProfileId!=='none')} title="雙人拍攝須先解除角色卡或特殊角色，並離開抓拍" aria-pressed={!captureActive&&isDuoMode} onClick={()=>standard('2')}>雙人</button>
+          <button aria-pressed={captureActive} disabled={!captureActive&&Boolean(captureEntryReason)} title={captureEntryReason}
+            onClick={()=>{
+              if(!captureActive)updateLocks({captureMode:'observation',observationCapture:captureResult.profile});
+              showEditor('capture');
+            }}>觀察式抓拍</button>
+        </div>
         {captureActive || captureEntryReason ? <span className="capture-mode-hint">{captureActive ? '切回一般拍攝後恢復原設定' : captureEntryReason}</span> : null}
         <nav className="v5-jumps">
           <button onClick={()=>jumpTo(sections.current)}>拍攝設定</button>

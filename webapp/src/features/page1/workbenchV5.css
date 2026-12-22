@@ -1,4 +1,13 @@
-#root .v5-modes{display:flex;justify-content:center;gap:6px;align-items:center;flex-wrap:wrap;padding:6px;margin:0}
+#root .v5-modes{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:6px;align-items:center;padding:6px;margin:0}
+.v5-switch{grid-column:2;display:flex;gap:6px}
+#root .v5-modes .capture-mode-hint{grid-column:3;margin:0;width:auto;justify-self:end}
+.v5-jumps{grid-column:1/-1}
+@media(max-width:1000px){
+  #root .v5-modes{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(20px,auto) auto}
+  .v5-switch{grid-column:1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+  #root .v5-modes .capture-mode-hint{grid-area:2/1;justify-self:center}
+  .v5-jumps{grid-row:3}
+}
 .v5-modes button,.v5-tabs button,.v5-bottom button,.v5-link{font:inherit;font-size:14px;font-weight:650;min-height:40px;padding:6px 14px;border:1px solid var(--border);border-radius:9px;color:var(--text-primary);background:var(--surface-control);cursor:pointer}
 .v5-modes button:disabled{opacity:.55}
 .v5-modes button[aria-pressed=true],.v5-tabs button[aria-pressed=true],.v5-link:hover{color:var(--accent-text);background:var(--surface-selected);border-color:var(--accent)}
@@ -39,7 +48,7 @@ dialog.v5-modal[open]{display:grid;grid-template-rows:auto minmax(0,1fr) auto;wi
 #root .v5-shell,#root .v5-shell .page1-sidebar,.v5-right{display:block;overflow:visible;height:auto}
 #root .v5-modes{position:sticky;top:0;z-index:20;background:var(--surface-control)}
 .v5-modes button,.v5-tabs button{font-size:13px;padding:5px;min-height:44px}
-.v5-modes>button{flex:1;white-space:nowrap}
+.v5-switch>button{min-width:0;white-space:nowrap}
 .v5-shell [tabindex]{scroll-margin-top:136px}
 dialog.v5-modal[open]{width:100vw;height:100dvh;margin:0;padding:8px;border-radius:0}
 }
