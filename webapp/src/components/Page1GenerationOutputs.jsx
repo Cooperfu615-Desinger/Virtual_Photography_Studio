@@ -11,31 +11,31 @@ function outputLabel(title) {
   return title;
 }
 
-export default function Page1GenerationOutputs({ generation, cards, writingVersions, changeWritingVersion, status }) {
+export default function Page1GenerationOutputs({ selectedId, setSelectedId, send, generation, cards, writingVersions, changeWritingVersion, status }) {
   const positions=useMemo(()=>({generation,scroll:new Map()}),[generation]);
-  const [selectedId, setSelectedId] = useState('gpt');
   const { available, selected } = presentOutputs(cards, selectedId);
-  if (selectedId !== selected?.id) setSelectedId(selected?.id);
+
 
   return (
     <div className="output-reader">
       <div className="output-switch" role="group" aria-label="Prompt 輸出類型">
         {available.map(({ id, title }) => (
           <button key={id} type="button" className="secondary"
-            aria-pressed={id === selectedId} onClick={() => setSelectedId(id)}>
+            aria-pressed={id === selected?.id} onClick={() => setSelectedId(id)}>
             {outputLabel(title)}
           </button>
         ))}
       </div>
       {selected ? (
-        <Reader positions={positions} key={selected.id} card={selected} version={writingVersions[selected.id]}
+        <Reader send={send} positions={positions} key={selected.id} card={selected} version={writingVersions[selected.id]}
           changeVersion={value => changeWritingVersion(selected.id, value)} status={status} />
-      ) : <div role="status">尚無可預覽的 Prompt <button type="button" disabled>複製 Prompt</button></div>}
+      ) : <div role="status">尚無可預覽的 Prompt <button type="button" disabled>複製 Prompt</button>
+        </div>}
     </div>
   );
 }
 
-function Reader({ positions, card, version, changeVersion, status }) {
+function Reader({ send, positions, card, version, changeVersion, status }) {
   const [expanded, setExpanded] = useState(false);
   const [feedback, setFeedback] = useState(null);
   const options = WRITING_VERSIONS[card.id];
@@ -68,6 +68,7 @@ function Reader({ positions, card, version, changeVersion, status }) {
       <div className="output-controls v5-reader-actions">
         <button type="button" className="secondary" onClick={() => setExpanded(true)}>放大閱讀</button>
         <button type="button" className="primary-copy-btn" onClick={copy}>複製 Prompt</button>
+        <button type="button" className="secondary" onClick={()=>send(card.id)}>帶入生成 →</button>
       </div>
       {status && <p className="studio-source-hint">{status}</p>}
       <textarea ref={preview} className="prompt-preview-textarea" readOnly aria-label={card.title + ' 預覽'} value={card.value} />

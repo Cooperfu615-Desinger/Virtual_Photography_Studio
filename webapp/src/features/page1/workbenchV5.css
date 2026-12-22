@@ -133,3 +133,10 @@ dialog.v5-modal[open]{width:100vw;height:100dvh;margin:0;padding:8px;border-radi
 .v5-tabs button:disabled{opacity:.45}
 .v5-modal .page1-editor>.v5-layout{height:100%}
 @media(max-width:800px){.v5-modal .page1-editor>.v5-layout{height:auto}}
+.v5-source{display:block;padding:9px 12px;border-radius:8px;background:#ebf8f2;color:#186244;line-height:1.55;grid-column:1/-1;overflow-wrap:anywhere}
+.v5-source[data-different=true]{background:#fff4de;color:#8c4808}
+#root .v5-reader-actions button:last-child{color:#125ee3;background:#edf5ff;border:1px solid #aacbff}
+#root .v5-right .dll-pic-panel{width:100%;min-width:0;padding:14px}
+#root .v5-right .dll-pic-header{display:flex;flex-wrap:wrap;gap:6px}
+#root .v5-right .dll-pic-header-actions{flex-wrap:wrap}
+#root .v5-right .dll-pic-field select{min-height:44px}

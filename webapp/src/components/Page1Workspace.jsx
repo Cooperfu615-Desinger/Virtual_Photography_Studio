@@ -721,6 +721,8 @@ export default function Page1Workspace({ workspace, actions, importDialog, openS
   const editor = useRef(null);
   const output = useRef(null);
   const quick = useRef(null);
+  const handoff = useRef(null);
+  const [reading,setReading]=useState('gpt');
   const sections = useRef(null);
   const [editing,setEditing] = useState(openScene);
   function jumpTo(node) {
@@ -2161,7 +2163,11 @@ export default function Page1Workspace({ workspace, actions, importDialog, openS
               <summary>生成摘要</summary>
               <div className="prompt-preview-summary-box">{generationSummary || '尚未形成明確選項。'}</div>
             </details>
-            <Page1GenerationOutputs generation={previewPrompt?.structured||previewPrompt} cards={generationPromptCards} writingVersions={writingVersions}
+            <Page1GenerationOutputs selectedId={reading} setSelectedId={setReading} send={id=>{
+              if(!handoff.current?.select(id)){showToast('目前無法更換生成來源，請確認任務或原稿。');return;}
+              quick.current.scrollTop=0;
+              jumpTo(quick.current);
+            }} generation={previewPrompt?.structured||previewPrompt} cards={generationPromptCards} writingVersions={writingVersions}
               changeWritingVersion={changeWritingVersion} status={appendixStatus.join(' · ')} />
             <p className="studio-source-hint">預覽與複製包含已套用的附加。加入最愛及快速生成使用原始版本。</p>
             <div className="page1-appendix-and-notes">
@@ -2243,7 +2249,7 @@ export default function Page1Workspace({ workspace, actions, importDialog, openS
         </section>
 
         <aside ref={quick} tabIndex={0} aria-label="快速生成設定" className="page1-preview-column">
-          <DllPicProPanel
+          <DllPicProPanel handoff={handoff} reading={generationPromptCards.find(x=>x.id===reading&&x.value?.trim())?.id||generationPromptCards.find(x=>x.value?.trim())?.id}
               workspaceId="Prompt 工作台"
             title="DLL_PIC Pro"
             description="使用目前 prompt 直接生成圖像預覽。"

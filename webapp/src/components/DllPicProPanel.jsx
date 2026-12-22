@@ -6,7 +6,7 @@ import { editedContext, projectDllPrompt } from '../lib/dllPromptReview.js';
 import h3Sizes from '../../../functions/shared/minimaxH3ImageSizes.json';
 import Seedream55Controls from './Seedream55Controls.jsx';
 import { seedream55Settings } from '../lib/seedream55.js';
-import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import { useImperativeHandle, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { createPortal } from 'react-dom';
 import { ImagePlus, ListPlus } from 'lucide-react';
 import { dllWorkspace, openDllWorkspace, DLL_LOCAL_ACCEPTANCE } from '../lib/dllWorkspaceRuntime.js';
@@ -142,6 +142,7 @@ function loadDevPreviewImages() {
 }
 
 export default function DllPicProPanel({
+  handoff, reading,
   title = 'DLL_PIC Pro',
   description = '用目前 prompt 直接生成圖像並預覽結果。',
   promptSources = [],
@@ -189,7 +190,11 @@ export default function DllPicProPanel({
   const [keyError, setKeyError] = useState('');
   const [selectedSourceId, setSelectedSourceId] = useState(initialSettings.selectedSourceId || initialSourceId);
   const [requestedAspectRatio, setAspectRatio] = useState(initialSettings.aspectRatio || (modelKey === 'comfyMinimaxH3Image' ? '1:1' : '9:16'));
-  const aspectRatio = requestedAspectRatio;
+  const [sent,setSent]=useState('');
+  const activeId=handoff&&!availableSources.some(x=>x.id===selectedSourceId)
+    ? availableSources[0]?.id||selectedSourceId : selectedSourceId;
+  const fixedRatio=handoff&&promptSources.find(x=>x.id===activeId&&x.lockAspectRatio)?.aspectRatio;
+  const aspectRatio = fixedRatio || requestedAspectRatio;
   const [resolution, setResolution] = useState(() => (
     getDllPicResolutionOption(modelKey, initialSettings.resolution || loadStoredValue(DLL_PIC_STORAGE_KEYS.resolution, '1k')).value
   ));
@@ -261,8 +266,8 @@ export default function DllPicProPanel({
     height: previewImageSize.height / 2,
   } : null;
   const selectedSource = useMemo(() => (
-    promptSources.find((source) => source.id === selectedSourceId) || availableSources[0] || promptSources[0] || null
-  ), [availableSources, promptSources, selectedSourceId]);
+    promptSources.find((source) => source.id === activeId) || availableSources[0] || promptSources[0] || null
+  ), [availableSources, promptSources, activeId]);
   const writingOptions = !custom && writingVersions && workspaceId === 'Prompt 工作台' && WRITING_VERSIONS[selectedSource?.id];
   const preferredVersion = writingOptions && writingVersions[selectedSource.id];
   const writingTexts = selectedSource?.writingTexts;
@@ -313,7 +318,7 @@ export default function DllPicProPanel({
     lockAspectRatio: !directInput && Boolean(selectedSource?.lockAspectRatio),
   });
   const review = reviewGeneration(snapshot());
-  const draftSignature = JSON.stringify({ sources: promptSources, draftAppendix, projection, modelKey, loraStrength, selectedSourceId, aspectRatio, resolution: activeResolution, count, thinkingMode, ...(isFlux31 ? { flux31Mode } : {}), ...(is55 ? { ...seedreamSettings, referenceImages: undefined } : isFlux31 ? { referenceRoles: fluxRefs.referenceRoles } : {}), ...(is26 ? openaiSettings : {}), quality, custom, customPrompt, directInput, seed: isFlux31 ? '' : seed, workspaceId });
+  const draftSignature = JSON.stringify({ sources: promptSources, draftAppendix, projection, modelKey, loraStrength, selectedSourceId:activeId, aspectRatio, resolution: activeResolution, count, thinkingMode, ...(isFlux31 ? { flux31Mode } : {}), ...(is55 ? { ...seedreamSettings, referenceImages: undefined } : isFlux31 ? { referenceRoles: fluxRefs.referenceRoles } : {}), ...(is26 ? openaiSettings : {}), quality, custom, customPrompt, directInput, seed: isFlux31 ? '' : seed, workspaceId });
   useEffect(() => { if (full && shared.ready) dllWorkspace.draft({ ...JSON.parse(draftSignature), faceReference, ...(is55 || isFlux31 ? { referenceImages: is55 ? seedreamSettings.referenceImages : fluxRefs.referenceImages } : {}) }); }, [full, shared.ready, draftSignature, faceReference, is55, seedreamSettings.referenceImages, isFlux31, fluxRefs.referenceImages]);
   const isAspectRatioSupported = isDllPicAspectRatioSupported(modelKey, aspectRatio);
   const invalidLockedSize = (is55 && isAspectRatioLocked && activeResolution === 'custom') || is26 && isAspectRatioLocked && (['auto', 'custom'].includes(activeResolution) || openaiSettings.outputFormat === 'gif');
@@ -344,8 +349,18 @@ export default function DllPicProPanel({
     : `目前模型不支援${isAspectRatioLocked ? '固定' : ''} ${aspectRatio} 比例。請核對模型或比例設定。`;
 
   useEffect(() => {
-    if (sourceAspectRatio) setAspectRatio(sourceAspectRatio);
-  }, [sourceAspectRatio, selectedSource?.id]);
+    if (!handoff && sourceAspectRatio) setAspectRatio(sourceAspectRatio);
+  }, [handoff, sourceAspectRatio, selectedSource?.id]);
+
+  useImperativeHandle(handoff,()=>({
+    select(id) {
+      if(isGenerating||!availableSources.some(x=>x.id===id))return false;
+      setSelectedSourceId(id);
+      setSent(id);
+      setProjection({});
+      return true;
+    },
+  }));
 
   const openApiKeyModal = () => {
     setKeyError('');
@@ -596,7 +611,7 @@ export default function DllPicProPanel({
       <div className="dll-pic-header">
         <div className="control-section-title">{title}</div>
         <div className="dll-pic-header-actions">
-          {!full && <button type="button" className="secondary" onClick={() => openDllWorkspace({ sources: fullWorkspacePromptSources ?? promptSources, settings: { modelKey, loraStrength, selectedSourceId, aspectRatio, resolution: activeResolution, count, thinkingMode, ...(isFlux31 ? { flux31Mode } : {}), ...openaiSettings, ...(is55 ? seedreamSettings : isFlux31 ? fluxRefs : {}), seed: isFlux31 ? '' : seed, quality }, workspaceId, taskId: sharedTask?.id })}>開啟完整版</button>}
+          {!full && <button type="button" className="secondary" onClick={() => openDllWorkspace({ sources: fullWorkspacePromptSources ?? promptSources, settings: { modelKey, loraStrength, selectedSourceId:activeId, aspectRatio, resolution: activeResolution, count, thinkingMode, ...(isFlux31 ? { flux31Mode } : {}), ...openaiSettings, ...(is55 ? seedreamSettings : isFlux31 ? fluxRefs : {}), seed: isFlux31 ? '' : seed, quality }, workspaceId, taskId: sharedTask?.id })}>開啟完整版</button>}
           <button ref={apiKeysButtonRef} className="secondary dll-pic-api-settings-btn" type="button" onClick={openApiKeyModal}>API Keys</button>
         </div>
       </div>
@@ -608,7 +623,7 @@ export default function DllPicProPanel({
             className={!selectedPrompt ? 'select-muted' : ''}
             value={selectedSource?.id || ''}
             disabled={!full && isGenerating}
-            onChange={(event) => { setSelectedSourceId(event.target.value); setProjection({}); }}
+            onChange={(event) => { setSent(''); setSelectedSourceId(event.target.value); setProjection({}); }}
           >
             {promptSources.map((source) => (
               <option key={source.id} value={source.id} disabled={!source.value?.trim()}>
@@ -616,7 +631,11 @@ export default function DllPicProPanel({
               </option>
             ))}
           </select>
-        </label>{writingField}</div>}
+        </label>{writingField}
+          {handoff&&<small className="v5-source" role="status" data-different={reading!==activeId}>
+            {!selectedPrompt?'尚無原稿':(reading!==activeId?'與閱讀版本不同':sent===activeId?'已帶入目前閱讀版本':'與閱讀版本相同')+' · '+selectedSource.label+' 原稿（不含附加）'+(fixedRatio?' · 固定 '+fixedRatio:'')}
+          </small>}
+        </div>}
 
         <label className="field dll-pic-field">
           {full && <span>模型</span>}
