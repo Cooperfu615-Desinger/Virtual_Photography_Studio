@@ -12,7 +12,7 @@ export default function InlineGallery({layout,id,field,label,source,photo,copy})
   const list=matches.some(x=>!x.disabled)?matches.filter(x=>all||!x.disabled||x.id===value):matches;
   const name=current?.zh||(value==='any'?'任意':'')||(value===none?'全無':'隨機');
   return <div id={id} className="v5-choice">
-    {layout.rail&&createPortal(<button data-field={field} aria-pressed={active} onClick={()=>{layout.select(id);source.onFocus?.()}}>
+    {layout.rail&&createPortal(<button data-target={id} data-field={field} aria-pressed={active} onClick={()=>{layout.select(id);source.onFocus?.()}}>
       {label}<small>{blocked?'暫停 · ':''}{name}</small>
     </button>,layout.rail)}
     <strong>{label}</strong>

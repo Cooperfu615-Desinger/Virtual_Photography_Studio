@@ -127,3 +127,9 @@ dialog.v5-modal[open]{width:100vw;height:100dvh;margin:0;padding:8px;border-radi
 .v5-tiles button:has(.va-photo>span:only-child) .va-photo{height:auto!important;aspect-ratio:auto;min-height:45px}
 .v5-tiles button:has(.va-photo>span:only-child){background:#eff4fb}
 .v5-tiles button:has(.va-photo>span:only-child) .va-photo{display:none!important}
+#root .v5-layout .capture-grid,#root .v5-layout .capture-person-row,#root .v5-layout .capture-source-row{display:grid;grid-template-columns:minmax(0,1fr)}
+.v5-layout .capture-panel{min-width:0}
+.v5-layout .capture-group{padding:8px}
+.v5-tabs button:disabled{opacity:.45}
+.v5-modal .page1-editor>.v5-layout{height:100%}
+@media(max-width:800px){.v5-modal .page1-editor>.v5-layout{height:auto}}

@@ -1995,7 +1995,7 @@ export default function Page1Workspace({ workspace, actions, importDialog, openS
     <>
       <div className="capture-mode-bar lock-panel v5-modes">
         <button aria-pressed={!captureActive&&!isDuoMode} onClick={()=>standard('1')}>單人</button>
-        <button aria-pressed={!captureActive&&isDuoMode} onClick={()=>standard('2')}>雙人</button>
+        <button disabled={captureActive||Boolean(locks.specialSubjectId&&locks.specialSubjectId!=='none'||locks.characterProfileId&&locks.characterProfileId!=='none')} title="雙人拍攝須先解除角色卡或特殊角色，並離開抓拍" aria-pressed={!captureActive&&isDuoMode} onClick={()=>standard('2')}>雙人</button>
         <button aria-pressed={captureActive} disabled={!captureActive&&Boolean(captureEntryReason)} title={captureEntryReason}
           onClick={()=>{
             if(!captureActive)updateLocks({captureMode:'observation',observationCapture:captureResult.profile});
@@ -2016,7 +2016,11 @@ export default function Page1Workspace({ workspace, actions, importDialog, openS
           </div>
           <small>{currentModeBadges.join(' · ')}</small>
           <div className="page1-section-nav">
-            {WORKSPACE_SECTIONS.map(section=>{
+            {captureActive&&<details open className="v5-block"><summary>觀察式抓拍</summary>
+              <button className="v5-link" onClick={()=>showEditor('capture')}>{importedCaptureActive?'全身角色照':'角色卡'} · 拍攝人物 ↗</button>
+              {Object.entries(captureResult.selections||{}).map(([key,item])=><button key={key} className="v5-link" onClick={()=>showEditor('capture','',key)}>{item?.zh} · {captureResult.profile.fixed[key]?'固定':'隨機'}</button>)}
+            </details>}
+            {WORKSPACE_SECTIONS.filter(x=>!captureActive||!['pose','scene'].includes(x.id)&&(!importedCaptureActive||!['character','wardrobe'].includes(x.id))).map(section=>{
               const snapshot=workspaceSummary[section.id];
               const panels=SECTION_SUBPANELS[section.id]||[];
               const cards=lockControls.flatMap(control=>{
@@ -2076,7 +2080,7 @@ export default function Page1Workspace({ workspace, actions, importDialog, openS
         {editing&&<StudioDialog className="v5-modal" label="拍攝設定" onClose={()=>setEditing(false)}>
           <div className="v5-tabs">
             {captureActive&&<button aria-pressed={captureShowing} onClick={()=>showEditor('capture')}>抓拍</button>}
-            {WORKSPACE_SECTIONS.map(section=><button key={section.id} aria-pressed={section.id===activeSection} onClick={()=>chooseSection(section)}>{section.label}</button>)}
+            {WORKSPACE_SECTIONS.map(section=><button key={section.id} aria-pressed={section.id===activeSection} disabled={captureActive&&(['pose','scene'].includes(section.id)||importedCaptureActive&&['character','wardrobe'].includes(section.id))} onClick={()=>chooseSection(section)}>{section.label}</button>)}
           </div>
           <main className="page1-center-column" onKeyDown={event=>{
             if(!(event.metaKey||event.ctrlKey)||event.key.toLowerCase()!=='z'||event.target.closest('input,textarea,[contenteditable=true]'))return;
@@ -2088,7 +2092,7 @@ export default function Page1Workspace({ workspace, actions, importDialog, openS
             data-active-section={activeSection}
             data-subject-count={locks.subjectCount}
           >
-            <div hidden={captureShowing}><div className="page1-editor-header">
+            {!captureShowing&&<div><div className="page1-editor-header">
               <div>
                 <div className="lock-title">{activeSectionConfig.label} {activeSection === 'photography' ? <span className="page1-section-chip">{fixedCompositionSetActive ? '固定構圖' : '一般場景'}</span> : null} {isDuoMode && ['pose', 'scene', 'photography'].includes(activeSection) ? <span className="page1-section-chip">雙人共用</span> : null}</div>
               </div>
@@ -2120,8 +2124,8 @@ export default function Page1Workspace({ workspace, actions, importDialog, openS
             {captureActive && ['pose','scene','photography'].includes(activeSection) ? <p className="context-note">觀察式抓拍接管本區的有效輸出；以下原選值保留，切回一般拍攝後恢復。</p> : null}
             {importedCaptureActive && ['character', 'wardrobe'].includes(activeSection) ? <p className="context-note">人物與穿搭使用已匯入的全身角色照。請回一般拍攝調整，再重新匯入。</p> : null}
             {captureActive && ['pose','scene'].includes(activeSection) || importedCaptureActive && ['character', 'wardrobe'].includes(activeSection) ? <fieldset className="capture-owned-fields" disabled>{renderEditorPanel()}</fieldset> : renderEditorPanel()}
-            </AtlasLayout></div>
-            {captureShowing ? <ObservationCapturePanel locks={locks} controls={lockControls} updateLocks={updateLocks} onWardrobe={() => setActiveSection('wardrobe')} onStandard={() => { updateLocks({ captureMode: 'standard' }); setActiveSection('character'); }} /> : null}
+            </AtlasLayout></div>}
+            {captureShowing ? <AtlasLayout initialKey={initialKey}><ObservationCapturePanel locks={locks} controls={lockControls} updateLocks={updateLocks} onWardrobe={() => setActiveSection('wardrobe')} onStandard={() => { updateLocks({ captureMode: 'standard' }); setActiveSection('character'); }} /></AtlasLayout> : null}
           </section>
 
         </main>

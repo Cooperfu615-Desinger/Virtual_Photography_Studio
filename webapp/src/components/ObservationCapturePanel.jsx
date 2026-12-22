@@ -1,3 +1,4 @@
+import {SourceChoice} from '../features/visualAtlas/VisualAtlas.jsx';
 import { LockKeyhole, Shuffle, UserRound, Shirt, RefreshCw, ArrowLeft } from 'lucide-react';
 import {
   CAPTURE_GROUPS,
@@ -61,7 +62,9 @@ export default function ObservationCapturePanel({ locks, controls, updateLocks, 
         </div>
       </> : <div className="capture-person-row">
         {card?.primaryReferenceImage ? <img src={`${import.meta.env.BASE_URL}${card.primaryReferenceImage}`} alt={card.label} width="96" height="120" /> : <div className="capture-person-placeholder">尚未選人</div>}
-        <div className="capture-person-fields"><label className="field"><span>角色卡</span><select value={card?.id || ''} onChange={event => updateLocks({ characterProfileId: event.target.value })}><option value="">請選擇角色卡</option>{cards.map(c => <option key={c.id} value={c.id}>{c.label}</option>)}</select></label><div className="capture-wardrobe"><span>穿搭：沿用 C 區目前設定</span><button type="button" className="secondary" onClick={onWardrobe}>調整穿搭</button></div></div>
+        <div className="capture-person-fields"><SourceChoice source={{kind:'captureCard',label:'角色卡',value:card?.id,none:'',
+          items:cards.map(c=>({id:c.id,zh:c.label,image:c.primaryReferenceImage})),
+          apply:id=>updateLocks({characterProfileId:id})}}/><div className="capture-wardrobe"><span>穿搭：沿用 C 區目前設定</span><button type="button" className="secondary" onClick={onWardrobe}>調整穿搭</button></div></div>
       </div>}
     </section>
     {['場景與動作', '察覺與觀察位置', '前景與鏡頭', '光線與質感'].map((title, index) => <section className="capture-group" key={title}>
@@ -70,10 +73,11 @@ export default function ObservationCapturePanel({ locks, controls, updateLocks, 
         const selected = result.selections?.[group.key];
         return <div className="capture-field" key={group.key}>
           <div className="capture-field-heading"><label htmlFor={`capture-${group.key}`}>{group.label}</label><button type="button" className="capture-lock" aria-label={`${group.label}：${profile.fixed[group.key] ? '固定，點擊改為隨機' : '隨機，點擊固定'}`} aria-pressed={profile.fixed[group.key]} onClick={() => toggle(group.key)}>{profile.fixed[group.key] ? <LockKeyhole size={13} /> : <Shuffle size={13} />}{profile.fixed[group.key] ? '固定' : '隨機'}</button></div>
-          <select id={`capture-${group.key}`} value={profile.selected[group.key]} onChange={event => change(group.key, event.target.value)}>
-            {!selected ? <option value={profile.selected[group.key]}>請重新選擇</option> : null}
-            {group.options.map(option => { const reason = captureOptionReason(profile, group.key, option.id); return <option key={option.id} value={option.id} disabled={Boolean(reason)}>{option.zh}{reason ? ` — ${reason}` : ''}</option>; })}
-          </select>
+          <SourceChoice source={{kind:group.key,label:group.label,value:selected?.id,
+            items:group.options.map(option=>{
+              const reason=captureOptionReason(profile,group.key,option.id);
+              return {...option,reason,disabled:!!reason};
+            }),apply:id=>change(group.key,id)}}/>
         </div>;
       })}</div>
       {title === '前景與鏡頭' && <div className="capture-imagine-composition" role="group" aria-labelledby="capture-imagine-composition-title">
@@ -94,6 +98,12 @@ export default function ObservationCapturePanel({ locks, controls, updateLocks, 
             </select>
           </div>
         </div>
+                {!framing&&<label className="field">E 區構圖景別
+          <select value={locks.framingId||''} onChange={e=>updateLocks({framingId:e.target.value})}>
+            <option value="">未指定</option>
+            {controls.find(c=>c.key==='framingId').options.filter(x=>/全身鏡頭|中景鏡頭|牛仔|全無/.test(x.zh)).map(x=><option key={x.id} value={x.id}>{x.zh}</option>)}
+          </select>
+        </label>}
         <p className="capture-muted" id="capture-imagine-composition-help">{grokOnly
           ? '舊設定目前只套用於 Grok Imagine。調整任一欄位後，五個主輸出會共用這組取景。'
           : 'GPT、Z-Image、MIDJOURNEY、Nano Banana 和 Grok Imagine 共用取景，重抽時保留。'}</p>

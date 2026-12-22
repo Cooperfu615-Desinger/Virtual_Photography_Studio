@@ -44,8 +44,9 @@ const sharedAtlas = new Map([
 ]);
 
 const workbenchV5 = new Map([
-  ['webapp/src/components/Page1Workspace.jsx', { current: '3086406ee7a1e874c610e8a461ca85b791f48db388d15f98d808438fca33825d', original: '81290e4dadcc4330b0c262180e598f4b9c14ea0d576cc4b2f6ef01867b51b322' }],
+  ['webapp/src/components/Page1Workspace.jsx', { current: 'b011e6dd9931ea8c7cfae57e05153d8dabd90a1301d7ab3cd4da8b21f67c71d5', original: '81290e4dadcc4330b0c262180e598f4b9c14ea0d576cc4b2f6ef01867b51b322' }],
   ['webapp/src/components/DuoStudio.jsx', { current: 'aea2312d95befffc5f8c900d20bb853498493524d718cb2a1bcf477b13332f7d', original: '36fe3a2088d63e8481f57550cce7276a69ffd8ef3e7a2f4426ed22d51d321386' }],
+  ['webapp/src/components/ObservationCapturePanel.jsx', { current: 'd3abba8b39b42ac0ea087b6c17804817a6235a69339ef24e5ccb2863fd55d125', original: '4dfc4aced042229b423f66f4c69065def320dd6707ef7d6f6d5c05455c14d82c' }],
   ['webapp/src/components/PerformanceEditor.jsx', { current: 'd01a8595624f5c11f75c8795d0af95d467c7ea4d9484d20749a544faee8da3c0', original: '80e5879f27e8e3839a20a3a6b5843f097f0a4014730b5cc5cb41a44faffc6fc4' }],
   ['webapp/src/components/SpecifiedActionPicker.jsx', { current: '8121f3f15d7a005f856ce1690a24ff74ab8e89bc64bf0ee50b211e0b537fca48', original: 'dd67ffb89cbe2bb9fdcb8b57c695bf390c2e2895c4c487f14b774cdab2cdc220' }],
 ]);

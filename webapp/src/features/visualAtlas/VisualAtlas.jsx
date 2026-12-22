@@ -29,7 +29,7 @@ function Photo({index,item,variant,level='thumb',fallback}) {
       detail={detail} alt="" fallback={fallback || item.zh} /></span>;
   }
   const paths = item?.image ? [base+item.image]
-    : levels(index?.[assetKey(item?.id,variant)],level).map(path => base + path);
+    : levels(index?.[assetKey(item?.sourceLocationId || item?.id,variant)],level).map(path => base + path);
   return <span className="va-photo"><Picture key={paths.join()} paths={paths} fallback={fallback || item?.zh}/></span>;
 }
 export function PerformancePhoto({item,variant,level='thumb'}) {
@@ -165,7 +165,7 @@ export function SourceChoice({source,children}) {
 function VisualChoice({source,index,control,onCopy,controlSlot}) {
   const {kind,items,value,none,random,reason} = source;
   const disabled = source.disabled || !!reason;
-  const label = control?.label || (kind==='duoAction'?'雙人指定動作':fieldLabel(kind));
+  const label = source.label || control?.label || (kind==='duoAction'?'雙人指定動作':fieldLabel(kind));
   const id = 'va-'+(control?.key || kind);
   const options = source.options || [...(none!==undefined ? [{id:none,zh:'全無'}] : []),...items];
   const selected = source.preview || items.find(o => o.id===value) || source.legacy;

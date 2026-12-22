@@ -24,7 +24,7 @@ export default function AtlasLayout({children,initialKey}) {
     choose(id);
     requestAnimationFrame(()=>{
       const node=document.getElementById(id);
-      if(!node||!detail.current)return;
+      if(!node||!detail.current)return; if(id===rail.firstElementChild?.dataset.target){detail.current.scrollTop=0;return;}
       detail.current.scrollTop+=node.getBoundingClientRect().top-detail.current.getBoundingClientRect().top-12;
     });
   }
