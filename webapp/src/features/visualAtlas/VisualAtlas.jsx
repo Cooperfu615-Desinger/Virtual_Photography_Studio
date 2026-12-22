@@ -1,5 +1,7 @@
 import { createPortal } from 'react-dom';
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import InlineGallery from './InlineGallery.jsx';
+import {AtlasContext} from '../page1/atlasContext.js';
+import { useContext,useId,useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Copy, X, ZoomIn } from 'lucide-react';
 import StudioDialog from '../../components/StudioDialog.jsx';
 import { HairPhoto } from '../../components/HairAtlas.jsx';
@@ -168,6 +170,10 @@ function VisualChoice({source,index,control,onCopy,controlSlot}) {
   const options = source.options || [...(none!==undefined ? [{id:none,zh:'全無'}] : []),...items];
   const selected = source.preview || items.find(o => o.id===value) || source.legacy;
   const [open,set] = useState('');
+  const layout=useContext(AtlasContext);
+  const uid=useId();
+  if(layout&&source.apply)return <InlineGallery layout={layout} id={uid} field={control?.key||kind} label={label} source={source} copy={onCopy}
+    photo={item=><Photo item={item} index={index} variant={source.variant}/>}/>;
   return <div className={'field va-field'+(disabled?' field-disabled':'')}>
     {control && <div className="field-heading-row"><label htmlFor={id}>{control.displayLabel || control.label}</label>
       <button className="icon-btn control-copy-icon-btn" disabled={disabled || !selected?.en} aria-label={'Copy '+control.label+' prompt'} onClick={() => onCopy(selected.en)}><Copy size={14}/></button></div>}

@@ -1,3 +1,5 @@
+import {quick,frameSign} from '../lib/engine/performanceHead.js';
+import {headCards} from '../lib/engine/headCards.js';
 import {randomPerformance} from '../lib/engine/performanceProjection.js';
 import HeadGazeStudio from './HeadGazeStudio.jsx';
 import {SourceChoice,PerformancePhoto} from '../features/visualAtlas/VisualAtlas.jsx';
@@ -5,7 +7,7 @@ import {performanceSources} from '../features/visualAtlas/catalog.js';
 import {performanceImage,headReferences,partSource} from '../features/visualAtlas/performance.js';
 import {moodFor,directions} from '../lib/engine/headGaze.js';
 import {artwork,featureArt} from '../lib/engine/performanceArt.js';
-import {useState,useEffect,useRef} from 'react';
+import {useState} from 'react';
 import {sections as labels,keys,swapPerformance} from '../lib/engine/performanceState.js';
 import {catalogFor,fieldsFor,modelFor,changeModel} from '../lib/engine/performanceCatalog.js';
 import './performance.css';
@@ -49,29 +51,19 @@ export default function PerformanceEditor({locks,controls,duo,context,updateLock
   const [part,setPart]=useState(back?.part || '');
   const [query,search]=useState(back?.query || '');
   const [group,filter]=useState(back?.group || '');
-  const [all,showAll]=useState(!!back?.all);
+  const [all]=useState(!!back?.all);
   const studio=['head','gaze'].includes(part);
-  const [zoom,enlarge]=useState(null);
-  const dialog=useRef(), grid=useRef(), cards=useRef();
+
   const catalog=catalogFor(controls);
   const model=modelFor(locks,role,catalog,context);
   const {state,item,active,paused,notes,rules}=model;
   const apply=(patch,pool)=>updateLocks(prev=>changeModel(prev,role,patch,catalog,pool));
-  const choose=(k)=>{setPart(k);search('');filter('');enlarge(null)};
+  const choose=(k)=>{setPart(k);search('');filter('')};
   const toggle=k=><button type="button" aria-label={sections[k]+'鎖定'} aria-pressed={!!state[k].locked} onClick={()=>apply({[k]:{locked:!state[k].locked}})}>{state[k].locked?'已鎖定':'鎖定'}</button>;
   const tabs=duo && <div className="bp-tabs">{['A','B'].map((r,i)=><button type="button" key={r} aria-pressed={r===role} onClick={()=>setPerson(r)}>人物 {i+1}</button>)}</div>;
   const details=part && state[part];
   const edit=delta=>apply({[part]:delta});
   const swap=swapPerformance(state,rules);
-  const opened=!!part;
-  useEffect(()=>{
-    const d=dialog.current;
-    if (!opened) return;
-    d.showModal();
-    if(grid.current) grid.current.scrollTop=back?.scroll || 0;
-    if(cards.current) cards.current.scrollTop=back?.cardScroll || 0;
-    return ()=>d.close();
-  },[opened,back]);
   const count=Object.keys(paused).length;
   const mood=moodFor(state.gaze);
   const sources=performanceSources(locks,role,controls,context,updateLocks);
@@ -86,10 +78,25 @@ export default function PerformanceEditor({locks,controls,duo,context,updateLock
     return names.join(' · ');
   };
   const summary=k=>paused[k] ? '暫停 · '+paused[k] : notes[k] || ({left:'左手',right:'右手',both:'雙手'}[active[k]?.used] || '正常使用');
-  const listing=part && !studio && catalog[part].filter(o=>(group==='@atlas'?performanceImage(part,o):!group||group===o.group) && (o.zh+o.code+o.group).toLowerCase().includes(query.toLowerCase())).map(o=>{
-    const candidate={...locks,performance:{version:2,[role]:{...state,[part]:{id:o.id}}}};
-    return {...o,...(o.id===details.id?{count:details.count,strength:details.strength}:{}),reason:o.id!=='none' && modelFor(candidate,role,catalog,context).rules[part].reason};
-  }).filter(o=>group==='@atlas'||all||!o.reason||o.id===details.id);
+  sources.head.apply=code=>{
+    const card=headCards.find(c=>c.code===code);
+    apply({ ...(!state.head.locked&&{head:{id:quick[0].id,...card.pose(frameSign(locks,context?.action)||-1),reference:code}}),
+      ...(card.eye!=null&&!state.gaze.locked&&{gaze:{id:directions[card.eye].id}})});
+  };
+  sources.head.disabled=state.head.locked&&state.gaze.locked;
+  for(const key of keys)sources[key].onFocus=()=>{
+    choose(key);
+    requestAnimationFrame(()=>document.querySelector('.v5-performance')?.scrollIntoView({block:'nearest'}));
+  };
+  for(const key of ['gesture','expression','prop']){
+    const src=sources[key];
+    const images=new Map(src.items.map(o=>[o.id,o.image]));
+    src.items=catalog[key].filter(o=>!['none','random'].includes(o.id)).map(o=>{
+      const candidate={...locks,performance:{version:2,[role]:{...state,[key]:{id:o.id}}}};
+      const reason=modelFor(candidate,role,catalog,context).rules[key].reason;
+      return {...o,image:images.get(o.id),reason,disabled:!!reason&&o.id!==state[key].id};
+    });
+  }
   return <section className="bp">
     {tabs}
     {keys.map(k=><div className="va-part" key={k}>
@@ -105,8 +112,7 @@ export default function PerformanceEditor({locks,controls,duo,context,updateLock
       <button className="va-edit" type="button" onClick={()=>choose(k)}>調整{sections[k]}細節</button>
     </div>)}
     {!!count && <button type="button" onClick={()=>choose(Object.keys(paused)[0])}>查看 {count} 項暫停</button>}
-    <dialog ref={dialog} aria-label="神情姿態編輯" onCancel={e=>{e.preventDefault();if(zoom)enlarge(null);else choose('')}}>
-      {part && <><header><strong>神情姿態 / {sections[part]}</strong><button type="button" onClick={()=>choose('')}>完成</button></header>
+    {part&&<section className="v5-performance"><strong>{sections[part]}細節</strong>
       <div className={'bp-main'+(studio?' hg-layout':'')}>
         <nav>{tabs}{keys.map(k=><button type="button" key={k} aria-pressed={part===k} onClick={()=>choose(k)}>{sections[k]}{paused[k]?' · 暫停':''}</button>)}
           {role==='single' && <button type="button" onClick={()=>apply(Object.fromEntries(keys.filter(k=>!state[k].locked).map(k=>[k,{id:'random'}])),'classic')}>經典隨機</button>}
@@ -116,17 +122,6 @@ export default function PerformanceEditor({locks,controls,duo,context,updateLock
           }}>擴充隨機</button>
           <button type="button" onClick={()=>apply(Object.fromEntries(keys.filter(k=>!state[k].locked).map(k=>[k,k==='gaze'?{id:'none',moodId:null}:{id:'none'}])))}>清除未鎖定</button></nav>
         {studio?<HeadGazeStudio key={role+part} {...{model,locks,context,role,catalog,part,apply,toggle,choose,updateLocks,filter,search,query,group}}/>:<>
-        <section ref={grid} key={part}>
-          <div className="bp-tools"><input type="search" placeholder="搜尋名稱或編號" aria-label="搜尋圖鑑" value={query} onChange={e=>search(e.target.value)}/>
-          <select aria-label="分類" value={group} onChange={e=>filter(e.target.value)}><option value="">全部分類</option>
-            {['gesture','prop','expression'].includes(part)&&<option value="@atlas">有圖項目（含暫停）</option>}
-            {[...new Set(catalog[part].map(o=>o.group))].map(g=><option key={g}>{g}</option>)}</select>
-          <label><input type="checkbox" checked={all} onChange={()=>showAll(!all)}/>顯示全部</label></div>
-          <div ref={cards} className={'bp-grid '+(part==='gaze'&&(!group||group==='自由方向')?'bp-nine':'')}>{listing.map(o=><div key={o.id}>
-            <button type="button" aria-pressed={o.id===details.id} disabled={!!details.locked} onClick={()=>edit({id:o.id})}><Preview part={part} option={o}/>{o.zh}{o.reason && <small data-paused="true">{o.reason}</small>}</button>
-            <button type="button" aria-label={'放大'+o.zh} onClick={()=>enlarge(o)}>＋</button>
-          </div>)}</div>{!listing.length && <p>沒有符合的項目，請更換分類或顯示全部。</p>}
-        </section>
         <aside><h3>{item[part]?.zh || '原設定'}</h3>{toggle(part)}
           <small aria-live="polite" data-paused={!!paused[part]}>{summary(part)}</small>
           {part==='prop' && item.prop?.code && <div className="bp-grip"><Preview part="prop" option={{...item.prop,use:details.use}} grip/>持握示意</div>}
@@ -142,9 +137,8 @@ export default function PerformanceEditor({locks,controls,duo,context,updateLock
           <button type="button" onClick={()=>edit({id:'none'})}>清除</button>
           </fieldset>
           {swap && <button type="button" onClick={()=>apply(swap)}>交換左右手</button>}
-          <button type="button" onClick={()=>wardrobe({part,role,query,group,all,scroll:grid.current.scrollTop,cardScroll:cards.current.scrollTop})}>前往 C 穿搭設定</button>
+          <button type="button" onClick={()=>wardrobe({part,role,query,group,all,scroll:0,cardScroll:0})}>前往 C 穿搭設定</button>
         </aside></>}
-      </div>{zoom && <button type="button" className="bp-zoom" onClick={()=>enlarge(null)}><Preview part={part} option={zoom} level="preview"/>{zoom.zh} · 返回圖鑑</button>}</>}
-    </dialog>
+      </div></section>}
   </section>;
 }

@@ -1,0 +1,38 @@
+import {useLayoutEffect,useRef,useState} from 'react';
+import {AtlasContext} from './atlasContext.js';
+
+// The original fields own their data and callbacks. Only the navigator and
+// the current gallery render into shared slots in this dialog.
+export default function AtlasLayout({children,initialKey}) {
+  const [rail,setRail]=useState(null);
+  const [grid,setGrid]=useState(null);
+  const [selected,choose]=useState('');
+  const detail=useRef(null);
+  useLayoutEffect(()=>{
+    if(!rail)return;
+    const first=()=> {
+      const buttons=[...rail.querySelectorAll('button')];
+      const match=buttons.find(b=>b.dataset.field===initialKey)||buttons[0];
+      if(match&&!rail.querySelector('[aria-pressed=true]'))match.click();
+    };
+    first();
+    const observer=new MutationObserver(first);
+    observer.observe(rail,{childList:true});
+    return ()=>observer.disconnect();
+  },[rail,initialKey]);
+  function select(id){
+    choose(id);
+    requestAnimationFrame(()=>{
+      const node=document.getElementById(id);
+      if(!node||!detail.current)return;
+      detail.current.scrollTop+=node.getBoundingClientRect().top-detail.current.getBoundingClientRect().top-12;
+    });
+  }
+  return <AtlasContext.Provider value={{rail,grid,selected,select}}>
+    <div className="v5-layout">
+      <nav className="v5-rail" ref={setRail} aria-label="選項分類"/>
+      <div className="v5-grid" ref={setGrid}/>
+      <div className="v5-details" ref={detail}>{children}</div>
+    </div>
+  </AtlasContext.Provider>;
+}

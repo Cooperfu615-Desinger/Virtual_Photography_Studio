@@ -1,3 +1,4 @@
+import AtlasLayout from '../features/page1/AtlasLayout.jsx';
 import '../features/page1/workbenchV5.css';
 import { bottomPicker, garmentDetails, visibleWardrobeKeys } from '../features/visualAtlas/wardrobe.js';
 import {syncClassic} from '../lib/engine/performanceCatalog.js';
@@ -741,7 +742,7 @@ export default function Page1Workspace({ workspace, actions, importDialog, openS
     referenceAvailable, referencePrompt, fullWorkspacePromptSources,
   } = workspace;
   const {
-    updateLocks,
+    updateLocks:commitLocks,
     handleCopyText,
     handleGenerate, changeWritingVersion,
     changeAppendixPreferences,
@@ -1390,6 +1391,25 @@ export default function Page1Workspace({ workspace, actions, importDialog, openS
           />
         );
 
+        if(activeSection==='wardrobe' && /(?:Color|Styling|Pattern|Fit|Rise|Opening|Placement)[AB]?Id$/.test(control.key)
+          && !control.key.startsWith('bottomRise')){
+          const chosen=control.options.find(x=>x.id===value);
+          return <details key={control.key}>
+            <summary>{control.label}<small>{chosen?.zh||'隨機'}</small></summary>
+            {control.helpText&&<small>{control.helpText}</small>}
+            <div className="v5-swatch-list">
+              {!control.required&&!control.suppressDefaultRandomOption&&!control.options.some(x=>x.zh==='隨機')&&
+                <button disabled={disabled} onClick={()=>applyControlValue(control,'')}>隨機</button>}
+              {control.options.map(x=>{
+                const colors=getOptionSwatches(x);
+                return <button key={x.id} disabled={disabled||x.disabled} aria-pressed={value===x.id} onClick={()=>applyControlValue(control,x.id)}>
+                  {colors.length>0&&<i style={{background:getSingleColorBackground(x,colors)}}/>}{x.zh}
+                </button>;
+              })}
+              <button disabled={!chosen?.en} onClick={()=>handleCopyText(control.label,chosen.en)}>複製</button>
+            </div>
+          </details>;
+        }
         const none = !atlas && ['character','pose','wardrobe'].includes(activeSection) &&
           !['subjectCount','specifiedActionId'].includes(control.key) && !control.required && control.options.find(o => o.zh === '全無');
         const field = none ? (
@@ -1936,7 +1956,22 @@ export default function Page1Workspace({ workspace, actions, importDialog, openS
     showToast?.('一般選項已全部設為全無');
   };
 
-  function showEditor(section,panel=activeSubpanels[section]) {
+  const [initialKey,targetField]=useState('');
+  const [history,setHistory]=useState({past:[],next:[]});
+  function updateLocks(patch,options){
+    if(editing)setHistory(h=>({past:[...h.past.slice(-39),locks],next:[]}));
+    commitLocks(patch,options);
+  }
+  function travel(redo){
+    const from=redo?'next':'past', to=redo?'past':'next';
+    const target=history[from].at(-1);
+    if(!target)return;
+    setHistory({...history,[from]:history[from].slice(0,-1),[to]:[...history[to],locks]});
+    commitLocks(()=>target,{restoringSelection:true});
+  }
+  function showEditor(section,panel=activeSubpanels[section],field='') {
+    targetField(field);
+    if(!editing)setHistory({past:[],next:[]});
     setActiveSection(section);
     if(panel)setActiveSubpanels(prev=>({...prev,[section]:panel}));
     setEditing(true);
@@ -1992,8 +2027,8 @@ export default function Page1Workspace({ workspace, actions, importDialog, openS
                 <summary>{section.label} <small>{sectionDiagnostics[section.id].status}</small></summary>
                 <button className="v5-link" onClick={()=>chooseSection(section)}>{cards.length? '編輯'+section.label.slice(2):snapshot.summary||'選擇設定'} ↗</button>
                 <div className="v5-thumbs">{cards.map(({control,item,panel})=>
-                  <button key={control.key} title={control.label} onClick={()=>showEditor(section.id,panel.id)}>
-                    <PerformancePhoto item={item}/><span>{item.zh}</span>
+                  <button key={control.key} title={control.label} onClick={()=>showEditor(section.id,panel.id,control.key)}>
+                    {control.key==='specifiedActionId'&&item.id.startsWith('specified-')?<img alt="" src={import.meta.env.BASE_URL+'reference/specified-actions/'+item.id+'.webp'}/>:<PerformancePhoto item={item}/>}<span>{item.zh}</span>
                   </button>)}</div>
               </details>;
             })}
@@ -2038,7 +2073,11 @@ export default function Page1Workspace({ workspace, actions, importDialog, openS
             {captureActive&&<button aria-pressed={captureShowing} onClick={()=>showEditor('capture')}>抓拍</button>}
             {WORKSPACE_SECTIONS.map(section=><button key={section.id} aria-pressed={section.id===activeSection} onClick={()=>chooseSection(section)}>{section.label}</button>)}
           </div>
-          <main className="page1-center-column">
+          <main className="page1-center-column" onKeyDown={event=>{
+            if(!(event.metaKey||event.ctrlKey)||event.key.toLowerCase()!=='z'||event.target.closest('input,textarea,[contenteditable=true]'))return;
+            event.preventDefault();
+            travel(event.shiftKey);
+          }}>
           <section ref={editor} tabIndex={0} aria-label="編輯工作台選項"
             className="page1-editor lock-panel"
             data-active-section={activeSection}
@@ -2069,18 +2108,21 @@ export default function Page1Workspace({ workspace, actions, importDialog, openS
                 );
               })}
             </div> : null}
+            <AtlasLayout key={activeSection+activeSubpanelId} initialKey={initialKey}>
             {isDuoMode && !captureActive && !fixedCompositionSetActive && ['pose','photography','character','wardrobe'].includes(activeSection) &&
               <DuoStudio key={activeSection} section={activeSection} locks={locks} updateLocks={updateLocks} />}
             {performanceReturn && activeSection==='wardrobe' && <button type="button" className="secondary" onClick={()=>setActiveSection('pose')}>返回神情姿態搭配</button>}
             {captureActive && ['pose','scene','photography'].includes(activeSection) ? <p className="context-note">觀察式抓拍接管本區的有效輸出；以下原選值保留，切回一般拍攝後恢復。</p> : null}
             {importedCaptureActive && ['character', 'wardrobe'].includes(activeSection) ? <p className="context-note">人物與穿搭使用已匯入的全身角色照。請回一般拍攝調整，再重新匯入。</p> : null}
             {captureActive && ['pose','scene'].includes(activeSection) || importedCaptureActive && ['character', 'wardrobe'].includes(activeSection) ? <fieldset className="capture-owned-fields" disabled>{renderEditorPanel()}</fieldset> : renderEditorPanel()}
-            </div>
+            </AtlasLayout></div>
             {captureShowing ? <ObservationCapturePanel locks={locks} controls={lockControls} updateLocks={updateLocks} onWardrobe={() => setActiveSection('wardrobe')} onStandard={() => { updateLocks({ captureMode: 'standard' }); setActiveSection('character'); }} /> : null}
           </section>
 
         </main>
-          <div className="v5-bottom"><button onClick={()=>{setEditing(false);requestAnimationFrame(()=>jumpTo(output.current))}}>查看 Prompt</button>
+          <div className="v5-bottom">
+          <button disabled={!history.past.length} onClick={()=>travel(false)}>復原</button>
+          <button disabled={!history.next.length} onClick={()=>travel(true)}>重做</button><button onClick={()=>{setEditing(false);requestAnimationFrame(()=>jumpTo(output.current))}}>查看 Prompt</button>
           <button className="primary-copy-btn" onClick={()=>setEditing(false)}>完成</button></div>
         </StudioDialog>}
         <div className="v5-right">
