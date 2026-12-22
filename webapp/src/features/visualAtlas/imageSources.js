@@ -1,3 +1,7 @@
+import appearance from './appearance.json' with { type: 'json' };
+
+export const appearanceFile = id => Object.hasOwn(appearance, id) ? appearance[id] : undefined;
+
 // Only deployment configuration can supply a CDN. Index entries never select an origin.
 export const bundle = 'visual-atlas/v2.0.0/';
 export const indexPath = bundle + 'index.json';
@@ -39,6 +43,12 @@ export function hairPaths(file, detail, base, legacy) {
 }
 
 export function imagePlan(item, index, variant, level, config = {}) {
+  const file = appearanceFile(item?.id);
+  if (file) {
+    const root = (config.base || '') + 'visual-atlas/appearance-v1/';
+    return {small: [root + 'thumb/' + file + '.webp'],
+      upgrades: level === 'thumb' ? [] : [root + 'hd/' + file + '.webp']};
+  }
   if (item?.image && localPath(item.image))
     return {small: [(config.base || '') + item.image], upgrades: []};
   const row = index?.[assetKey(item?.sourceLocationId || item?.id, variant ?? item?.atlasVariant)];

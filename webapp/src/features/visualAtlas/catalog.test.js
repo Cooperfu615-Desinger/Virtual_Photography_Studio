@@ -1,3 +1,4 @@
+import { imagePlan } from './imageSources.js';
 import { bottomPicker, garmentDetails, visibleWardrobeKeys } from './wardrobe.js';
 import { getWardrobeEditorGroups } from '../page1/wardrobeEditor.js';
 import { test } from 'node:test';
@@ -166,4 +167,29 @@ test('bottom categories round trip original locks without changing unrelated val
       assert.equal(model(selected.patch('all')).scope,'all');
     }
   }
+});
+
+test('appearance uses the same 17 official IDs for single and both roles', () => {
+  const files = new Set();
+  for (const [kind,count] of [['bodyType',6],['facialFeatures',6],['skinDetails',5]]) {
+    for (const role of ['', 'A', 'B']) {
+      const control = controls.find(c => c.key === kind + role + 'Id');
+      const source = selectSource({control}, assert.fail);
+      assert.equal(source.kind, kind);
+      assert.equal(source.items.length, count);
+      assert.ok(source.none);
+      for (const item of source.items) {
+        const {small, upgrades} = imagePlan(item, null, null, 'preview');
+        assert.equal(small.length, 1);
+        assert.equal(upgrades.length, 1);
+        assert.deepEqual(imagePlan(item, null, null, 'thumb').upgrades, []);
+        assert.equal(small[0].replace('/thumb/', '/hd/'), upgrades[0]);
+        files.add(small[0]);
+        for (const path of [...small,...upgrades]) {
+          assert.equal(readFileSync(new URL('../../../public/' + path, import.meta.url)).toString('ascii',8,12), 'WEBP');
+        }
+      }
+    }
+  }
+  assert.equal(files.size,17);
 });

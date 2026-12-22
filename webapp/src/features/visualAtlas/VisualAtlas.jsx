@@ -8,7 +8,7 @@ import { HairPhoto } from '../../components/HairAtlas.jsx';
 import hair from '../page1/hairAtlas.json';
 import { assetKey, fieldLabel, labels, matches, variants, selectSource, worldSource, performanceSources } from './catalog.js';
 import TieredImage from './TieredImage.jsx';
-import { imagePlan, indexPath } from './imageSources.js';
+import { appearanceFile, imagePlan, indexPath } from './imageSources.js';
 import './visualAtlas.css';
 
 const delivery = { base: import.meta.env.BASE_URL };
@@ -32,8 +32,9 @@ function Photo({index,item,variant,level='thumb',fallback}) {
     return <span className="va-photo"><HairPhoto key={item.id + detail} id={item.id}
       detail={detail} alt="" fallback={fallback || item.zh} /></span>;
   }
+  const file = appearanceFile(item?.id);
   const plan = imagePlan(item, index, variant, level, delivery);
-  return <span className="va-photo"><TieredImage {...plan} alt="" fallback={fallback || item?.zh}/></span>;
+  return <span className="va-photo" data-appearance={file?.split('-')[0]}><TieredImage {...plan} alt="" fallback={fallback || item?.zh}/></span>;
 }
 export function PerformancePhoto({item,variant,level='thumb'}) {
   const index = useIndex();
@@ -171,8 +172,14 @@ function VisualChoice({source,index,control,onCopy,controlSlot}) {
   const [open,set] = useState('');
   const layout=useContext(AtlasContext);
   const uid=useId();
-  if(layout&&source.apply)return <InlineGallery layout={layout} id={uid} field={control?.key||kind} label={label} source={source} copy={onCopy}
-    photo={(item,preview)=><Photo item={item} index={index} level={preview && !hair[item.id] ? 'preview' : 'thumb'} variant={source.variant}/>}/>;
+  const appearance = items.some(item => appearanceFile(item.id));
+  if(layout&&source.apply)return <>
+    <InlineGallery layout={layout} id={uid} field={control?.key||kind} label={label} source={source} copy={onCopy}
+      zoom={appearance ? set : undefined}
+      photo={(item,preview)=><Photo item={item} index={index} level={preview && !appearance && !hair[item.id] ? 'preview' : 'thumb'} variant={source.variant}/>}/>
+    {appearance && open && createPortal(
+      <Gallery source={source} index={index} zoom={open} close={()=>set('')}/>, document.body)}
+  </>;
   return <div className={'field va-field'+(disabled?' field-disabled':'')}>
     {control && <div className="field-heading-row"><label htmlFor={id}>{control.displayLabel || control.label}</label>
       <button className="icon-btn control-copy-icon-btn" disabled={disabled || !selected?.en} aria-label={'Copy '+control.label+' prompt'} onClick={() => onCopy(selected.en)}><Copy size={14}/></button></div>}

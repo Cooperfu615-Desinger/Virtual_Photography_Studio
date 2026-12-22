@@ -1,6 +1,6 @@
 import {createPortal} from 'react-dom';
 import {useState} from 'react';
-export default function InlineGallery({layout,id,field,label,source,photo,copy}) {
+export default function InlineGallery({layout,id,field,label,source,photo,copy,zoom}) {
   const [group,setGroup]=useState('');
   const [all,showAll]=useState(false);
   const {items,value,none,random,apply,disabled,reason}=source;
@@ -39,9 +39,15 @@ export default function InlineGallery({layout,id,field,label,source,photo,copy})
           <button type="button" onClick={()=>layout.rail.querySelector('[data-field="specifiedActionId"]').click()}>選擇指定動作</button>}
       </div>}
       <div className="v5-tiles" key={group}>
-        {list.map(x=><button key={x.id} aria-pressed={x.id===value} disabled={blocked||x.disabled} onClick={()=>{apply(x.id,source.variant);source.onFocus?.()}}>
-          {photo(x, true)}{x.zh}{x.disabled&&<small>{x.reason||'目前不適用'}</small>}
-        </button>)}
+        {list.map(x=>{
+          const tile = <button key={x.id} aria-pressed={x.id===value} disabled={blocked||x.disabled} onClick={()=>{apply(x.id,source.variant);source.onFocus?.()}}>
+            {photo(x, true)}{x.zh}{x.disabled&&<small>{x.reason||'目前不適用'}</small>}
+          </button>;
+          return zoom ? <div className="va-appearance-tile" key={x.id}>
+            {tile}
+            <button type="button" aria-label={'放大'+x.zh} onClick={()=>zoom(x)}>放大</button>
+          </div> : tile;
+        })}
         {!list.length&&<p>沒有符合的選項，請調整分類或顯示全部。</p>}
       </div>
     </>,layout.grid)}

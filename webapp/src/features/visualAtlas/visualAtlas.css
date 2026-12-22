@@ -174,3 +174,10 @@ body:has(.va-dialog[open]) { overflow:hidden; }
   background: var(--surface-control);
   box-shadow: 0 1px 4px var(--shadow-color);
 }
+
+.va-appearance-tile { display:grid; gap:4px; min-width:0; }
+.v5-tiles .va-appearance-tile .va-photo[data-appearance="body"] { aspect-ratio:9/16; }
+.va-photo[data-appearance="body"] > img { object-fit:contain !important; }
+/* Match the approved skin contact sheet while preserving the full frame in detail. */
+.va-photo[data-appearance="skin"] > img { transform:scale(1.42); transform-origin:56% 61%; }
+.va-zoom .va-photo[data-appearance="skin"] > img { transform:none; }
