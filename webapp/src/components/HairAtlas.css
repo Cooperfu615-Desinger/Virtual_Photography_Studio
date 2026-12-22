@@ -66,5 +66,5 @@
 .hair-atlas .hair-grid button[aria-pressed=true] {
   border-color: var(--accent);
   background: var(--surface-selected);
-  color: var(--accent);
+  color: var(--accent-text);
 }

@@ -120,7 +120,7 @@
 
 .specified-action-card-title svg {
   flex: none;
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 .specified-action-card-description {

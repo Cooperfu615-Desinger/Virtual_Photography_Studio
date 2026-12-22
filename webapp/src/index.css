@@ -27,6 +27,7 @@
   --border: #d2d2d7;
   --border-muted: rgba(60, 60, 67, 0.14);
   --shadow-color: rgba(0, 0, 0, 0.12);
+  --danger-fill: #b52320;
   --danger: #ad2020;
   --danger-soft: rgba(255, 59, 48, 0.1);
   --success: #186244;
@@ -526,7 +527,7 @@ h1 {
 
 .wardrobe-picker-clear:hover:not(:disabled) {
   background: transparent;
-  color: var(--accent-hover);
+  color: var(--accent-text);
   transform: none;
 }
 

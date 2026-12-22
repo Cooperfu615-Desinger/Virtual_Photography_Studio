@@ -127,7 +127,7 @@
 
 .page3-field-actions button[aria-pressed='true'] {
   border-color: var(--accent);
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 .action-pose-mode-control {
@@ -157,7 +157,7 @@
 }
 
 .action-pose-card-category {
-  color: var(--accent);
+  color: var(--accent-text);
   font-size: 0.74rem;
   font-weight: 800;
   letter-spacing: 0.06em;

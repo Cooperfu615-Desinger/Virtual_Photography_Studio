@@ -263,7 +263,7 @@
 }
 
 .dll-pic-generate-btn:hover {
-  background: var(--accent-hover);
+  background: var(--action-hover);
 }
 
 .dll-pic-model-note,
@@ -430,7 +430,7 @@
 }
 
 .dll-pic-lightbox .dll-pic-download-btn:hover {
-  background: var(--accent-hover);
+  background: var(--action-hover);
 }
 
 .dll-pic-lightbox-image-frame {

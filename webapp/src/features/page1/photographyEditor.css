@@ -89,7 +89,7 @@
   padding: 8px 0;
   border: 0;
   background: transparent;
-  color: var(--accent);
+  color: var(--accent-text);
   font-size: 12px;
   line-height: 1.5;
   white-space: normal;
@@ -97,7 +97,7 @@
 
 .photography-editor .photography-editor-link:hover {
   background: transparent;
-  color: var(--accent-hover);
+  color: var(--accent-text);
 }
 
 .photography-editor .photography-editor-link svg {
@@ -219,14 +219,14 @@
 .photography-editor .photography-editor-small-choice-active {
   border-color: var(--accent);
   background: var(--surface-selected);
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 .photography-editor .photography-editor-choice-active:hover,
 .photography-editor .photography-editor-small-choice-active:hover {
   border-color: var(--accent-hover);
   background: var(--surface-selected);
-  color: var(--accent-hover);
+  color: var(--accent-text);
 }
 
 .photography-editor .photography-editor-fixed-notice {
@@ -429,7 +429,7 @@
   position: absolute;
   top: 9px;
   right: 9px;
-  background: var(--accent);
+  background: var(--action-fill);
   color: white;
   border-radius: 50%;
   padding: 2px;

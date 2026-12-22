@@ -191,7 +191,7 @@
   padding: 4px 8px;
   background: var(--accent-soft);
   border: 1px solid var(--accent-border);
-  color: var(--accent);
+  color: var(--accent-text);
   font-size: 0.7rem;
   font-weight: 700;
 }
@@ -224,13 +224,13 @@
 }
 
 .page1-subpanel-tab-active {
-  background: var(--accent);
+  background: var(--action-fill);
   border-color: var(--accent);
   color: var(--on-accent);
 }
 
 .page1-subpanel-tab-active:hover {
-  background: var(--accent-hover);
+  background: var(--action-hover);
   border-color: var(--accent-hover);
   color: var(--on-accent);
 }
@@ -649,12 +649,12 @@ button.secondary.mj-parameter-option-active:hover {
 }
 
 .page1-random-generate-btn {
-  background: var(--accent);
+  background: var(--action-fill);
   color: var(--on-accent);
 }
 
 .page1-random-generate-btn:hover {
-  background: var(--accent-hover);
+  background: var(--action-hover);
 }
 
 .page1-preview-actions {
@@ -754,7 +754,7 @@ button.secondary.mj-parameter-option-active:hover {
 .page1-appendix-and-notes button[aria-pressed="true"] {
   border-color: var(--accent);
   background: var(--surface-selected);
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 .page1-appendix-heading .page1-appendix-clear {
@@ -797,12 +797,12 @@ button.secondary.mj-parameter-option-active:hover {
 }
 
 .page1-notes-actions .page1-notes-copy:hover:not(:disabled) {
-  color: var(--accent);
+  color: var(--accent-text);
   background: var(--surface-hover);
 }
 
 .page1-notes-actions .page1-notes-apply {
-  color: var(--accent);
+  color: var(--accent-text);
   background: var(--surface-selected);
   border-color: var(--accent-border);
 }
@@ -914,12 +914,12 @@ button.secondary.mj-parameter-option-active:hover {
 }
 
 .page1-save-current-btn {
-  background: var(--danger);
+  background: var(--danger-fill);
   color: var(--on-accent);
 }
 
 .page1-save-current-btn:hover {
-  background: var(--danger);
+  background: var(--danger-fill);
 }
 
 .page1-live-prompt-box {
@@ -1045,7 +1045,7 @@ button.secondary.mj-parameter-option-active:hover {
 .wardrobe-palette-preview { position: relative; display: flex; flex-direction: column; gap: 0; width: 100%; height: 76px; min-width: 0; padding: 0; overflow: hidden; border: 1px solid var(--border-muted); border-radius: 9px; background: transparent; box-shadow: none; }
 .wardrobe-palette-preview > span { flex: 1; width: 100%; background-image: linear-gradient(145deg, #ffffff18, #00000008); }
 .wardrobe-palette-preview[aria-pressed='true'] { outline: 2px solid var(--accent); outline-offset: 2px; }
-.wardrobe-palette-preview > svg { position: absolute; right: 3px; bottom: 3px; border-radius: 50%; background: var(--accent); color: white; }
+.wardrobe-palette-preview > svg { position: absolute; right: 3px; bottom: 3px; border-radius: 50%; background: var(--action-fill); color: white; }
 .wardrobe-palette-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-top: 16px; }
 .wardrobe-palette-actions button { padding: 8px 12px; min-height: 40px; }
 .duo-person .wardrobe-palette-preview-row { grid-template-columns: repeat(4, minmax(0, 1fr)); }

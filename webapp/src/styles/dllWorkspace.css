@@ -24,7 +24,7 @@
 .dll-full-settings select, .dll-full-settings input, .dll-source-controls select, .dll-upscale-dialog select { width: 100%; min-width: 0; min-height: 42px; background: var(--surface-control); color: var(--text-primary); border: 1px solid var(--border); border-radius: 9px; padding: 8px; }
 .dll-prompt-editor textarea { display: block; resize: vertical; width: 100%; box-sizing: border-box; height: 100px; min-height: 72px; max-height: 50dvh; background: var(--surface-control); color: var(--text-primary); border: 1px solid var(--border); border-radius: 10px; padding: 12px; font: inherit; font-size: 14px; line-height: 1.55; }
 .dll-row { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
-.dll-text-button { background: none; border: 0; color: var(--accent); padding: 6px 0; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; font: inherit; font-size: 12px; }
+.dll-text-button { background: none; border: 0; color: var(--accent-text); padding: 6px 0; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; font: inherit; font-size: 12px; }
 .dll-text-button:disabled { opacity: .45; cursor: default; }
 .dll-results-toolbar { margin-bottom: 18px; }
 .dll-results button, .dll-tasks button, .dll-image-viewer button { display: inline-flex; align-items: center; justify-content: center; gap: 5px; }
@@ -64,7 +64,7 @@
   outline-offset: 2px;
 }
 .dll-task-row span { overflow-wrap: anywhere; }
-.dll-workspace-error { color: var(--text-primary); border-left: 3px solid #c66b00; padding: 12px; background: var(--card-bg); overflow-wrap: anywhere; }
+.dll-workspace-error { color: var(--text-primary); border-left: 3px solid var(--warning); padding: 12px; background: var(--card-bg); overflow-wrap: anywhere; }
 .dll-mobile-tabs { display: none; }
 .dll-upscale-backdrop, .dll-viewer-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,.6); z-index: 1200; display: flex; align-items: center; justify-content: center; padding: 16px; }
 .dll-upscale-dialog { background: var(--bg-panel); color: var(--text-primary); border-radius: 20px; padding: 24px; width: min(480px, 100%); max-height: 90dvh; overflow: auto; }

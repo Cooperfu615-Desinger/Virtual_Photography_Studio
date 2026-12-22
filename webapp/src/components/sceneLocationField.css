@@ -155,7 +155,7 @@
   right: 5px;
   width: 13px;
   height: 13px;
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 .scene-location-option:hover:not(:disabled),

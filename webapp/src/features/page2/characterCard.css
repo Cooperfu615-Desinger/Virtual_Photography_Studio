@@ -236,7 +236,7 @@
   min-height: 42px;
   padding: 8px 10px;
   border-radius: 8px;
-  color: #ffffff;
+  color: var(--on-accent);
   font-size: 0.76rem;
   line-height: 1.2;
 }
@@ -244,14 +244,14 @@
 .character-card-copy-board .character-card-save-button {
   width: 100%;
   border-color: var(--danger);
-  background: var(--danger);
-  color: #ffffff;
+  background: var(--danger-fill);
+  color: var(--on-accent);
 }
 
 .character-card-copy-board .character-card-save-button:hover:not(:disabled) {
   border-color: var(--danger);
-  background: var(--danger);
-  color: #ffffff;
+  background: var(--danger-fill);
+  color: var(--on-accent);
 }
 
 .character-card-copy-status {
