@@ -191,6 +191,12 @@ Use [the studio acceptance report](../reports/studio-upgrade-2026-12-12/acceptan
 - Exercise filtered zero, full-library zero, corrupt data, unsaved drafts, scope confirmation, stale confirmation and version switching. For the opt-in path also test offline operations, account changes and a conflict.
 - Include narrow touch widths, both sides of responsive breakpoints, dark theme, enlarged text, current-workspace semantics and short viewports. Record actual device or screen reader coverage separately from viewport and accessibility-tree simulations.
 
+## V5.5 明暗外觀驗收
+
+1. 在 webapp 執行 npm run lint。ESLint 載入 scripts/workbench-v5/check-colors.mjs，核對主題色及 src 內 CSS 的固定色碼。legacy-colors.json 逐檔記錄既有值與數量。新介面使用共用變數，確有圖像或色票需求才逐筆審核例外。另人工檢查 JSX 行內顏色、漸層、透明疊色及圖片上的文字。
+2. 啟動上述本機服務後，在根目錄執行 node scripts/workbench-v5/browser.mjs。此命令包含 theme.mjs，可用 V5_SHOTS 指定截圖前綴。以獨立 Chromium 環境檢查 1440、820、390px 的六個工作區、明暗主題與系統切換。禁止對外送出任務或操作真實資料。
+3. 自動檢查三種拍攝模式的按鈕位置與列高、各有效輸出、ABCDE 選取分頁、模式選取鍵及 Prompt 閱讀區對比。一般文字至少 4.5 比 1。補看焦點、懸停、停用與鎖定、提示、空白、錯誤、載入、放大與複製，確認色票和示意圖保留原色。手動檢查與自動斷言分別記錄。
+
 ## Evidence and Acceptance
 
 For a material visual change, retain at least one desktop and one mobile screenshot of the final affected state. For an interaction change, record the state transition that was exercised; a screenshot of only the initial page is insufficient.

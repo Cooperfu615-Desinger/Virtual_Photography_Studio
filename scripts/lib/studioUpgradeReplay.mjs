@@ -55,6 +55,11 @@ const workbenchV5 = new Map([
 ]);
 
 const workbenchTheme = new Map([
+  ['webapp/src/features/page1/page1.css', { current: '41434add15f1bb8ef6a88edac7667579637bcf2aa1a0b902159d66cc9c6fe0e2', original: '1530c63aa22aa1092a57489c3ecd26d1f31d3597b2df3675b75e2ef447a0df13' }],
+  ['webapp/src/features/page1/sceneEnvironment.css', { current: '3255edb867e080b6085c2628e6ada266b58f23dd0291a3d5073dd8e408ec7573', original: 'd5c02d99514edba6ba06834450b8cb7b031d743920c3b090ca8444cb31fdf046' }],
+  ['webapp/src/styles/dllWorkspace.css', { current: '4e40e20a93fd1d86f97e8a48922022544579bc7d2291fdc09d489adee2cdec0e', original: '24f77e2841fb07f4af60c58905bb23db7accebe8d04284a916a90639fefa9dc5' }],
+  ['webapp/src/styles/generation.css', { current: 'b8bb7f8354f7a4f509f32f652cd391ecb942f5824dd2e0c9525e3b7c664764ef', original: 'a0c64210a83f5db28df5718958b8f02f2fac7ac489a4c21fbe1a5ce4d262f020' }],
+  ['webapp/src/styles/videoWorkspace.css', { current: '437919762d8b3276126a2243f8eb56fc97d12956a8d03c35f972ddcef0a353c7', original: 'bde7b07b45ab61aebd4e28b7f531ca75c87d58e2c5090b9e247fd96d22980c27' }],
   ['webapp/src/App.jsx', { current: '5a76e9d0fad8aaba898f5858e9efe86308d8316336d30c5489bd1da12a556f03', original: 'bbfaa0cb8c719d22b789158f445d1eb9491aced93f007f327cb2f4f8b9813829' }],
   ['webapp/src/components/Page1Workspace.jsx', { current: '2b887492a985c98033da5ea967c7ea0c4a9420b23f5bd09d45341e744d03b837', original: 'ad6b0b5486e6d9f60734747fb1dbb3cd55c1311ac3175c4650ccf17e82a850de' }],
 ]);
