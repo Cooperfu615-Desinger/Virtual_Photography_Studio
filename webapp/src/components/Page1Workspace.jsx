@@ -1,3 +1,4 @@
+import { presentOutputs } from '../features/page1/page1OutputPresentation.js';
 import AtlasLayout from '../features/page1/AtlasLayout.jsx';
 import '../features/page1/workbenchV5.css';
 import { bottomPicker, garmentDetails, visibleWardrobeKeys } from '../features/visualAtlas/wardrobe.js';
@@ -709,7 +710,6 @@ export default function Page1Workspace({ workspace, actions, importDialog, openS
   const editor = useRef(null);
   const output = useRef(null);
   const quick = useRef(null);
-  const handoff = useRef(null);
   const [reading,setReading]=useState('gpt');
   const sections = useRef(null);
   const [editing,setEditing] = useState(openScene);
@@ -2014,6 +2014,41 @@ export default function Page1Workspace({ workspace, actions, importDialog, openS
             <button className="primary-copy-btn" onClick={()=>showEditor(captureActive?'capture':activeSection)}>編輯設定 ↗</button>
           </div>
           <small>{currentModeBadges.join(' · ')}</small>
+          <details><summary>更多操作</summary>
+          <p className="studio-hint">以下操作影響整個工作台。只改一組選項時，請使用該組的隨機按鈕。</p>
+          <div className="page1-sidebar-actions">
+            <button className="secondary" onClick={handleApplyPreviewSelection} disabled={!previewPrompt?.selection}>套用目前預覽</button>
+            <button
+              className="secondary danger"
+              title="清除可選欄位；人物數量、成品類型等必要欄位會保留預設值。"
+              onClick={handleClearSelected}
+            >
+              清除可選欄位
+            </button>
+            <button
+              className="secondary"
+              title="只隨機化可隨機欄位；必要欄位與接管型欄位會保留預設狀態。"
+              onClick={() => updateLocks((prev) => randomizeLockKeys(
+                { ...prev, captureMode: 'standard' },
+                lockControls.map((control) => control.key),
+                createEmptyLocks(),
+                lockControls,
+              ))}
+            >
+              全部隨機
+            </button>
+            <button
+              className="secondary subtle-action"
+              title="一般選項全部設為全無；人物數量、MJ 參數與畫面文字保留，成品類型回到寫實攝影。"
+              onClick={handleSetAllNone}
+            >
+              全部全無
+            </button>
+            <button className="secondary" onClick={() => setIsImportPromptOpen(true)}>
+              回填 Prompt
+            </button>
+          </div>
+          </details>
           <div className="page1-section-nav">
             {captureActive&&<details open className="v5-block"><summary>觀察式抓拍</summary>
               <button className="v5-link" onClick={()=>showEditor('capture')}>{importedCaptureActive?'全身角色照':'角色卡'} · 拍攝人物 ↗</button>
@@ -2052,40 +2087,6 @@ export default function Page1Workspace({ workspace, actions, importDialog, openS
               </details>;
             })}
           </div>
-          <details><summary>更多操作</summary>
-          <p className="studio-hint">以下操作影響整個工作台。只改一組選項時，請使用該組的隨機按鈕。</p>
-          <div className="page1-sidebar-actions">
-            <button
-              className="secondary danger"
-              title="清除可選欄位；人物數量、成品類型等必要欄位會保留預設值。"
-              onClick={handleClearSelected}
-            >
-              清除可選欄位
-            </button>
-            <button
-              className="secondary"
-              title="只隨機化可隨機欄位；必要欄位與接管型欄位會保留預設狀態。"
-              onClick={() => updateLocks((prev) => randomizeLockKeys(
-                { ...prev, captureMode: 'standard' },
-                lockControls.map((control) => control.key),
-                createEmptyLocks(),
-                lockControls,
-              ))}
-            >
-              全部隨機
-            </button>
-            <button
-              className="secondary subtle-action"
-              title="一般選項全部設為全無；人物數量、MJ 參數與畫面文字保留，成品類型回到寫實攝影。"
-              onClick={handleSetAllNone}
-            >
-              全部全無
-            </button>
-            <button className="secondary" onClick={() => setIsImportPromptOpen(true)}>
-              回填 Prompt
-            </button>
-          </div>
-          </details>
         </aside>
         {editing&&<StudioDialog className="v5-modal" label="拍攝設定" onClose={()=>setEditing(false)}>
           <div className="v5-tabs">
@@ -2147,37 +2148,20 @@ export default function Page1Workspace({ workspace, actions, importDialog, openS
         </StudioDialog>}
         <div className="v5-right">
         <section ref={output} tabIndex={0} aria-label="預覽與輸出" className="page1-preview-panel page1-output-panel lock-panel reference-output-panel">
-          <div className="reference-output-header">
-            <div>
-              <div className="control-section-title">Generation Outputs</div>
-              <p className="workspace-panel-copy">隨機生成只重抽未固定的項目。套用目前預覽會把抽選結果填回設定。</p>
-            </div>
-          </div>
-
-          {captureError ? <div className="capture-error" role="alert">{captureError} 請回到抓拍設定調整。</div> : null}
-          <div className="primary-action-row page1-generation-actions">
-            <button className="primary-copy-btn page1-random-generate-btn" onClick={handleRerollPreview} disabled={!previewPrompt || captureActive && Object.values(captureResult.profile.fixed).every(Boolean)}>
-              {captureActive ? '重抽隨機項目' : '隨機生成'}
-            </button>
-            <button className="secondary primary-copy-btn" onClick={handleApplyPreviewSelection} disabled={!previewPrompt?.selection}>
-              套用目前預覽
-            </button>
-            <button className="primary-copy-btn page1-save-current-btn" onClick={handleGenerate} disabled={!previewPrompt}>
-              加入最愛
-            </button>
-          </div>
-
           <div className="prompt-preview-grid page1-generation-grid">
-            <details className="output-summary" open>
-              <summary>生成摘要</summary>
-              <div className="prompt-preview-summary-box">{generationSummary || '尚未形成明確選項。'}</div>
-            </details>
-            <Page1GenerationOutputs selectedId={reading} setSelectedId={setReading} send={id=>{
-              if(!handoff.current?.select(id)){showToast('目前無法更換生成來源，請確認任務或原稿。');return;}
-              quick.current.scrollTop=0;
-              jumpTo(quick.current);
-            }} generation={previewPrompt?.structured||previewPrompt} cards={generationPromptCards} writingVersions={writingVersions}
-              changeWritingVersion={changeWritingVersion} status={appendixStatus.join(' · ')} />
+            <Page1GenerationOutputs selectedId={reading} setSelectedId={setReading}
+              generation={previewPrompt?.structured||previewPrompt} cards={generationPromptCards} writingVersions={writingVersions}
+              changeWritingVersion={changeWritingVersion} summary={generationSummary}>
+              {captureError ? <div className="capture-error" role="alert">{captureError} 請回到抓拍設定調整。</div> : null}
+              <div className="primary-action-row page1-generation-actions">
+                <button className="secondary page1-random-generate-btn" onClick={handleRerollPreview} disabled={!previewPrompt || captureActive && Object.values(captureResult.profile.fixed).every(Boolean)}>
+                  {captureActive ? '重抽隨機項目' : '隨機生成'}
+                </button>
+                <button className="secondary page1-save-current-btn" onClick={handleGenerate} disabled={!previewPrompt}>
+                  加入最愛
+                </button>
+              </div>
+            </Page1GenerationOutputs>
             <p className="studio-source-hint">預覽與複製包含已套用的附加。加入最愛及快速生成使用原始版本。</p>
             <div className="page1-appendix-and-notes">
               <details ref={appendixPanel} open>
@@ -2258,7 +2242,7 @@ export default function Page1Workspace({ workspace, actions, importDialog, openS
         </section>
 
         <aside ref={quick} tabIndex={0} aria-label="快速生成設定" className="page1-preview-column">
-          <DllPicProPanel handoff={handoff} reading={generationPromptCards.find(x=>x.id===reading&&x.value?.trim())?.id||generationPromptCards.find(x=>x.value?.trim())?.id}
+          <DllPicProPanel handoff reading={presentOutputs(generationPromptCards, reading).selected?.id}
               workspaceId="Prompt 工作台"
             title="DLL_PIC Pro"
             description="使用目前 prompt 直接生成圖像預覽。"

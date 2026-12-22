@@ -64,7 +64,20 @@ const workbenchTheme = new Map([
   ['webapp/src/components/Page1Workspace.jsx', { current: '2b887492a985c98033da5ea967c7ea0c4a9420b23f5bd09d45341e744d03b837', original: 'ad6b0b5486e6d9f60734747fb1dbb3cd55c1311ac3175c4650ccf17e82a850de' }],
 ]);
 
+// UI-only V6 changes precede the existing V5.5 and V5 replay steps.
+const workbenchV6 = new Map([
+  ['webapp/src/components/Page1Workspace.jsx', { current: '9830a3226c54ae47179e2527c2c4335b8bcfa83e99941fa2368a2af197301d16', original: '2b887492a985c98033da5ea967c7ea0c4a9420b23f5bd09d45341e744d03b837' }],
+  ['webapp/src/components/Page1GenerationOutputs.jsx', { current: 'f1749ef1f5daee6ffc63b289d20d30053449ae78b58ca416257bff8b6b88b40e', original: '212c43f2e461c39c74b84e562b0fab91e7d2e6d4c5ca6fff4de95b241a29b0b4' }],
+  ['webapp/src/components/DllPicProPanel.jsx', { current: '349dee2a76345a605fb20a599ab9d83dd092b49c14a6c9c701cc2146dc81fb68', original: 'e3368d5e79caf4b82229e7d7a9d2720b8d982c8dc0792379c4b2613593f3fe59' }],
+]);
+
 export function preStudioSource(path, source) {
+  const v6 = workbenchV6.get(path);
+  if (v6 && hash(source) === v6.current) {
+    const bytes = execFileSync('git', ['show', '4cb1bf87c8f6342c5b8b61bc9de050e0505474ba:' + path], { cwd: root });
+    assert.equal(hash(bytes), v6.original, path);
+    source = Buffer.isBuffer(source) ? bytes : bytes.toString();
+  }
   const theme = workbenchTheme.get(path);
   if (theme && hash(source) === theme.current) {
     const bytes = execFileSync('git', ['show', '1b2d10d335082c20f2cad5108f8dc2dd643c54ea:' + path], { cwd: root });

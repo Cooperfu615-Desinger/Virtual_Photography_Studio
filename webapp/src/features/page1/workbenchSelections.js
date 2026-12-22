@@ -39,5 +39,6 @@ export function performanceCards(locks, controls, context, duo) {
 
 export function galleryTarget(key) {
   if (key === 'locationId') return 'location';
-  return key.replace(/^(pants|skirt)([AB]?)Id$/, 'bottomChoice$2Id');
+  // A selected bottom uses its actual pants/skirt control. Only the mixed list uses bottomChoice.
+  return key;
 }

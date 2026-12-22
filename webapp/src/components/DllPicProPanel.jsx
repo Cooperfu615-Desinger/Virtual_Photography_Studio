@@ -1,3 +1,4 @@
+import { quickSourceId } from '../features/page1/page1OutputPresentation.js';
 import DllDraftNotes from './DllDraftNotes.jsx';
 import { composeDraftAppendix } from '../lib/dllDraftAppendix.js';
 import DllGenerationReview from './DllGenerationReview.jsx';
@@ -6,7 +7,7 @@ import { editedContext, projectDllPrompt } from '../lib/dllPromptReview.js';
 import h3Sizes from '../../../functions/shared/minimaxH3ImageSizes.json';
 import Seedream55Controls from './Seedream55Controls.jsx';
 import { seedream55Settings } from '../lib/seedream55.js';
-import { useImperativeHandle, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { createPortal } from 'react-dom';
 import { ImagePlus, ListPlus } from 'lucide-react';
 import { dllWorkspace, openDllWorkspace, DLL_LOCAL_ACCEPTANCE } from '../lib/dllWorkspaceRuntime.js';
@@ -188,11 +189,10 @@ export default function DllPicProPanel({
   const [apiKeyDrafts, setApiKeyDrafts] = useState(loadStoredProviderApiKeys);
   const [isApiKeyModalOpen, setIsApiKeyModalOpen] = useState(false);
   const [keyError, setKeyError] = useState('');
-  const [selectedSourceId, setSelectedSourceId] = useState(initialSettings.selectedSourceId || initialSourceId);
+  const [selectedSourceId, setSelectedSourceId] = useState(handoff ? 'follow' : initialSettings.selectedSourceId || initialSourceId);
   const [requestedAspectRatio, setAspectRatio] = useState(initialSettings.aspectRatio || (modelKey === 'comfyMinimaxH3Image' ? '1:1' : '9:16'));
-  const [sent,setSent]=useState('');
-  const activeId=handoff&&!availableSources.some(x=>x.id===selectedSourceId)
-    ? availableSources[0]?.id||selectedSourceId : selectedSourceId;
+  const activeId = handoff ? quickSourceId(selectedSourceId, reading, availableSources) : selectedSourceId;
+  const following = handoff && selectedSourceId === 'follow';
   const fixedRatio=handoff&&promptSources.find(x=>x.id===activeId&&x.lockAspectRatio)?.aspectRatio;
   const aspectRatio = fixedRatio || requestedAspectRatio;
   const [resolution, setResolution] = useState(() => (
@@ -351,16 +351,6 @@ export default function DllPicProPanel({
   useEffect(() => {
     if (!handoff && sourceAspectRatio) setAspectRatio(sourceAspectRatio);
   }, [handoff, sourceAspectRatio, selectedSource?.id]);
-
-  useImperativeHandle(handoff,()=>({
-    select(id) {
-      if(isGenerating||!availableSources.some(x=>x.id===id))return false;
-      setSelectedSourceId(id);
-      setSent(id);
-      setProjection({});
-      return true;
-    },
-  }));
 
   const openApiKeyModal = () => {
     setKeyError('');
@@ -621,10 +611,11 @@ export default function DllPicProPanel({
           <select
             aria-label="Prompt 來源"
             className={!selectedPrompt ? 'select-muted' : ''}
-            value={selectedSource?.id || ''}
+            value={following ? 'follow' : selectedSource?.id || ''}
             disabled={!full && isGenerating}
-            onChange={(event) => { setSent(''); setSelectedSourceId(event.target.value); setProjection({}); }}
+            onChange={(event) => { setSelectedSourceId(event.target.value); setProjection({}); }}
           >
+            {handoff && <option value="follow">跟隨目前閱讀版本</option>}
             {promptSources.map((source) => (
               <option key={source.id} value={source.id} disabled={!source.value?.trim()}>
                 {source.label}
@@ -633,7 +624,7 @@ export default function DllPicProPanel({
           </select>
         </label>{writingField}
           {handoff&&<small className="v5-source" role="status" data-different={reading!==activeId}>
-            {!selectedPrompt?'尚無原稿':(reading!==activeId?'與閱讀版本不同':sent===activeId?'已帶入目前閱讀版本':'與閱讀版本相同')+' · '+selectedSource.label+' 原稿（不含附加）'+(fixedRatio?' · 固定 '+fixedRatio:'')}
+            {!selectedPrompt?'尚無原稿':(following?'跟隨閱讀':selectedSourceId!==activeId?'指定來源不可用，暫用':reading!==activeId?'手動指定，與閱讀版本不同':'手動指定')+' · '+selectedSource.label+' 原稿（不含附加）'+(fixedRatio?' · 固定 '+fixedRatio:'')}
           </small>}
         </div>}
 

@@ -17503,6 +17503,106 @@
           ]
         }
       ]
+    },
+    {
+      "base": "4cb1bf87c8f6342c5b8b61bc9de050e0505474ba",
+      "files": [
+        {
+          "path": "webapp/src/components/DllPicProPanel.jsx",
+          "beforeHash": "e3368d5e79caf4b82229e7d7a9d2720b8d982c8dc0792379c4b2613593f3fe59",
+          "afterHash": "349dee2a76345a605fb20a599ab9d83dd092b49c14a6c9c701cc2146dc81fb68",
+          "afterBytes": 54370,
+          "edits": [
+            {
+              "line": 0,
+              "before": [],
+              "after": [
+                "import { quickSourceId } from '../features/page1/page1OutputPresentation.js';\n"
+              ]
+            },
+            {
+              "line": 9,
+              "before": [
+                "import { useImperativeHandle, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';\n"
+              ],
+              "after": [
+                "import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';\n"
+              ]
+            },
+            {
+              "line": 191,
+              "before": [
+                "  const [selectedSourceId, setSelectedSourceId] = useState(initialSettings.selectedSourceId || initialSourceId);\n"
+              ],
+              "after": [
+                "  const [selectedSourceId, setSelectedSourceId] = useState(handoff ? 'follow' : initialSettings.selectedSourceId || initialSourceId);\n"
+              ]
+            },
+            {
+              "line": 193,
+              "before": [
+                "  const [sent,setSent]=useState('');\n",
+                "  const activeId=handoff&&!availableSources.some(x=>x.id===selectedSourceId)\n",
+                "    ? availableSources[0]?.id||selectedSourceId : selectedSourceId;\n"
+              ],
+              "after": [
+                "  const activeId = handoff ? quickSourceId(selectedSourceId, reading, availableSources) : selectedSourceId;\n",
+                "  const following = handoff && selectedSourceId === 'follow';\n"
+              ]
+            },
+            {
+              "line": 353,
+              "before": [
+                "\n",
+                "  useImperativeHandle(handoff,()=>({\n",
+                "    select(id) {\n",
+                "      if(isGenerating||!availableSources.some(x=>x.id===id))return false;\n",
+                "      setSelectedSourceId(id);\n",
+                "      setSent(id);\n",
+                "      setProjection({});\n",
+                "      return true;\n",
+                "    },\n",
+                "  }));\n"
+              ],
+              "after": []
+            },
+            {
+              "line": 613,
+              "before": [
+                "            value={selectedSource?.id || ''}\n"
+              ],
+              "after": [
+                "            value={following ? 'follow' : selectedSource?.id || ''}\n"
+              ]
+            },
+            {
+              "line": 615,
+              "before": [
+                "            onChange={(event) => { setSent(''); setSelectedSourceId(event.target.value); setProjection({}); }}\n"
+              ],
+              "after": [
+                "            onChange={(event) => { setSelectedSourceId(event.target.value); setProjection({}); }}\n"
+              ]
+            },
+            {
+              "line": 617,
+              "before": [],
+              "after": [
+                "            {handoff && <option value=\"follow\">跟隨目前閱讀版本</option>}\n"
+              ]
+            },
+            {
+              "line": 626,
+              "before": [
+                "            {!selectedPrompt?'尚無原稿':(reading!==activeId?'與閱讀版本不同':sent===activeId?'已帶入目前閱讀版本':'與閱讀版本相同')+' · '+selectedSource.label+' 原稿（不含附加）'+(fixedRatio?' · 固定 '+fixedRatio:'')}\n"
+              ],
+              "after": [
+                "            {!selectedPrompt?'尚無原稿':(following?'跟隨閱讀':selectedSourceId!==activeId?'指定來源不可用，暫用':reading!==activeId?'手動指定，與閱讀版本不同':'手動指定')+' · '+selectedSource.label+' 原稿（不含附加）'+(fixedRatio?' · 固定 '+fixedRatio:'')}\n"
+              ]
+            }
+          ]
+        }
+      ]
     }
   ]
 }

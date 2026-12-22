@@ -17,3 +17,8 @@ export function presentOutputs(cards, selectedId) {
   const selected = available.find(item => item.id === selectedId) ?? available[0];
   return { available, selected };
 }
+
+export function quickSourceId(choice, reading, sources) {
+  const target = choice === 'follow' ? reading : choice;
+  return sources.find(source => source.id === target)?.id ?? sources[0]?.id ?? '';
+}

@@ -200,3 +200,18 @@ dialog.studio-dialog:is(.wardrobe-picker-modal,.reference-modal){width:min(1100p
  .v5-modal .page1-subpanel-tab{white-space:nowrap;flex:none}
  #root .v5-bottom{justify-content:space-between}
 }
+
+.v6-output-header {display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.v6-output-header .primary-copy-btn {width:auto;min-height:44px;padding-inline:18px}
+#root .v5-shell .page1-generation-actions {grid-template-columns:repeat(2,minmax(0,1fr));margin:0}
+#root .v5-shell .page1-generation-actions button.secondary {background:var(--surface-subtle);color:var(--text-primary);min-height:44px;width:100%}
+@media (min-width:801px) and (min-height:581px) {
+  .v5-layout {grid-template-columns:164px clamp(310px,26vw,395px) minmax(0,1fr)}
+  .v5-layout .v5-details {grid-area:1/2;border-inline:1px solid var(--border)}
+  .v5-layout .v5-grid {grid-area:1/3}
+}
+@media (min-width:801px) and (max-width:1100px) and (min-height:581px) {
+  .v5-layout {grid-template-columns:310px minmax(0,1fr)}
+  .v5-layout .v5-details {grid-area:2/1}
+  .v5-layout .v5-grid {grid-area:2/2}
+}
