@@ -75,7 +75,8 @@ function WorkspaceFallback() {
 
 function readAppearancePreference() {
   try {
-    return window.localStorage.getItem(APPEARANCE_STORAGE_KEY) === 'dark' ? 'dark' : 'light';
+    const value = window.localStorage.getItem(APPEARANCE_STORAGE_KEY);
+    return ['dark', 'system'].includes(value) ? value : 'light';
   } catch {
     return 'light';
   }
@@ -117,12 +118,19 @@ function Studio({ useLibrary, storageBlocked }) {
   const [appearance, setAppearance] = useState(readAppearancePreference);
 
   useLayoutEffect(() => {
-    document.documentElement.dataset.theme = appearance;
+    const query = window.matchMedia('(prefers-color-scheme: dark)');
+    const sync = () => {
+      document.documentElement.dataset.theme = appearance === 'system'
+        ? (query.matches ? 'dark' : 'light') : appearance;
+    };
+    sync();
+    if (appearance === 'system') query.addEventListener('change', sync);
     try {
       window.localStorage.setItem(APPEARANCE_STORAGE_KEY, appearance);
     } catch {
       // Keep the in-memory theme usable when browser storage is unavailable.
     }
+    return () => query.removeEventListener('change', sync);
   }, [appearance]);
 
   const showToast = useCallback((label) => {
@@ -621,6 +629,14 @@ function Studio({ useLibrary, storageBlocked }) {
                         onClick={() => setAppearance('dark')}
                       >
                         深色
+                      </button>
+                      <button
+                        type="button"
+                        className={appearance === 'system' ? 'settings-appearance-option active' : 'settings-appearance-option'}
+                        aria-pressed={appearance === 'system'}
+                        onClick={() => setAppearance('system')}
+                      >
+                        跟隨系統
                       </button>
                     </div>
                   </div>
