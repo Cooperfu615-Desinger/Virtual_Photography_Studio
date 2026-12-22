@@ -1,5 +1,6 @@
 :root {
   color-scheme: light;
+  --atlas-tile: #dbdbdb;
   --action-fill: #;
   --action-hover: 0;
   --accent-text: 7;
@@ -41,6 +42,7 @@
 
 :root[data-theme="dark"] {
   color-scheme: dark;
+  --atlas-tile: var(--surface-control);
   --action-fill: #;
   --action-hover: 1;
   --accent-text: 0;
