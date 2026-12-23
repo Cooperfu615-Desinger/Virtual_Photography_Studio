@@ -17,6 +17,7 @@ import { headCards } from '../../lib/engine/headCards.js';
 import { frameSign, quick } from '../../lib/engine/performanceHead.js';
 import { getSpecifiedAction } from '../../lib/engine/specifiedActions.js';
 import { actions as duoActions } from '../../lib/engine/duoActions.js';
+import { colorOutdoorWall, resolveWallColor } from '../../lib/engine/outdoorWalls.js';
 import { readStudio, alternative, cameraFields } from '../../lib/engine/duoStudio.js';
 import { SUBJECT_FRAMING_CONTROLS } from '../../lib/engine/subjectFraming.js';
 
@@ -281,7 +282,7 @@ function scene(ctx) {
   if (source.id === 'fixed') Object.assign(row, { label: '固定構圖場景', state: 'on', name: source.name, item: fixed.options.find(item => item.id === locks.fixedCompositionSetId),
     details: getFixedSceneDetailKeys(ctx.fixedSet, controls, Boolean(ctx.fixed)) });
   else if (source.id === 'imported') Object.assign(row, { label: '場景建模', state: 'on', name: source.name });
-  else if (place) Object.assign(row, { state: 'on', name: placeName(place.zh), item: place, label: SCENE_NAMES[placeOf(place)] });
+  else if (place) Object.assign(row, { state: 'on', name: placeName(place.zh), item: colorOutdoorWall(place, resolveWallColor(locks)), label: SCENE_NAMES[placeOf(place)] });
   else if (locks.locationId && locks.locationId !== 'random') Object.assign(row, { state: 'off', name: '' });
   else Object.assign(row, { state: 'random', name: '隨機', note: SCENE_NAMES[locks.sceneAttributeId] ? '只抽' + SCENE_NAMES[locks.sceneAttributeId] : '', hint: '每次生成時抽一個地點。' });
   if (reason) row.state = row.state === 'on' ? 'paused' : 'off';

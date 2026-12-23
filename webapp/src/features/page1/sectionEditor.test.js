@@ -110,6 +110,16 @@ test('one scene at a time: each kind replaces the others without asking', () => 
   assert.equal(build('scene', removed).rows[0].state, 'off');
 });
 
+test('an outdoor wall shows its text in the chosen colour, as generation writes it', () => {
+  const wall = 'locations:城市與社群感-urban-social-snapshots:painted-brick-wall';
+  const text = locks => build('scene', locks).rows.find(row => row.id === 'scene').item.en;
+  const plain = start({ locationId: wall }), painted = start({ locationId: wall, wallColorId: 'terracotta' });
+  assert.equal(text(plain), control('locationId').options.find(item => item.id === wall).en);
+  assert.match(text(painted), /^painted exterior brick wall in terracotta red,/);
+  const { grokPrompt } = generatePrompts(1, painted, [])[0];
+  assert.ok(grokPrompt.toLowerCase().includes(text(painted).split(',')[0]));
+});
+
 test('a card or a special character pauses person and clothes without deleting them', () => {
   const card = first('characterProfileId'), body = first('bodyTypeId'), top = first('topId');
   const before = settle(start({ bodyTypeId: body }), previous => pick('wardrobe', previous, 'top', top).locks);
