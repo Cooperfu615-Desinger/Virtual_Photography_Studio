@@ -128,7 +128,7 @@ export default function PerformanceEditor({locks,controls,duo,context,updateLock
           }}>擴充隨機</button>
           <button type="button" onClick={()=>apply(Object.fromEntries(keys.filter(k=>!state[k].locked).map(k=>[k,k==='gaze'?{id:'none',moodId:null}:{id:'none'}])))}>清除未鎖定</button></nav>
         {studio?<HeadGazeStudio key={role+part} {...{model,locks,context,role,catalog,part,apply,toggle,choose,updateLocks,filter,search,query,group}}/>:<>
-        <aside><h3>{item[part]?.zh || '原設定'}</h3>{toggle(part)}
+        <aside>{!layout && <h3>{item[part]?.zh || '原設定'}</h3>}{toggle(part)}
           <small aria-live="polite" data-paused={!!paused[part]}>{summary(part)}</small>
           {part==='prop' && item.prop?.code && <div className="bp-grip"><Preview part="prop" option={{...item.prop,use:details.use}} grip/>持握示意</div>}
           {part==='gesture' && item.gesture?.code==='F01' && <Preview part="gesture" option={{...item.gesture,count:details.count}}/>}

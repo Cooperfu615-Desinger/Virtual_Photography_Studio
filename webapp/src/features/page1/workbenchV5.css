@@ -64,8 +64,8 @@ dialog.v5-modal[open]{width:100vw;height:100dvh;margin:0;padding:8px;border-radi
 #root .v5-modes .capture-mode-hint{font-size:12px;overflow-wrap:anywhere}
 .v5-layout{display:grid;grid-template-columns:164px minmax(0,1fr) clamp(320px,27vw,440px);height:100%;min-height:0;gap:10px}
 .v5-layout:has(.v5-rail:empty){display:block;overflow:auto}
-.v5-modal .page1-editor:has(.v5-layout){padding:6px;height:100%;min-height:0}
-.v5-modal .page1-editor>div:has(.v5-layout):not([hidden]){display:flex;flex-direction:column;gap:6px;height:100%;min-height:0}
+.v5-modal .page1-editor:has(.v5-layout,.acc-frame){padding:6px;height:100%;min-height:0}
+.v5-modal .page1-editor>div:has(.v5-layout,.acc-frame):not([hidden]){display:flex;flex-direction:column;gap:6px;height:100%;min-height:0}
 .v5-rail,.v5-details,.v5-tiles{overflow:auto;overscroll-behavior:contain;min-width:0;min-height:0;scrollbar-width:thin}
 .v5-details{padding:8px}
 .v5-details :is(.lock-grid,.wardrobe-editor-grid,.identity-grid,.detail-lock-grid,.photography-editor-grid){grid-template-columns:minmax(0,1fr)}
@@ -90,7 +90,6 @@ dialog.v5-modal[open]{width:100vw;height:100dvh;margin:0;padding:8px;border-radi
 .v5-filters{display:flex;gap:5px;overflow-x:auto;flex-shrink:0}
 .v5-filters button{white-space:nowrap}
 .v5-layout button[aria-pressed=true]{border-color:var(--accent-text);box-shadow:inset 0 0 0 1px var(--accent);color:var(--accent-text)}
-.v5-layout .scene-editor-source-nav button[aria-pressed=true]{color:var(--on-accent)}
 .v5-tiles button[aria-pressed=true]:after{content:'✓';position:absolute;top:6px;right:6px;background:var(--action-fill);color:var(--on-accent);border-radius:50%;padding:3px 7px}
 .v5-layout button:disabled,.v5-bottom button:disabled{opacity:.55;cursor:default}
 @media(max-width:1100px){
@@ -100,7 +99,7 @@ dialog.v5-modal[open]{width:100vw;height:100dvh;margin:0;padding:8px;border-radi
 }
 @media(max-width:800px),(max-height:580px){
 .v5-layout{display:block;height:auto}
-.v5-modal .page1-editor:has(.v5-layout),.v5-modal .page1-editor>div:has(.v5-layout):not([hidden]){height:auto}
+.v5-modal .page1-editor:has(.v5-layout,.acc-frame),.v5-modal .page1-editor>div:has(.v5-layout,.acc-frame):not([hidden]){height:auto}
 .v5-rail{flex-direction:row}
 .v5-tiles{grid-template-columns:repeat(2,minmax(0,1fr));max-height:43dvh}
 .v5-details{padding:4px;overflow:visible}
@@ -118,7 +117,7 @@ dialog.v5-modal[open]{width:100vw;height:100dvh;margin:0;padding:8px;border-radi
 .v5-details .v5-choice{min-width:0}
 .v5-choice>.va-row{margin-top:5px}
 #root .v5-layout .v5-choice>.va-row>button{
-  color:var(--on-accent);background:var(--action-fill);
+  color:var(--text-primary);background:var(--surface-control);border:1px solid var(--border);
   min-width:46px;min-height:34px;padding:4px 9px;font-size:13px;border-radius:8px
 }
 @media(max-width:800px),(pointer:coarse){
@@ -171,7 +170,7 @@ dialog.v5-modal[open]{width:100vw;height:100dvh;margin:0;padding:8px;border-radi
 .v5-right .dll-pic-field:not(:has(>span)):has(>select[aria-label="張數"])::before{content:"張數"}
 .v5-right .dll-prompt-source-fields>.v5-source{flex-basis:100%}
 .v5-reason{padding:8px;background:var(--warning-soft);color:var(--warning);border-radius:8px;font-size:14px}
-.v5-reason button{margin-inline-start:8px}
+.v5-reason button{margin-inline-start:8px;min-height:34px;padding:4px 12px;font:inherit;font-weight:650;color:var(--text-primary);background:var(--surface-control);border:1px solid currentColor;border-radius:8px;cursor:pointer}
 .v5-thumbs button{position:relative;align-self:flex-start}
 .v5-thumbs button strong{position:absolute;top:4px;right:4px;padding:3px 6px;background:var(--action-fill);color:var(--on-accent);border-radius:5px}
 .v5-bottom button:first-child{margin-right:auto}
@@ -223,10 +222,9 @@ dialog.studio-dialog:is(.wardrobe-picker-modal,.reference-modal){width:min(1100p
   .photography-editor-card,.photography-editor-field-slot,
   .scene-editor-card,.scene-editor-lighting,.scene-editor-visible-text,
   .capture-group,.capture-group>.capture-grid>.capture-field,
-  div.pair-tools,.jewel-columns>fieldset
+  div.pair-tools
 ):not(:has([data-detail-active=true])) {display:none}
 #root .v5-details .v5-choice[data-detail-active=false] {display:none}
-#root .v5-details .jewelry-editor>details:has(.jewel-columns>fieldset):not(:has([data-detail-active=true])),
 #root .v5-details:not([data-current=lens]) .capture-imagine-composition,
 #root .v5-details:not([data-current=specifiedActionId]) .specified-action-context-note,
 #root .v5-details:not([data-current=gesture]) :is([data-classic=gestureId],.page1-pose-controls .manual-underlayer-fields),
@@ -234,7 +232,7 @@ dialog.studio-dialog:is(.wardrobe-picker-modal,.reference-modal){width:min(1100p
 #root .v5-details:not([data-current=head]) [data-classic=headPostureId],
 #root .v5-details:not([data-current=gaze]) [data-classic=gazeId],
 #root .v5-details:not([data-current=prop]) [data-classic=propId] {display:none}
-#root .v5-details :is(.capture-group>.capture-grid,.jewel-columns) {grid-template-columns:minmax(0,1fr)}
+#root .v5-details .capture-group>.capture-grid {grid-template-columns:minmax(0,1fr)}
 #root .v5-details .v5-performance .bp-main {display:block}
 #root .v5-details .v5-performance .bp-main>nav {margin-block:8px}
 #root .v5-details :is(.single-identity-card header,.photography-editor-summary,.duo-item h4,.duo-person-summary) {display:none}
@@ -248,3 +246,24 @@ dialog.studio-dialog:is(.wardrobe-picker-modal,.reference-modal){width:min(1100p
 #root .v5-details:is([data-current=nosePiercingId],[data-current=lipPiercingId]) .wardrobe-editor-card--face .lock-grid>details,
 #root .v5-details[data-current=head] .hg-body>aside>div:nth-child(2),
 #root .v5-details[data-current=gaze] .hg-body>aside>div:first-child {display:none}
+
+/* Solid accent marks the one action that finishes the dialog. Everything else
+   that is merely selected uses the outlined selected state. */
+#root .v5-layout .v5-choice>.va-row>button[aria-pressed=true],
+#root .v5-modal .page1-subpanel-tab-active,
+#root .v5-modal .scene-editor .scene-editor-source-button-active {
+  color:var(--accent-text);background:var(--surface-selected);border-color:var(--accent)
+}
+.v5-toolbar {display:flex;align-items:center;gap:8px;flex-wrap:wrap;flex-shrink:0}
+.v5-toolbar:empty {display:none}
+.v5-toolbar .page1-section-header-actions {margin-inline-start:auto}
+.v5-rail button {flex-shrink:0}
+/* A gesture without a supporting action has nothing to adjust yet. */
+#root .v5-layout:has(.v5-reason[data-waiting]) .v5-details :is(.v5-performance,[data-classic]) {display:none}
+/* The rail and the current choice already name the item. */
+#root .v5-details .wardrobe-editor-card:has(.v5-choice)>h4 {display:none}
+@media(max-width:800px){
+  .v5-toolbar {flex-wrap:nowrap}
+  .v5-toolbar .page1-subpanel-tabs {min-width:0;flex:1}
+}
+#root .v5-details .scene-location-field>.field-heading-row>span {display:none}

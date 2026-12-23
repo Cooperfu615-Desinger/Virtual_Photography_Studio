@@ -25,7 +25,6 @@ export default function ZImageVisibleTextControls({ settings, onChange }) {
     <div className="control-section z-image-visible-text-section">
       <div className="control-section-header">
         <div>
-          <div className="control-section-title">Z-Image Exact Visible Text</div>
           <p className="workspace-panel-copy">
             只有在畫面必須出現指定字樣時啟用。英文指令負責空間關係，輸入內容則以原文保留給 Z-Image。
           </p>
@@ -41,7 +40,7 @@ export default function ZImageVisibleTextControls({ settings, onChange }) {
       </div>
 
       <div className="context-note">
-        此設定只寫入 Z-Image Prompt，不影響 Gpt、AI 或三組固定景別輸出；也不參與「全部隨機」與「清空」。沒有輸入文字時不會產生任何額外句子。
+        此設定只寫入 Z-Image Prompt，不影響 Gpt、AI 或三組固定景別輸出；也不參與「整個工作台隨機」與「清空」。沒有輸入文字時不會產生任何額外句子。
       </div>
 
       <div className={`z-image-visible-text-fields ${normalized.zImageVisibleTextEnabled ? '' : 'z-image-visible-text-fields-disabled'}`}>

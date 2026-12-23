@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>編輯設定彈窗草圖</title>
+<style>
+:root{--line:#d2d2d7;--soft:#f2f2f7;--sub:#586379;--ink:#1d1d1f;--sel:#eaf3ff;--act:#075bd7;--acc:#007aff}
+*{box-sizing:border-box}body{margin:0;background:#8b8b90;color:var(--ink);font:14px/1.45 -apple-system,"PingFang TC","Noto Sans TC",sans-serif}
+button{font:inherit;color:inherit;background:var(--soft);border:1px solid var(--line);border-radius:9px;padding:7px 11px;cursor:pointer;min-height:36px}
+button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}button:disabled{opacity:.45;cursor:default}
+[aria-pressed=true]{background:var(--sel);border-color:var(--acc);color:#0753bc;font-weight:600}
+.note{background:#1d1d1f;color:#fff;padding:9px 16px;display:flex;gap:8px 18px;align-items:center;flex-wrap:wrap}
+.note span{display:flex;gap:6px;align-items:center}.note button{background:#3a3a3c;border-color:#666;color:#fff;min-height:32px;padding:4px 10px}.note [aria-pressed=true]{background:#fff;color:#000}
+.stage{container-type:inline-size;margin:14px auto;width:min(1370px,calc(100% - 28px))}.stage.phone{width:min(390px,100%)}
+.dlg{background:#fff;border-radius:18px;height:calc(100vh - 82px);min-height:560px;display:grid;grid-template:auto minmax(0,1fr) auto/minmax(0,1fr);overflow:hidden;position:relative}
+.top{display:flex;gap:6px;padding:12px;border-bottom:1px solid var(--line)}.tabs{display:flex;gap:6px;flex:1;overflow-x:auto}.tabs button{flex:1;white-space:nowrap}
+.x{width:40px;padding:0;font-size:17px}
+.body{display:grid;grid-template-columns:186px 392px minmax(0,1fr);min-height:0}
+.rail,.cur{overflow:auto;padding:10px;min-height:0}.rail{border-right:1px solid var(--line);background:#fafafc}.cur{border-right:1px solid var(--line);padding:12px 14px}
+.gh{width:100%;display:flex;align-items:center;gap:6px;background:none;border:0;font-weight:600;padding:7px 6px;text-align:left}.gh i{font-style:normal;color:var(--sub);width:12px}
+.gh b{margin-left:auto;background:var(--sel);color:#0753bc;border-radius:9px;padding:0 7px;font-size:12px}
+.it{width:100%;display:flex;gap:6px;justify-content:space-between;align-items:center;text-align:left;background:none;border-color:transparent;padding:6px 9px 6px 24px}
+.it small{color:var(--sub);white-space:nowrap}.it[aria-pressed=true]{background:var(--sel);border-color:var(--acc)}.it.occ{color:var(--sub)}
+.main{display:grid;grid-template:auto minmax(0,1fr)/minmax(0,1fr);min-height:0;min-width:0}
+.hd{padding:0 0 10px;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}.hd h2{font-size:17px;margin:0}.hd h2 small{font-weight:400;color:var(--sub);font-size:13px}
+.seg{display:flex}.seg button{border-radius:0;margin-left:-1px;min-height:34px;padding:4px 14px}.seg button:first-child{border-radius:9px 0 0 9px}.seg button:last-child{border-radius:0 9px 9px 0}.seg [aria-pressed=true]{position:relative}
+.fil{display:flex;gap:6px;overflow-x:auto;padding:12px 14px 6px}.fil .muted{align-self:center;white-space:nowrap}.fil button{min-height:32px;padding:3px 10px;white-space:nowrap}
+.tiles{overflow:auto;padding:4px 14px 14px;display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:9px;align-content:start;grid-auto-rows:max-content}
+.tile{height:auto;padding:6px;display:block;text-align:center;font-size:13px;position:relative}.tile img{width:100%;aspect-ratio:1;border-radius:7px;display:block;margin-bottom:5px;object-fit:cover}
+.tile[aria-pressed=true]:after{content:"✓";position:absolute;right:10px;top:10px;background:var(--act);color:#fff;border-radius:50%;width:22px;height:22px;line-height:22px}
+.pic{display:grid;grid-template-columns:132px minmax(0,1fr);gap:12px;align-items:start}.pic img,.pic u{width:132px;height:132px;border-radius:10px;background:var(--soft);display:block}.pic h3{margin:0 0 4px;font-size:15px}.pic p{margin:0 0 8px}
+.box{margin-top:12px;border-top:1px solid var(--line);padding-top:8px}.box h4{margin:0 0 4px;font-size:13px;color:var(--sub);font-weight:500}
+.ln{display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:4px;border-bottom:1px solid #ececf0}.ln .v{display:flex;gap:7px;align-items:center;background:none;border:0;text-align:left;padding:7px 2px;min-height:40px}.ln .v span{color:var(--sub);width:92px;flex:none}.ln .v b{font-weight:600;flex:1;min-width:0}.ln .v i{font-style:normal;color:var(--sub)}
+.lk{border:0;background:none;padding:0;opacity:.45}.lk[aria-pressed=true]{opacity:1;background:var(--sel)}.lk:disabled{opacity:.2}
+.ops{display:flex;gap:5px;flex-wrap:wrap}.open{grid-column:1/-1;padding:2px 0 10px}.wrap{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}.wrap button{min-height:34px;padding:4px 9px;font-size:13px}
+.warn{background:#fff3e0;border-radius:8px;padding:7px 9px;margin:8px 0;font-size:13px}select{font:inherit;min-height:36px;width:100%;border:1px solid var(--line);border-radius:9px;background:#fff;padding:0 8px}
+.row{display:grid;grid-template-columns:76px minmax(0,1fr);gap:8px;align-items:center;margin:4px 0}.row>span{color:var(--sub);font-size:13px}
+.ops button{min-height:32px;padding:3px 9px;font-size:13px;display:flex;gap:5px;align-items:center}.sw{width:15px;height:15px;border-radius:50%;border:1px solid #0003;flex:none}
+details summary{cursor:pointer;padding:6px 0;color:#0753bc}
+.cur h5{font-size:14px;margin:4px 0 8px}.s{display:grid;grid-template-columns:36px minmax(0,1fr) 30px;gap:8px;align-items:center;margin-bottom:6px}.s img,.s u{width:36px;height:36px;border-radius:7px;background:var(--soft);display:block}
+.s .go{background:none;border:0;padding:0;text-align:left;min-height:0}.s .go small{display:block;color:var(--sub)}.s .rm{border:0;background:none;padding:0;color:var(--sub)}
+.muted{color:var(--sub);font-size:13px}.en{background:var(--soft);border-radius:9px;padding:9px;font-size:12px;overflow-wrap:anywhere}
+.bot{display:flex;gap:8px;padding:11px 12px;border-top:1px solid var(--line)}.bot .sp{flex:1}.done{background:var(--act)!important;color:#fff;border-color:var(--act)}
+.pick,.jump{display:none}.epage{grid-column:1/-1;overflow:auto;padding:14px 18px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-content:start}
+.card{border:1px solid var(--line);border-radius:12px;padding:11px}.card h2{font-size:15px;margin:0 0 7px}.card .row{align-items:start;margin:8px 0}.card .row>span{padding-top:6px}
+.todo{grid-column:1/-1;padding:40px;text-align:center;color:var(--sub)}
+@container (max-width:900px) and (min-width:761px){.body{grid-template-columns:160px 320px minmax(0,1fr)}}
+@container (max-width:760px){.body{display:flex;flex-direction:column;overflow:auto}.body>*{flex:none;min-height:auto}.body.sheet{overflow:hidden}.rail{display:none}.pick{display:flex;justify-content:space-between;width:100%;font-weight:600;background:var(--sel);border-color:var(--acc)}.hd h2{display:none}
+.main{order:2;display:block}.cur{order:1;border:0;overflow:visible}.tiles{grid-template-columns:repeat(3,minmax(0,1fr));overflow:visible}.jump{display:block;width:100%;margin-top:12px}.tabs button{flex:none}.epage{grid-template-columns:minmax(0,1fr);padding:10px}.pic{grid-template-columns:104px minmax(0,1fr)}.pic img,.pic u{width:104px;height:104px}
+.sheet .rail{display:block;position:absolute;inset:62px 0 0;z-index:3;border:0;background:#fff}.bot button{padding:7px 9px}.rand{display:none}}
+</style></head><body>
+<div class="note"><strong>草圖</strong><span>左側清單 <button data-act="rail" data-v="group">分組收合（建議）</button><button data-act="rail" data-v="chosen">只列已選</button></span>
+<span>寬度 <button data-act="w" data-v="">桌機</button><button data-act="w" data-v="phone">手機</button></span><span>配件款式與設定已全數列出。整套造型與單件的設定齊全，圖片只放前 12 款。「本區隨機」「查看 Prompt」「完成」與 ✕ 在草圖中沒有作用。</span></div>
+<div class="stage"><div class="dlg" role="dialog" aria-label="編輯設定"></div></div>
+<script>
+const DATA=/*DATA*/;
+const $=s=>document.querySelector(s), esc=s=>String(s??'').replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+const L='雙耳',R='右耳';
+const GROUPS=[['整套造型',['特殊穿搭','套裝','連身']],['單件',['上身','下身款式','特殊上下身配色','外套','襪類','鞋款']],['頭臉',['頭部配件','耳機','眼鏡本體','口鼻遮擋','鼻部穿孔','唇部穿孔']],['耳朵',[L,R]],['頸部',['L1 貼頸','L2 鎖骨','L3 胸前']],['腰身',['腰帶／腰封','腰鍊','褲鏈','肚臍','身體鍊']]];
+const ALL=GROUPS.flatMap(g=>g[1]),JEWEL=GROUPS.slice(3).flatMap(g=>g[1]),PIERCE=['鼻部穿孔','唇部穿孔'];
+const NAMES={placement:'穿戴層次',rise:'高度',fit:'貼合',side:'側別',drop:'垂掛',pendant:'吊墜尺寸',chain:'鏈條粗細',width:'頸圈寬度',metal:'金屬色',finish:'表面',gem:'寶石色',pearl:'珍珠色',color:'其他配色',material:'材質',size:'尺寸'};
+const SHARED=['metal','gem','pearl','color','finish'];
+const F=Object.fromEntries(DATA.c.map(f=>[f.label,f]));F[R]=F[L];
+const groupOf=l=>GROUPS.find(g=>g[1].includes(l))[0],blank=v=>({v,a:{},lk:[]});
+let st={sel:Object.fromEntries(ALL.map(l=>[l,blank(['頭部配件','眼鏡本體',L,R].includes(l)?'隨機':'全無')])),pair:true,shared:{a:{},lk:[]},e:Object.fromEntries(DATA.e.map(x=>[x.k,['imageTypePresetId','size','place'].includes(x.k)?x.o[0]:'隨機']))};
+let ui={tab:'C',cur:'L1 貼頸',open:'頸部',rail:'group',w:'',adding:false,sheet:'',ex:{},row:'',fil:''},undo=[],redo=[];
+const show=l=>l===L?(st.pair?'雙耳':'左耳'):l,visible=l=>!(l===R&&st.pair);
+const tile=l=>F[l].tiles.find(t=>t.zh===st.sel[l].v);
+function owner(l){for(const k of ALL){const t=k!==l&&tile(k);if(t&&t.occ&&t.occ.length>1&&t.occ.includes(l))return k}return null}
+const masked=l=>PIERCE.includes(l)&&!!tile('口鼻遮擋');
+// Same mutual exclusions as the product: mask against piercings, hats against over-head headphones.
+function barred(l,z){if(l==='口鼻遮擋'&&PIERCE.some(k=>tile(k)))return '鼻部或唇部穿孔已啟用，請先將穿孔設為全無。';if(masked(l))return '口鼻遮擋已啟用，請先將口鼻遮擋設為全無。';
+ if(l==='頭部配件'&&DATA.audio.includes(st.sel['耳機'].v)&&(!z||DATA.hats.includes(z)))return '頭戴式耳機已啟用，帽子與硬式頭飾需先將耳機設為全無。';
+ if(l==='耳機'&&DATA.hats.includes(st.sel['頭部配件'].v)&&(!z||DATA.audio.includes(z)))return '帽子或硬式頭飾已啟用，仍可選掛頸耳機或有線耳機。';return ''}
+function save(fn){undo.push(JSON.stringify(st));redo=[];fn();draw()}
+const btn=(act,v,txt,on,x='')=>`<button data-act="${act}" data-v="${esc(v)}" ${on===undefined?'':`aria-pressed="${!!on}"`} ${x}>${txt}</button>`;
+const sw=(k,z)=>(DATA.vocab[k]||[]).find(o=>o.zh===z)?.sw||(/^color/.test(k)?DATA.sw[z]:undefined);
+function item(l){const o=owner(l),s=st.sel[l].v;return btn('go',o||l,`${esc(show(l))}<small>${o?'由 '+o.split(' ')[0]+' 占用':masked(l)?'口罩遮住':s==='全無'?'':s==='隨機'?'隨機':'✓'}</small>`,l===ui.cur,`class="it${o||masked(l)?' occ':''}"`)}
+function rail(){
+ if(ui.rail==='chosen'&&!ui.adding){const on=ALL.filter(l=>visible(l)&&(l===ui.cur||(st.sel[l].v!=='全無'&&!owner(l))));
+  return on.map(item).join('')+btn('add','','＋ 加入其他位置',undefined,'style="width:100%;margin-top:8px"')}
+ return (ui.adding?btn('add','','‹ 返回已選',undefined,'style="width:100%"'):'')+GROUPS.map(([g,ls])=>{const v=ls.filter(visible),n=v.filter(l=>!owner(l)&&!['全無','隨機'].includes(st.sel[l].v)).length,op=ui.adding||ui.open===g;
+  return btn('grp',g,`<i>${op?'▾':'▸'}</i>${g}${n?`<b>已選 ${n}</b>`:''}`,undefined,`class="gh" aria-expanded="${op}"`)+(op?v.map(item).join(''):'')}).join('')}
+// One closed line per setting: name, current value, lock. Options open below it.
+function line(id,name,k,now,opts,act,locked,canLock=true,blocked=false){const op=ui.row===id&&!locked&&!blocked,c=sw(k,now);
+ return `<div class="ln">${btn('row',id,`<span>${esc(name)}</span><b>${c?`<em class="sw" style="display:inline-block;vertical-align:-2px;margin-right:5px;background:${c}"></em>`:''}${esc(now)}</b><i>${op?'▴':'▾'}</i>`,undefined,`class="v" aria-expanded="${op}" ${locked||blocked?'disabled':''}`)}${canLock?btn(act+'lock',k,locked?'🔒':'🔓',locked,`class="lk" aria-label="${locked?'解鎖':'鎖定'}${esc(name)}" title="${locked?'解鎖':'鎖定'}"`):'<span></span>'}${op?`<div class="open"><div class="ops">${opts.map(z=>{const q=sw(k,z);return btn(act,k+'|'+z,(q?`<i class="sw" style="background:${q}"></i>`+(now===z?esc(z):''):esc(z)),now===z,q?`title="${esc(z)}" aria-label="${esc(name)}：${esc(z)}"`:'')}).join('')}</div></div>`:''}</div>`}
+function options(t,k){const a=k==='material'?t.mats:(t.allow&&t.allow[k])||(DATA.vocab[k]||[]).map(o=>o.zh);return[...(SHARED.includes(k)?['跟隨共用']:[]),'原款','隨機',...a.filter(Boolean)]}
+function ears(){const lock=st.sel[L].lk.length||st.sel[R].lk.length?'disabled':'',l=st.sel[L].v,r=st.sel[R].v,mode=st.pair?'same':r==='全無'&&l!=='全無'?'left':l==='全無'&&r!=='全無'?'right':'both';
+ return `<div class="wrap" role="group" aria-label="配戴方式">${[['same','雙耳相同'],['left','僅左'],['right','僅右'],['both','左右獨立']].map(([v,t])=>btn('ear',v,t,mode===v,lock)).join('')}</div>
+ ${st.pair?'':`<div class="wrap">${[['swap','左右交換'],['l2r','左複製到右'],['r2l','右複製到左'],['none','雙耳全無'],['rand','雙耳隨機']].map(([v,t])=>btn('ear',v,t,undefined,lock)).join('')}</div>`}
+ <select data-pair aria-label="左右耳預設" ${lock}><option value="">左右耳預設搭配（${DATA.pairs.length} 組）</option>${DATA.pairs.map((p,i)=>`<option value="${i}">${esc(p.zh)}：${esc(p.l)}＋${esc(p.r)}</option>`).join('')}</select>`}
+function current(){const l=ui.cur,f=F[l],s=st.sel[l],t=tile(l),j=JEWEL.includes(l),lockId=s.lk.includes('id'),anyLock=s.lk.length>0,quick=f.quick&&f.quick.length?f.quick:['全無','隨機'];
+ const occ=t&&t.occ&&t.occ.length>1?t.occ.filter(x=>x!==l):[];
+ const notes=[barred(l),occ.length&&'這款同時占用 '+occ.join('、')+'。',l==='褲鏈'&&t&&st.sel['腰帶／腰封'].v!=='雙排孔眼腰帶'&&'褲鏈需要已確認的掛點。搭配雙排孔眼腰帶可使用，其他搭配保留選擇。',l==='肚臍'&&t&&'微型飾品，固定比例。'].filter(Boolean);
+ let set='';
+ if(j&&t){const mat=t.mats&&t.mats.length>1;set=(mat&&!t.keys.includes('material')?['material',...t.keys]:t.keys).map(k=>line('a-'+k,NAMES[k],k,s.a[k]||(SHARED.includes(k)?'跟隨共用':'原款'),options(t,k),'attr',s.lk.includes(k),true,k==='material'&&s.lk.some(x=>x!=='id'&&x!=='material'))).join('')}
+ if(!j)set=(f.set||[]).map((x,i)=>line('s-'+i,x.label,'color:'+x.label,s.a['color:'+x.label]||x.now,x.o,'attr',false,false)).join('');
+ const move=j&&t&&t.move?t.move.filter(x=>x!==R):[];
+ const on=ALL.filter(x=>visible(x)&&!owner(x)&&tile(x)),rnd=ALL.filter(x=>visible(x)&&!owner(x)&&st.sel[x].v==='隨機');
+ const palette=l==='特殊上下身配色';
+ return `<div class="hd">${btn('sheet','rail',`<span>${groupOf(l)} › ${esc(show(l))}</span><span>更換位置 ▾</span>`,undefined,'class="pick"')}<h2>${esc(show(l))} <small>${groupOf(l)}</small></h2>${palette?'':`<div class="seg" role="group" aria-label="快速選擇">${quick.map(q=>btn('val',q,q,s.v===q,anyLock?'disabled':'')).join('')}</div>`}${!j&&t?btn('noop','','複製',undefined,'title="複製這款的 Prompt 文字"'):''}</div>
+ ${groupOf(l)==='耳朵'?ears():''}
+ ${l==='下身款式'?`<div class="wrap">${['不限','褲裝','裙裝'].map(z=>btn('attr','範圍|'+z,z,(s.a['範圍']||'不限')===z)).join('')}</div>`:''}
+ ${palette?'':`<div class="pic box" style="border:0;margin-top:6px">${t&&t.img?`<img src="${t.img}" alt="">`:'<u></u>'}<div>${t?`<h3>${esc(t.zh)}</h3><p class="muted">${esc(t.desc)}</p>${j?btn('attrlock','id',lockId?'🔒 已鎖定款式':'🔓 鎖定款式',lockId):''}`:s.v==='隨機'?'<h3>隨機</h3><p class="muted">每次生成時抽選。選中的款式會顯示在這裡。</p>':'<h3>尚未選擇</h3><p class="muted">從選項區挑一款，圖片、說明與可調設定會出現在這裡。</p>'}</div></div>`}
+ ${notes.map(n=>`<div class="warn">${esc(n)}</div>`).join('')}${j&&anyLock?'<div class="warn">已鎖定，先解鎖才能更換款式。</div>':''}
+ ${btn('jump','',`看 ${f.tiles.length} 款選項 ↓`,undefined,'class="jump"')}
+ ${set?`<div class="box"><h4>這款的設定</h4>${set}</div>`:j&&s.v!=='全無'&&!t?'':t&&!set?'<div class="box muted">這款沒有其他設定。</div>':''}
+ ${move.length?`<div class="wrap">${move.map(x=>btn('move',x,'移到 '+x,undefined,anyLock||owner(x)||st.sel[x].lk.length?'disabled':'')).join('')}</div>`:''}
+ ${j?`<details class="box" data-k="sh" ${ui.ex.sh?'open':''}><summary>全部飾品共用的材質與配色</summary>${SHARED.map(k=>line('h-'+k,NAMES[k],k,st.shared.a[k]||'原款',['原款','隨機',...(DATA.vocab[k]||[]).map(o=>o.zh)],'shared',st.shared.lk.includes(k))).join('')}</details>`:''}
+ <details class="box" data-k="sum" ${ui.ex.sum?'open':''}><summary>本區已選 ${on.length} 項${rnd.length?`、隨機 ${rnd.length} 項`:''}</summary>${on.map(x=>{const q=tile(x);return `<div class="s">${q.img?`<img src="${q.img}" alt="">`:'<u></u>'}${btn('go',x,esc(q.zh)+`<small>${esc(show(x))}${st.sel[x].lk.length?' · 已鎖定':''}</small>`,undefined,'class="go"')}${btn('rm',x,'✕',undefined,`class="rm" aria-label="移除${esc(show(x))}" ${st.sel[x].lk.length?'disabled':''}`)}</div>`}).join('')}${rnd.length?`<p class="muted">隨機：${rnd.map(show).join('、')}</p>`:''}</details>
+ ${t&&t.en?`<details class="box" data-k="en" ${ui.ex.en?'open':''}><summary>這款的 Prompt 原文</summary><div class="en">${esc(t.en)}</div></details>`:''}`}
+function choices(){const l=ui.cur,f=F[l],s=st.sel[l],gs=[...new Set(f.tiles.map(t=>t.g).filter(Boolean))],lim=JEWEL.includes(l)&&s.lk.length>0;
+ const list=f.tiles.filter(t=>!ui.fil||t.g===ui.fil),clash=t=>t.occ&&t.occ.length>1&&t.occ.some(x=>x!==l&&(tile(x)||owner(x)&&owner(x)!==l));
+ if(!f.tiles.length)return '<div class="fil"><span class="muted">這一項沒有圖片，直接在左邊的設定選配色。</span></div><div></div>';
+ return `<div class="fil">${gs.length>1?['',...gs].map(g=>btn('fil',g,g||'全部',ui.fil===g)).join(''):''}<span class="muted">${f.total>f.tiles.length?`草圖放 ${f.tiles.length} 款，產品共 ${f.total} 款`:`共 ${list.length} 款`}</span></div><div class="tiles">${list.map(t=>btn('val',t.zh,(t.img?`<img src="${t.img}" alt="" loading="lazy">`:'')+esc(t.zh)+(clash(t)?'<small class="muted" style="display:block">其他層已有選擇</small>':''),s.v===t.zh,`class="tile" ${lim||(clash(t)||barred(l,t.zh))&&s.v!==t.zh?'disabled':''}`)).join('')}</div>`}
+function cPage(){return `<nav class="rail" aria-label="位置">${rail()}</nav><section class="cur" aria-label="已選取">${current()}</section><section class="main" aria-label="選項">${choices()}</section>`}
+function ePage(){const G=[['成品與構圖',['imageTypePresetId','framingId','size','place','angleId','orbitId']],['鏡頭',['lensId','apertureId','shutterId','opticalEffectId']],['風格與成像',['styleId','filmId']]];
+ return `<div class="epage">${G.map(([g,ks])=>`<section class="card"><h2>${g}</h2>${ks.map(k=>{const x=DATA.e.find(q=>q.k===k),now=st.e[k],os=(['imageTypePresetId','size','place'].includes(k)?[]:['隨機']).concat(x.o),long=os.length>14,op=ui.ex[k];
+ const show=long&&!op?['隨機','全無',now].filter((v,i,a)=>a.indexOf(v)===i):os;return `<div class="row"><span>${x.label}</span><div class="ops">${show.map(o=>btn('e',k+'|'+o,esc(o),now===o)).join('')}${long?btn('more',k,op?'收合':`全部 ${x.o.length-1} 項 ▾`):''}</div></div>`}).join('')}</section>`).join('')}</div>`}
+function draw(){const keep=[...document.querySelectorAll('.rail,.cur,.tiles,.epage,.tabs,.body,.fil')].map(x=>[x.className.split(' ')[0],x.scrollTop,x.scrollLeft]),key=ui.tab+ui.cur+ui.fil,same=draw.last===key;draw.last=key;
+ $('.stage').className='stage '+ui.w;document.querySelectorAll('.note button').forEach(b=>b.setAttribute('aria-pressed',ui[b.dataset.act]===b.dataset.v));
+ $('.dlg').innerHTML=`<header class="top"><div class="tabs">${['A 人物','B 姿態','C 穿搭','D 場景','E 攝影','F MJ'].map(t=>btn('tab',t[0],t,ui.tab===t[0])).join('')}</div>${btn('noop','','✕',undefined,'class="x" aria-label="關閉"')}</header>
+ <div class="body ${ui.sheet?'sheet':''}">${ui.tab==='C'?cPage():ui.tab==='E'?ePage():'<p class="todo">這一區沿用 C 區的版面，草圖先不做內容。</p>'}</div>
+ <footer class="bot">${btn('undo','','復原',undefined,undo.length?'':'disabled')}${btn('redo','','重做',undefined,redo.length?'':'disabled')}<span class="sp"></span>${btn('noop','','本區隨機',undefined,'class="rand"')}${btn('noop','','查看 Prompt',undefined,'class="rand"')}${btn('noop','','完成',undefined,'class="done"')}</footer>`;
+ keep.forEach(([c,y,x])=>{const n=document.getElementsByClassName(c)[0];if(n&&(same||['rail','tabs'].includes(c))){n.scrollTop=y;n.scrollLeft=x}});
+ document.querySelectorAll('details').forEach(d=>d.ontoggle=()=>{ui.ex[d.dataset.k]=d.open});
+ const p=$('[data-pair]');if(p)p.onchange=()=>{const q=DATA.pairs[p.value];if(q)save(()=>{st.pair=false;st.sel[L]=blank(q.l);st.sel[R]=blank(q.r)})}}
+const toggle=(a,k)=>a.includes(k)?a.splice(a.indexOf(k),1):a.push(k);
+function go(l){ui.cur=l;ui.open=groupOf(l);ui.adding=false;ui.sheet='';ui.fil='';ui.row=''}
+document.addEventListener('click',ev=>{const b=ev.target.closest('[data-act]');if(!b||b.disabled)return;const{act,v}=b.dataset,s=st.sel[ui.cur],[k,z]=v.split('|');
+ if(act==='noop')return;if(act==='jump')return $('.main').scrollIntoView({behavior:'smooth'});
+ if(act==='val')return save(()=>{const keep=tile(ui.cur),t=F[ui.cur].tiles.find(x=>x.zh===v);s.v=v;if(JEWEL.includes(ui.cur))s.a=t&&keep?Object.fromEntries(Object.entries(s.a).filter(([q,w])=>t.keys.includes(q)&&options(t,q).includes(w))):{}});
+ if(act==='attr')return save(()=>{s.a[k]=z});if(act==='attrlock')return save(()=>{toggle(s.lk,v);ui.row=''});if(act==='shared')return save(()=>{st.shared.a[k]=z});if(act==='sharedlock')return save(()=>{toggle(st.shared.lk,v);ui.row=''});
+ if(act==='move')return save(()=>{st.sel[v]=s;st.sel[ui.cur]=blank('全無');go(v)});if(act==='rm')return save(()=>{st.sel[v]=blank('全無')});if(act==='e')return save(()=>{st.e[k]=z});
+ if(act==='ear')return save(()=>{const c=x=>JSON.parse(JSON.stringify(x)),l=c(st.sel[L]),r=st.pair?c(l):c(st.sel[R]);st.pair=v==='same';
+  const [a,q]={same:[l,l],left:[l,blank('全無')],right:[blank('全無'),r],both:[l,r],swap:[r,l],l2r:[l,l],r2l:[r,r],none:[blank('全無'),blank('全無')],rand:[blank('隨機'),blank('隨機')]}[v];st.sel[L]=c(a);st.sel[R]=c(q);if(v==='right')go(R);if(v==='left'||v==='same')go(L)});
+ if(act==='undo'){redo.push(JSON.stringify(st));st=JSON.parse(undo.pop());if(!visible(ui.cur))go(L)}if(act==='redo'){undo.push(JSON.stringify(st));st=JSON.parse(redo.pop());if(!visible(ui.cur))go(L)}
+ if(act==='go')go(v);if(act==='row')ui.row=ui.row===v?'':v;if(act==='fil')ui.fil=v;if(act==='grp')ui.open=ui.open===v?'':v;if(act==='add')ui.adding=!ui.adding;if(act==='more')ui.ex[v]=!ui.ex[v];
+ if(act==='sheet')ui.sheet=ui.sheet===v?'':v;if(act==='tab'){ui.tab=v;ui.sheet=''}if(act==='rail'){ui.rail=v;ui.adding=false}if(act==='w'){ui.w=v;ui.sheet=''}draw()});
+draw();
+</script></body></html>

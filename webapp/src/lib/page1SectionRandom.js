@@ -1,5 +1,6 @@
 import { applyJewelryPanelAction } from './engine/jewelryState.js';
 import { RETIRED_POSE_COMPOSER_KEYS } from '../features/page1/retiredPoseLocks.js';
+import { SECTION_CLEAR_LABEL, SECTION_RANDOM_LABEL, SECTION_RESET_LABEL } from '../features/page1/uiText.js';
 import {
   PAGE1_SINGLE_COMPLETE_LOOK_STATE_KEYS,
   PAGE1_SINGLE_SEPARATE_WARDROBE_KEYS,
@@ -68,8 +69,8 @@ export function getPage1SectionActionLabels(panel, controls = []) {
 
   return {
     random: panel?.randomActionLabel
-      || (randomCount > 0 ? '全部隨機' : '重設為預設'),
-    none: '清空可清除項目',
+      || (randomCount > 0 ? SECTION_RANDOM_LABEL : SECTION_RESET_LABEL),
+    none: SECTION_CLEAR_LABEL,
   };
 }
 

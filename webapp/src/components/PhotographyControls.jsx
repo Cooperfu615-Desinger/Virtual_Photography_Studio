@@ -11,6 +11,13 @@ import '../features/page1/photographyEditor.css';
 const thumbnails = import.meta.glob('../features/page1/photographyAtlas/*.webp', { eager: true, import: 'default' });
 const quickFields = ['framingId', 'angleId', 'orbitId', 'imageTypePresetId', 'lyingCameraId', 'captureStyleId'];
 
+function fieldValueLabel({ control, value, management }) {
+  if (management) return management.value;
+  const selected = control.options.find((option) => option.id === value);
+  if (selected) return getCameraControlDisplayLabel(control.key, selected);
+  return value ? '' : '隨機';
+}
+
 function getSelectedPromptText(field) {
   const selected = field.control.options.find((option) => option.id === field.value);
   if (!selected || selected.zh === '全無' || selected.zh === '無額外表情') return '';
@@ -221,7 +228,7 @@ export default function PhotographyControls({ model, onChange, onCopy, onAction,
                 className={`photography-editor-field-slot${quickFields.includes(field.control.key) ? ' photography-editor-field-slot--full' : ''}`}
               >
                 {(field.management || quickFields.includes(field.control.key) || !atlasKind(field.control.key)) &&
-                  <DetailTab field={field.control.key} label={field.control.displayLabel || field.control.label}/>}
+                  <DetailTab field={field.control.key} label={field.control.displayLabel || field.control.label} value={fieldValueLabel(field)}/>}
                 <PhotographyField field={field} onChange={onChange} onCopy={onCopy} />
               </div>
             ))}

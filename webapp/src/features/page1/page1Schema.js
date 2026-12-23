@@ -1,6 +1,7 @@
 import { MIDJOURNEY_PARAMETER_SELECTION_KEYS } from '../../lib/engine/midjourneyParameterContract.js';
 import { getWardrobePanelKeys } from './wardrobeEditor.js';
 import { PAGE1_POSE_SUBPANELS } from '../../lib/page1WorkspacePanels.js';
+import { SECTION_RANDOM_LABEL } from './uiText.js';
 
 // expression-pose-v2 P5a (2026-10-20): the single-subject B keys besides 表情;
 // the retired free-composer keys live in features/page1/retiredPoseLocks.js.
@@ -197,28 +198,28 @@ export const SECTION_SUBPANELS = {
     {
       id: 'overall',
       label: '完整造型',
-      randomActionLabel: '本頁設為隨機',
+      randomActionLabel: SECTION_RANDOM_LABEL,
       description: '特殊穿搭、套裝與連身的款式和配色，集中在各自的卡片。',
       keys: getWardrobePanelKeys('overall'),
     },
     {
       id: 'garments',
       label: '上下身單件',
-      randomActionLabel: '本頁設為隨機',
+      randomActionLabel: SECTION_RANDOM_LABEL,
       description: '選擇上下身單品，再調整版型、穿法、腰線與配色。',
       keys: getWardrobePanelKeys('garments'),
     },
     {
       id: 'layers',
       label: '鞋襪與外層',
-      randomActionLabel: '本頁設為隨機',
+      randomActionLabel: SECTION_RANDOM_LABEL,
       description: '先調整外套款式與穿法，再搭配襪類、鞋款與各自配色。',
       keys: getWardrobePanelKeys('layers'),
     },
     {
       id: 'accessories',
       label: '配件細節',
-      randomActionLabel: '本頁設為隨機',
+      randomActionLabel: SECTION_RANDOM_LABEL,
       description: '依頭部、耳機、眼鏡、口鼻與飾品分組，搭配各自配色與配戴方式。',
       keys: [
         'headphonesId', 'headphonesColorId',

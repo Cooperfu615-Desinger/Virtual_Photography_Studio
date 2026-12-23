@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>飾品操作草圖 第三版</title>
+<style>
+:root{--line:#d2d2d7;--soft:#f2f2f7;--sub:#586379;--ink:#1d1d1f;--sel:#eaf3ff;--act:#075bd7;--acc:#007aff}
+*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;background:#8b8b90;color:var(--ink);font:14px/1.45 -apple-system,"PingFang TC","Noto Sans TC",sans-serif}
+button{font:inherit;color:inherit;background:var(--soft);border:1px solid var(--line);border-radius:9px;padding:6px 11px;cursor:pointer;min-height:36px}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--acc);outline-offset:2px}button:disabled{opacity:.45;cursor:default}
+[aria-pressed=true]{background:var(--sel);border-color:var(--acc);color:#0753bc;font-weight:600}
+.note{background:#1d1d1f;color:#fff;padding:9px 16px;display:flex;gap:8px 18px;align-items:center;flex-wrap:wrap}.note a{color:#9cc9ff}
+.note span{display:flex;gap:6px;align-items:center}.note button{background:#3a3a3c;border-color:#666;color:#fff;min-height:32px;padding:4px 10px}.note [aria-pressed=true]{background:#fff;color:#000}
+.stage{container-type:inline-size;margin:14px auto;width:min(1370px,calc(100% - 28px))}.stage.phone{width:min(390px,100%)}
+.dlg{background:#fff;border-radius:18px;height:calc(100vh - 82px);min-height:560px;display:grid;grid-template:auto auto minmax(0,1fr) auto/minmax(0,1fr);overflow:hidden;position:relative}
+.top{display:flex;gap:6px;padding:12px;border-bottom:1px solid var(--line)}.tabs{display:flex;gap:6px;flex:1;overflow-x:auto}.tabs button{flex:1;white-space:nowrap}.x{width:40px;padding:0;font-size:17px}
+.all{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;padding:9px 14px;border-bottom:1px solid var(--line);background:#fafafc}.all>div{display:flex;align-items:center;gap:7px}.all strong{font-size:13px;white-space:nowrap}
+.dots{display:flex;flex-wrap:wrap;gap:4px;align-items:center}.dots button{min-height:32px;padding:3px 9px;font-size:13px;display:flex;align-items:center;gap:5px}.dots .d{padding:3px 7px}
+.sw{width:17px;height:17px;border-radius:50%;border:1px solid #0003;flex:none}
+select,input{font:inherit;min-height:34px;border:1px solid var(--line);border-radius:9px;background:#fff;padding:0 8px;color:inherit}
+.body{display:grid;grid-template-columns:250px 330px minmax(0,1fr);min-height:0;position:relative}
+.worn,.cur{overflow:auto;min-height:0;padding:12px;border-right:1px solid var(--line)}.worn{background:#fafafc}
+.add{width:100%;background:#fff;border:1px dashed var(--acc);color:#0753bc;font-weight:600;min-height:42px;margin-bottom:10px}.add[aria-pressed=true]{border-style:solid;background:var(--sel)}
+.w{display:grid;grid-template-columns:minmax(0,1fr) 32px 32px;align-items:center;border:1px solid transparent;border-radius:10px;padding:3px}.w.on{background:var(--sel);border-color:var(--acc)}
+.w .go{display:grid;grid-template-columns:44px minmax(0,1fr);gap:9px;align-items:center;text-align:left;background:none;border:0;padding:2px}.w img,.w u{width:44px;height:44px;border-radius:8px;background:var(--soft);display:grid;place-items:center;text-decoration:none;font-size:20px}
+.w b{display:block;font-weight:600;font-size:13px;line-height:1.3}.w small{color:var(--sub);font-size:12px}.ic{border:0!important;background:none!important;padding:0;min-height:36px;opacity:.5}.ic[aria-pressed=true]{opacity:1}
+.foot{display:flex;gap:6px;margin-top:12px;border-top:1px solid var(--line);padding-top:10px}.foot button{flex:1;font-size:13px}
+.pic img,.pic u{width:100%;max-width:190px;aspect-ratio:1;border-radius:12px;background:var(--soft);display:grid;place-items:center;text-decoration:none;font-size:48px;margin:0 auto 8px;object-fit:cover}
+h2{font-size:16px;margin:0 0 2px}.muted{color:var(--sub);font-size:13px;margin:0 0 6px}h4{margin:12px 0 5px;font-size:13px;color:var(--sub);font-weight:500}
+.ops{display:flex;gap:5px;flex-wrap:wrap}.ops button{min-height:32px;padding:3px 9px;font-size:13px;display:flex;gap:5px;align-items:center}
+.box{border-top:1px solid var(--line);margin-top:13px;padding-top:4px}.warn{background:#fff3e0;border-radius:8px;padding:8px 10px;margin:8px 0;font-size:13px}.warn button{margin-top:6px;background:#fff;min-height:32px;padding:3px 10px}
+.own{width:100%;display:flex;justify-content:space-between;margin-top:14px}
+details summary{cursor:pointer;padding:6px 0;color:#0753bc}.en{background:var(--soft);border-radius:9px;padding:9px;font-size:12px;overflow-wrap:anywhere}
+.gal{display:grid;grid-template:auto auto minmax(0,1fr)/minmax(0,1fr);min-height:0;min-width:0;position:relative;background:#fff}
+.gh{display:flex;gap:8px;align-items:center;padding:12px 14px 6px}.gh h2{margin:0;flex:1;min-width:0}.gh input{width:150px}.back{display:none}
+.fil{display:flex;gap:6px;overflow-x:auto;padding:2px 14px 6px}.fil button{min-height:32px;padding:3px 11px;white-space:nowrap}.fil+.fil{padding-top:0}.fil i{border-left:1px solid var(--line);margin:4px 2px}
+.list{overflow:auto;padding:0 14px 70px}.list h3{font-size:13px;color:var(--sub);font-weight:600;margin:10px 0 6px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:9px;grid-auto-rows:max-content}
+.tile{height:auto;padding:6px;display:block;text-align:center;font-size:13px;position:relative}.tile img,.tile u{width:100%;aspect-ratio:1;border-radius:7px;display:grid;place-items:center;text-decoration:none;font-size:34px;background:#fff;margin-bottom:5px;object-fit:cover}
+.tile[aria-pressed=true]:after{content:"✓";position:absolute;right:10px;top:10px;background:var(--act);color:#fff;border-radius:50%;width:22px;height:22px;line-height:22px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:3px;margin-bottom:5px}.two img{margin:0}
+.ask{position:absolute;left:12px;right:12px;bottom:12px;z-index:4;background:#1d1d1f;color:#fff;border-radius:12px;padding:11px 14px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;box-shadow:0 6px 24px #0005}.ask p{margin:0;flex:1 1 220px}.ask button{background:#3a3a3c;border-color:#666;color:#fff}.ask .yes{background:var(--act)}
+.empty{text-align:center;color:var(--sub);padding:40px 10px}
+.bot{display:flex;gap:8px;padding:11px 12px;border-top:1px solid var(--line)}.bot .sp{flex:1}.done{background:var(--act)!important;color:#fff;border-color:var(--act)}
+.todo{padding:40px;text-align:center;color:var(--sub);grid-column:1/-1}.swap{display:none}
+@container (max-width:980px) and (min-width:761px){.body{grid-template-columns:205px 270px minmax(0,1fr)}}
+@container (max-width:760px){.body{display:block;overflow:auto}.worn,.cur{border:0;overflow:visible}.worn{border-bottom:1px solid var(--line)}.worn .items{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
+.w{display:block;flex:0 0 84px;text-align:center;border-color:var(--line);background:#fff}.w .go{display:block;width:100%;text-align:center}.w img,.w u{margin:0 auto 4px;width:60px;height:60px}.w b{overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;font-size:12px}.w .ic{display:none}
+.gal{display:none}.sheet .gal{display:grid;position:absolute;inset:0;z-index:3}.sheet.body{overflow:hidden}.dlg:has(.sheet) .all{display:none}.dlg:has(.sheet){grid-template-rows:auto 0 minmax(0,1fr) auto}.dlg:has(.sheet) .body{grid-row:3}.dlg:has(.sheet) .bot{grid-row:4}.back,.swap{display:block}.swap{width:100%;margin-bottom:10px}.pic{display:grid;grid-template-columns:110px minmax(0,1fr);gap:12px}.pic img,.pic u{margin:0}
+.tiles{grid-template-columns:repeat(3,minmax(0,1fr))}.tabs button{flex:none}.all{gap:7px 12px}.all .dots{flex-wrap:nowrap;overflow-x:auto;padding:3px}.all>div{min-width:0;max-width:100%}.dots button{flex:none}.gh input{width:104px}.bot button{padding:7px 9px}.rand{display:none}.acts{display:flex!important}}
+.acts{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}.acts button{font-size:13px;min-height:34px;padding:4px 10px}
+</style></head><body>
+<div class="note"><strong>草圖第三版</strong><span>寬度 <button data-act="w" data-v="">桌機</button><button data-act="w" data-v="phone">手機</button></span><span><button data-act="reset" data-v="">清空重來</button><a href="accessories-sketch.html">看第二版</a></span><span>只做配件。「查看 Prompt」「完成」與 ✕ 沒有作用。</span></div>
+<div class="stage"><div class="dlg" role="dialog" aria-label="編輯設定"></div></div>
+<script>
+const DATA=/*DATA*/;
+const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+const L='雙耳',R='右耳',RND='隨機';
+const PARTS=[['頭',['頭部配件','耳機']],['臉',['眼鏡本體','口鼻遮擋','鼻部穿孔','唇部穿孔']],['耳',[L]],['頸',['L1 貼頸','L2 鎖骨','L3 胸前']],['腰與身體',['腰帶／腰封','腰鍊','褲鏈','肚臍','身體鍊']]];
+const SLOTS=PARTS.flatMap(p=>p[1]),NECK=PARTS[3][1],ORDER=SLOTS.flatMap(s=>s===L?[L,R]:[s]);
+const SHORT={'L1 貼頸':'貼頸','L2 鎖骨':'鎖骨','L3 胸前':'胸前','頭部配件':'頭飾','眼鏡本體':'眼鏡','口鼻遮擋':'口罩面罩','腰帶／腰封':'腰帶'};
+const NAMES={placement:'穿戴層次',rise:'高度',fit:'貼合',side:'側別',drop:'垂掛',pendant:'吊墜尺寸',chain:'鏈條粗細',width:'頸圈寬度',metal:'金屬色',finish:'表面',gem:'寶石色',pearl:'珍珠色',color:'其他配色',material:'材質',size:'尺寸'};
+const SHARED=['metal','finish','gem','pearl','color'],NORANDOM=['鼻部穿孔','唇部穿孔'];
+const F=Object.fromEntries(DATA.c.map(f=>[f.label,f]));F[R]=F[L];
+const fresh=()=>({worn:{},pair:true,all:{}});
+let st=fresh(),ui={tab:'C',cur:'',mode:'add',part:'',sub:'',sheet:false,ask:null,w:'',q:'',en:false},undo=[],redo=[];
+const isJewel=s=>!!F[s].tiles[0].keys;
+const style=(s,z)=>F[s].tiles.find(t=>t.zh===z),tile=s=>st.worn[s]&&style(s,st.worn[s].v);
+const label=s=>s===L?(st.pair?'耳環':'左耳'):SHORT[s]||s;
+const worn=()=>ORDER.filter(s=>st.worn[s]);
+const btn=(act,v,txt,on,x='')=>`<button data-act="${act}" data-v="${esc(v)}" ${on===undefined?'':`aria-pressed="${!!on}"`} ${x}>${txt}</button>`;
+const sw=(k,z)=>(DATA.vocab[k]||[]).find(o=>o.zh===z)?.sw||(/color/.test(k)?DATA.sw[z]:undefined);
+const img=(t,alt='')=>t&&t.img?`<img src="${t.img}" alt="${alt}" loading="lazy">`:'<u>🎲</u>';
+function save(fn){undo.push(JSON.stringify(st));redo=[];fn();draw()}
+
+// ---- placement: the style decides where it goes; a clash asks before anything is replaced ----
+const covers=(s,z)=>{const t=style(s,z);return t&&t.occ&&t.occ.length?t.occ:[s]};
+function clashes(s,z){const mine=covers(s,z),out=[];
+ for(const k of worn()){if(k===R&&s===L){if(!out.includes(R))out.push(R);continue}
+  if(k===s||covers(k,st.worn[k].v).some(x=>mine.includes(x)))out.push(k)}
+ if(z!==RND){if(s==='口鼻遮擋')NORANDOM.forEach(k=>st.worn[k]&&out.push(k));if(NORANDOM.includes(s)&&tile('口鼻遮擋'))out.push('口鼻遮擋');
+  if(DATA.hats.includes(z)&&DATA.audio.includes(st.worn['耳機']?.v))out.push('耳機');if(DATA.audio.includes(z)&&DATA.hats.includes(st.worn['頭部配件']?.v))out.push('頭部配件')}
+ return[...new Set(out)]}
+const homes=z=>SLOTS.filter(s=>style(s,z));
+// Moving swaps two pieces only when both fit; otherwise the target stays disabled.
+const canMove=(s,x)=>{const hit=clashes(x,st.worn[s].v).filter(k=>k!==s);return !hit.length||hit.length===1&&hit[0]===x&&!st.worn[x].lock&&!!style(s,st.worn[x].v)&&covers(x,st.worn[x].v).length===1};
+function put(s,v,drop=[]){const old=st.worn[s];drop.forEach(k=>delete st.worn[k]);if(s===L&&(drop.includes(R)||!old))st.pair=true;
+ const t=style(s,v),keep=old&&t&&t.keys?Object.fromEntries(Object.entries(old.a).filter(([k,z])=>choices(t,k).includes(z))):{};
+ st.worn[s]={v,a:keep,own:!!(old&&old.own&&t),lock:false};ui.cur=s;ui.ask=null}
+function wear(z,only){const list=only?[only]:homes(z),free=list.find(s=>!clashes(s,z).length);
+ if(free)return save(()=>put(free,z));
+ const s=list[0],drop=clashes(s,z),locked=drop.filter(k=>st.worn[k].lock);ui.ask={s,z,drop,locked};draw()}
+function change(z){const s=ui.cur,drop=(s===R?[]:clashes(s,z)).filter(k=>k!==s&&!(s===L&&k===R));
+ if(drop.length){ui.ask={s,z,drop,locked:drop.filter(k=>st.worn[k].lock)};return draw()}
+ save(()=>{put(s,z);ui.sheet=false})}
+
+// ---- settings ----
+function choices(t,k){const a=k==='material'?t.mats:t.allow&&t.allow[k]&&t.allow[k].length?t.allow[k]:(DATA.vocab[k]||[]).map(o=>o.zh);return['原款',...a.filter(Boolean),'隨機']}
+const special=t=>t&&t.keys?[...(t.mats.length>1?['material']:[]),...t.keys.filter(k=>k!=='material'&&!SHARED.includes(k))]:[];
+const common=t=>t&&t.keys?SHARED.filter(k=>t.keys.includes(k)):[];
+const chips=(act,k,list,now,dis='')=>`<div class="ops">${list.map(z=>{const q=sw(k,z);return btn(act,k+'|'+z,(q?`<i class="sw" style="background:${q}"></i>`+(now===z?esc(z):''):esc(z)),now===z,`${q?`title="${esc(z)}" aria-label="${esc((NAMES[k]||k)+'：'+z)}"`:''} ${dis}`)}).join('')}</div>`;
+
+function overall(){const ts=worn().filter(isJewel).map(s=>({s,t:tile(s),w:st.worn[s]})),own=ts.filter(x=>x.w.own).length,use=SHARED.filter(k=>k==='metal'||k==='finish'||ts.some(x=>x.t&&x.t.keys.includes(k)));
+ const metal=['原款',...DATA.vocab.metal.map(o=>o.zh),'隨機'],now=st.all.metal||'原款';
+ return `<section class="all" aria-label="整體設定"><div><strong>整體金屬色</strong><div class="dots">${metal.map(z=>{const q=sw('metal',z);return btn('all','metal|'+z,(q?`<i class="sw" style="background:${q}"></i>`+(z===now?esc(z):''):esc(z)),z===now,`${q?`class="d" title="${esc(z)}" aria-label="整體金屬色：${esc(z)}"`:''}`)}).join('')}</div></div>
+ ${use.filter(k=>k!=='metal').map(k=>`<div><strong>${NAMES[k]}</strong><select data-all="${k}" aria-label="整體${NAMES[k]}">${['原款',...DATA.vocab[k].map(o=>o.zh),'隨機'].map(z=>`<option ${z===(st.all[k]||'原款')?'selected':''}>${esc(z)}</option>`).join('')}</select></div>`).join('')}
+ ${own?`<span class="muted" style="margin:0">${own} 件單獨設定，不跟著變</span>`:''}</section>`}
+
+function card(s){const w=st.worn[s],t=tile(s);return `<div class="w ${s===ui.cur?'on':''}">${btn('sel',s,`${img(t)}<span><b>${esc(t?t.zh:'隨機')}</b><small>${esc(label(s))}${w.own?' · 單獨設定':''}${w.lock?' · 已鎖定':''}</small></span>`,undefined,'class="go"')}${btn('lock',s,w.lock?'🔒':'🔓',w.lock,`class="ic" title="${w.lock?'解鎖':'鎖定'}" aria-label="${w.lock?'解鎖':'鎖定'}${esc(label(s))}"`)}${btn('rm',s,'✕',undefined,`class="ic" title="拿掉" aria-label="拿掉${esc(label(s))}" ${w.lock?'disabled':''}`)}</div>`}
+function list(){const ws=worn(),open=ws.filter(s=>!st.worn[s].lock);return `<section class="worn" aria-label="已配戴">${btn('add','','＋ 加配件',ui.mode==='add','class="add"')}<h4 style="margin-top:0">已配戴 ${ws.length} 件</h4><div class="items">${ws.map(card).join('')}</div>${ws.length?`<div class="foot">${btn('rand','','沒鎖的改隨機',undefined,open.length?'':'disabled')}${btn('clear','','沒鎖的拿掉',undefined,open.length?'':'disabled')}</div>`:''}</section>`}
+
+function detail(){const s=ui.cur,w=st.worn[s];if(!w)return `<section class="cur"><div class="empty">${worn().length?'點左邊的一件，看它的設定。':'還沒戴任何配件。<br>按「＋ 加配件」挑圖，會自動戴到對的位置。'}</div></section>`;
+ const t=tile(s),dis=w.lock?'disabled':'',ear=s===L||s===R,others=t&&t.occ&&!ear?homes(t.zh).filter(x=>x!==s):[],sp=special(t),co=common(t),wide=covers(s,w.v).filter(x=>x!==s);
+ const belt='雙排孔眼腰帶',anchor=s==='褲鏈'&&t&&st.worn['腰帶／腰封']?.v!==belt;
+ return `<section class="cur" aria-label="這一件">${btn('swapstyle','','換款式',undefined,`class="swap" ${dis}`)}<div class="pic">${img(t)}<div><h2>${esc(t?t.zh:'隨機')}</h2><p class="muted">${esc(label(s))}${wide.length?'，同時占用'+wide.map(label).join('、'):''}。${esc(t?t.desc:'每次生成時抽一款。')}</p></div></div>
+ <div class="acts">${btn('lock',s,w.lock?'🔒 已鎖定':'🔓 鎖定這件',w.lock)}${btn('rm',s,'拿掉',undefined,dis)}</div>
+ ${ear?`<h4>戴法</h4><div class="ops">${[['same','兩耳相同'],['left','只戴左'],['right','只戴右'],['both','左右不同']].map(([v,n])=>btn('ear',v,n,v===earMode(),earLocked()?'disabled':'')).join('')}</div>${earMode()==='both'?`<div class="ops" style="margin-top:6px">${[['swap','左右交換'],['copy',s===R?'右邊複製到左邊':'左邊複製到右邊']].map(([v,n])=>btn('ear',v,n,undefined,earLocked()?'disabled':'')).join('')}</div>`:''}`:''}
+ ${others.length?`<h4>位置</h4><div class="ops">${[s,...others].sort((a,b)=>SLOTS.indexOf(a)-SLOTS.indexOf(b)).map(x=>btn('move',x,esc(label(x)),x===s,dis||x!==s&&!canMove(s,x)?'disabled title="那裡的飾品換不過來"':'')).join('')}</div>`:''}
+ ${anchor?`<div class="warn">褲鏈要有掛點，需搭配「${belt}」。<br>${btn('belt',belt,'加上這條腰帶')}</div>`:''}
+ ${sp.map(k=>`<h4>${NAMES[k]}</h4>${chips('attr',k,choices(t,k),w.a[k]||'原款',dis)}`).join('')}
+ ${t&&!t.keys?(F[s].set||[]).map(x=>`<h4>${esc(x.label)}</h4>${chips('attr','color:'+x.label,x.o,w.a['color:'+x.label]||x.now,dis)}`).join(''):''}
+ ${co.length?`${btn('own',s,`<span>這件單獨設定顏色與表面</span><span>${w.own?'開':'關'}</span>`,w.own,`class="own" ${dis}`)}${w.own?co.map(k=>`<h4>${NAMES[k]}</h4>${chips('attr',k,choices(t,k),w.a[k]||'原款',dis)}`).join(''):`<p class="muted" style="margin-top:6px">目前跟著整體：${co.map(k=>NAMES[k]+' '+(st.all[k]||'原款')).join('、')}</p>`}`:''}
+ ${t&&t.en?`<details class="box" ${ui.en?'open':''}><summary>這款的 Prompt 原文</summary><div class="en">${esc(t.en)}</div></details>`:''}</section>`}
+const earMode=()=>st.pair?'same':st.worn[L]&&st.worn[R]?'both':st.worn[R]?'right':'left',earLocked=()=>st.worn[L]?.lock||st.worn[R]?.lock;
+
+const T=(act,v,t,on,x='')=>btn(act,v,`${img(t)}${esc(t.zh)}`,on,`class="tile" data-name="${esc(t.zh)}" ${x}`);
+function gallery(){const chg=ui.mode==='change'&&st.worn[ui.cur],w=st.worn[ui.cur];let head,fil='',body='';
+ if(chg){head=`換掉「${esc(tile(ui.cur)?.zh||'隨機')}」`;const s=ui.cur,dis=w.lock?'disabled':'';
+  body=(w.lock?'<div class="warn">這件已鎖定，先解鎖才能換款式。</div>':'')+`<div class="tiles">${NORANDOM.includes(s)?'':T('pick',RND,{zh:RND},w.v===RND,dis)}${F[s].tiles.map(t=>T('pick',t.zh,t,t.zh===w.v,dis)).join('')}</div>`}
+ else{head='加配件';const part=PARTS.find(p=>p[0]===ui.part),subs=part&&part[1].length>1?part[1]:[];
+  fil=`<div class="fil">${['',...PARTS.map(p=>p[0])].map(p=>btn('part',p,p||'全部',ui.part===p)).join('')}${subs.length?'<i></i>'+subs.map(s=>btn('sub',s,esc(SHORT[s]||s),ui.sub===s)).join(''):''}${ui.part==='耳'?'<i></i>'+btn('sub','pairs','左右搭配',ui.sub==='pairs'):''}</div>`;
+  const seen=new Set(),slots=ui.sub==='pairs'?[]:ui.sub?[ui.sub]:part?part[1]:SLOTS;
+  body=slots.map(s=>{const ts=F[s].tiles.filter(t=>!seen.has(t.zh)&&seen.add(t.zh)),rnd=!NORANDOM.includes(s)&&(!NECK.includes(s)||ui.sub===s||s===NECK[0]);
+   const on=t=>worn().some(k=>st.worn[k].v===t.zh&&(k===s||homes(t.zh).includes(k)||k===R&&s===L));
+   return `<section><h3>${s===L?'耳環':esc(SHORT[s]||s)}</h3><div class="tiles">${rnd?T('wearrnd',s,{zh:RND},st.worn[s]?.v===RND):''}${ts.map(t=>T('wear',t.zh+'|'+(ui.sub||''),t,on(t))).join('')}</div></section>`}).join('');
+  if(ui.sub==='pairs')body=`<section><div class="tiles">${DATA.pairs.map((p,i)=>btn('pair',i,`<span class="two">${img(style(L,p.l))}${img(style(L,p.r))}</span>${esc(p.zh)}`,!st.pair&&st.worn[L]?.v===p.l&&st.worn[R]?.v===p.r,`class="tile" data-name="${esc(p.zh+p.l+p.r)}"`)).join('')}</div></section>`}
+ const a=ui.ask,ask=a?`<div class="ask" role="alertdialog" aria-label="確認替換"><p>${a.locked.length?`「${esc(a.locked.map(k=>st.worn[k].v).join('、'))}」已鎖定，先解鎖才能戴「${esc(a.z)}」。`:`戴上「${esc(a.z)}」會換掉「${esc(a.drop.map(k=>st.worn[k].v===RND?label(k)+'（隨機）':st.worn[k].v).join('、'))}」。`}</p>${a.locked.length?'':btn('yes','','換掉',undefined,'class="yes"')}${btn('no','',a.locked.length?'知道了':'取消')}</div>`:'';
+ return `<section class="gal" aria-label="選項圖片"><div class="gh">${btn('close','','‹ 返回',undefined,'class="back"')}<h2>${head}</h2><input type="search" placeholder="搜尋款式" aria-label="搜尋款式" value="${esc(ui.q)}"></div>${fil||'<div></div>'}<div class="list">${body}<p class="empty none" hidden>找不到符合的款式。</p></div>${ask}</section>`}
+
+function search(){const q=ui.q.trim();let n=0;document.querySelectorAll('.tile').forEach(e=>{const ok=!q||e.dataset.name.includes(q);e.hidden=!ok;n+=ok});document.querySelectorAll('.list section').forEach(s=>s.hidden=![...s.querySelectorAll('.tile')].some(e=>!e.hidden));$('.none')&&($('.none').hidden=n>0)}
+function draw(){const key=ui.mode+ui.part+ui.sub+(ui.mode==='change'?ui.cur:''),same=draw.k===key,sameCur=draw.c===ui.cur;draw.k=key;draw.c=ui.cur;
+ const pos=['.list','.cur','.worn','.items','.body','.tabs','.fil','.all .dots'].map(c=>{const e=$(c);return[c,e?.scrollTop||0,e?.scrollLeft||0]}),f=document.activeElement?.dataset;const fk=f&&f.act?[f.act,f.v]:null;
+ $('.stage').className='stage '+ui.w;document.querySelectorAll('.note [data-act=w]').forEach(b=>b.setAttribute('aria-pressed',ui.w===b.dataset.v));
+ $('.dlg').innerHTML=`<header class="top"><div class="tabs">${['A 人物','B 姿態','C 穿搭','D 場景','E 攝影','F MJ'].map(t=>btn('tab',t[0],t,ui.tab===t[0])).join('')}</div>${btn('noop','','✕',undefined,'class="x" aria-label="關閉"')}</header>
+ ${ui.tab==='C'?overall():'<div></div>'}<div class="body ${ui.sheet?'sheet':''}">${ui.tab==='C'?list()+detail()+gallery():'<p class="todo">這一版只做配件，其他區先不做內容。</p>'}</div>
+ <footer class="bot">${btn('undo','','復原',undefined,undo.length?'':'disabled')}${btn('redo','','重做',undefined,redo.length?'':'disabled')}<span class="sp"></span>${btn('noop','','查看 Prompt',undefined,'class="rand"')}${btn('noop','','完成',undefined,'class="done"')}</footer>`;
+ pos.forEach(([c,y,x])=>{const e=$(c);if(e&&(c==='.list'?same:c==='.cur'?sameCur:true)){e.scrollTop=y;e.scrollLeft=x}});
+ if(fk){const e=[...document.querySelectorAll('[data-act]')].find(b=>b.dataset.act===fk[0]&&b.dataset.v===fk[1]&&!b.disabled);e&&e.focus({preventScroll:true})}if(ui.ask)$('.ask button').focus({preventScroll:true});
+ const i=$('.gh input');if(i)i.oninput=()=>{ui.q=i.value;search()};if(ui.q)search();
+ document.querySelectorAll('[data-all]').forEach(s=>s.onchange=()=>save(()=>{st.all[s.dataset.all]=s.value}));const d=$('.cur details');if(d)d.ontoggle=()=>{ui.en=d.open}}
+
+document.addEventListener('click',ev=>{const b=ev.target.closest('[data-act]');if(!b||b.disabled)return;const{act,v}=b.dataset,[k,z]=v.split('|'),w=st.worn[ui.cur];
+ if(act==='noop')return;if(!['yes','no'].includes(act))ui.ask=null;
+ if(act==='all')return save(()=>{st.all[k]=z});if(act==='attr')return save(()=>{w.a[k]=z});
+ if(act==='own')return save(()=>{const t=tile(v);w.own=!w.own;SHARED.forEach(q=>{delete w.a[q];if(w.own&&t.keys.includes(q))w.a[q]=st.all[q]||'原款'})});
+ if(act==='lock')return save(()=>{st.worn[v].lock=!st.worn[v].lock});
+ if(act==='rm')return save(()=>{delete st.worn[v];if(v===L&&st.pair||!st.worn[L]&&!st.worn[R])st.pair=true;if(ui.cur===v){ui.cur='';ui.mode='add'}});
+ if(act==='wear'){const on=worn().find(s=>st.worn[s].v===k&&(!z||z===s));if(on){ui.cur=on;return draw()}return wear(k,z)}
+ if(act==='wearrnd')return st.worn[v]?.v===RND?void 0:wear(RND,v);if(act==='pick')return k===w.v?void 0:change(k);
+ if(act==='yes'){const a=ui.ask;return save(()=>{put(a.s,a.z,a.drop.filter(x=>x!==a.s));if(ui.mode==='change')ui.sheet=false})}
+ if(act==='belt'){return wear(v,'腰帶／腰封')}
+ if(act==='pair'){const p=DATA.pairs[v];if(earLocked()){ui.ask={s:L,z:p.zh,drop:[],locked:[L,R].filter(x=>st.worn[x]?.lock)};return draw()}return save(()=>{st.pair=false;st.worn[L]={v:p.l,a:{},own:false,lock:false};st.worn[R]={v:p.r,a:{},own:false,lock:false};ui.cur=L})}
+ if(act==='move')return v===ui.cur?void 0:save(()=>{const from=ui.cur,other=st.worn[v];delete st.worn[from];if(other&&style(from,other.v))st.worn[from]=other;st.worn[v]=w;ui.cur=v});
+ if(act==='ear')return save(()=>{const c=x=>x&&JSON.parse(JSON.stringify(x)),me=c(w),l=c(st.worn[L]),r=c(st.worn[R]);delete st.worn[L];delete st.worn[R];
+  const m={same:[me,null],left:[me,null],right:[null,me],both:[l||me,r||me],swap:[r,l],copy:[me,me]}[v];if(m[0])st.worn[L]=c(m[0]);if(m[1])st.worn[R]=c(m[1]);st.pair=v==='same';if(!st.worn[ui.cur])ui.cur=v==='right'?R:L});
+ if(act==='rand')return save(()=>worn().forEach(s=>{const q=st.worn[s];if(!q.lock&&!NORANDOM.includes(s))st.worn[s]={v:RND,a:{},own:false,lock:false}}));
+ if(act==='clear')return save(()=>{worn().forEach(s=>{if(!st.worn[s].lock)delete st.worn[s]});if(!st.worn[L]&&!st.worn[R])st.pair=true;if(!st.worn[ui.cur]){ui.cur='';ui.mode='add'}});
+ if(act==='undo'&&undo.length){redo.push(JSON.stringify(st));st=JSON.parse(undo.pop())}if(act==='redo'&&redo.length){undo.push(JSON.stringify(st));st=JSON.parse(redo.pop())}
+ if((act==='undo'||act==='redo')&&!st.worn[ui.cur]){ui.cur='';ui.mode='add'}
+ if(act==='reset'){st=fresh();undo=[];redo=[];ui.cur='';ui.mode='add';ui.part=ui.sub=ui.q='';ui.sheet=false}
+ if(act==='sel'){ui.cur=v;ui.mode='change';ui.q='';ui.sheet=false}if(act==='add'){ui.mode='add';ui.sheet=true;ui.q=''}if(act==='swapstyle'){ui.mode='change';ui.sheet=true;ui.q=''}if(act==='close')ui.sheet=false;
+ if(act==='part'){ui.part=v;ui.sub=''}if(act==='sub')ui.sub=ui.sub===v?'':v;if(act==='tab')ui.tab=v;if(act==='w'){ui.w=v;ui.sheet=false}draw()});
+draw();
+</script></body></html>

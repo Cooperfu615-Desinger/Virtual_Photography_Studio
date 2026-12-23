@@ -1,5 +1,7 @@
 # Virtual Photography Studio Current Project State
 
+**2026-12-23**　介面檔退出[歷史回放](specs/ui-presentation-replay-v1.md)，完整測試拆成 4 組並新增[介面專用 CI 路徑](specs/ci-interface-v1.md)。編輯彈窗第一階段修訂見[工作台 V5](specs/prompt-workbench-v5.md)。配件細節已依草圖第三版改為[已配戴清單](specs/accessory-details-ui-v2.md)，儲存格式與 Prompt 引擎未變。其他分區的版面未動。
+
 **2026-12-20**　[Visual Atlas V2.0](specs/visual-atlas-v2.md) 第一至第四批含 D 區調整已試用確認。工作台沿用方案 A 同步捲動與手機單欄。第五批完成[本機回歸和回退演練](reports/visual-atlas-v2-local.md)，待試用確認。未推送或部署。
 
 **2026-12-18**　[Prompt 工作台 V4](specs/prompt-workbench-v4.md) 採選區、編輯、輸出及快速生成四欄。七組按鈕只改工作台顯示順序與名稱。詳見[本機驗收](reports/workbench-v4-2026-12-18.md)。

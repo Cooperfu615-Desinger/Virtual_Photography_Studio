@@ -1,17 +1,16 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
-import pictures from '../../data/jewelryThumbnails.json' with {type:'json'};
-import { jewelrySource } from './jewelry.js';
+import { getLockControls } from '../../lib/engine.js';
+import { accessoryCatalog, offered } from '../page1/wornAccessories.js';
+import { withPicture } from './jewelry.js';
 
-test('jewelry respects eligible slots and keeps a resolved random preview separate from the selection', () => {
-  const options = Object.keys(pictures).map(id => ({id}));
-  const all = jewelrySource(options[0],'random',options,false,assert.fail);
-  assert.equal(all.items.length,170);
-  for (const item of all.items) assert.ok(existsSync(new URL('../../../public/'+item.image,import.meta.url)));
-  assert.equal(all.value,'random');
-  assert.equal(all.preview.id,options[0].id);
-  const locked = jewelrySource(options[0],options[0].id,options.slice(0,1),true,assert.fail);
-  assert.equal(locked.items.length,1);
-  assert.ok(locked.disabled);
+test('every offered jewelry style has a picture that exists', () => {
+  const catalog = accessoryCatalog(getLockControls());
+  const items = new Map(Object.values(catalog.groups).flatMap(group => group.slots.flatMap(slot => offered(catalog, slot))).map(item => [item.id, item]));
+  assert.equal(items.size, 170);
+  for (const item of items.values()) assert.ok(existsSync(new URL('../../../public/'+withPicture(item).image, import.meta.url)), item.zh);
+  const retired = { id:'retired-style', zh:'舊款' };
+  assert.equal(withPicture(retired), retired);
+  assert.equal(withPicture(undefined), undefined);
 });
