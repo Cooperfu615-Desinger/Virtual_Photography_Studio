@@ -1,7 +1,7 @@
 """Read-only daily full-validation planning and reporting, never deployment.
 
 Only verified jobs/steps on committed main ancestors authorize a skip. A green
-docs/copy run or a daily check-only run is not full-test evidence. API trouble
+docs/copy/interface run or a daily check-only run is not full-test evidence. API trouble
 costs a full run, never silently grants coverage.
 """
 import argparse
@@ -17,7 +17,7 @@ import time
 if __package__ in (None, ''):
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from scripts.ci_docs import (Repository, ValidationError, approved_document,
+from scripts.ci_docs import (Repository, SHARD_STEPS, ValidationError, approved_document,
                             append_summary, check_documents, github_json, load_policy)
 from scripts.ci_prompt_copy import LEDGER
 
@@ -25,17 +25,20 @@ ROOT = Path(__file__).resolve().parents[1]
 DAILY = '.github/workflows/daily-validation.yml'
 DEPLOY = '.github/workflows/deploy.yml'
 QUALITY_STEPS = {
+    **{name: ['Checkout', 'Setup Node', 'Install dependencies', *steps] for name, steps in SHARD_STEPS.items()},
     'webapp-quality': [
         'Checkout', 'Select trusted catalog history', 'Test data sync validation',
         'Validate generated database', 'Validate public asset budget', 'Setup Node',
         'Install dependencies', 'Validate catalog integrity', 'Test catalog preparation tools',
-        'Verify formal catalog history and all generated outputs', 'Test',
-        'Verify current Prompt copy sources', 'Lint',
+        'Verify formal catalog history and all generated outputs',
+        'Verify current Prompt copy sources', 'Check interface in browser', 'Lint',
     ],
     'functions-quality': ['Checkout', 'Setup Node', 'Install dependencies', 'Test', 'Lint'],
     'build': ['Checkout', 'Setup Node', 'Install dependencies', 'Validate Firebase build secrets',
               'Build site', 'Validate production prompt catalog initialization'],
 }
+# Workflow `needs` names the matrix once; run records name every shard.
+QUALITY_JOBS = ['webapp-tests', 'webapp-quality', 'functions-quality', 'build']
 PENDING = {'queued', 'in_progress', 'waiting', 'pending', 'requested'}
 
 
@@ -166,10 +169,10 @@ def plan_once(repo, head, repository, get_json=github_json, current_run=0):
             if run['path'] == DAILY and run['status'] in PENDING:
                 continue
             jobs = run_jobs(prefix, run, get_json)
-            # A known scoped-copy run cannot supply or reserve full coverage.
-            test_steps = [s for j in jobs if j.get('name') == 'webapp-quality'
-                          for s in j.get('steps', []) if s.get('name') == 'Test']
-            scoped = any(s.get('name') == 'Test scoped Prompt copy' and s.get('conclusion') == 'success'
+            # A known scoped run cannot supply or reserve full coverage.
+            test_steps = [s for j in jobs if j.get('name') in SHARD_STEPS
+                          for s in j.get('steps', []) if s.get('name') == 'Test shard']
+            scoped = any(s.get('name') in ('Test scoped Prompt copy', 'Test interface') and s.get('conclusion') == 'success'
                          for j in jobs for s in j.get('steps', []))
             if same and run['status'] in PENDING:
                 if scoped or (test_steps and all(s.get('conclusion') == 'skipped' for s in test_steps)):
@@ -223,7 +226,7 @@ def result_ok(needs):
             return False
     expected = 'success' if mode == 'full' else 'skipped'
     return all(needs.get(name, {}).get('result') == expected
-               for name in (*QUALITY_STEPS, 'full-evidence'))
+               for name in (*QUALITY_JOBS, 'full-evidence'))
 
 
 def job_report(jobs):
@@ -282,7 +285,7 @@ def main():
         needs = json.loads(os.environ['DAILY_NEEDS_JSON'])
         if (needs.get('plan', {}).get('outputs', {}).get('mode') != 'full' or
                 needs.get('plan', {}).get('result') != 'success' or
-                not all(needs.get(name, {}).get('result') == 'success' for name in QUALITY_STEPS)):
+                not all(needs.get(name, {}).get('result') == 'success' for name in QUALITY_JOBS)):
             raise ValidationError('Cannot record incomplete full validation')
         append_summary('Complete full validation executed for `' + head + '`. Deployment: none.')
         return 0

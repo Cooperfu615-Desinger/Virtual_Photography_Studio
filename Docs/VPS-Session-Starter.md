@@ -280,11 +280,11 @@ DLL_PIC Pro 分開核對文字來源、圖片、實際模型及請求。DLL_VIDE
 
 ### 驗證怎麼選
 
-純文件先查連結、路徑和 git diff --check。局部英文文案須符合 Docs/specs/local-prompt-copy-validation-v1.md，CI 另依登錄條件判定。涉及組裝、相容性或可見性時，依 AGENTS.md 完整驗證，包含相同種子前後比較、Prompt 品質與嚴格稽核、前端測試、lint、build 和六區桌面及手機驗收。供應商共用契約另驗 Functions。
+純文件先查連結、路徑和 git diff --check。局部英文文案須符合 Docs/specs/local-prompt-copy-validation-v1.md，CI 另依登錄條件判定。只改元件、樣式、按鈕文字或示意圖時，在 webapp 執行 npm run test:interface、npm run check:interface、npm run lint 和 npm run build，並實際看過畫面，不必先跑完整測試。涉及組裝、相容性或可見性時，依 AGENTS.md 完整驗證，包含相同種子前後比較、Prompt 品質與嚴格稽核、前端測試、lint、build 和六區桌面及手機驗收。供應商共用契約另驗 Functions。
 
 ### CI 與正式站
 
-對照 Docs/specs/ci-docs-only-v1.md 和 ci-prompt-copy-v1.md。文件副檔名不保證走簡化流程。每日檢查不代替當次 CI 或部署證據。
+對照 Docs/specs/ci-docs-only-v1.md、ci-prompt-copy-v1.md 和 ci-interface-v1.md。介面修改走較短的檢查後部署，完整測試由每日驗證補上。文件副檔名不保證走簡化流程。每日檢查不代替當次 CI 或部署證據。
 
 ## 同時開多個 Session
 

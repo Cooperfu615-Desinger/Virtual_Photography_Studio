@@ -38,6 +38,7 @@ These instructions apply to the whole repository. Optimize for the requested pro
 - Treat saved data, lock IDs, section labels, import/restore payloads, renderer output fields, button labels, and browser-storage keys as compatibility surfaces.
 - Keep the historical public mappings: `Gpt` -> `grokPrompt`, `Grok/Z-Image` -> `zImagePrompt`, and `AI` -> `midjourneyPrompt`. Do not rename them as cleanup.
 - Retain compatibility fields such as Character Card `identityAndBody` even when newer renderers use structured fields. Do not remove legacy migrations without fixtures for old inputs.
+- Interface files (`.jsx`, `.css`) are outside [historical replay](Docs/specs/ui-presentation-replay-v1.md). Never put selection rules or prompt text in them. Engine, catalog, restore and output seals keep their exact inverse rules.
 - Do not reintroduce SUNO, hidden legacy controls, paused style-prefix work, Pose Modifier, or Pose Composer scene filtering unless the user explicitly reopens that scope.
 - Avoid combining a compatibility migration, prompt wording change, visual redesign, and broad refactor in one change.
 
@@ -105,7 +106,7 @@ Read [the local copy validation spec](Docs/specs/local-prompt-copy-validation-v1
 
 ## Validation Matrix
 
-Documentation-only CI routing follows [the docs CI spec](Docs/specs/ci-docs-only-v1.md); registered copy profiles follow [the scoped copy CI spec](Docs/specs/ci-prompt-copy-v1.md). Unknown files, missing evidence and mixed changes still use full CI. Keep the no-cancellation queue, stale-deployment guard and always-running result summary.
+Documentation-only CI routing follows [the docs CI spec](Docs/specs/ci-docs-only-v1.md); registered copy profiles follow [the scoped copy CI spec](Docs/specs/ci-prompt-copy-v1.md). Interface-only changes follow [the interface CI spec](Docs/specs/ci-interface-v1.md). Unknown files, missing evidence and mixed changes still use full CI. Keep the no-cancellation queue, stale-deployment guard and always-running result summary.
 
 The separately approved [daily full-validation spec](Docs/specs/ci-daily-validation-v1.md) checks main at 04:17 Asia/Taipei. Only verified complete validation or equivalent approved narrative-document differences permit skipping. Daily check-only success is not full-test evidence; current-copy probes complement unchanged historical assertions. The daily workflow cannot deploy, cancel product work, replace Pages evidence or change push routing/branch protection. Local validation requirements and commit/push authorization remain unchanged.
 
@@ -117,7 +118,8 @@ Run focused checks first. Classify local Prompt copy changes using the section a
 | Focused frontend logic | Relevant `node --test <test-file>` files | From `webapp`: `npm test`, `npm run lint`, `npm run build`; inspect the affected browser flow when behavior is user-visible |
 | Eligible local Prompt copy only | Item-specific before/after cases, focused contract/representative/feature tests; see [spec](Docs/specs/local-prompt-copy-validation-v1.md) | Applicable catalog checks, lint/build, affected desktop/mobile flow, evidence report and `git diff --check`; no automatic full local suite |
 | Other Prompt data, renderer, or compatibility; escalated local copy | Relevant prompt-pipeline/feature tests plus `npm run test:prompt-quality` | Frontend full gates, same-seed `npm run audit:prompts:strict`, and browser smoke across all six active workspaces |
-| UI, CSS, assets, or interaction | Relevant state/helper tests | Frontend full gates and the render-and-inspect workflow in `Docs/specs/frontend-visual-validation.md` |
+| Interface-only files listed in `scripts/lib/ciInterfacePolicy.json` (components, CSS, display text, pictures) | `npm run test:interface` | From `webapp`: `npm run check:interface`, `npm run lint`, `npm run build`, and inspect the affected screens. No full local `npm test` and no replay inverse; see [the spec](Docs/specs/ci-interface-v1.md) |
+| Other UI or interaction changes, including selection rules and shared state | Relevant state/helper tests | Frontend full gates and the render-and-inspect workflow in `Docs/specs/frontend-visual-validation.md` |
 | Catalog JSON or reference manifests | Relevant sync/manifest tests | From root: run `python3 scripts/sync_to_json.py` when catalog JSON or manifests changed, then `python3 scripts/sync_to_json.py --check` and `python3 -m unittest discover -s scripts/tests`; add `python3 scripts/check_public_assets.py` for deployable assets |
 | Firebase Functions or shared provider contract | Relevant Functions/client tests | From `functions`: `npm test`, `npm run lint`; also run affected frontend gates and shared-contract tests |
 

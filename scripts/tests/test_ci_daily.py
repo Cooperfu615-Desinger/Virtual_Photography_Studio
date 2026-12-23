@@ -103,16 +103,18 @@ class DailyTests(unittest.TestCase):
 
     def test_docs_and_copy_green_runs_do_not_certify_full(self):
         self.add_run()
-        for kind in ('docs', 'copy'):
+        for kind in ('docs', 'copy', 'interface'):
             jobs = copy.deepcopy(self.jobs[10])
             for j in self.jobs[10]:
                 if kind == 'docs' and j['name'] in daily.QUALITY_STEPS:
                     j['conclusion'] = 'skipped'
-                if j['name'] == 'webapp-quality':
+                # Shard jobs stay green on reduced routes; only their steps are skipped.
+                if kind != 'docs' and j['name'] in ci_docs.SHARD_STEPS:
                     for s in j['steps']:
-                        if s['name'] == 'Test':
-                            s['conclusion'] = 'skipped'
-                    j['steps'].append({'name': 'Test scoped Prompt copy', 'conclusion': 'success'})
+                        s['conclusion'] = 'skipped'
+                if kind != 'docs' and j['name'] == 'webapp-quality':
+                    scoped = 'Test scoped Prompt copy' if kind == 'copy' else 'Test interface'
+                    j['steps'].append({'name': scoped, 'conclusion': 'success'})
             self.assertEqual(self.plan()['mode'], 'full')
             self.jobs[10] = jobs
 
@@ -196,7 +198,16 @@ class DailyTests(unittest.TestCase):
         run = self.add_run()
         run.update(status='in_progress', conclusion=None)
         self.assertEqual(self.plan()['mode'], 'wait')
-        self.jobs[10][0]['steps'].append({'name': 'Test scoped Prompt copy', 'conclusion': 'success'})
+        quality = next(j for j in self.jobs[10] if j['name'] == 'webapp-quality')
+        for step in ('Test scoped Prompt copy', 'Test interface'):
+            quality['steps'].append({'name': step, 'conclusion': 'success'})
+            self.assertEqual(self.plan()['mode'], 'full')
+            quality['steps'].pop()
+            self.assertEqual(self.plan()['mode'], 'wait')
+
+    def test_missing_shard_is_not_full_evidence(self):
+        self.add_run()
+        self.jobs[10] = [j for j in self.jobs[10] if j['name'] != 'webapp-tests (4)']
         self.assertEqual(self.plan()['mode'], 'full')
 
     def test_queued_daily_run_cannot_block_its_own_serial_queue(self):
@@ -242,7 +253,8 @@ class DailyTests(unittest.TestCase):
 
     def test_older_full_without_companion_only_accepts_empty_ledger(self):
         self.add_run()
-        self.jobs[10][0]['steps'] = [s for s in self.jobs[10][0]['steps'] if s['name'] != 'Verify current Prompt copy sources']
+        quality = next(j for j in self.jobs[10] if j['name'] == 'webapp-quality')
+        quality['steps'] = [s for s in quality['steps'] if s['name'] != 'Verify current Prompt copy sources']
         self.assertEqual(self.plan()['mode'], 'skip')
         self.write(daily.LEDGER, json.dumps({'version': 1, 'revisions': [{'unverified': True}]}))
         new = self.commit()
@@ -296,7 +308,7 @@ class DailyTests(unittest.TestCase):
 def full_needs(mode='full'):
     return {'plan': {'result': 'success', 'outputs': {'mode': mode, 'evidence_sha': 'a' * 40, 'evidence_run': '10'}},
             **{name: {'result': 'success' if mode == 'full' else 'skipped'}
-               for name in (*daily.QUALITY_STEPS, 'full-evidence')}}
+               for name in (*daily.QUALITY_JOBS, 'full-evidence')}}
 
 
 class WaitAndResultTests(unittest.TestCase):
@@ -392,8 +404,15 @@ class WorkflowContractTests(unittest.TestCase):
     def test_all_quality_commands_config_and_versions_match_deploy(self):
         deploy = workflow_jobs((ROOT / daily.DEPLOY).read_text())
         scheduled = workflow_jobs((ROOT / daily.DAILY).read_text())
-        self.assertEqual(set(deploy), {'scope', *daily.QUALITY_STEPS, 'deploy', 'ci-result'})
-        for job, names in daily.QUALITY_STEPS.items():
+        self.assertEqual(set(deploy), {'scope', *daily.QUALITY_JOBS, 'deploy', 'ci-result'})
+        # Run records name each shard; the workflow declares one matrix job.
+        declared = {name.split(' (')[0]: steps for name, steps in daily.QUALITY_STEPS.items()}
+        self.assertEqual(set(declared), set(daily.QUALITY_JOBS))
+        matrix = 'shard: ' + str(list(range(1, ci_docs.TEST_SHARDS + 1))) + '\n'
+        for jobs in (deploy, scheduled):
+            self.assertIn(matrix, jobs['webapp-tests'])
+            self.assertIn('fail-fast: false', jobs['webapp-tests'])
+        for job, names in declared.items():
             original, current = workflow_steps(deploy[job]), workflow_steps(scheduled[job])
             self.assertEqual(set(current), set(names))
             for name in names:
@@ -401,9 +420,9 @@ class WorkflowContractTests(unittest.TestCase):
                 clean = lambda value: re.sub(r'^        if: .*\n', '', value, flags=re.M).strip()
                 self.assertEqual(clean(original[name]), clean(current[name]), job + '/' + name)
         # New deploy validation commands cannot silently be omitted from daily CI.
-        exclusions = {'Test scoped Prompt copy', 'Validate pull request build', 'Setup Pages', 'Upload artifact'}
-        for job in daily.QUALITY_STEPS:
-            self.assertEqual(set(workflow_steps(deploy[job])) - exclusions, set(daily.QUALITY_STEPS[job]))
+        exclusions = {'Test scoped Prompt copy', 'Test interface', 'Validate pull request build', 'Setup Pages', 'Upload artifact'}
+        for job, names in declared.items():
+            self.assertEqual(set(workflow_steps(deploy[job])) - exclusions, set(names))
 
     def test_schedule_manual_main_permissions_queue_and_marker(self):
         text = (ROOT / daily.DAILY).read_text()
@@ -418,11 +437,11 @@ class WorkflowContractTests(unittest.TestCase):
         self.assertIn('cancel-in-progress: false\n  queue: max', text)
         self.assertIn("if: github.ref == 'refs/heads/main'", text)
         jobs = workflow_jobs(text)
-        self.assertEqual(set(jobs), {'plan', *daily.QUALITY_STEPS, 'full-evidence', 'daily-result'})
-        for name in (*daily.QUALITY_STEPS, 'full-evidence'):
+        self.assertEqual(set(jobs), {'plan', *daily.QUALITY_JOBS, 'full-evidence', 'daily-result'})
+        for name in (*daily.QUALITY_JOBS, 'full-evidence'):
             self.assertIn("if: needs.plan.outputs.mode == 'full'", jobs[name])
         self.assertIn('if: ${{ always() }}', jobs['daily-result'])
-        self.assertIn('needs: [plan, webapp-quality, functions-quality, build, full-evidence]', jobs['daily-result'])
+        self.assertIn('needs: [plan, webapp-tests, webapp-quality, functions-quality, build, full-evidence]', jobs['daily-result'])
 
     def test_original_deployment_still_rejects_schedule_event(self):
         self.assertFalse(ci_docs.result_ok({}, 'schedule'))

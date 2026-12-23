@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 import assert from 'node:assert/strict';
 import review from './studioUpgradeHistory.json' with { type: 'json' };
 import { preWardrobeVisibilitySource } from './wardrobeVisibilityReplay.mjs';
+import { pinPresentationSource } from './presentationReplay.mjs';
 
 import noctQEdits from './noctQInverse.json' with { type: 'json' };
 import h3NativeEdits from './h3NativeInverse.json' with { type: 'json' };
@@ -81,6 +82,7 @@ const detailIsolation = new Map([
 ]);
 
 export function preStudioSource(path, source) {
+  source = pinPresentationSource(path, source);
   const details = detailIsolation.get(path);
   if (details && hash(source) === details.current) {
     const bytes = execFileSync('git', ['show', '1152390d274b9c83a7d9538d27bd7491e53559bc:' + path], { cwd: root });

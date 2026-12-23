@@ -1,0 +1,98 @@
+// Fast interface check for CI and local use (from webapp/: npm run check:interface).
+// Starts its own Vite server on a free port with a throwaway browser profile.
+// No sign-in, no writes and no request outside this computer is allowed.
+import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
+import process from 'node:process';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+
+const webapp = fileURLToPath(new URL('../webapp/', import.meta.url));
+const require = createRequire(webapp + 'package.json');
+const { chromium } = require('playwright-core');
+const { createServer } = await import(pathToFileURL(require.resolve('vite')));
+
+const server = await createServer({ root: webapp, configFile: webapp + 'vite.config.js', logLevel: 'error',
+  server: { host: '127.0.0.1', port: 0, hmr: false } });
+await server.listen();
+const origin = 'http://127.0.0.1:' + server.httpServer.address().port;
+const browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : { channel: 'chrome' });
+const errors = [];
+const outside = new Set();
+
+async function open(width, height) {
+  const page = await browser.newPage({ viewport: { width, height }, serviceWorkers: 'block' });
+  page.setDefaultTimeout(15000);
+  page.on('pageerror', error => errors.push(width + ' ' + error.message));
+  page.on('console', message => { if (message.type() === 'error' && !/ERR_FAILED|ERR_BLOCKED/.test(message.text())) errors.push(width + ' ' + message.text().slice(0, 300)); });
+  await page.route('**/*', route => {
+    const request = route.request();
+    if (request.method() === 'GET' && request.url().startsWith(origin + '/')) return route.continue();
+    outside.add(request.method() + ' ' + new URL(request.url()).host);
+    return route.abort();
+  });
+  await page.goto(origin + '/Virtual_Photography_Studio/');
+  await page.locator('.page1-sidebar').waitFor({ timeout: 60000 });
+  return page;
+}
+
+async function inspect(page, label) {
+  await page.evaluate(() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done))));
+  const found = await page.evaluate(() => ({
+    overflow: document.documentElement.scrollWidth - innerWidth,
+    broken: [...document.images].filter(image => image.complete && !image.naturalWidth && image.getClientRects().length).map(image => image.src),
+  }));
+  assert.ok(found.overflow <= 1 && !found.broken.length, label + ' ' + JSON.stringify(found));
+}
+
+async function check(width, height) {
+  const page = await open(width, height);
+  const dialog = page.locator('dialog.v5-modal');
+  await page.getByRole('button', { name: /^編輯設定/ }).click();
+  await dialog.waitFor();
+  const sections = dialog.locator('.v5-tabs button');
+  assert.equal(await sections.count(), 6, 'six editor sections');
+  for (const section of await sections.all()) {
+    await section.click();
+    const label = width + ' ' + await section.innerText();
+    assert.equal(await section.getAttribute('aria-pressed'), 'true', label);
+    // Text-only sections have no rail; every rail must own exactly one active item.
+    const rail = dialog.locator('.v5-rail button');
+    if (await rail.count()) assert.equal(await dialog.locator('.v5-rail [aria-pressed=true]').count(), 1, label + ' active item');
+    assert.ok((await dialog.locator('.v5-details').innerText()).trim(), label + ' has content');
+    await inspect(page, label);
+  }
+  // One real selection must reach the generated prompt and survive undo/redo.
+  await sections.nth(2).click();
+  await dialog.locator('.v5-rail button').first().click();
+  const tile = dialog.locator('.v5-tiles button[aria-pressed]:enabled').nth(1);
+  await tile.click();
+  assert.equal(await tile.getAttribute('aria-pressed'), 'true', width + ' selection');
+  await dialog.getByRole('button', { name: '復原', exact: true }).click();
+  assert.equal(await tile.getAttribute('aria-pressed'), 'false', width + ' undo');
+  await dialog.getByRole('button', { name: '重做', exact: true }).click();
+  assert.equal(await tile.getAttribute('aria-pressed'), 'true', width + ' redo');
+  await dialog.getByRole('button', { name: '完成', exact: true }).click();
+  await dialog.waitFor({ state: 'detached' });
+  assert.ok((await page.locator('.output-sheet textarea').inputValue()).trim(), width + ' prompt text');
+  const workspaces = page.locator('.page-mode-button');
+  assert.equal(await workspaces.count(), 6, 'six workspaces');
+  for (const link of await workspaces.all()) {
+    const label = width + ' ' + (await link.innerText()).trim();
+    await link.click();
+    await page.waitForTimeout(400);
+    await inspect(page, label);
+  }
+  await page.close();
+  console.log(`${width}x${height} interface OK`);
+}
+
+try {
+  await check(1440, 900);
+  await check(390, 844);
+  assert.deepEqual(errors, []);
+  if (outside.size) console.log('Blocked outside requests: ' + [...outside].join(', '));
+} finally {
+  if (errors.length) console.error(errors.slice(0, 5).join('\n'));
+  await browser.close();
+  await server.close();
+}

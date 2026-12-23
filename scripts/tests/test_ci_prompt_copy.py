@@ -90,7 +90,7 @@ class CopyTests(unittest.TestCase):
         result = ci.make_plan(self.repo, self.policy, 'push', self.base, head, {'sha': self.base})
         self.assertEqual(result['mode'], 'copy')
         self.assertTrue(result['deploy'])
-        self.assertEqual(result['copy_base'], self.base)
+        self.assertEqual(result['scope_base'], self.base)
         self.assertEqual(ci.make_plan(self.repo, self.policy, 'push', self.base, head)['mode'], 'full')
         self.assertEqual(ci.make_plan(self.repo, self.policy, 'workflow_dispatch', self.base, head, {'sha': self.base})['mode'], 'full')
 
@@ -195,9 +195,9 @@ class CopyTests(unittest.TestCase):
 
     def test_results_never_accept_missing_scoped_gates(self):
         needs = {'scope': {'result': 'success', 'outputs': {'mode': 'copy'}},
-                 **{name: {'result': 'success'} for name in ci.REQUIRED_PRODUCT_STEPS}}
+                 **{name: {'result': 'success'} for name in ci.PRODUCT_JOBS}}
         self.assertTrue(ci.result_ok(needs, 'push'))
-        for name in ci.REQUIRED_PRODUCT_STEPS:
+        for name in ci.PRODUCT_JOBS:
             for status in ['skipped', 'failure', 'cancelled']:
                 bad = copy.deepcopy(needs)
                 bad[name]['result'] = status
@@ -211,10 +211,10 @@ class CopyTests(unittest.TestCase):
             return {'name': name, 'status': 'completed', 'conclusion': 'success',
                     'steps': [{'name': s, 'conclusion': 'success'} for s in steps]}
         full = [job(n, s) for n, s in ci.REQUIRED_PRODUCT_STEPS.items()]
-        scoped = copy.deepcopy(full)
-        scoped[0] = job('webapp-quality', ['Test scoped Prompt copy', 'Lint', 'Test data sync validation',
+        scoped = [j for j in copy.deepcopy(full) if j['name'] != 'webapp-quality']
+        scoped.insert(0, job('webapp-quality', ['Test scoped Prompt copy', 'Lint', 'Test data sync validation',
             'Validate generated database', 'Validate catalog integrity', 'Test catalog preparation tools',
-            'Verify formal catalog history and all generated outputs'])
+            'Verify formal catalog history and all generated outputs']))
         scoped += [job('scope', ['Test CI routing', 'Classify changes and validate documentation']),
                    job('ci-result', ['Summarize required results'])]
         run = {'head_sha': head, 'head_branch': 'main', 'event': 'push', 'path': '.github/workflows/deploy.yml',

@@ -136,7 +136,8 @@ test('grouped original suites keep real historical fixture reuse enabled for the
     '--test-name-pattern=approved near-contact medium and cowboy copy|historical scene fixture reuse stays enabled', ...members], {
     cwd: webappDirectory,
     encoding: 'utf8',
-    timeout: 15000,
+    // The run itself needs about 12 seconds on an idle machine.
+    timeout: 60000,
     env: { ...process.env, NODE_TEST_CONTEXT: undefined },
   });
   assert.equal(result.status, 0, result.stderr || result.stdout);

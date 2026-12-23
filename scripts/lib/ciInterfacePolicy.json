@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "files": [
+    "webapp/src/App.jsx",
+    "webapp/src/App.css",
+    "webapp/src/index.css",
+    "webapp/src/features/page1/uiText.js",
+    "webapp/src/features/page1/atlasContext.js",
+    "webapp/src/features/page1/hairAtlas.json",
+    "webapp/src/features/page1/photographyAtlas.json",
+    "webapp/src/features/page1/midjourneyParameterHelp.js",
+    "webapp/src/features/page1/page1OutputPresentation.js",
+    "webapp/src/features/page1/workbenchSelections.js",
+    "webapp/src/features/visualAtlas/appearance.json",
+    "webapp/src/features/visualAtlas/imageSources.js",
+    "webapp/src/features/visualAtlas/imageSources.test.js",
+    "webapp/src/features/visualAtlas/performance.test.js",
+    "webapp/src/features/page1/hairAtlas.test.js",
+    "scripts/workbench-v5/browser.mjs",
+    "scripts/workbench-v5/theme.mjs",
+    "scripts/visual_atlas_browser.mjs",
+    "Docs/VPS-Session-Starter.html",
+    "Docs/VPS-Session-Starter.md",
+    "Docs/specs/frontend-visual-validation.md",
+    "Docs/specs/prompt-workbench-v5.md",
+    "Docs/specs/visual-atlas-v2.md",
+    "Docs/visual-atlas-maintenance.md"
+  ],
+  "trees": [
+    { "root": "webapp/src/components/", "extensions": [".jsx", ".css"] },
+    { "root": "webapp/src/features/", "extensions": [".jsx", ".css"] },
+    { "root": "webapp/src/styles/", "extensions": [".css"] },
+    { "root": "webapp/public/", "extensions": [".webp", ".avif", ".jpeg", ".jpg", ".png"] }
+  ]
+}

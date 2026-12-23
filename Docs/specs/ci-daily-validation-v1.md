@@ -66,3 +66,7 @@ plan 摘要記錄候選、原因、引用證據與等待 run；等待每 30 秒�
 本機驗收報告見[第三階段驗證紀錄](../reports/ci-daily-validation-phase3-2026-11-24.md)。遠端每日觸發、通知收件、skip/full 耗時與無部署紀錄仍須後續授權推送才可確認。第一版無需重驗的目標 30～90 秒、完整約 10～15 分鐘僅估計，不保證時間上限。
 
 平台參考：[schedule](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule)、[通知](https://docs.github.com/en/actions/concepts/workflows-and-actions/notifications-for-workflow-runs)、[concurrency](https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/control-workflow-concurrency)。
+
+## 後續修訂
+
+2026-12-23：每日完整驗證的前端測試改為四組並行，並加入瀏覽器檢查。只跑 `interface` 路徑的部署不算完整證據，見[介面路徑與測試拆組](ci-interface-v1.md)。

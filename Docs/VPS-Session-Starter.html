@@ -116,8 +116,8 @@
 推送前重查遠端 main，逐筆核對所有待推送提交的作者、用途和差異。有未完成或歸屬不明的其他提交先停下協調。確認後將整批一次 push 至 main，追蹤同一 SHA 的 Actions，確認 Pages 部署版本或依規則略過。若失敗，依 AGENTS.md 修正並重新驗證交付。
 
 不操作真實收藏、不遷移資料、不切換 Chrome IndexedDB、不匯入權重、不付費生成、不額外部署。除必要決策、權限或真正阻塞外，完成後統一回報版本、測試、CI、部署及未驗證事項。</pre></article>
-<article><h3>驗證怎麼選</h3><p>純文件先查連結、路徑和 git diff --check。局部英文文案須符合 Docs/specs/local-prompt-copy-validation-v1.md，CI 另依登錄條件判定。涉及組裝、相容性或可見性時，依 AGENTS.md 完整驗證，包含相同種子前後比較、Prompt 品質與嚴格稽核、前端測試、lint、build 和六區桌面及手機驗收。供應商共用契約另驗 Functions。</p></article>
-<article><h3>CI 與正式站</h3><p>對照 Docs/specs/ci-docs-only-v1.md 和 ci-prompt-copy-v1.md。文件副檔名不保證走簡化流程。每日檢查不代替當次 CI 或部署證據。</p></article>
+<article><h3>驗證怎麼選</h3><p>純文件先查連結、路徑和 git diff --check。局部英文文案須符合 Docs/specs/local-prompt-copy-validation-v1.md，CI 另依登錄條件判定。只改元件、樣式、按鈕文字或示意圖時，在 webapp 執行 npm run test:interface、npm run check:interface、npm run lint 和 npm run build，並實際看過畫面，不必先跑完整測試。涉及組裝、相容性或可見性時，依 AGENTS.md 完整驗證，包含相同種子前後比較、Prompt 品質與嚴格稽核、前端測試、lint、build 和六區桌面及手機驗收。供應商共用契約另驗 Functions。</p></article>
+<article><h3>CI 與正式站</h3><p>對照 Docs/specs/ci-docs-only-v1.md、ci-prompt-copy-v1.md 和 ci-interface-v1.md。介面修改走較短的檢查後部署，完整測試由每日驗證補上。文件副檔名不保證走簡化流程。每日檢查不代替當次 CI 或部署證據。</p></article>
 </section>
 <section id="parallel"><h2>同時開多個 Session</h2><p>建議平行分析、依序寫入。不同對話可能共用同一份 main、暫存區、瀏覽器資料及開發伺服器。</p>
 <article><h3>如何分工</h3><p>例如讓 A 研究模型文件、B 整理 UI 流程、C 實作目錄。只有 C 寫入。資料庫同步會連帶更新生成檔，兩份不同分類也可能碰到同一個 database.json。引擎、共用文件、測試基準及發布由同一個 Session 統籌。完整回歸期間固定來源，避免其他寫入使歷史快照失效。</p></article>

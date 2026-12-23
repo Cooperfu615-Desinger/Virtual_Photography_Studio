@@ -165,6 +165,7 @@ class RepositoryTests(unittest.TestCase):
     def test_cli_full_plan_emits_outputs_and_summary_without_external_requests(self):
         self.write('scripts/ci_docs.py', (ROOT / 'scripts/ci_docs.py').read_text())
         self.write('scripts/ci_prompt_copy.py', (ROOT / 'scripts/ci_prompt_copy.py').read_text())
+        self.write('scripts/ci_interface.py', (ROOT / 'scripts/ci_interface.py').read_text())
         self.write('scripts/lib/ciDocsPolicy.json', json.dumps(self.policy))
         head = self.commit()
         output, summary = self.root / 'outputs.txt', self.root / 'summary.txt'
@@ -213,7 +214,7 @@ class EvidenceTests(unittest.TestCase):
                 {'id': 10, 'head_sha': self.sha, 'head_branch': 'main', 'event': 'push',
                  'status': 'completed', 'conclusion': 'success', 'path': '.github/workflows/deploy.yml'},
             'repos/owner/project/actions/runs/10/jobs?filter=latest&per_page=100':
-                {'total_count': 4, 'jobs': [
+                {'total_count': len(ci.REQUIRED_PRODUCT_STEPS), 'jobs': [
                     {'name': name, 'status': 'completed', 'conclusion': 'success',
                      'steps': [{'name': step, 'conclusion': 'success'} for step in steps]}
                     for name, steps in ci.REQUIRED_PRODUCT_STEPS.items()]},
@@ -277,7 +278,7 @@ class EvidenceTests(unittest.TestCase):
 class ResultTests(unittest.TestCase):
     def needs(self, mode='docs', event='push'):
         result = {'scope': {'result': 'success', 'outputs': {'mode': mode}}}
-        for name in ['webapp-quality', 'functions-quality', 'build', 'deploy']:
+        for name in ci.PRODUCT_JOBS:
             result[name] = {'result': 'success' if mode == 'full' and (event != 'pull_request' or name not in ['build', 'deploy']) else 'skipped'}
         return result
 
@@ -287,7 +288,7 @@ class ResultTests(unittest.TestCase):
         self.assertTrue(ci.result_ok(self.needs(), 'push'))
 
     def test_failure_cancellation_missing_or_unexpected_skips_never_pass(self):
-        for name in ['scope', 'webapp-quality', 'functions-quality', 'build', 'deploy']:
+        for name in ['scope', *ci.PRODUCT_JOBS]:
             for state in ['failure', 'cancelled', 'skipped']:
                 needs = self.needs('full')
                 needs[name]['result'] = state
@@ -302,7 +303,7 @@ class ResultTests(unittest.TestCase):
         self.assertIn('cancel-in-progress: false', workflow)
         self.assertIn('queue: max', workflow)
         self.assertNotIn('paths-ignore:', workflow)
-        for command in ['npm test', 'npm run lint', 'npm run build', 'check_prompt_bundle.mjs',
+        for command in ['run_webapp_shard.mjs ${{ matrix.shard }}/4', 'npm test', 'npm run test:interface', 'npm run check:interface', 'npm run lint', 'npm run build', 'check_prompt_bundle.mjs',
                         'sync_to_json.py --check', 'check_catalog_integrity.mjs --strict', 'ci_docs.py summarize']:
             self.assertIn(command, workflow)
         self.assertIn('ci_docs.py preflight', workflow)

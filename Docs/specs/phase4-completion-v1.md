@@ -27,6 +27,6 @@ Phase 4 期間 `scripts/lib/phase4Patches.json` 是目前整體改動的可執�
 
 A1–A7 的現行結案、各批提交／CI、驗收與保留理由統一見 [結案報告](../reports/phase4-completion-2026-10-28/README.md) 和 [收尾決策](../decisions/2026-10-28-phase4-closure.md)。下次維護應從該入口讀現行狀態，不能以舊單批的「另批」或「未提交」段落重新開啟已交付事項。
 
-本次最終 aggregate inverse 固定基準仍為 ae57e343，產品版本為 `4ad709f190ab11c9ee4a2827a1b5018795874065`；manifest SHA-256 `8c7af0ecf288f1bd623741e98f44f7bac1de3efa7d166b18d04a76bbd2c6b2c2`。Phase 4 結案後凍結該 manifest；後續產品變更需新增自己的精確逆轉層，不再以 refresh 覆寫本批紀錄。各批固定 Git 證據及舊歷史基準保持。
+本次最終 aggregate inverse 固定基準仍為 ae57e343，產品版本為 `4ad709f190ab11c9ee4a2827a1b5018795874065`；manifest SHA-256 `8c7af0ecf288f1bd623741e98f44f7bac1de3efa7d166b18d04a76bbd2c6b2c2`。Phase 4 結案後凍結該 manifest；後續產品變更需新增自己的精確逆轉層，不再以 refresh 覆寫本批紀錄。2026-12-23 修訂：純介面檔改依[介面檔退出歷史回放](ui-presentation-replay-v1.md)，不必新增逆轉層。引擎與資料仍依本條。各批固定 Git 證據及舊歷史基準保持。
 
 完整回放分兩部分：隔離逐層執行胸上、既有 A2、A1、四批 A5 原驗收工具；常駐完整測試另重播 A corpus／ordered catalog snapshots、E 的 22 表＋2 常數／1,098 還原、B／C／D schema、ID、同步與語意護欄。兩者都通過才能結案，不能把僅雜湊未變說成歷史行為已重播。

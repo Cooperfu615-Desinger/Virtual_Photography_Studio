@@ -114,3 +114,7 @@ git worktree list
 ## 6. 新 session 開場範例
 
 「請先唯讀核對工作目錄、分支、HEAD 與 Git 狀態，確認是本次指定的最新 main。閱讀 AGENTS.md、Docs/current_project_state.md、Docs/session_onboarding.md，再依本次新增內容類型閱讀對應指南與專屬規格。先回報維護來源、相容風險、驗收範圍及既有未提交內容；未獲實作授權前不要修改檔案，也不要 commit／push。」
+
+## 7. 只改介面時（2026-12-23）
+
+元件、樣式、按鈕文字與示意圖不必補歷史回放紀錄，也不必先跑完整測試，依[介面 CI 規格](specs/ci-interface-v1.md)驗證。選值規則放在 `webapp/src/features/page1/controlSelection.js`，按鈕文字放在 `uiText.js`，不要寫進元件。

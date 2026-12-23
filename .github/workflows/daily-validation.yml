@@ -45,6 +45,37 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: python3 scripts/ci_daily.py plan
 
+  webapp-tests:
+    needs: plan
+    if: needs.plan.outputs.mode == 'full'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node
+        uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: webapp/package-lock.json
+
+      - name: Install dependencies
+        working-directory: webapp
+        run: npm ci
+
+      - name: Test shard
+        working-directory: webapp
+        run: node ../scripts/run_webapp_shard.mjs ${{ matrix.shard }}/4
+
   webapp-quality:
     needs: plan
     if: needs.plan.outputs.mode == 'full'
@@ -94,12 +125,12 @@ jobs:
       - name: Verify formal catalog history and all generated outputs
         run: python3 scripts/sync_to_json.py --check --report-json
 
-      - name: Test
-        working-directory: webapp
-        run: npm test
-
       - name: Verify current Prompt copy sources
         run: python3 scripts/validate_current_copy.py
+
+      - name: Check interface in browser
+        working-directory: webapp
+        run: npm run check:interface
 
       - name: Lint
         working-directory: webapp
@@ -138,6 +169,7 @@ jobs:
     if: needs.plan.outputs.mode == 'full'
     needs:
       - plan
+      - webapp-tests
       - webapp-quality
       - functions-quality
     runs-on: ubuntu-latest
@@ -207,7 +239,7 @@ jobs:
 
   full-evidence:
     if: needs.plan.outputs.mode == 'full'
-    needs: [plan, webapp-quality, functions-quality, build]
+    needs: [plan, webapp-tests, webapp-quality, functions-quality, build]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -221,7 +253,7 @@ jobs:
 
   daily-result:
     if: ${{ always() }}
-    needs: [plan, webapp-quality, functions-quality, build, full-evidence]
+    needs: [plan, webapp-tests, webapp-quality, functions-quality, build, full-evidence]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:

@@ -10,6 +10,7 @@ import { getCompiledCatalogForTesting, getLockControls } from '../engine.js';
 import { createGarmentIndex } from './garmentStructure.js';
 import history from '../../../../scripts/lib/wardrobeVisibilityHistory.json' with { type: 'json' };
 import { preWardrobeVisibilitySource } from '../../../../scripts/lib/wardrobeVisibilityReplay.mjs';
+import { pinPresentationSource } from '../../../../scripts/lib/presentationReplay.mjs';
 import { reverseReviewedSource } from '../../../../scripts/lib/reverseReviewedSource.mjs';
 import { renderWardrobe, wardrobeExamples, wardrobeLocks } from '../../../../scripts/wardrobe_visibility_matrix.mjs';
 
@@ -119,7 +120,7 @@ test('reviewed wardrobe inverse matches each original Git blob and passes throug
     }
   }
   for (const { path, afterBytes } of latest.values()) {
-    const current = readFileSync(root + path);
+    const current = pinPresentationSource(path, readFileSync(root + path));
     const original = git(history.base, path);
     assert.equal(current.length, afterBytes, path);
     assert.notDeepEqual(current, original);
