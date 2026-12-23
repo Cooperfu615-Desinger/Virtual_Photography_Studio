@@ -1,0 +1,47 @@
+/* Additions to the accessory editor frame for the other sections. */
+.acc-row[data-paused] :is(.va-photo,b) { opacity:.55; }
+.acc-row[data-drawn] .va-photo { border:1px dashed var(--border); box-sizing:border-box; }
+#root .acc-unused button { display:inline-flex; align-items:center; gap:3px; }
+#root .acc .acc-text { justify-content:center; min-height:56px; }
+#root .acc .acc-more { margin:8px 0 4px; background:none; border:0; color:var(--accent-text); padding-inline:0; }
+.acc-gallery > header h4 small { font-size:13px; font-weight:400; color:var(--text-secondary); }
+.acc-wide { grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); }
+.acc-wide .va-photo { aspect-ratio:16/9; }
+.acc-tall .va-photo { aspect-ratio:3/4; }
+/* Pose drawings have white paper; --on-accent is white in both themes. */
+[data-cat=specifiedActionId] .acc-tile:has(img) .va-photo { background:var(--on-accent); }
+.acc-tall .va-photo img { object-fit:contain; }
+.acc-all:empty { display:none; }
+.sec-mj .acc-body { grid-template-columns:clamp(210px,17vw,262px) minmax(0,1fr); }
+#root .sec-mj .acc-go { grid-template-columns:minmax(0,1fr); padding:4px 6px; }
+.sec-mj-pane { overflow:auto; overscroll-behavior:contain; min-height:0; min-width:0; padding:10px; scrollbar-width:thin; }
+.sec-mj .acc-all code { overflow-wrap:anywhere; font-size:13px; }
+.sec-mj .acc-worn > h5:first-child { margin-top:0; }
+.acc-eyes { grid-template-columns:repeat(auto-fill,minmax(170px,1fr)); }
+.acc-eyes .va-photo { aspect-ratio:2; }
+.acc-select select { width:100%; }
+.acc-head .va-photo.acc-dice { font-size:44px; }
+.acc-row .va-photo.acc-dice { font-size:18px; }
+.acc-head > .va-photo img { object-fit:contain; }
+.sec .acc-head > .va-photo:not(.acc-dice,[data-appearance]) { aspect-ratio:auto; min-height:90px; background:none; }
+.sec .acc-head > .va-photo:not(.acc-dice,[data-appearance]) img { width:auto; height:auto; max-width:100%; max-height:200px; border-radius:8px; }
+.sec .acc-row .va-photo img { object-position:top; }
+.sec .acc-detail details > .acc-field:first-of-type h5 { margin-top:6px; }
+.sec .acc-barred-list { margin:16px 0; border-top:1px solid var(--border); padding-top:6px; }
+.sec .acc-barred-list > summary { cursor:pointer; padding:8px 0; color:var(--accent-text); font-size:13px; }
+.acc-slot { display:grid; gap:8px; margin-top:12px; }
+#root .sec .acc-detail input[type=range] { width:100%; padding:0; }
+#root .acc .acc-link { width:100%; margin-top:12px; text-align:left; }
+
+@media (max-width:800px), (max-height:580px) {
+  .acc-wide, .acc-eyes { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .acc-subs { position:static; }
+  .sec-mj-pane { overflow:visible; padding:10px 0; }
+  #root .sec-mj .acc-go { min-height:44px; }
+  /* The parameters have no detail card, so the reset stays on the row. */
+  .sec-mj .acc-row { flex:0 0 auto; min-width:92px; }
+  .sec-mj .acc-row:not([data-kind=fixed]) { display:flex; align-items:center; }
+  #root .sec-mj .acc-row .acc-icon { display:grid; width:44px; min-height:44px; }
+  #root .acc :is(.acc-more,.acc-link,.acc-unused button) { min-height:44px; }
+  .acc-row[data-paused] .acc-go small { overflow-wrap:anywhere; }
+}

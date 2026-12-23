@@ -25,6 +25,8 @@
 
 ## V6 單項細節
 
+A–F 的分類、細節與圖鑑自 2026-12-23 起改為[共用版面](workbench-sections-ui-v1.md)，以下只有抓拍仍適用，其餘保留為歷史說明。
+
 從縮圖或分類選取項目，細節只顯示該項目與適用的條件設定。圖鑑和細節使用同一個選取目標，切換時保留其他項目的值與鎖定。無圖鑑的獨立設定可從分類進入，桌機和平板使用剩餘寬度。手機沿用圖鑑下方的細節區。
 
 - A 區逐項切換外貌與頭髮。B 區選取手勢、道具、表情、頭部或視線時，只顯示相應的細節及經典選項。雙人動作的共同設定隨雙人指定動作顯示。
@@ -49,7 +51,7 @@
 
 ## 實作與回歸
 
-正式 UI 由 [Page1Workspace](../../webapp/src/components/Page1Workspace.jsx) 統籌，分類與目前的圖鑑由 [AtlasLayout](../../webapp/src/features/page1/AtlasLayout.jsx) 和 [InlineGallery](../../webapp/src/features/visualAtlas/InlineGallery.jsx) 呈現。欄位保留原本的資料和更新函式。正式網站不依賴離線原型。V5.5 單檔從既有 V5.4 生成，模擬生成不能作為付費結果證據。
+正式 UI 由 [Page1Workspace](../../webapp/src/components/Page1Workspace.jsx) 統籌，A–E 由 [SectionEditor](../../webapp/src/components/SectionEditor.jsx) 呈現，規則在 [sectionEditor.js](../../webapp/src/features/page1/sectionEditor.js)。抓拍的分類與圖鑑由 [AtlasLayout](../../webapp/src/features/page1/AtlasLayout.jsx) 和 [InlineGallery](../../webapp/src/features/visualAtlas/InlineGallery.jsx) 呈現。欄位保留原本的資料和更新函式。正式網站不依賴離線原型。V5.5 單檔從既有 V5.4 生成，模擬生成不能作為付費結果證據。
 
 從專案根目錄執行以下基準檢查。比較時固定版本、輸入、亂數和選項順序。不可重新錄製舊基準來消除差異。
 
@@ -98,4 +100,4 @@ node scripts/workbench-v5/browser.mjs
 - 配件細節改為「已配戴、這一件、選圖」三欄，見[配件細節 v2](accessory-details-ui-v2.md)。
 - 沒有啟用固定場景時，相關設定不計入「已選」。
 
-其他分區的版面重整未經核准不實作。
+其他分區已於同日定案並改為[共用版面](workbench-sections-ui-v1.md)，取代本節中子分頁、本區隨機、手勢前往按鈕與 E 區左側清單的說明。

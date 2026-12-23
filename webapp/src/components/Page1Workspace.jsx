@@ -1,12 +1,16 @@
-import DetailTab from '../features/page1/DetailTab.jsx';
 import { presentOutputs } from '../features/page1/page1OutputPresentation.js';
 import AtlasLayout from '../features/page1/AtlasLayout.jsx';
 import '../features/page1/workbenchV5.css';
-import { bottomPicker, garmentDetails, visibleWardrobeKeys } from '../features/visualAtlas/wardrobe.js';
-import {syncClassic} from '../lib/engine/performanceCatalog.js';
 import { atlasKind } from '../features/visualAtlas/catalog.js';
-import { AtlasField, PerformancePhoto } from '../features/visualAtlas/VisualAtlas.jsx';
-import PerformanceEditor from './PerformanceEditor.jsx';
+import { PerformancePhoto } from '../features/visualAtlas/VisualAtlas.jsx';
+import SectionEditor, { Chips, ControlChips } from './SectionEditor.jsx';
+import PoseDetail, { StudioChips } from './PoseDetail.jsx';
+import MidjourneySection from './MidjourneySection.jsx';
+import { buildSection, overallPalette } from '../features/page1/sectionEditor.js';
+import { cameraFields, readStudio } from '../lib/engine/duoStudio.js';
+import IndoorSeatField from './IndoorSeatField.jsx';
+import IndoorLeanField from './IndoorLeanField.jsx';
+import IndoorKneelField from './IndoorKneelField.jsx';
 import { applyJewelryPanelAction } from '../lib/engine/jewelryState.js';
 import AccessoryEditor from './AccessoryEditor.jsx';
 import DuoStudio from './DuoStudio.jsx';
@@ -35,31 +39,20 @@ import { fixedSetAllowsLensVariation, isStationFixedSet, stationSubjectFacingTex
 import { isCarriageFixedSet, fixedSetAllowsFramingVariation, carriageOrbitAllowed, resolveCarriageOrbit, carriageCameraText } from '../lib/engine/carriageFixedComposition.js';
 import { getFixedScenePosition, fixedScenePoseLocks, FIXED_SCENE_MANAGED_POSE_KEYS } from '../lib/engine/fixedScenePose.js';
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
-import { DUO_ROLES, getDuoEditorGroups, getDuoRoleActionKeys, getDuoRoleSummary, getDuoFieldRole } from '../features/page1/duoEditor.js';
-import { getWardrobeEditorGroups, getWardrobePanelKeys, getCompleteLookOwner, getLayerControlHelp } from '../features/page1/wardrobeEditor.js';
-import { Check, Copy } from 'lucide-react';
+import { DUO_ROLES, getDuoEditorGroups, getDuoFieldRole } from '../features/page1/duoEditor.js';
+import { getLayerControlHelp } from '../features/page1/wardrobeEditor.js';
 import DllPicProPanel from './DllPicProPanel';
-import SelectControlField from './SelectControlField';
 import LightingReferenceModal from './LightingReferenceModal';
-import MidjourneyParameterControls from './MidjourneyParameterControls';
 import Page1GenerationOutputs from './Page1GenerationOutputs';
 import PromptNotes from './PromptNotes';
 import { PROMPT_APPENDICES } from '../lib/promptAppendices.js';
 import { CLEARED_APPENDIX_FIELDS } from '../features/page1/promptAppendixPreferences.js';
 import ZImageVisibleTextControls from './ZImageVisibleTextControls';
-import { isOutdoorWall, isVintageTileWall, resolveWallColor } from '../lib/engine/outdoorWalls.js';
-import SceneEnvironmentControls from './SceneEnvironmentControls';
-import PhotographyControls from './PhotographyControls';
-import { SUBJECT_FRAMING_CONTROLS } from '../lib/engine/subjectFraming.js';
-import SceneLocationField from './SceneLocationField';
-import SpecifiedActionPicker from './SpecifiedActionPicker';
+import { WALL_COLORS, isOutdoorWall, isVintageTileWall } from '../lib/engine/outdoorWalls.js';
 import { buildPhotographyEditorModel, PHOTOGRAPHY_EDITOR_GROUPS, prepareCompanionOrbitControl } from '../features/page1/photographyEditor.js';
 import {
-  SCENE_EDITOR_FIELD_LABELS,
-  getSceneEditorActionKeys,
   fixedSceneOptionMatchesSet,
   getSceneEditorSource,
-  getFixedSceneDetailKeys,
   getFixedSceneCameraStatus,
 } from '../features/page1/sceneEditor.js';
 import {
@@ -68,34 +61,25 @@ import {
   OUTFIT_PRESET_B_COVERED_KEYS,
   OUTFIT_PRESET_COVERED_KEYS,
   buildPage1GenerationSummary,
-  buildWardrobeLayerInsights,
   buildWorkspaceSummary,
   getControlOptionLabel,
   normalizeCharacterCardLayerIds,
   withLiftTopPreview,
 } from '../lib/page1WorkspaceSummary.js';
-import { keepPausedValues, FIXED_SET_STRICT_CAMERA_KEYS, selectControlValue } from '../features/page1/controlSelection.js';
+import { FIXED_SET_STRICT_CAMERA_KEYS, selectControlValue } from '../features/page1/controlSelection.js';
 import { SECTION_RANDOM_LABEL, WORKBENCH_RANDOM_LABEL } from '../features/page1/uiText.js';
 import { performanceCards, galleryTarget } from '../features/page1/workbenchSelections.js';
 import { getCharacterCardOptions, CHARACTER_CARD_LAYER_LABELS } from '../lib/characterCardLab.js';
-import {
-  isPage1PoseSubpanelDisabled,
-  resolvePage1ActiveSubpanel,
-} from '../lib/page1WorkspacePanels.js';
 import {
   buildPage1GenerationPromptCards,
   buildPage1DisplayOutputs,
 } from '../lib/page1PromptOutputs.js';
 import {
-  getPage1SectionActionLabels,
-  randomizePage1WardrobePanelLocks,
   randomizeLockKeys,
-  setLockKeysToNone,
 } from '../lib/page1SectionRandom.js';
 import { createEmptyLocks } from '../lib/engine.js';
 import {
   SINGLE_POSE_CONTROL_KEYS,
-  SINGLE_IDENTITY_GROUPS,
   SECTION_SUBPANELS,
   WORKSPACE_SECTIONS,
   getSectionKeys,
@@ -106,67 +90,9 @@ import {
   buildMidjourneyParameterSummary,
   normalizeMidjourneyParameterDraft,
 } from '../features/page1/midjourneyParameterUi.js';
-import { parseMidjourneyParameterTail } from '../lib/engine/midjourneyParameterTail.js';
 import { createPromptGenerationLocks } from '../features/page1/midjourneyParameterState.js';
 import { normalizeZImageVisibleTextSettings } from '../lib/engine/zImageVisibleText.js';
 import '../features/page1/page1.css';
-
-const WARDROBE_PICKER_KEYS = new Set([
-  'headAccessoryColorId', 'headAccessoryAColorId', 'headAccessoryBColorId',
-  'headphonesColorId', 'headphonesAColorId', 'headphonesBColorId',
-  'faceCoveringColorId', 'faceCoveringAColorId', 'faceCoveringBColorId',
-  'characterProfileId',
-  'specialOutfitId',
-  'specialOutfitAId',
-  'specialOutfitBId',
-  'completeLookPaletteId',
-  'completeLookPaletteAId',
-  'completeLookPaletteBId',
-  'outfitPresetId',
-  'outfitPresetAId',
-  'outfitPresetBId',
-  'dressId',
-  'dressAId',
-  'dressBId',
-  'dressColorId',
-  'dressAColorId',
-  'dressBColorId',
-  'outfitPresetPrimaryColorId',
-  'outfitPresetContrastColorId',
-  'outfitPresetLockedPaletteId',
-  'outfitPresetAPrimaryColorId',
-  'outfitPresetAContrastColorId',
-  'outfitPresetALockedPaletteId',
-  'outfitPresetBPrimaryColorId',
-  'outfitPresetBContrastColorId',
-  'outfitPresetBLockedPaletteId',
-  'topBottomPaletteId',
-  'topBottomPaletteAId',
-  'topBottomPaletteBId',
-  'topColorId',
-  'topAColorId',
-  'topBColorId',
-  'bottomColorId',
-  'bottomAColorId',
-  'bottomBColorId',
-  'outerwearColorId',
-  'outerwearAColorId',
-  'outerwearBColorId',
-  'legwearColorId',
-  'legwearAColorId',
-  'legwearBColorId',
-  'shoesColorId',
-  'shoesAColorId',
-  'shoesBColorId',
-]);
-
-const UNDERLAYER_PALETTE_TRIGGERS = {
-  topUnderlayerColorId: 'gestureId',
-  bottomUnderlayerColorId: 'bottomRiseId',
-  waistbandBottomColorId: 'gestureId',
-  adjustTopColorId: 'gestureId',
-  underbustTopColorId: 'gestureId',
-};
 
 const UNDERLAYER_LABELS = {
   topUnderlayerId: '上身內搭',
@@ -193,48 +119,6 @@ function raisedHemColorControl(inner) {
     options: [{ id: 'none', zh: '全無', en: '' }, ...inner.colors],
   };
 }
-
-const WARDROBE_SINGLE_COLOR_PICKER_KEYS = new Set([
-  ...Object.keys(UNDERLAYER_PALETTE_TRIGGERS),
-  'headAccessoryColorId', 'headAccessoryAColorId', 'headAccessoryBColorId',
-  'headphonesColorId', 'headphonesAColorId', 'headphonesBColorId',
-  'faceCoveringColorId', 'faceCoveringAColorId', 'faceCoveringBColorId',
-  'topColorId', 'topAColorId', 'topBColorId',
-  'dressColorId', 'dressAColorId', 'dressBColorId',
-  'bottomColorId', 'bottomAColorId', 'bottomBColorId',
-  'outerwearColorId', 'outerwearAColorId', 'outerwearBColorId',
-  'legwearColorId', 'legwearAColorId', 'legwearBColorId',
-  'shoesColorId', 'shoesAColorId', 'shoesBColorId',
-]);
-
-const WARDROBE_PAIRED_COLOR_PICKER_KEYS = new Set([
-  'topBottomPaletteId',
-  'topBottomPaletteAId',
-  'topBottomPaletteBId',
-]);
-
-const COLOR_FILTERS = [
-  { id: 'all', label: '全部' },
-  { id: 'neutral', label: '中性色' },
-  { id: 'red-pink', label: '紅／粉／橘' },
-  { id: 'yellow-green', label: '黃／綠' },
-  { id: 'blue-purple', label: '藍／紫' },
-  { id: 'metallic', label: '金屬色' },
-  { id: 'multicolor', label: '多色' },
-];
-
-const WARDROBE_IMAGE_ONLY_PICKER_KEYS = new Set([
-  'characterProfileId',
-  'outfitPresetId',
-  'outfitPresetAId',
-  'outfitPresetBId',
-  'dressId',
-  'dressAId',
-  'dressBId',
-]);
-
-const WARDROBE_OUTFIT_PICKER_KEYS = new Set(['outfitPresetId', 'outfitPresetAId', 'outfitPresetBId']);
-const WARDROBE_DRESS_PICKER_KEYS = new Set(['dressId', 'dressAId', 'dressBId']);
 
 const FIXED_SET_KEYS = ['fixedCompositionSetId', 'fixedSetPositionId', 'fixedSetBackgroundStateId', 'fixedSetCaptureModeId', 'fixedSetPerformanceStateId'];
 const FIXED_SET_DEPENDENT_DISPLAY_NONE_KEYS = new Set(['fixedSetBackgroundStateId', 'fixedSetCaptureModeId', 'fixedSetPerformanceStateId']);
@@ -314,19 +198,6 @@ const NAMED_COLOR_SWATCHES = {
   'bold multicolored horizontal stripes, wide stripe bands, clearly separated random colors': ['#f45b69', '#f7d154', '#4ecdc4'],
 };
 
-const WARDROBE_GARMENT_CONTROL_DIVIDERS = {
-  topId: '上身單品',
-  topAId: '上身單品',
-  pantsId: '下身單品',
-  pantsAId: '下身單品',
-};
-
-function filterControlsByKeys(controls, keys) {
-  const keySet = new Set(keys);
-  return controls.filter((control) => keySet.has(control.key));
-}
-
-// These values stay stored while no fixed scene is active and affect nothing.
 const FIXED_SCENE_DETAIL_KEYS = ['fixedSetPositionId', 'fixedSetBackgroundStateId', 'fixedSetCaptureModeId', 'fixedSetPerformanceStateId'];
 
 function countEffectiveSelections(sectionId, locks, controls) {
@@ -360,12 +231,6 @@ function findControlOption(control, value) {
   return control?.options?.find((option) => option.id === value) || null;
 }
 
-function getSelectedPromptText(control, value) {
-  const selectedOption = findControlOption(control, value);
-  if (!selectedOption || selectedOption.zh === '全無') return '';
-  return selectedOption.en || '';
-}
-
 function getOptionSwatches(option) {
   const colorPairs = [option?.topColor, option?.bottomColor]
     .filter(Boolean)
@@ -385,17 +250,6 @@ function getOptionSwatches(option) {
   return (namedSwatches || []).slice(0, 3).map((color) => ({ color, label: option?.zh || color }));
 }
 
-function getSingleColorGroup(option) {
-  const id = option?.id || '';
-  if (['black', 'white', 'off-white', 'beige', 'dark-grey', 'light-grey', 'dark-brown', 'light-brown', 'brown'].includes(id)) return 'neutral';
-  if (['red', 'bright-red', 'neon-red', 'pink', 'neon-pink', 'coral', 'orange', 'burgundy'].includes(id)) return 'red-pink';
-  if (['goose-yellow', 'yellow', 'neon-yellow', 'green', 'light-green', 'dark-green', 'olive-green', 'neon-green', 'mint-green'].includes(id)) return 'yellow-green';
-  if (['blue', 'light-blue', 'dark-blue', 'bright-blue', 'royal-blue', 'neon-blue', 'cyan', 'tiffany-aqua', 'turquoise-green', 'purple', 'lavender'].includes(id)) return 'blue-purple';
-  if (['silver', 'mirror-chrome-silver', 'gold'].includes(id)) return 'metallic';
-  if (['colorful', 'multicolor-horizontal-stripes'].includes(id)) return 'multicolor';
-  return 'neutral';
-}
-
 function getSingleColorBackground(option, swatches) {
   const colors = swatches.map((swatch) => swatch.color);
   if (option?.id === 'multicolor-horizontal-stripes' && colors.length > 1) {
@@ -403,314 +257,6 @@ function getSingleColorBackground(option, swatches) {
   }
   if (colors.length > 1) return `linear-gradient(135deg, ${colors.join(', ')})`;
   return colors[0] || 'transparent';
-}
-
-function getOptionCategory(option, control) {
-  const label = option?.zh || '';
-  if (control?.label?.includes('配色') || control?.label?.includes('色')) return '配色';
-  if (label.includes('全無')) return '全無';
-  if (control?.key === 'characterProfileId') return '角色卡';
-  if (label.startsWith('套裝：')) return '套裝';
-  if (label.startsWith('連身：')) return '連身';
-  if (label.includes('配色') || option?.topColor || option?.bottomColor) return '配色';
-  if (label.includes('特殊') || label.includes('風格') || label.includes('造型')) return '造型';
-  return '選項';
-}
-
-function getReferenceImageUrl(option) {
-  const referenceImage = option?.meta?.referenceImage;
-  if (!referenceImage) return '';
-  if (/^https?:\/\//.test(referenceImage) || referenceImage.startsWith('/')) return referenceImage;
-  return `${import.meta.env.BASE_URL}${referenceImage}`;
-}
-
-function isWardrobeImagePickerOption(option, control) {
-  const label = option?.zh || '';
-  if (option?.zh === '全無' || option?.id === 'none' || option?.id === 'random' || option?.random) return true;
-  if (WARDROBE_OUTFIT_PICKER_KEYS.has(control.key)) return label.startsWith('套裝：');
-  if (WARDROBE_DRESS_PICKER_KEYS.has(control.key)) return label.startsWith('連身：');
-  if (!getReferenceImageUrl(option)) return false;
-  return true;
-}
-
-function WardrobePickerField({ control, value, disabled, onOpen, onChange, onCopy }) {
-  const selectedOption = findControlOption(control, value);
-  const selectedLabel = selectedOption?.zh || '隨機';
-  const copyText = getSelectedPromptText(control, value);
-  const swatches = getOptionSwatches(selectedOption);
-  const isMuted = !selectedOption || selectedOption.zh === '全無';
-
-  return (
-    <label className={`field wardrobe-picker-field ${control.key.startsWith('completeLookPalette') ? 'wardrobe-complete-palette-field' : ''} ${disabled ? 'field-disabled' : ''}`}>
-      <div className="field-heading-row">
-        <span>{control.displayLabel || control.label}</span>
-        <button
-          type="button"
-          className="icon-btn control-copy-icon-btn"
-          disabled={disabled || !copyText}
-          onClick={() => onCopy(copyText)}
-          title={`Copy ${control.label} prompt`}
-          aria-label={`Copy ${control.label} prompt`}
-        >
-          <Copy size={14} />
-        </button>
-      </div>
-      <button
-        type="button"
-        aria-label={`${control.label}：${selectedLabel}`}
-        className={`wardrobe-picker-trigger ${isMuted ? 'wardrobe-picker-trigger-muted' : ''}`}
-        disabled={disabled}
-        onClick={onOpen}
-      >
-        <span className="wardrobe-picker-trigger-main">{selectedLabel}</span>
-        {swatches.length > 0 ? (
-          <span className="wardrobe-picker-swatches" aria-hidden="true">
-            {swatches.map((swatch) => (
-              <span key={`${swatch.color}-${swatch.label}`} className="wardrobe-picker-swatch" style={{ background: swatch.color }} />
-            ))}
-          </span>
-        ) : null}
-        <span className="wardrobe-picker-open">選擇</span>
-      </button>
-      {value && onChange ? (
-        <button className="wardrobe-picker-clear" type="button" disabled={disabled} onClick={() => onChange('')}>
-          回到隨機
-        </button>
-      ) : null}
-    </label>
-  );
-}
-
-function WardrobePickerModal({ control, contextLabel, value, query, onQueryChange, onClose, onSelect }) {
-  const [activeColorFilter, setActiveColorFilter] = useState('all');
-  const selectedOption = findControlOption(control, value);
-  const normalizedQuery = query.trim().toLowerCase();
-  const imageOnly = WARDROBE_IMAGE_ONLY_PICKER_KEYS.has(control.key);
-  const singleColorMode = WARDROBE_SINGLE_COLOR_PICKER_KEYS.has(control.key);
-  const pairedColorMode = WARDROBE_PAIRED_COLOR_PICKER_KEYS.has(control.key);
-  const baseOptions = imageOnly ? control.options.filter((option) => isWardrobeImagePickerOption(option, control)) : control.options;
-  const noneOption = baseOptions.find((option) => option.id === 'none' || option.zh === '全無');
-  const randomOption = pairedColorMode ? baseOptions.find((option) => option.random || option.id === 'random') : null;
-  const visibleOptions = baseOptions.filter((option) => {
-    if (option.meta?.outerwear?.retired) return false;
-    if ((singleColorMode || pairedColorMode) && (option === noneOption || option === randomOption)) return false;
-    if (singleColorMode && activeColorFilter !== 'all' && getSingleColorGroup(option) !== activeColorFilter) return false;
-    if (!normalizedQuery) return true;
-    const pairSearchText = [option.topColor?.zh, option.topColor?.en, option.bottomColor?.zh, option.bottomColor?.en].filter(Boolean).join(' ');
-    return `${option.zh} ${option.en || ''} ${pairSearchText}`.toLowerCase().includes(normalizedQuery);
-  });
-  const hasReferenceImageOptions = visibleOptions.some((option) => getReferenceImageUrl(option));
-  const categories = Array.from(new Set(baseOptions.map((option) => getOptionCategory(option, control))));
-  const searchPlaceholder = singleColorMode || pairedColorMode
-    ? '搜尋中文或英文顏色名稱'
-    : imageOnly
-      ? `搜尋${control.label}預覽圖或 prompt 關鍵字`
-      : '搜尋套裝、連身、配色或 prompt 關鍵字';
-  const modalClassName = [
-    'wardrobe-picker-modal',
-    singleColorMode ? 'wardrobe-picker-modal--colors' : '',
-    pairedColorMode ? 'wardrobe-picker-modal--paired-colors' : '',
-    UNDERLAYER_PALETTE_TRIGGERS[control.key] ? 'wardrobe-picker-modal--underlayer' : '',
-  ].filter(Boolean).join(' ');
-
-  return (
-    <StudioDialog className={modalClassName} label={contextLabel || control.label} onClose={onClose}>
-        <div className="modal-header">
-          <div>
-            <div className="lock-title">{contextLabel || control.label}</div>
-            {!singleColorMode && !pairedColorMode ? (
-              <p className="lock-subtitle">搜尋中文名稱、英文 prompt 或配色關鍵字，適合資料庫持續增加時快速定位。</p>
-            ) : null}
-          </div>
-          <button className="secondary" type="button" onClick={onClose}>關閉</button>
-        </div>
-
-        <div className="wardrobe-picker-toolbar">
-          <input
-            className="text-input wardrobe-picker-search"
-            value={query}
-            onChange={(event) => onQueryChange(event.target.value)}
-            placeholder={searchPlaceholder}
-            data-initial-focus
-          />
-        </div>
-
-        {singleColorMode ? (
-          <div className="wardrobe-picker-color-toolbar">
-            <div className="wardrobe-picker-color-filters" role="group" aria-label="依色系篩選">
-              {COLOR_FILTERS.map((filter) => (
-                <button
-                  key={filter.id}
-                  className={`wardrobe-picker-filter${activeColorFilter === filter.id ? ' wardrobe-picker-filter-active' : ''}`}
-                  type="button"
-                  aria-pressed={activeColorFilter === filter.id}
-                  onClick={() => setActiveColorFilter(filter.id)}
-                >
-                  {filter.label}
-                </button>
-              ))}
-            </div>
-            <span className="wardrobe-picker-count">{visibleOptions.length} 色票</span>
-            {noneOption ? (
-              <button
-                className={`wardrobe-picker-color-action${selectedOption?.id === noneOption.id ? ' wardrobe-picker-color-action-active' : ''}`}
-                type="button"
-                aria-pressed={selectedOption?.id === noneOption.id}
-                onClick={() => onSelect(noneOption.id)}
-              >
-                {selectedOption?.id === noneOption.id ? <Check size={14} aria-hidden="true" /> : null}
-                全無
-              </button>
-            ) : null}
-          </div>
-        ) : pairedColorMode ? (
-          <div className="wardrobe-picker-pair-toolbar">
-            <div className="wardrobe-picker-color-actions" role="group" aria-label="配色狀態">
-              {randomOption ? (
-                <button
-                  className={`wardrobe-picker-color-action${selectedOption?.id === randomOption.id ? ' wardrobe-picker-color-action-active' : ''}`}
-                  type="button"
-                  aria-pressed={selectedOption?.id === randomOption.id}
-                  onClick={() => onSelect(randomOption.id)}
-                >
-                  {selectedOption?.id === randomOption.id ? <Check size={14} aria-hidden="true" /> : null}
-                  隨機
-                </button>
-              ) : null}
-              {noneOption ? (
-                <button
-                  className={`wardrobe-picker-color-action${selectedOption?.id === noneOption.id ? ' wardrobe-picker-color-action-active' : ''}`}
-                  type="button"
-                  aria-pressed={selectedOption?.id === noneOption.id}
-                  onClick={() => onSelect(noneOption.id)}
-                >
-                  {selectedOption?.id === noneOption.id ? <Check size={14} aria-hidden="true" /> : null}
-                  全無
-                </button>
-              ) : null}
-            </div>
-            <span className="wardrobe-picker-count">{visibleOptions.length} 組配色</span>
-          </div>
-        ) : (
-          <div className="wardrobe-picker-category-row">
-            {categories.map((category) => (
-              <span key={category} className="wardrobe-picker-category">{category}</span>
-            ))}
-            <span className="wardrobe-picker-count">{visibleOptions.length} options</span>
-          </div>
-        )}
-
-        <div className={`wardrobe-picker-option-grid ${hasReferenceImageOptions ? 'wardrobe-picker-option-grid-image' : ''} ${singleColorMode ? 'wardrobe-picker-color-grid' : ''} ${pairedColorMode ? 'wardrobe-picker-pair-grid' : ''}`}>
-          {visibleOptions.map((option) => {
-            const swatches = getOptionSwatches(option);
-            const isActive = selectedOption?.id === option.id;
-            if (singleColorMode) {
-              return (
-                <button
-                  key={option.id}
-                  type="button"
-                  className={`wardrobe-picker-color-swatch${isActive ? ' wardrobe-picker-color-swatch-active' : ''}`}
-                  aria-label={`${option.zh} (${option.en || ''})`}
-                  aria-pressed={isActive}
-                  title={`${option.zh} · ${option.en || ''}`}
-                  disabled={option.disabled}
-                  onClick={() => onSelect(option.id)}
-                >
-                  <span className={`wardrobe-picker-color-tile${option.id === 'multicolor-horizontal-stripes' ? ' wardrobe-picker-color-tile-striped' : ''}`} style={{ background: getSingleColorBackground(option, swatches) }} />
-                  {isActive ? <Check className="wardrobe-picker-color-check" size={18} aria-hidden="true" /> : null}
-                </button>
-              );
-            }
-            if (pairedColorMode && option.topColor && option.bottomColor) {
-              const [topSwatch, bottomSwatch] = swatches;
-              return (
-                <button
-                  key={option.id}
-                  type="button"
-                  className={`wardrobe-picker-pair-option${isActive ? ' wardrobe-picker-pair-option-active' : ''}`}
-                  aria-label="特殊上下身配色：上身色塊在上方，下身色塊在下方"
-                  aria-pressed={isActive}
-                  disabled={option.disabled}
-                  onClick={() => onSelect(option.id)}
-                >
-                  <span className="wardrobe-picker-pair-color">
-                    <span className="wardrobe-picker-pair-label">上身</span>
-                    <span className="wardrobe-picker-pair-swatch" style={{ background: topSwatch?.color || 'transparent' }} />
-                  </span>
-                  <span className="wardrobe-picker-pair-color">
-                    <span className="wardrobe-picker-pair-label">下身</span>
-                    <span className="wardrobe-picker-pair-swatch" style={{ background: bottomSwatch?.color || 'transparent' }} />
-                  </span>
-                  {isActive ? <Check className="wardrobe-picker-pair-check" size={16} aria-hidden="true" /> : null}
-                </button>
-              );
-            }
-            const isColorOption = swatches.length > 0;
-            const isNoneOption = option.zh === '全無' || option.id === 'none';
-            const isRandomOption = Boolean(option.random) || option.id === 'random';
-            const referenceImageUrl = getReferenceImageUrl(option);
-            const hasReferenceImage = Boolean(referenceImageUrl);
-            const useColorCardStyle = isColorOption || isNoneOption || isRandomOption;
-            return (
-              <button
-                key={option.id}
-                type="button"
-                className={`wardrobe-picker-option ${useColorCardStyle ? 'wardrobe-picker-option-color' : ''} ${hasReferenceImage ? 'wardrobe-picker-option-image' : ''} ${isNoneOption ? 'wardrobe-picker-option-none' : ''} ${isActive ? 'wardrobe-picker-option-active' : ''}`}
-                disabled={option.disabled}
-                onClick={() => onSelect(option.id)}
-              >
-                {hasReferenceImage ? (
-                  <span className="wardrobe-picker-option-image-frame" aria-hidden="true">
-                    <img src={referenceImageUrl} alt="" loading="lazy" decoding="async" />
-                  </span>
-                ) : null}
-                <span className="wardrobe-picker-option-topline">
-                  <strong>{useColorCardStyle ? (option.en || option.zh) : option.zh}</strong>
-                  {!useColorCardStyle ? <span>{getOptionCategory(option, control)}</span> : null}
-                </span>
-                {swatches.length > 0 ? (
-                  <span className="wardrobe-picker-swatches wardrobe-picker-option-swatches" aria-hidden="true">
-                    {swatches.map((swatch) => (
-                      <span key={`${option.id}-${swatch.color}-${swatch.label}`} className="wardrobe-picker-swatch" style={{ background: swatch.color }} />
-                    ))}
-                  </span>
-                ) : null}
-                {option.en && !useColorCardStyle && !hasReferenceImage ? <span className="wardrobe-picker-option-copy">{option.en}</span> : null}
-              </button>
-            );
-          })}
-        </div>
-    </StudioDialog>
-  );
-}
-
-function WardrobeLayerPanel({ insights }) {
-  const rows = [
-    { label: '主體', values: insights.main },
-    { label: '配色', values: insights.palette },
-    { label: '外層鞋襪', values: insights.layers },
-    { label: '配件', values: insights.accessories },
-  ];
-
-  return (
-    <div className="wardrobe-layer-panel">
-      <div className="wardrobe-layer-grid">
-        {rows.map((row) => (
-          <div key={row.label} className="wardrobe-layer-row">
-            <span>{row.label}</span>
-            <strong>{row.values.length > 0 ? row.values.join(' / ') : '未設定'}</strong>
-          </div>
-        ))}
-      </div>
-      {insights.notes.length > 0 ? (
-        <div className="wardrobe-layer-notes">
-          {insights.notes.map((note) => (
-            <span key={note}>{note}</span>
-          ))}
-        </div>
-      ) : null}
-    </div>
-  );
 }
 
 export default function Page1Workspace({ workspace, actions, importDialog, openScene = false, previewArchitecture }) {
@@ -733,7 +279,6 @@ export default function Page1Workspace({ workspace, actions, importDialog, openS
     isCloseupMode,
     isWormEyeAngle,
     closeupAllowedKeys,
-    isOutfitPresetActive,
     lockControls,
     previewPrompt, versionedPreview, writingVersions, dllPromptSources, appendixPreferences,
     referenceAvailable, referencePrompt, fullWorkspacePromptSources,
@@ -764,10 +309,7 @@ export default function Page1Workspace({ workspace, actions, importDialog, openS
   const referenceStatus = referenceRequested ? (referenceAvailable ? '參考圖已啟用' : '參考圖暫停（目前模式不支援）') : '';
   const displayPrompt = useMemo(() => referencePrompt
     ? applyWritingVersions(referencePrompt, writingVersions) : versionedPreview, [referencePrompt, versionedPreview, writingVersions]);
-  const wardrobePickerTriggerRef = useRef(null);
-  const [bottomScopes, setBottomScopes] = useState({});
-  const [activeWardrobePickerKey, setActiveWardrobePickerKey] = useState('');
-  const [wardrobePickerQuery, setWardrobePickerQuery] = useState('');
+  const [randomPool, setRandomPool] = useState('expanded');
   const [activeSection, setActiveSection] = useState(openScene ? 'scene' : locks.captureMode === 'observation' ? 'capture' : 'character');
   const captureActive = locks.captureMode === 'observation';
   const importedCaptureActive = captureActive && locks.observationCapture?.personSource === 'full-body';
@@ -853,9 +395,6 @@ export default function Page1Workspace({ workspace, actions, importDialog, openS
     () => buildPage1GenerationSummary(locks, previewPrompt, lockControls),
     [locks, previewPrompt, lockControls]
   );
-  const sectionSubpanels = SECTION_SUBPANELS[activeSection] || [];
-  const activeSubpanelId = activeSubpanels[activeSection] || sectionSubpanels[0]?.id || '';
-  const activeSubpanel = sectionSubpanels.find((panel) => panel.id === activeSubpanelId) || sectionSubpanels[0] || null;
   const specialSubjectControl = lockControls.find((control) => control.key === 'specialSubjectId');
   const specialSubjectOption = specialSubjectControl?.options?.find((option) => option.id === locks.specialSubjectId);
   const characterProfileControl = lockControls.find((control) => control.key === 'characterProfileId');
@@ -868,13 +407,6 @@ export default function Page1Workspace({ workspace, actions, importDialog, openS
     : [];
   const isAndroidSubjectMode = specialSubjectOption?.specialSubject === 'android';
   const supineSurfaceOnly = isSupinePoseSelection(effectiveFixedSceneLocks);
-  const resolvedActiveSubpanelBase = resolvePage1ActiveSubpanel(activeSection, activeSubpanel, { subjectCount: locks.subjectCount });
-  const resolvedActiveSubpanel = supineSurfaceOnly
-    && activeSection === 'scene'
-    && resolvedActiveSubpanelBase?.id === 'visible-text'
-    ? sectionSubpanels.find((panel) => panel.id === 'light') || resolvedActiveSubpanelBase
-    : resolvedActiveSubpanelBase;
-  const activeSubpanelKeys = resolvedActiveSubpanel?.keys || getSectionKeys(activeSection);
   const isSingleOutfitPresetActive = Boolean(wardrobeLocks.outfitPresetId) && !isNoneSelected('outfitPresetId', wardrobeLocks.outfitPresetId, wardrobeLockControls);
   const isSingleDressActive = locks.subjectCount === '1'
     && Boolean(wardrobeLocks.dressId)
@@ -882,25 +414,12 @@ export default function Page1Workspace({ workspace, actions, importDialog, openS
   const isOutfitPresetAActive = Boolean(locks.outfitPresetAId) && !isNoneSelected('outfitPresetAId', locks.outfitPresetAId, wardrobeLockControls);
   const isOutfitPresetBActive = Boolean(locks.outfitPresetBId) && !isNoneSelected('outfitPresetBId', locks.outfitPresetBId, wardrobeLockControls);
   const isDuoMode = locks.subjectCount === '2';
-  const activeDuoSpecialOutfitRoles = isDuoMode
-    ? ['A', 'B'].filter((role) => {
-      const key = `specialOutfit${role}Id`;
-      return Boolean(locks[key]) && !isNoneSelected(key, locks[key], wardrobeLockControls);
-    })
-    : [];
   const isSpecialOutfitActive = locks.subjectCount === '2'
     ? (
         (Boolean(locks.specialOutfitAId) && !isNoneSelected('specialOutfitAId', locks.specialOutfitAId, wardrobeLockControls)) ||
         (Boolean(locks.specialOutfitBId) && !isNoneSelected('specialOutfitBId', locks.specialOutfitBId, wardrobeLockControls))
       )
     : Boolean(wardrobeLocks.specialOutfitId) && !isNoneSelected('specialOutfitId', wardrobeLocks.specialOutfitId, wardrobeLockControls);
-  const specialOutfitScopeLabel = !isDuoMode
-    ? ''
-    : activeDuoSpecialOutfitRoles.length === 2
-      ? '兩位人物'
-      : activeDuoSpecialOutfitRoles[0] === 'A'
-        ? '人物 1'
-        : '人物 2';
   const isAnyOutfitPresetActive = isSingleOutfitPresetActive || isSingleDressActive || isOutfitPresetAActive || isOutfitPresetBActive
     || (isDuoMode && ['dressAId', 'dressBId'].some(key => getControlOptionLabel(lockControls, key, locks[key])));
   const importedWorldSceneActive = locks.importedWorldSceneMode === 'architecture' && Boolean(locks.importedWorldSceneArchitectureText);
@@ -914,25 +433,12 @@ export default function Page1Workspace({ workspace, actions, importDialog, openS
   const fixedSetPositionMatchesSet = fixedSceneOptionMatchesSet;
   const fixedSetBackgroundStateMatchesSet = fixedSceneOptionMatchesSet;
   const fixedSetAllowsCameraVariation = Boolean(selectedFixedCompositionSetOption) && selectedFixedCompositionSetOption.allowsCameraVariation !== false;
-  const wardrobeLayerInsights = useMemo(
-    () => buildWardrobeLayerInsights(wardrobeLocks, wardrobeLockControls, isSpecialOutfitActive, isAnyOutfitPresetActive),
-    [wardrobeLocks, wardrobeLockControls, isSpecialOutfitActive, isAnyOutfitPresetActive],
-  );
-  const underlayerTrigger = UNDERLAYER_PALETTE_TRIGGERS[activeWardrobePickerKey];
   const waistbandLift = waistbandLiftField(locks, lockControls, activeSpecifiedAction);
   const adjustedTop = adjustTopField(locks, lockControls, activeSpecifiedAction);
   const underbustTop = underbustTopField(summaryLocks, lockControls, activeSpecifiedAction);
   const gestureTop = underbustTop?.useWardrobe ? null : underbustTop || adjustedTop;
-  const gestureColorField = [gestureTop, waistbandLift].find(field => field?.colorKey === activeWardrobePickerKey);
   const liftNotice = underbustTop?.pauseReason || (underbustTop?.stylingPaused
     ? '上拉時暫停套用 C 區的上身穿法，原設定會保留。' : '');
-  const raisedHemPickerField = activeWardrobePickerKey === 'raisedHemColor'
-    ? underlayerField(locks, lockControls, 'gestureId') : null;
-  const activeWardrobePickerControl = gestureColorField ? underlayerColorControl(gestureColorField)
-    : raisedHemPickerField ? raisedHemColorControl(raisedHemPickerField) : underlayerTrigger
-    ? underlayerColorControl(underlayerField(locks, lockControls, underlayerTrigger)
-      || (underlayerTrigger === 'bottomRiseId' && isSkirtLiftGesture(locks.gestureId) ? underlayerField(locks, lockControls, 'gestureId') : null))
-    : [...characterLockControls, ...wardrobeLockControls].find(control => control.key === activeWardrobePickerKey);
   const phoneCapture = phoneCaptureStatus(locks, activeSpecifiedAction);
   const selectedPoseActionLocksOrbit = !fixedScenePosition && !captureActive && phoneCapture.active;
   const coverGestureActive = wardrobeLocks !== locks;
@@ -1159,81 +665,18 @@ export default function Page1Workspace({ workspace, actions, importDialog, openS
     updateLocks((prev) => selectControlValue(prev, control, value, lockControls));
   };
 
-  const handleRandomizeActiveSection = () => {
-    updateLocks((prev) => {
-      if (activeSection !== 'wardrobe') {
-        const editable=activeSubpanelKeys.filter(key=>!fixedScenePosition||!FIXED_SCENE_MANAGED_POSE_KEYS.includes(key));
-        return syncClassic(prev,randomizeLockKeys(prev,editable,createEmptyLocks(),lockControls),editable,lockControls);
-      }
-      const panel = resolvedActiveSubpanel?.id;
-      const keys = locks.subjectCount === '1' && ['overall', 'garments', 'layers', 'accessories'].includes(panel)
-        ? getWardrobePanelKeys(panel, '') : activeSubpanelKeys;
-      const next = randomizePage1WardrobePanelLocks(prev, panel, keys.filter(key => !pausesWardrobeControl(key)), createEmptyLocks(), lockControls);
-      return keepPausedValues(prev, next, pausedWardrobeKeys);
-    });
-  };
-
-  const clearImportedWorldSceneArchitecture = () => {
-    updateLocks((prev) => ({
-      ...prev,
-      importedWorldSceneMode: 'none',
-      importedWorldSceneLabel: '',
-      importedWorldSceneArchitectureText: '',
-    }));
-  };
-
-  const activeSectionActionLabels = getPage1SectionActionLabels(resolvedActiveSubpanel, lockControls);
-
-  const renderSectionRandomButton = ({ disabled = false } = {}) => (
-    <button
-      className="secondary page1-section-random-btn"
-      type="button"
-      disabled={disabled}
-      title="只隨機化可隨機欄位；必要欄位與接管型欄位會保留預設狀態。"
-      onClick={handleRandomizeActiveSection}
-    >
-      {activeSectionActionLabels.random}
-    </button>
-  );
-
-  const renderSectionActionButtons = ({ disabled = false } = {}) => (
-    <div className="page1-section-header-actions">
-      {renderSectionRandomButton({ disabled })}
-    </div>
-  );
-
-  // One button for the whole section, beside its tabs instead of above every item.
-  const renderToolbarRandom = () => {
-    const panel = resolvedActiveSubpanel?.id;
-    if (activeSection === 'character') return !(isDuoMode && !isDedicatedSubjectMode && panel === 'identity') && renderSectionActionButtons();
-    if (activeSection === 'pose') return renderSectionActionButtons();
-    // The accessory list has its own two bulk actions, which also respect locks.
-    if (activeSection === 'wardrobe') return !isDuoMode && !accessoryPanel && renderSectionActionButtons({ disabled: coverGestureActive && ['overall', 'garments'].includes(panel) });
-    return null;
-  };
-
-  const closeWardrobePicker = () => {
-    setActiveWardrobePickerKey('');
-    requestAnimationFrame(() => wardrobePickerTriggerRef.current?.isConnected && wardrobePickerTriggerRef.current.focus({ preventScroll: true }));
-  };
-  const openWardrobePicker = (control, pickerKey = control.key) => {
-    wardrobePickerTriggerRef.current = document.activeElement;
-    setActiveWardrobePickerKey(pickerKey);
-    setWardrobePickerQuery('');
-  };
-
   function prepareDuoControl(control) {
     const prepared = prepareBottomRiseControl(prepareUnderbustTopControl(prepareOuterwearClosureControl(prepareAccessoryControl(control, locks), locks, lockControls), locks, lockControls), locks, lockControls);
     return { ...prepared, displayLabel: prepared.label.replace(/^人物\s*[12]\s*/, ''), disabled: isControlDisabled(prepared) || Boolean(prepared.closureDisabled) };
   }
 
-  const prepareControlField = (rawControl, inDuoGroup = false) => {
+  const prepareControlField = (rawControl) => {
     if (coverGestureActive && pausesWardrobeControl(rawControl.key)) {
       const none = { id: 'none', zh: '全無', en: '' };
       return { control: { ...rawControl, options: [none], suppressDefaultRandomOption: true },
-        value: none.id, disabled: true, dividerLabel: '' };
+        value: none.id, disabled: true };
     }
-    if (captureActive && (CAPTURE_OWNED_KEYS.includes(rawControl.key) || ['gazeId', 'gestureId', 'propId'].includes(rawControl.key))) return { control: { ...rawControl, options: [{ id: 'capture-owned', zh: '由觀察式抓拍決定', en: '' }], suppressDefaultRandomOption: true }, value: 'capture-owned', disabled: true, dividerLabel: '' };
+    if (captureActive && (CAPTURE_OWNED_KEYS.includes(rawControl.key) || ['gazeId', 'gestureId', 'propId'].includes(rawControl.key))) return { control: { ...rawControl, options: [{ id: 'capture-owned', zh: '由觀察式抓拍決定', en: '' }], suppressDefaultRandomOption: true }, value: 'capture-owned', disabled: true };
     if (rawControl.key === 'bottomRiseId' && !underlayerField({ ...locks, bottomRiseId: THIGH_RISE.id }, lockControls, 'bottomRiseId')) {
       rawControl = { ...rawControl, options: rawControl.options.filter(option => option.id !== THIGH_RISE.id),
         ...(locks.bottomRiseId === THIGH_RISE.id ? { closureDisplayValue: 'none' } : {}) };
@@ -1244,7 +687,7 @@ export default function Page1Workspace({ workspace, actions, importDialog, openS
       helpText: '「抓拍取景」選擇「沿用 E 區」時使用此景別。胸上請在「抓拍取景」中選擇。',
     };
     const preparedBaseControl = prepareHeadDominantAngleControl(prepareBottomRiseControl(prepareUnderbustTopControl(prepareOuterwearClosureControl(prepareAccessoryControl(buildFixedSetControl(buildPoseComposerControl(rawControl)), locks), locks, lockControls), locks, lockControls), locks, lockControls), locks, lockControls);
-    const baseControl = activeSection === 'wardrobe' && resolvedActiveSubpanel?.id === 'layers'
+    const baseControl = activeSection === 'wardrobe'
       ? { ...preparedBaseControl, helpText: getLayerControlHelp(preparedBaseControl, locks, lockControls) } : preparedBaseControl;
     const preparedControl = baseControl.key === 'orbitId' && isCarriageFixedSet(selectedFixedCompositionSetOption)
       ? { ...baseControl, label: '相機拍攝方位',
@@ -1273,244 +716,44 @@ export default function Page1Workspace({ workspace, actions, importDialog, openS
       : supineSurfaceOnly && SUPINE_SCENE_LOCKED_KEYS.has(control.key)
       ? 'none'
       : displayFixedSetDependentAsNone ? 'none' : locks[control.key]);
-    const dividerLabel = !inDuoGroup && activeSection === 'wardrobe' && activeSubpanel?.id === 'garments'
-      ? WARDROBE_GARMENT_CONTROL_DIVIDERS[control.key]
-      : '';
-    return { control, value, disabled, dividerLabel };
+    return { control, value, disabled };
   };
 
   const portraits = new Map(getCharacterCardOptions(lockControls).map(card => [card.id, card.primaryReferenceImage]));
-  const renderControlGrid = (controls, inDuoGroup = false) => (
-    <div className="lock-grid detail-lock-grid">
-      {controls.map((rawControl) => {
-        const { control, value, disabled, dividerLabel } = prepareControlField(rawControl, inDuoGroup);
-        const portrait = control.key === 'characterProfileId';
-        const atlas = portrait || control.key === 'specialSubjectId' || atlasKind(control.key);
-        const visualControl = portrait ? { ...control, options: control.options.map(o => ({...o, image: portraits.get(o.id)})) } : control;
-        const input = atlas ? (
-          <AtlasField field={{control:visualControl,value,disabled}} onChange={applyControlValue}
-            onCopy={(text) => handleCopyText(`${control.label} copied`, text)} />
-        ) : control.key === 'specifiedActionId' ? (
-          <SpecifiedActionPicker
-            control={control}
-            value={selectedSpecifiedAction?.id || value}
-            disabled={disabled}
-            disabledReason={specifiedActionDisabledReason}
-            onChange={(value) => applyControlValue(control, value)}
-            onCopy={(text) => handleCopyText(`${control.label} copied`, text)}
-          />
-        ) : WARDROBE_PICKER_KEYS.has(control.key) ? (
-          <WardrobePickerField
-            control={control}
-            value={value}
-            disabled={disabled}
-            onOpen={() => openWardrobePicker(control)}
-            onChange={(value) => applyControlValue(control, value)}
-            onCopy={(text) => handleCopyText(`${control.label} copied`, text)}
-          />
-        ) : activeSection === 'scene' && control.key === 'locationId' ? (
-          <SceneLocationField
-            wallColor={resolveWallColor(locks)}
-            control={control}
-            value={value}
-            disabled={disabled}
-            onChange={(value) => applyControlValue(control, value)}
-            onCopy={(text) => handleCopyText(`${control.label} copied`, text)}
-          />
-        ) : (
-          <SelectControlField
-            control={control}
-            value={value}
-            disabled={disabled}
-            onChange={(value) => applyControlValue(control, value)}
-            onCopy={(text) => handleCopyText(`${control.label} copied`, text)}
-          />
-        );
-
-        if(activeSection==='wardrobe' && /(?:Color|Styling|Pattern|Fit|Rise|Opening|Placement)[AB]?Id$/.test(control.key)
-          && !control.key.startsWith('bottomRise')){
-          const chosen=control.options.find(x=>x.id===value);
-          return <details key={control.key}>
-            <summary>{control.label}<small>{chosen?.zh||'隨機'}</small></summary>
-            {control.helpText&&<small>{control.helpText}</small>}
-            <div className="v5-swatch-list">
-              {!control.required&&!control.suppressDefaultRandomOption&&!control.options.some(x=>x.zh==='隨機')&&
-                <button disabled={disabled} onClick={()=>applyControlValue(control,'')}>隨機</button>}
-              {control.options.map(x=>{
-                const colors=getOptionSwatches(x);
-                return <button key={x.id} disabled={disabled||x.disabled} aria-pressed={value===x.id} onClick={()=>applyControlValue(control,x.id)}>
-                  {colors.length>0&&<i style={{background:getSingleColorBackground(x,colors)}}/>}{x.zh}
-                </button>;
-              })}
-              <button disabled={!chosen?.en} onClick={()=>handleCopyText(control.label,chosen.en)}>複製</button>
-            </div>
-          </details>;
-        }
-        const none = !atlas && ['character','pose','wardrobe'].includes(activeSection) &&
-          !['subjectCount','specifiedActionId'].includes(control.key) && !control.required && control.options.find(o => o.zh === '全無');
-        const legacyPart = activeSection === 'pose' && ['gestureId','propId','headPostureId','expressionId','gazeId'].includes(control.key);
-        const originalField = none ? (
-          <div className="va-clearable">
-            {input}
-            <button type="button" className="secondary" aria-label={control.label + '全無'}
-              disabled={disabled || none.disabled || value === none.id}
-              onClick={() => applyControlValue(control, none.id)}>全無</button>
-          </div>
-        ) : input;
-        const field = legacyPart ? <details className="v5-classic" data-classic={control.key}>
-          <summary>{control.label} · 經典選項</summary>{originalField}
-        </details> : originalField;
-        if (control.key === 'propId' && activeSection === 'pose' && indoorSeat?.extraSeat) {
-          const { extraSeat } = indoorSeat;
-          return <div key={control.key}>
-            {field}
-            <div className="pose-extra-seat"><SelectControlField
-              control={{
-                key: 'indoorSeatId', label: '坐具', suppressDefaultRandomOption: true,
-                options: [{ id: '', zh: '未指定' }, { id: extraSeat.id, zh: extraSeat.label, en: extraSeat.phrase }],
-                helpText: indoorSeat.mode === 'paused' ? '目前鏡位暫停了坐姿。可先選坐具，調整鏡位後會套用。' : '',
-              }}
-              value={indoorSeat.mode === 'portable' || indoorSeat.mode === 'paused' ? indoorSeatLockId(indoorSeat) : ''}
-              onChange={id => updateLocks({ indoorSeatId: id })}
-              onCopy={text => handleCopyText('坐具 copied', text)}
-            /></div>
-          </div>;
-        }
-        const skirtGestureField = !selectedPoseActionLocksOrbit && isSkirtLiftGesture(locks.gestureId) && underlayerField(locks, lockControls, 'gestureId');
-        const gestureGarment = control.key === 'gestureId' ? underbustTop || adjustedTop || waistbandLift : null;
-        const inner = !disabled && !(control.key === 'bottomRiseId' && skirtGestureField)
-          && (gestureGarment || underlayerField(locks, lockControls, control.key));
-        if (inner) {
-          const isUpper = inner.itemKey === 'topUnderlayerId';
-          const label = UNDERLAYER_LABELS[inner.itemKey];
-          const palette = underlayerColorControl(inner);
-          const hemPalette = isUpper ? raisedHemColorControl(inner) : null;
-          const pair = (
-            <div className="manual-underlayer-pair">
-              <SelectControlField
-                control={{ key: inner.itemKey, label, suppressDefaultRandomOption: true,
-                  options: gestureGarment ? inner.items : [{ id: 'none', zh: '無', en: '' }, ...inner.items] }}
-                value={inner.item?.id || 'none'}
-                onChange={id => updateLocks({ [inner.itemKey]: id })}
-                onCopy={text => handleCopyText(label, text)}
-              />
-              {palette && (
-                <WardrobePickerField
-                  control={palette}
-                  disabled={inner.useWardrobe}
-                  value={inner.useWardrobe ? 'none' : inner.color?.id || 'none'}
-                  onOpen={() => openWardrobePicker(palette)}
-                  onCopy={text => handleCopyText(palette.label, text)}
-                />
-              )}
-            </div>
-          );
-          if (hemPalette) {
-            return (
-              <div key={control.key} className="manual-underlayer-fields">
-                <div className="manual-underlayer-pair">
-                  {field}
-                  <WardrobePickerField
-                    control={hemPalette}
-                    value={inner.hemColor?.id || 'none'}
-                    onOpen={() => openWardrobePicker(hemPalette, 'raisedHemColor')}
-                    onCopy={text => handleCopyText(hemPalette.label, text)}
-                  />
-                </div>
-                {pair}
-              </div>
-            );
-          }
-          return control.key === 'gestureId'
-            ? <div key={control.key} className="manual-underlayer-fields">{field}{pair}</div>
-            : <Fragment key={control.key}>{field}{pair}</Fragment>;
-        }
-        if (dividerLabel) {
-          return (
-            <Fragment key={control.key}>
-              <div className="control-grid-divider">
-                <span>{dividerLabel}</span>
-              </div>
-              {field}
-            </Fragment>
-          );
-        }
-
-        return <Fragment key={control.key}>{field}</Fragment>;
-      })}
-    </div>
-  );
-
-  const renderSceneActions = (scope, disabled = false) => {
-    const keys = getSceneEditorActionKeys(scope, Boolean(fixedScenePosition));
-    const panel = SECTION_SUBPANELS.scene.find(item => item.id === scope);
-    const labels = getPage1SectionActionLabels(panel, lockControls);
-    return <div className="page1-section-header-actions">
-      <button type="button" className="secondary page1-section-random-btn" disabled={disabled}
-        title="只隨機化這組欄位；必要欄位與接管型欄位會保留預設狀態。"
-        onClick={() => updateLocks(prev => randomizeLockKeys(prev, keys, createEmptyLocks(), lockControls))}>{labels.random}</button>
-      {scope === 'fixed' && <button type="button" className="secondary subtle-action page1-section-random-btn" disabled={disabled}
-        title="清空這組可清除欄位；必要欄位會保留預設值。"
-        onClick={() => updateLocks(prev => setLockKeysToNone(prev, keys, lockControls))}>{labels.none}</button>}
-    </div>;
+  const [duoView,setDuoView]=useState('A');
+  const accessoryPanel = activeSection === 'wardrobe' && !isDedicatedSubjectMode && activeSubpanels.wardrobe === 'accessories';
+  const paletteSwatch = option => option.swatch || getSingleColorBackground(option, getOptionSwatches(option)).replace('transparent', '');
+  const renderAccessories = () => {
+    const roles = isDuoMode ? DUO_ROLES.filter(role => duoView === 'both' || duoView === role.id) : [{ id: '' }];
+    return <>
+      <nav className="v5-filters" aria-label="配件細節">
+        <button type="button" onClick={() => { targetField(''); setActiveSubpanels(prev => ({ ...prev, wardrobe: 'overall' })); }}>‹ 回到衣物</button>
+        {isDuoMode && DUO_ROLES.map(role => <button type="button" key={role.id} aria-pressed={duoView===role.id} onClick={() => setDuoView(role.id)}>{role.label}</button>)}
+        {isDuoMode && <button type="button" aria-pressed={duoView==='both'} onClick={() => setDuoView('both')}>雙人對照</button>}
+      </nav>
+      <AccessoryEditor key={isDuoMode ? duoView : 'single'} place={'accessories-' + (isDuoMode ? duoView : 'single')} initialKey={initialKey}
+        people={roles.map(role => ({ role: role.id, label: role.label }))}
+        controls={wardrobeLockControls} allControls={lockControls} locks={wardrobeLocks} preview={previewPrompt?.selection}
+        updateLocks={updateLocks} isDisabled={isControlDisabled} onCopy={(name, text) => handleCopyText(name + ' copied', text)}
+        swatch={paletteSwatch}/>
+    </>;
   };
 
-  const renderSceneControls = () => {
-    const source = getSceneEditorSource(locks, lockControls, supineSurfaceOnly);
-    const panelId = ['space', 'fixed', 'imported'].includes(activeSubpanels.scene) ? activeSubpanels.scene : 'space';
-    return <SceneEnvironmentControls
-      indoorSeat={indoorSeat}
-      onSeatChange={id => updateLocks({ indoorSeatId: id })}
-      indoorKneel={indoorKneel}
-      onKneelChange={id => updateLocks({ indoorKneelId: id })}
-      indoorLean={indoorLean}
-      onLeanChange={id => updateLocks({ indoorLeanId: id })}
-      lyingSurfaceNote={lyingSurfaceNote}
-      panelId={panelId}
-      previewArchitecture={previewArchitecture}
-      onPanelChange={id => setActiveSubpanels(prev => ({ ...prev, scene: id }))}
-      sourceLabel={source.label}
-      sourceName={source.name}
-      isDuoMode={isDuoMode}
-      supineSurfaceOnly={supineSurfaceOnly}
-      fixedActive={fixedCompositionSetActive}
-      onReleaseFixed={() => applyControlValue(fixedCompositionSetControl, 'none')}
-      fixedDetails={getFixedSceneDetailKeys(selectedFixedCompositionSetOption, lockControls, Boolean(fixedScenePosition))}
-      cameraStatus={getFixedSceneCameraStatus(selectedFixedCompositionSetOption)}
-      poseStatus={fixedScenePosition ? '姿勢、拍攝型態與演出狀態由人物位置管理。' : ''}
-      renderFields={keys => renderControlGrid(filterControlsByKeys(coreLockControls, keys).map(control => ({
-        ...control, displayLabel: ({lightingId:'環境光', lightDirectionId:'人物光線'})[control.key]
-          || SCENE_EDITOR_FIELD_LABELS[control.key] || control.label,
-      })))}
-      renderActions={renderSceneActions}
-      wallColorVisible={source.id === 'space' && isOutdoorWall(locks.locationId)}
-      wallColorLabel={isVintageTileWall(locks.locationId) ? '牆面主色系' : '牆面顏色'}
-      wallColorId={locks.wallColorId || ''}
-      onWallColorChange={wallColorId => updateLocks({ wallColorId })}
-      lawsonPositionVisible={source.id === 'space' && !isDuoMode && !fixedCompositionSetActive && ['室內：日本 Lawson 便利商店內', '戶外：日本 Lawson 便利商店門口'].includes(source.name)}
-      lawsonPositionMode={locks.lawsonPositionMode}
-      onLawsonPositionModeChange={mode => updateLocks(prev => ({ ...prev, lawsonPositionMode: mode }))}
-      onShowLightingReference={() => setIsLightingReferenceOpen(true)}
-      onShowPhotography={() => {
-        setActiveSection('photography');
-        setActiveSubpanels(prev => ({ ...prev, photography: 'composition' }));
-      }}
-      importedActive={importedWorldSceneActive}
-      importedEffective={source.id === 'imported'}
-      importedLabel={locks.importedWorldSceneLabel}
-      onApplyImported={onApplyPage3WorldSceneArchitecture}
-      onClearImported={clearImportedWorldSceneArchitecture}
-      visibleTextEnabled={locks.zImageVisibleTextEnabled}
-      renderVisibleText={() => <ZImageVisibleTextControls settings={locks} onChange={updateLocks} />}
-    />;
+  // The shared three-column editor. Its lists, pauses and replacements come from sectionEditor.js.
+  const personal = ['character', 'pose', 'wardrobe'].includes(activeSection);
+  const sectionPeople = isDuoMode && personal ? DUO_ROLES.filter(role => duoView === 'both' || duoView === role.id)
+    .map(role => ({ role: role.id, label: role.label })) : [{ role: '', label: '' }];
+  const fieldOf = key => {
+    const stored = lockControls.find(control => control.key === key);
+    if (pausesWardrobeControl(key)) return { control: stored, value: locks[key], disabled: true };
+    const shown = [...coreLockControls, ...characterLockControls, ...wardrobeLockControls].find(control => control.key === key);
+    return prepareControlField(shown || stored);
   };
-
-  const renderPhotographyControls = () => {
-    const fields = filterControlsByKeys(coreLockControls, PHOTOGRAPHY_EDITOR_GROUPS.flatMap(group => group.keys))
-      .map(control => prepareControlField(control));
+  const buildCamera = () => {
     const previewSelection = previewPrompt?.selection;
     const previewLying = isLyingAction(getSpecifiedAction(previewSelection, { cameraControls: lockControls }));
-    const model = buildPhotographyEditorModel(fields, {
+    return buildPhotographyEditorModel(PHOTOGRAPHY_EDITOR_GROUPS.flatMap(group => group.keys)
+      .map(key => coreLockControls.find(control => control.key === key)).filter(Boolean).map(prepareControlField), {
       fixedSet: selectedFixedCompositionSetOption,
       handLocksOrbit: selectedPoseActionLocksOrbit,
       lyingActionActive: isLyingAction(activeSpecifiedAction),
@@ -1520,325 +763,144 @@ export default function Page1Workspace({ workspace, actions, importDialog, openS
         previewSelection: previewLying ? { ...previewSelection, angleId: '' } : previewSelection,
       },
     });
-    return <PhotographyControls
-      model={model}
-      onChange={applyControlValue}
-      onCopy={(control, text) => handleCopyText(`${control.label} copied`, text)}
-      onAction={(groupId, action) => {
-        const keys = (model.groups.find(group => group.id === groupId)?.actionKeys || []).filter(key => !captureActive || !CAPTURE_OWNED_KEYS.includes(key));
-        if (!keys.length) return;
-        updateLocks(prev => action === 'reset'
-          ? { ...prev, ...Object.fromEntries(keys.map(key => [key, clearedLocks[key]])) }
-          : action === 'none'
-          ? setLockKeysToNone(prev, groupId === 'composition'
-            ? [...keys, ...SUBJECT_FRAMING_CONTROLS.map(control => control.key)] : keys, lockControls)
-          : randomizeLockKeys(prev, keys, clearedLocks, lockControls));
-      }}
-      onShowScene={() => {
-        setActiveSection('scene');
-        setActiveSubpanels(prev => ({ ...prev, scene: 'fixed' }));
-      }}
-    />;
+  };
+  const gestureOwner = id => coverGestureActive && !['legwear', 'shoes'].includes(id) ? '這個手勢鎖定服裝'
+    : gestureTop && id === 'top' ? '由 B 區手勢的上身決定' : waistbandLift && id === 'bottom' ? '由 B 區手勢的褲子決定' : '';
+  const sectionContext = role => ({
+    controls: lockControls, portraits, visible: wardrobeLockControls, locks, role, duo: isDuoMode, field: fieldOf, defaults: clearedLocks,
+    dedicated: isAndroidSubjectMode ? 'android' : isSpecialSubjectMode ? 'special' : isCharacterProfileMode ? 'card' : '',
+    closeup: isCloseupMode, captured: captureActive, supine: supineSurfaceOnly, pool: randomPool, gestureOwner, isGesturePaused: pausesWardrobeControl,
+    action: activeSpecifiedAction, fixed: fixedScenePosition, fixedSet: selectedFixedCompositionSetOption,
+    actionLocked: specifiedActionDisabledReason,
+    actionPause: selectedSpecifiedAction && (specifiedActionDisabledReason || specifiedActionCameraConflict),
+    camera: activeSection === 'photography' ? buildCamera() : null,
+  });
+  const chipsFor = (key, label) => <ControlChips key={key} field={fieldOf(key)} label={label} apply={applyControlValue} swatch={paletteSwatch}/>;
+  const openSection = (section, panel, field) => showEditor(section, panel, field);
+
+  // Inner layers that a waistline or a gesture reveals.
+  const renderInnerLayer = key => {
+    const skirtGesture = !selectedPoseActionLocksOrbit && isSkirtLiftGesture(locks.gestureId) && underlayerField(locks, lockControls, 'gestureId');
+    const owned = key === 'gestureId' ? underbustTop || adjustedTop || waistbandLift : null;
+    const inner = !(key === 'bottomRiseId' && skirtGesture) && (owned || underlayerField(locks, lockControls, key));
+    if (!inner) return null;
+    const palette = underlayerColorControl(inner);
+    const hem = inner.itemKey === 'topUnderlayerId' ? raisedHemColorControl(inner) : null;
+    return <Fragment key={key}>
+      {hem && <Chips label={hem.label} options={hem.options} value={inner.hemColor?.id || 'none'} swatch={paletteSwatch} onPick={id => applyControlValue(hem, id)}/>}
+      <Chips label={UNDERLAYER_LABELS[inner.itemKey]} options={owned ? inner.items : [{ id: 'none', zh: '無' }, ...inner.items]}
+        value={inner.item?.id || 'none'} onPick={id => updateLocks({ [inner.itemKey]: id })}/>
+      {palette && <Chips label={palette.label} options={palette.options} value={inner.useWardrobe ? 'none' : inner.color?.id || 'none'} disabled={inner.useWardrobe}
+        swatch={paletteSwatch} onPick={id => applyControlValue(palette, id)}/>}
+    </Fragment>;
   };
 
-  const renderBottom = (primary, role, prefix) => {
-    if (primary.length !== 2) return renderControlGrid(primary, true);
-    const {scope,field,patch} = bottomPicker(primary.map(c => prepareControlField(c,true)),role,bottomScopes[role]);
-    const change = (target,id) => {
-      const values = patch(target,id);
-      if (!values) return;
-      setBottomScopes(previous => ({...previous,[role]:target}));
-      updateLocks(previous => syncClassic(previous,{...previous,...values},Object.keys(values),lockControls));
-    };
-    return <div className="lock-grid detail-lock-grid">
-      <div className="va-bottom-tabs" role="group" aria-label={prefix+'下身分類'}>
-        {Object.entries({all:'不限',pants:'褲裝',skirt:'裙裝'}).map(([key,label]) =>
-          <button key={key} type="button" aria-pressed={scope === key} disabled={field.disabled}
-            onClick={() => { if (scope !== key) change(key); }}>{label}</button>)}
-      </div>
-      <AtlasField field={field} onChange={(_,id) => change(scope,id)}
-        onCopy={text => handleCopyText(field.control.label+' copied',text)} />
-    </div>;
-  };
-
-  const renderWardrobeGroup = (group, prepared, role = '') => {
-    const prefix = role ? `人物${role === 'A' ? 1 : 2}・` : '';
-    const owner = getCompleteLookOwner(wardrobeLocks, lockControls, role);
-    const fields = visibleWardrobeKeys(group, wardrobeLocks, lockControls, owner)
-      .map(key => prepared.find(control => control.key === key)).filter(Boolean);
-    const allDisabled = fields.length === 0 || fields.every(control => control.disabled || isControlDisabled(control));
-    const active = resolvedActiveSubpanel.id === 'overall' && group.id === owner;
-    const selected = getControlOptionLabel(lockControls, group.keys[0], wardrobeLocks[group.keys[0]]);
-    if (group.id === 'palette') {
-      const control = fields[0];
-      const pairs = control?.options.filter(option => option.topColor && option.bottomColor) || [];
-      const chosen = pairs.find(option => option.id === wardrobeLocks[control?.key]);
-      const paletteName = wardrobeLocks[control?.key] === 'random' ? '隨機' : chosen?.zh || '未套用';
-      const previews = chosen && !pairs.slice(0, 8).includes(chosen) ? [...pairs.slice(0, 7), chosen] : pairs.slice(0, 8);
-      return <section key={group.id} className="wardrobe-editor-card wardrobe-editor-card--palette" aria-label={`${prefix}${group.label}`}>
-        <details className="garment-disclosure">
-          <summary><strong>{group.label}</strong><span>{coverGestureActive ? '全無' : allDisabled ? '暫不適用' : paletteName}</span></summary>
-          <DetailTab field="topBottomPalette" label={group.label}/>
-          {control ? <>
-            <div className="wardrobe-palette-preview-row">
-              {previews.map(option => {
-                const colors = getOptionSwatches(option);
-                return <button key={option.id} type="button" className="wardrobe-palette-preview" aria-label={`${prefix}${option.zh}`} title={option.zh}
-                  aria-pressed={chosen?.id === option.id} disabled={allDisabled || option.disabled} onClick={() => applyControlValue(control, option.id)}>
-                  {colors.slice(0, 2).map((color, index) => <span key={index} style={{ backgroundColor: color.color }} />)}
-                  {chosen?.id === option.id ? <Check size={14} aria-hidden="true" /> : null}
-                </button>;
-              })}
-            </div>
-            <div className="wardrobe-palette-actions">
-              <button type="button" className="secondary" disabled={allDisabled || (!chosen && wardrobeLocks[control.key] !== 'random')} onClick={() => applyControlValue(control, control.options.find(option => option.zh === '全無')?.id || 'none')}>解除配色</button>
-              <button type="button" className="secondary" aria-label={`${prefix}選擇特殊上下身配色`} disabled={allDisabled} onClick={() => openWardrobePicker(control)}>選擇配色</button>
-            </div>
-          </> : <p className="wardrobe-card-note">目前由完整造型管理。</p>}
-        </details>
-      </section>;
-    }
-    const fixedPresetPalette = group.id === 'preset' && lockControls.find(control => control.key === `outfitPreset${role}Id`)
-      ?.options.find(option => option.id === wardrobeLocks[`outfitPreset${role}Id`])?.meta?.colorMode === 'fixed';
-    const legacyDressPalette = !role && group.id === 'dress' ? getLegacyDressPalette(wardrobeLocks, lockControls) : null;
-    const paletteKey = `topBottomPalette${role}Id`;
-    const gestureOwnsTop = !role && group.id === 'top' && gestureTop;
-    const gestureOwnsBottom = !role && group.id === 'bottom' && waistbandLift;
-    const separate = group.id === 'top' || group.id === 'bottom';
-    const managed = allDisabled || coverGestureActive || gestureOwnsTop || gestureOwnsBottom;
-    const paired = separate && !managed && wardrobeLocks[paletteKey] &&
-      !isNoneSelected(paletteKey, wardrobeLocks[paletteKey], wardrobeLockControls);
-    const detail = separate && garmentDetails(group, fields, wardrobeLocks, role, paired, managed);
-    const title = detail ? detail.name : selected;
-    return <section key={group.id} className={`wardrobe-editor-card wardrobe-editor-card--${group.id}${active ? ' wardrobe-editor-card-active' : ''}`} aria-label={`${prefix}${group.label}`}>
-      <h4>{group.label}{title ? <span> · {title}</span> : null}</h4>
-      {!fields.length ? <p className="wardrobe-card-note">目前由完整造型管理，請先解除完整造型再調整。</p>
-        : detail ? <>
-          {group.id === 'bottom' ? renderBottom(detail.primary,role,prefix) : renderControlGrid(detail.primary, true)}
-          {detail.mode === 'open' && renderControlGrid(detail.secondary, true)}
-          {detail.mode === 'optional' && <details className="garment-disclosure">
-            <summary><strong>細節設定</strong><span>{detail.summary}</span></summary>
-            {renderControlGrid(detail.secondary, true)}
-          </details>}
-        </> : renderControlGrid(fields, true)}
-      {legacyDressPalette ? <div className="legacy-dress-palette">
-        <p className="wardrobe-card-note" role="status">保留的連身配色：{legacyDressPalette.zh}。上半部：{legacyDressPalette.topColor.zh}；下擺：{legacyDressPalette.bottomColor.zh}。</p>
-        <p className="wardrobe-card-note">此配色優先於連身配色；改款式或連身配色時會解除。</p>
-        <div className="wardrobe-palette-actions">
-          <button type="button" className="secondary" disabled={allDisabled}
-            onClick={() => applyControlValue(lockControls.find(control => control.key === 'topBottomPaletteId'), 'none')}>解除連身舊配色</button>
-        </div>
-      </div> : null}
-      {paired && detail.mode !== 'hidden' ? <p className="wardrobe-card-note">配色由「特殊上下身配色」控制。</p> : null}
-      {!role && group.id === 'top' && liftNotice ? <p className="wardrobe-card-note" role="status">{liftNotice}</p> : null}
-      {fields.length > 0 && allDisabled && !coverGestureActive ? <p className="wardrobe-card-note">{gestureOwnsTop
-        ? '此手勢使用 B 區的上身與配色，取消手勢後恢復上身設定。'
-        : gestureOwnsBottom ? '此手勢使用 B 區的褲子與配色，取消手勢後恢復下身設定。'
-          : '目前設定下暫不適用，原設定保留。'}</p> : null}
-      {!coverGestureActive && group.id === 'special' && !fields.some(control => control.key === `completeLookPalette${role}Id`) ? <p className="wardrobe-card-note">選擇特殊穿搭後，可在此調整對應色系。</p> : null}
-      {!coverGestureActive && group.id === 'preset' && !fields.some(control => control.key === `outfitPreset${role}PrimaryColorId`) ? <p className="wardrobe-card-note" role="status">{fixedPresetPalette ? '此套裝保留原有配色；改選可配色套裝後可調整主色與色系。' : '配色欄位依所選套裝顯示。'}</p> : null}
-    </section>;
-  };
-
-  const renderSingleWardrobeEditor = () => {
-    const panel = resolvedActiveSubpanel.id;
-    const prepared = wardrobeLockControls.map(prepareDuoControl);
-    const groups = getWardrobeEditorGroups(panel, '', getCompleteLookOwner(wardrobeLocks, lockControls));
-    return <div className={`wardrobe-single-grid wardrobe-single-grid--${panel}`}>
-      {groups.map(group => renderWardrobeGroup(group, prepared))}
-    </div>;
-  };
-
-  const [duoView,setDuoView]=useState('A');
-  const renderPeople = select => <nav className="v5-filters" aria-label="人物選擇">
-    {DUO_ROLES.map(role=><button key={role.id} aria-pressed={duoView===role.id} onClick={()=>select(role.id)}>{role.label}</button>)}
-    <button aria-pressed={duoView==='both'} onClick={()=>setDuoView('both')}>雙人對照</button>
-  </nav>;
-  const accessoryPanel = activeSection === 'wardrobe' && !isDedicatedSubjectMode && resolvedActiveSubpanel?.id === 'accessories';
-  const renderAccessories = () => {
-    const roles = isDuoMode ? DUO_ROLES.filter(role => duoView === 'both' || duoView === role.id) : [{ id: '' }];
+  const renderWardrobeDetail = (row, role) => {
+    const help = row.key && row.state !== 'paused' && fieldOf(row.key).control.helpText;
+    const legacyPalette = !role && row.id === 'dress' ? getLegacyDressPalette(wardrobeLocks, lockControls) : null;
     return <>
-      {isDuoMode && renderPeople(setDuoView)}
-      <AccessoryEditor key={isDuoMode ? duoView : 'single'} place={'accessories-' + (isDuoMode ? duoView : 'single')} initialKey={initialKey}
-        people={roles.map(role => ({ role: role.id, label: role.label }))}
-        controls={wardrobeLockControls} allControls={lockControls} locks={wardrobeLocks} preview={previewPrompt?.selection}
-        updateLocks={updateLocks} isDisabled={isControlDisabled} onCopy={(name, text) => handleCopyText(name + ' copied', text)}
-        swatch={option => option.swatch || getSingleColorBackground(option, getOptionSwatches(option)).replace('transparent', '')}/>
+      {help && <p className="acc-muted">{help}</p>}
+      {row.id === 'top' && liftNotice && <p className="acc-note" role="status">{liftNotice}</p>}
+      {legacyPalette && <div className="acc-note" role="status">保留的連身配色：{legacyPalette.zh}。上半部：{legacyPalette.topColor.zh}；下擺：{legacyPalette.bottomColor.zh}。改款式或連身配色時會解除。
+        <button type="button" onClick={() => applyControlValue(lockControls.find(control => control.key === 'topBottomPaletteId'), 'none')}>解除連身舊配色</button></div>}
+      {!role && row.state !== 'paused' && row.details?.map(renderInnerLayer)}
     </>;
   };
-  const renderDuoEditor = (controls) => {
-    const panelId = resolvedActiveSubpanel.id;
-    const prepared = controls.map(prepareDuoControl);
-    const integratedWardrobe = activeSection === 'wardrobe' && ['overall', 'garments', 'layers', 'accessories'].includes(panelId);
-    const groups = getDuoEditorGroups(panelId, 'A').filter((group, index) => integratedWardrobe || DUO_ROLES.some(role =>
-      getDuoEditorGroups(panelId, role.id)[index].keys.some(key => prepared.some(control => control.key === key))));
-    const focusRole = role => {
-      setDuoView(role);
-      const heading = document.getElementById(`duo-${activeSection}-${role}`);
-      heading?.focus({ preventScroll: true });
-      heading?.closest('.duo-person')?.scrollIntoView({ block: 'start', behavior: 'instant' });
-    };
-    return (
-      <>
-        {renderPeople(focusRole)}
-        <div className="duo-editor-grid" style={{ '--duo-rows': Math.max(1, groups.length) + 1 }}>
-          {DUO_ROLES.filter(role=>duoView==='both'||duoView===role.id).map(role => {
-            const allGroups = getDuoEditorGroups(panelId, role.id, getCompleteLookOwner(locks, lockControls, role.id));
-            const roleKeys = getDuoRoleActionKeys(panelId, role.id, prepared);
-            const randomizeRole = () => updateLocks(previous =>
-              randomizeLockKeys(previous, roleKeys, createEmptyLocks(), lockControls));
-            const complete = ['specialOutfit', 'outfitPreset', 'dress'].map(prefix => getControlOptionLabel(lockControls, `${prefix}${role.id}Id`, locks[`${prefix}${role.id}Id`])).find(Boolean);
-            return (
-              <section key={role.id} className="duo-person" data-role={role.id} aria-labelledby={`duo-${activeSection}-${role.id}`}>
-                <header className="duo-person-header">
-                  <div className="duo-person-heading"><h3 id={`duo-${activeSection}-${role.id}`} tabIndex={-1}><span className="duo-person-number">{role.number}</span>{role.label}</h3><button type="button" className="secondary duo-mobile-switch" onClick={() => focusRole(role.id === 'A' ? 'B' : 'A')}>切換至人物{role.id === 'A' ? 2 : 1}</button></div>
-                  <p className="duo-person-summary">{getDuoRoleSummary(activeSection, role.id, locks, prepared.filter(control => !control.disabled))}</p>
-                  <div className="duo-person-actions">
-                    <button type="button" className="secondary" disabled={!roleKeys.length} aria-label={`${role.label}${SECTION_RANDOM_LABEL}`} onClick={randomizeRole}>{SECTION_RANDOM_LABEL}</button>
-                    <button className="secondary" disabled={!roleKeys.length} onClick={()=>updateLocks(prev=>setLockKeysToNone(prev,roleKeys,lockControls))}>清空可清除項目</button>
-                  </div>
-                  {activeSection === 'wardrobe' && complete ? <p className="duo-takeover">目前造型：{complete}</p> : null}
-                </header>
-                {groups.map(group => {
-                  const roleGroup = allGroups.find(item => item.id === group.id);
-                  if (integratedWardrobe) return renderWardrobeGroup(roleGroup, prepared, role.id);
-                  const keys = roleGroup.keys;
-                  const fields = keys.map(key => prepared.find(control => control.key === key)).filter(Boolean);
-                  const selected = fields.length > 0 && fields.every(control => control.disabled) ? '暫不適用' : getControlOptionLabel(prepared, keys[0], locks[keys[0]]);
-                  return <section key={group.id} className="duo-item" aria-label={`${role.label}・${group.label}`}>
-                    <h4>{group.label}{selected ? <span> · {selected}</span> : null}</h4>
-                    {fields.length ? renderControlGrid(fields, true) : <p className="duo-empty">{complete ? `由「${complete}」管理，本區目前不適用。` : '選擇適用的造型後，即可設定。'}</p>}
-                    {fields.length > 0 && fields.every(control => control.disabled) ? <p className="duo-empty">{complete ? `由「${complete}」管理，原設定保留。` : '目前模式下暫不適用，原設定保留。'}</p> : null}
-                  </section>;
-                })}
-                {groups.length === 0 ? <p className="duo-empty">{complete ? `由「${complete}」管理，本頁目前不適用。` : '目前模式沒有可調整項目。'}</p> : null}
-              </section>
-            );
-          })}
-        </div>
-      </>
-    );
+
+  const renderSceneDetail = row => {
+    if (row.id === 'text') return <ZImageVisibleTextControls settings={locks} onChange={updateLocks}/>;
+    if (['lightingId', 'lightDirectionId'].includes(row.id)) return <button type="button" className="acc-link" onClick={() => setIsLightingReferenceOpen(true)}>查看光線定位對照 ›</button>;
+    if (row.id !== 'scene') return null;
+    const name = selectedLocationOption?.zh;
+    const cameraStatus = getFixedSceneCameraStatus(selectedFixedCompositionSetOption);
+    return <div className="acc-slot">
+      {row.kind === 'fixed' && <>
+        {fixedScenePosition && <p className="acc-muted">姿勢、拍攝型態與演出狀態由人物位置管理。</p>}
+        {cameraStatus && <p className="acc-muted">{cameraStatus}</p>}
+        <button type="button" className="acc-link" onClick={() => openSection('photography')}>查看攝影設定 ›</button>
+      </>}
+      {row.kind === 'space' && <>
+        {isOutdoorWall(locks.locationId) && <Chips label={isVintageTileWall(locks.locationId) ? '牆面主色系' : '牆面顏色'} value={locks.wallColorId || ''}
+          options={[{ id: '', zh: '材質原色' }, ...WALL_COLORS]} onPick={wallColorId => updateLocks({ wallColorId })}/>}
+        {!isDuoMode && ['室內：日本 Lawson 便利商店內', '戶外：日本 Lawson 便利商店門口'].includes(name) && <>
+          <Chips label="人物位置安排" value={locks.lawsonPositionMode === 'free' ? 'free' : 'auto'} options={[{ id: 'auto', zh: '自動安排' }, { id: 'free', zh: '自由模式' }]}
+            onPick={mode => updateLocks({ lawsonPositionMode: mode })}/>
+          <p className="acc-muted">自動安排依姿勢選擇合適位置；手動姿勢、支撐物和道具保留。</p></>}
+        {!indoorLean && !indoorKneel && (indoorSeat?.mode === 'pending' ? <p className="acc-muted">選擇坐姿後可指定坐在哪裡。</p>
+          : <IndoorSeatField model={indoorSeat} onChange={id => updateLocks({ indoorSeatId: id })}/>)}
+        <IndoorLeanField model={indoorLean} onChange={id => updateLocks({ indoorLeanId: id })}/>
+        <IndoorKneelField model={indoorKneel} onChange={id => updateLocks({ indoorKneelId: id })}/>
+        {lyingSurfaceNote && <p className="acc-muted">{lyingSurfaceNote.text}</p>}
+      </>}
+    </div>;
   };
 
-  const renderSingleIdentity = () => (
-    <div className="single-identity-editor">
-      {renderControlGrid(filterControlsByKeys(characterLockControls, ['subjectCount']))}
-      <div className="single-identity-grid">
-        {SINGLE_IDENTITY_GROUPS.map(group => {
-          const controls = filterControlsByKeys(characterLockControls, group.keys);
-          const summary = group.keys.map(key => getControlOptionLabel(controls, key, locks[key])).filter(Boolean).join(' / ');
-          return <section key={group.id} className="single-identity-card" aria-labelledby={`single-identity-${group.id}`}>
-            <header>
-              <h3 id={`single-identity-${group.id}`}>{group.label}</h3>
-              <p>{summary || `尚未指定${group.label}`}</p>
-            </header>
-            {renderControlGrid(controls)}
-          </section>;
-        })}
-      </div>
-    </div>
-  );
+  const renderDuoCamera = () => {
+    const studio = readStudio(locks.duoStudio) || {};
+    return <StudioChips fields={cameraFields} skip="layout" studio={studio} updateLocks={updateLocks}/>;
+  };
 
-  const renderCharacterControls = () => (
-    <div className={`control-section ${!isDuoMode && !isDedicatedSubjectMode && resolvedActiveSubpanel?.id === 'identity' ? 'single-identity-section' : ''}`}>
-      {isSpecialSubjectMode ? (
-        <div className="context-note">
-          {isAndroidSubjectMode
-            ? '女性人形機器人會接管人物主體，但仍可套用髮型輪廓、整理狀態、髮色、表情、姿勢動作與特殊動作；身份基底中的五官、體態與 B 穿搭設定會暫時停用。'
-            : '特殊角色會接管人物主體，只保留表情、姿勢動作與特殊動作；身份基底中的五官、體態、髮型輪廓、整理狀態、髮色與 B 穿搭設定會暫時停用。'}
-        </div>
-      ) : null}
-      {isCharacterProfileMode ? (
-        <div className="context-note">
-          角色卡會接管人物身份與固定穿搭，只保留表情、姿勢動作與特殊動作；身份基底中的五官、體態、髮型輪廓、整理狀態、髮色與 B 穿搭設定會暫時停用。
-        </div>
-      ) : null}
-      {isCloseupMode ? (
-        <div className="context-note">
-          目前為特寫模式，系統會自動收斂不必要欄位，保留與人物、主要服裝輪廓與構圖相關的設定，讓 prompt 更聚焦。
-        </div>
-      ) : null}
-      {isDuoMode && !isDedicatedSubjectMode && resolvedActiveSubpanel?.id === 'identity' ? <>
-        {renderControlGrid(filterControlsByKeys(characterLockControls, ['subjectCount']))}
-        {renderDuoEditor(characterLockControls)}
-      </> : !isDuoMode && !isDedicatedSubjectMode && resolvedActiveSubpanel?.id === 'identity'
-        ? renderSingleIdentity()
-        : renderControlGrid(filterControlsByKeys(characterLockControls, resolvedActiveSubpanel?.keys || []))}
-    </div>
-  );
+  const renderPoseDetail = (row, role) => {
+    const context = sectionContext(role);
+    return <>
+      {row.id === 'specifiedActionId' && <>
+        {row.state === 'paused' && specifiedActionCameraConflict && !fixedScenePosition && <p className="acc-muted">{specifiedActionCameraConflict}。調整 E 區的鏡位後恢復，目前使用原本姿勢。</p>}
+        {activeSpecifiedAction && (activeSpecifiedAction.orientationId === 'lying-supine' ? <p className="acc-muted">仰躺由地面承托，場景設定暫停，光線仍可調整。</p>
+          : isLyingAction(activeSpecifiedAction) && <p className="acc-muted">{lyingPoseNote}</p>)}
+      </>}
+      {row.id === 'duoAction' && ['duoPoseId', 'duoPoseBaseId', 'duoExpressionId'].map(key => chipsFor(key))}
+      {row.id === 'prop' && !role && phoneCapture.selected && <p className="acc-muted">{fixedScenePosition ? '固定場景人物位置接管中，手機自拍暫不套用。'
+        : phoneCapture.reason || '手機自拍管理拍攝方位，景別與俯仰角度可另外調整。'}</p>}
+      {row.id === 'prop' && !role && indoorSeat?.extraSeat && <Chips label="坐具" options={[{ id: '', zh: '未指定' }, { id: indoorSeat.extraSeat.id, zh: indoorSeat.extraSeat.label }]}
+        value={indoorSeat.mode === 'portable' || indoorSeat.mode === 'paused' ? indoorSeatLockId(indoorSeat) : ''} onPick={id => updateLocks({ indoorSeatId: id })}/>}
+      <PoseDetail key={row.id + role} row={row} context={context} updateLocks={updateLocks}/>
+      {row.id === 'gesture' && !role && row.state !== 'paused' && renderInnerLayer('gestureId')}
+      {row.id === 'gesture' && liftNotice && !role && <p className="acc-note" role="status">{liftNotice}</p>}
+    </>;
+  };
 
-  const [performanceReturn,setPerformanceReturn]=useState(null);
-  const renderPoseControls = () => (
-    <div className="control-section page1-pose-controls">
-      {fixedScenePosition ? <div className="context-note">固定場景人物位置「{fixedScenePosition.zh}」接管姿勢與手部動作。表情與頭部動作仍可調整；選回全無或離開此場景後恢復原設定。</div> : null}
-      {!isDuoMode ? renderControlGrid(filterControlsByKeys(characterLockControls, ['specifiedActionId'])) : null}
-      {activeSpecifiedAction && (activeSpecifiedAction.orientationId === 'lying-supine' || isLyingAction(activeSpecifiedAction)) ? (
-        // Scene facts only; the action text and field hints now live on the picker card and locked fields.
-        <div className="context-note specified-action-context-note">
-          <span>{activeSpecifiedAction.orientationId === 'lying-supine' ? '仰躺由地面承托，場景設定暫停，光線仍可調整。'
-            : lyingPoseNote}</span>
-        </div>
-      ) : selectedSpecifiedAction && fixedScenePosition ? (
-        <div className="context-note">指定動作「{selectedSpecifiedAction.zh}」已保留，暫由固定場景人物位置接管；取消接管後恢復。</div>
-      ) : null}
-      {selectedSpecifiedAction && !fixedScenePosition && specifiedActionCameraConflict ? <div className="context-note specified-action-context-note"><span>指定動作「{selectedSpecifiedAction.zh}」暫停：{specifiedActionCameraConflict}。E 區選值已保留；調整鏡位後恢復動作，目前使用原本姿勢。</span><button type="button" className="secondary" onClick={() => updateLocks(prev => ({...prev, specifiedActionId: 'none', actionPoseCardId: ''}))}>取消指定動作</button></div> : null}
-      <PerformanceEditor locks={locks} controls={lockControls} duo={isDuoMode} context={{action:activeSpecifiedAction,fixed:fixedScenePosition}} updateLocks={updateLocks}
-        back={initialKey ? {role:duoView} : performanceReturn} wardrobe={info=>{setPerformanceReturn(info);setActiveSection('wardrobe');setActiveSubpanels(p=>({...p,wardrobe:'accessories'}))}}/>
-      {renderControlGrid((resolvedActiveSubpanel?.keys || []).filter(key => key !== 'specifiedActionId')
-        .map(key => characterLockControls.find(control => control.key === key)).filter(Boolean))}
-    </div>
-  );
+  const renderDetail = (row, role) => activeSection === 'wardrobe' ? renderWardrobeDetail(row, role) : activeSection === 'scene' ? renderSceneDetail(row)
+    : activeSection === 'pose' ? renderPoseDetail(row, role) : row.id === 'duoComposition' ? renderDuoCamera()
+      : row.id === 'framingId' && fixedCompositionSetActive ? <button type="button" className="acc-link" onClick={() => openSection('scene')}>查看固定構圖場景 ›</button> : null;
+  const renderPanel = cat => cat.id === 'text' ? cat.reason ? null : <ZImageVisibleTextControls settings={locks} onChange={updateLocks}/>
+    : <div className="acc-slot">
+      {importedWorldSceneActive && <p>目前帶入：{locks.importedWorldSceneLabel || '未命名世界場景'}</p>}
+      {previewArchitecture?.text ? <>
+        <p>可以帶入「{previewArchitecture.label}」。帶入後會取代目前的場景。</p>
+        <details><summary>查看場景與拍攝資訊</summary><p>{previewArchitecture.text}</p></details>
+        <button type="button" className="acc-add" disabled={Boolean(cat.reason)} onClick={onApplyPage3WorldSceneArchitecture}>帶入這個場景</button>
+      </> : <p className="acc-muted">請先到「場景建模」選好地點，再回來帶入。</p>}
+    </div>;
 
-  const renderWardrobeControls = () => (
-    <div className={`control-section ${['overall', 'garments', 'layers', 'accessories'].includes(resolvedActiveSubpanel?.id) ? 'wardrobe-integrated-section' : ''}`}>
-      {coverGestureActive && <div className="context-note">此手勢鎖定服裝，鞋襪與配件仍可選。切換手勢後恢復原穿搭。</div>}
-      {isOutfitPresetActive && !isDuoMode && !accessoryPanel ? (
-        <div className="context-note">
-          套裝或連身已接管主要服裝輪廓，和它重疊的上身、下身單件欄位會自動停用，避免 prompt 互相打架。
-        </div>
-      ) : null}
-      {isSpecialOutfitActive && !isDuoMode && !accessoryPanel ? (
-        <div className="context-note">
-          特殊穿搭是完整從頭到腳造型，已接管{isDuoMode ? `${specialOutfitScopeLabel}的` : ''}服裝、鞋襪與配件欄位。
-          {isDuoMode && activeDuoSpecialOutfitRoles.length === 1 ? '另一位人物仍可獨立設定穿搭。' : ''}
-        </div>
-      ) : null}
-      {isSpecialSubjectMode ? (
-        <div className="context-note">
-          特殊角色目前不使用服裝、鞋襪或配件欄位，這一區已暫時停用，請改用角色本身、場景、鏡頭、光線與風格去塑造作品氣氛。
-        </div>
-      ) : null}
-      {!isDuoMode && isDedicatedSubjectMode && resolvedActiveSubpanel?.id === 'accessories' && <WardrobeLayerPanel insights={wardrobeLayerInsights} />}
-      {activeSection === 'wardrobe' && importedCharacterCardLayers.length > 0 ? (
-        <div className="character-card-imported-layers" aria-label="來自角色卡的穿搭層">
-          {importedCharacterCardLayers.map((layerKey) => (
-            <span key={layerKey} className="character-card-imported-layer">
-              來自角色卡｜{CHARACTER_CARD_LAYER_LABELS[layerKey]}
-            </span>
-          ))}
-        </div>
-      ) : null}
-      {accessoryPanel ? renderAccessories() : isDuoMode && !isDedicatedSubjectMode ? renderDuoEditor(wardrobeLockControls) : !isDedicatedSubjectMode && ['overall', 'garments', 'layers', 'accessories'].includes(resolvedActiveSubpanel?.id) ? renderSingleWardrobeEditor() : renderControlGrid(filterControlsByKeys(wardrobeLockControls, resolvedActiveSubpanel?.keys || []))}
-    </div>
-  );
+  const renderOverall = () => {
+    const wanted = sectionPeople.map(({ role, label }) => ({ role, label, key: activeSection === 'wardrobe' ? overallPalette(sectionContext(role)) : null }));
+    return <>
+      {activeSection === 'character' && <Chips label="人數" options={[{ id: '1', zh: '單人' }, { id: '2', zh: '雙人', disabled: isDedicatedSubjectMode || captureActive }]} value={locks.subjectCount} onPick={standard}/>}
+      {isDuoMode && personal && <Chips label="設定對象" options={[...DUO_ROLES.map(role => ({ id: role.id, zh: role.label })), { id: 'both', zh: '兩人對照' }]} value={duoView} onPick={setDuoView}/>}
+      {isDuoMode && !personal && <small>兩人共用</small>}
+      {activeSection === 'wardrobe' && wanted.map(({ role, label, key }) => key ? <div key={role} className="acc-palette">{chipsFor(key, (label && label + ' ') + '整體配色')}</div>
+        : <small key={role}>{label && label + '：'}{isDedicatedSubjectMode ? isCharacterProfileMode ? '穿搭由角色卡決定' : '穿搭由特殊角色決定' : '指定衣服後可以在這裡一次配色'}</small>)}
+      {activeSection === 'wardrobe' && importedCharacterCardLayers.length > 0 && <small>角色卡的服裝：{importedCharacterCardLayers.map(key => CHARACTER_CARD_LAYER_LABELS[key]).join('、')}</small>}
+      {activeSection === 'pose' && !isDuoMode && <Chips label="隨機範圍" options={[{ id: 'expanded', zh: '擴充' }, { id: 'classic', zh: '經典' }]} value={randomPool} onPick={setRandomPool}/>}
+      {activeSection === 'pose' && fixedScenePosition && <small>固定場景的人物位置「{fixedScenePosition.zh}」決定姿勢與手部動作</small>}
+      {activeSection === 'photography' && chipsFor('imageTypePresetId', '成品類型')}
+      {activeSection === 'photography' && isLyingAction(activeSpecifiedAction) && <small>躺姿使用躺姿機位，俯仰與環繞角度會在取消躺姿後恢復</small>}
+      {isCloseupMode && activeSection !== 'photography' && <small>目前是臉部特寫，用不到的項目會暫停</small>}
+    </>;
+  };
 
-  const pickerRole = getDuoFieldRole(activeWardrobePickerControl?.key);
-  const pickerGroup = pickerRole ? ['overall', 'garments', 'layers', 'accessories'].flatMap(panel => getDuoEditorGroups(panel, pickerRole, getCompleteLookOwner(locks, lockControls, pickerRole))).find(group => group.keys.includes(activeWardrobePickerControl.key)) : null;
-  const pickerItem = pickerGroup ? getControlOptionLabel(lockControls, pickerGroup.keys[0], locks[pickerGroup.keys[0]]) : '';
-  const pickerContext = isDuoMode && pickerRole && pickerGroup
-    ? `${DUO_ROLES.find(role => role.id === pickerRole).label} › ${activeWardrobePickerControl.label.replace(/^人物\s*[12]\s*/, '')}${pickerItem && activeWardrobePickerControl.key !== pickerGroup.keys[0] ? ` · ${pickerItem}` : ''}`
-    : !isDuoMode && activeWardrobePickerControl ? (() => {
-      const group = ['overall', 'garments', 'layers', 'accessories'].flatMap(panel => getWardrobeEditorGroups(panel, '', getCompleteLookOwner(wardrobeLocks, lockControls))).find(item => item.keys.includes(activeWardrobePickerControl.key));
-      const item = group && getControlOptionLabel(lockControls, group.keys[0], wardrobeLocks[group.keys[0]]);
-      return item && activeWardrobePickerControl.key !== group.keys[0] ? `${activeWardrobePickerControl.label} · ${item}` : '';
-    })() : '';
+  const renderSectionEditor = () => <SectionEditor key={activeSection + duoView + locks.subjectCount} place={activeSection + (isDuoMode ? duoView : '')} initialKey={initialKey}
+    people={sectionPeople} models={Object.fromEntries(sectionPeople.map(({ role }) => [role, buildSection(activeSection, sectionContext(role))]))}
+    locks={locks} updateLocks={updateLocks} fieldOf={fieldOf} applyControl={applyControlValue} swatch={paletteSwatch}
+    onCopy={(name, text) => handleCopyText(name + ' copied', text)} top={renderOverall()} detail={renderDetail} panel={renderPanel}
+    foot={activeSection === 'wardrobe' && !isDedicatedSubjectMode && <button type="button" className="acc-link" onClick={() => { targetField(''); setActiveSubpanels(prev => ({ ...prev, wardrobe: 'accessories' })); }}>配件細節 ›</button>}/>;
 
   const renderEditorPanel = () => {
     if (activeSection === 'midjourney') {
       return (
-        <MidjourneyParameterControls
+        <MidjourneySection
           settings={midjourneyParameterSettings}
-          resolvedAspectRatio={parseMidjourneyParameterTail(previewPrompt?.midjourneyPrompt).aspectRatio}
+          prompt={previewPrompt?.midjourneyPrompt}
           onChange={(updater) => updateLocks((previousLocks) => {
             const currentSettings = normalizeMidjourneyParameterDraft(previousLocks);
             const nextSettings = typeof updater === 'function'
@@ -1852,11 +914,7 @@ export default function Page1Workspace({ workspace, actions, importDialog, openS
         />
       );
     }
-    if (activeSection === 'photography') return renderPhotographyControls();
-    if (activeSection === 'scene') return renderSceneControls();
-    if (activeSection === 'wardrobe') return renderWardrobeControls();
-    if (activeSection === 'pose') return renderPoseControls();
-    return renderCharacterControls();
+    return accessoryPanel ? renderAccessories() : renderSectionEditor();
   };
 
   const originalPromptCards = buildPage1GenerationPromptCards(previewPrompt);
@@ -1891,7 +949,7 @@ export default function Page1Workspace({ workspace, actions, importDialog, openS
     showToast?.('一般選項已全部設為全無');
   };
 
-  const [initialKey,targetField]=useState('');
+  const [initialKey,targetField]=useState(openScene?'importedScene':'');
   const sectionTabs=useRef(null);
   useEffect(()=>{
     // Phones show three of the six sections; bring the current one into view.
@@ -1924,12 +982,10 @@ export default function Page1Workspace({ workspace, actions, importDialog, openS
     setActiveSection('character');
   }
   const renderSectionBody = () => <>
-            {isDuoMode && !captureActive && !fixedCompositionSetActive && ['pose','photography','character','wardrobe'].includes(activeSection) &&
-              <DuoStudio key={activeSection} section={activeSection} locks={locks} updateLocks={updateLocks} />}
-            {performanceReturn && activeSection==='wardrobe' && <button type="button" className="secondary" onClick={()=>{setDuoView(performanceReturn.role);showEditor('pose',isDuoMode?'duo':'single',performanceReturn.part)}}>返回神情姿態搭配</button>}
-            {captureActive && ['pose','scene','photography'].includes(activeSection) ? <p className="context-note">觀察式抓拍接管本區的有效輸出；以下原選值保留，切回一般拍攝後恢復。</p> : null}
-            {importedCaptureActive && ['character', 'wardrobe'].includes(activeSection) ? <p className="context-note">人物與穿搭使用已匯入的全身角色照。請回一般拍攝調整，再重新匯入。</p> : null}
-            {captureActive && ['pose','scene'].includes(activeSection) || importedCaptureActive && ['character', 'wardrobe'].includes(activeSection) ? <fieldset className="capture-owned-fields" disabled>{renderEditorPanel()}</fieldset> : renderEditorPanel()}
+    {isDuoMode && !captureActive && !accessoryPanel && ['character','wardrobe'].includes(activeSection) &&
+      <DuoStudio key={activeSection} section={activeSection} locks={locks} updateLocks={updateLocks} />}
+    {importedCaptureActive && ['character', 'wardrobe'].includes(activeSection) ? <p className="context-note">人物與穿搭使用已匯入的全身角色照。請回一般拍攝調整，再重新匯入。</p>
+      : captureActive && ['pose','scene'].includes(activeSection) ? <p className="context-note">觀察式抓拍接管本區。切回一般拍攝後恢復原選值。</p> : renderEditorPanel()}
   </>;
   function chooseSection(section){
     const source=getSceneEditorSource(locks,lockControls,supineSurfaceOnly).id;
@@ -2050,31 +1106,7 @@ export default function Page1Workspace({ workspace, actions, importDialog, openS
             data-active-section={activeSection}
             data-subject-count={locks.subjectCount}
           >
-            {!captureShowing&&<div><div className="v5-toolbar">
-            {!['scene', 'photography'].includes(activeSection) ? <div className="page1-subpanel-tabs">
-              {sectionSubpanels.map((panel) => {
-                const disabled = (activeSection === 'pose' && isPage1PoseSubpanelDisabled(panel, locks.subjectCount))
-                  || (activeSection === 'scene' && supineSurfaceOnly && panel.id === 'visible-text');
-                const isActive = resolvedActiveSubpanel?.id === panel.id;
-                return (
-                  <button
-                    key={panel.id}
-                    type="button"
-                    aria-pressed={isActive}
-                    className={`page1-subpanel-tab ${isActive ? 'page1-subpanel-tab-active' : ''} ${disabled ? 'page1-subpanel-tab-disabled' : ''}`}
-                    disabled={disabled}
-                    onClick={() => { targetField(''); setActiveSubpanels((prev) => ({ ...prev, [activeSection]: panel.id })); }}
-                  >
-                    <span className="page1-subpanel-label">{panel.label}</span>
-                  </button>
-                );
-              })}
-            </div> : null}
-            {activeSection === 'photography' && fixedCompositionSetActive ? <span className="page1-section-chip">固定構圖</span> : null}
-            {isDuoMode && ['pose', 'scene', 'photography'].includes(activeSection) ? <span className="page1-section-chip">雙人共用</span> : null}
-            {renderToolbarRandom()}
-            </div>
-            {accessoryPanel ? <div className="acc-frame">{renderSectionBody()}</div> : <AtlasLayout key={activeSection+activeSubpanelId+duoView} place={(isDuoMode ? 'duo-' : '')+activeSection+activeSubpanelId+duoView} initialKey={initialKey}>{renderSectionBody()}</AtlasLayout>}</div>}
+            {!captureShowing&&<div><div className="acc-frame">{renderSectionBody()}</div></div>}
             {captureShowing ? <AtlasLayout place="capture" initialKey={initialKey}><ObservationCapturePanel locks={locks} controls={lockControls} updateLocks={updateLocks} onWardrobe={() => setActiveSection('wardrobe')} onStandard={() => { updateLocks({ captureMode: 'standard' }); setActiveSection('character'); }} /></AtlasLayout> : null}
           </section>
 
@@ -2227,20 +1259,6 @@ export default function Page1Workspace({ workspace, actions, importDialog, openS
       ) : null}
 
       <LightingReferenceModal open={isLightingReferenceOpen} onClose={() => setIsLightingReferenceOpen(false)} />
-      {activeWardrobePickerControl ? (
-        <WardrobePickerModal
-          control={activeWardrobePickerControl}
-          contextLabel={pickerContext}
-          value={locks[activeWardrobePickerControl.key] || (underlayerTrigger || raisedHemPickerField ? 'none' : '')}
-          query={wardrobePickerQuery}
-          onQueryChange={setWardrobePickerQuery}
-          onClose={closeWardrobePicker}
-          onSelect={(value) => {
-            applyControlValue(activeWardrobePickerControl, value);
-            closeWardrobePicker();
-          }}
-        />
-      ) : null}
     </>
   );
 }

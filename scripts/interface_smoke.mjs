@@ -55,22 +55,27 @@ async function check(width, height) {
     await section.click();
     const label = width + ' ' + await section.innerText();
     assert.equal(await section.getAttribute('aria-pressed'), 'true', label);
-    // Text-only sections have no rail; every rail must own exactly one active item.
-    const rail = dialog.locator('.v5-rail button');
-    if (await rail.count()) assert.equal(await dialog.locator('.v5-rail [aria-pressed=true]').count(), 1, label + ' active item');
-    assert.ok((await dialog.locator('.v5-details').innerText()).trim(), label + ' has content');
+    // Every section lists what is in use, and says what it is about.
+    assert.equal(await dialog.locator('.acc-worn').count(), 1, label + ' list');
+    assert.ok(await dialog.locator('.acc-row').count(), label + ' has rows');
+    assert.ok((await dialog.locator('.acc').innerText()).trim(), label + ' has content');
     await inspect(page, label);
   }
   // One real selection must reach the generated prompt and survive undo/redo.
   await sections.nth(2).click();
-  await dialog.locator('.v5-rail button').first().click();
-  const tile = dialog.locator('.v5-tiles button[aria-pressed]:enabled').nth(1);
+  const gallery = async () => { if (!await dialog.locator('.acc-gallery').isVisible()) await dialog.locator('.acc-add').click(); };
+  await gallery();
+  await dialog.locator('.acc-filters button').getByText('上身', { exact: true }).click();
+  const tile = dialog.locator('.acc-tile:enabled').nth(1);
+  const name = (await tile.innerText()).trim();
+  const row = dialog.locator('.acc-row').filter({ hasText: name });
   await tile.click();
-  assert.equal(await tile.getAttribute('aria-pressed'), 'true', width + ' selection');
+  await row.waitFor();
+  await inspect(page, width + ' selection');
   await dialog.getByRole('button', { name: '復原', exact: true }).click();
-  assert.equal(await tile.getAttribute('aria-pressed'), 'false', width + ' undo');
+  await row.waitFor({ state: 'detached' });
   await dialog.getByRole('button', { name: '重做', exact: true }).click();
-  assert.equal(await tile.getAttribute('aria-pressed'), 'true', width + ' redo');
+  await row.waitFor();
   await dialog.getByRole('button', { name: '完成', exact: true }).click();
   await dialog.waitFor({ state: 'detached' });
   assert.ok((await page.locator('.output-sheet textarea').inputValue()).trim(), width + ' prompt text');
@@ -87,8 +92,7 @@ async function check(width, height) {
 }
 
 try {
-  await check(1440, 900);
-  await check(390, 844);
+  await Promise.all([check(1440, 900), check(390, 844)]);
   assert.deepEqual(errors, []);
   if (outside.size) console.log('Blocked outside requests: ' + [...outside].join(', '));
 } finally {
