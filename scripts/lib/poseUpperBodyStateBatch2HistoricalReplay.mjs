@@ -1,4 +1,5 @@
 // Test-only inverse for the reviewed second posture-projection batch.
+import { restoreRetiredPresentation } from './presentationReplay.mjs';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
@@ -39,6 +40,7 @@ export function openPrePoseUpperBodyStateBatch2Runtime() {
     for (const file of ['before.json.gz', 'baseline-revision.json.gz']) {
       cpSync(join(root, evidence, file), join(directory, evidence, file));
     }
+    restoreRetiredPresentation(directory, poseUpperBodyStateBatch2HistoricalPaths);
     for (const path of poseUpperBodyStateBatch2HistoricalPaths.filter(path => path.startsWith('webapp/'))) {
       const target = join(directory, path);
       const source = readFileSync(target);

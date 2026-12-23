@@ -1,12 +1,12 @@
 import { Buffer } from 'node:buffer';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { appendFileSync, copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { appendFileSync, copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { REVIEWED_ONCE, PRESENTATION_BASE, isPresentationPath, pinPresentationSource } from '../../../../scripts/lib/presentationReplay.mjs';
+import { REVIEWED_ONCE, PRESENTATION_BASE, isPresentationPath, pinPresentationSource, restoreRetiredPresentation } from '../../../../scripts/lib/presentationReplay.mjs';
 
 const root = fileURLToPath(new URL('../../../../', import.meta.url));
 const git = (cwd, ...args) => execFileSync('git', ['-C', cwd, ...args], { maxBuffer: 16 * 1024 * 1024 });
@@ -48,6 +48,25 @@ test('an interface edit is pinned while tampered, historical and engine bytes pa
     assert.equal(pin(ui, older), older, 'an earlier revision keeps its own replay step');
     const changedEngine = readFileSync(join(directory, engine));
     assert.equal(pin(engine, changedEngine), changedEngine, 'engine edits still need a reviewed inverse');
+  } finally { rmSync(directory, { recursive: true, force: true }); }
+});
+
+test('a retired interface file returns to its base bytes only inside the isolated copy', () => {
+  const directory = mkdtempSync(join(tmpdir(), 'presentation-retired-'));
+  const retired = 'webapp/src/components/SceneEnvironmentControls.jsx', live = 'webapp/src/components/Page1Workspace.jsx';
+  const engine = 'webapp/src/lib/engine/removed.js';
+  try {
+    assert.equal(existsSync(join(root, retired)), false);
+    restoreRetiredPresentation(directory, [retired, live, engine]);
+    const base = git(root, 'show', PRESENTATION_BASE + ':' + retired);
+    assert.deepEqual(readFileSync(join(directory, retired)), base);
+    assert.equal(existsSync(join(root, retired)), false, 'the checkout stays untouched');
+    assert.equal(existsSync(join(directory, live)), false, 'a file still in use is never substituted');
+    assert.equal(existsSync(join(directory, engine)), false, 'a missing engine file stays missing');
+    writeFileSync(join(directory, retired), 'kept');
+    restoreRetiredPresentation(directory, [retired]);
+    assert.equal(readFileSync(join(directory, retired), 'utf8'), 'kept');
+    assert.throws(() => restoreRetiredPresentation(directory, ['webapp/src/components/NeverExisted.jsx']));
   } finally { rmSync(directory, { recursive: true, force: true }); }
 });
 

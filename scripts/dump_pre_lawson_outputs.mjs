@@ -6,6 +6,7 @@ import { dirname, join, resolve } from 'node:path';
 import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { preLawsonSceneSource } from './lib/lawsonSceneHistoricalReplay.mjs';
+import { restoreRetiredPresentation } from './lib/presentationReplay.mjs';
 import { poseUpperBodyStateHistoricalPaths, prePoseUpperBodyStateSource } from './lib/poseUpperBodyStateHistoricalReplay.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
@@ -16,6 +17,7 @@ try {
   cpSync(join(root, 'webapp/src'), join(webapp, 'src'), { recursive: true });
   cpSync(join(root, 'webapp/package.json'), join(webapp, 'package.json'));
   symlinkSync(join(root, 'webapp/node_modules'), join(webapp, 'node_modules'), 'dir');
+  restoreRetiredPresentation(directory, poseUpperBodyStateHistoricalPaths);
   // Replay the immutable old prompt corpus before the separately reviewed pose revision.
   for (const relative of poseUpperBodyStateHistoricalPaths.filter(path => path.startsWith('webapp/'))) {
     const target = join(directory, relative);

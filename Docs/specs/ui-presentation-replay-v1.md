@@ -13,6 +13,7 @@
 | 類別 | 處理 |
 | --- | --- |
 | `App.jsx`、`App.css`、`index.css`，以及 `components/`、`features/`、`styles/` 內的 `.jsx`、`.css` | 換回基準版，介面修改不必再登記反推紀錄 |
+| 已刪除的介面檔 | 歷史回放需要時，從基準提交取回原檔，只放進隔離副本。引擎或資料檔不見仍算失敗（2026-12-23 補充） |
 | `package.json`、`page1Schema.js`、`page1SectionRandom.js` | 只接受 `REVIEWED_ONCE` 登記的那一版。之後再改，仍要依原規則新增反推紀錄 |
 | 引擎、目錄、收藏還原、輸出基準與其他檔案 | 完全不變 |
 

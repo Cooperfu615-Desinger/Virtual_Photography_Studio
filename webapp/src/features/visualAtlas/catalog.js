@@ -31,7 +31,6 @@ function category(kind, zh) {
   return (kind === 'top' ? tops.find(([,pattern]) => pattern.test(zh))?.[0]
     : ['鮑伯','短髮','馬尾','編髮','直髮','捲髮','波浪'].find(word => zh.includes(word))) || '其他';
 }
-// Keep the text picker and its wall-colour copy action in SceneLocationField.
 export function locationSource(control,value,disabled,apply) {
   const source = selectSource({control,value,disabled},(_,id) => apply(id));
   const items = groupSceneLocations(source.items).flatMap(group =>

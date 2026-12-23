@@ -5,7 +5,8 @@
 // earlier rejection still applies. See Docs/specs/ui-presentation-replay-v1.md.
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
@@ -45,6 +46,18 @@ function state(path) {
   }
   states.set(path, value);
   return value;
+}
+
+// A retired interface file still belongs to the old revisions a replay rebuilds.
+// Put its base bytes back into the isolated copy, never into the checkout. A
+// missing engine or data file is still an error for the caller to report.
+export function restoreRetiredPresentation(directory, paths) {
+  for (const path of paths) {
+    if (!isPresentationPath(path) || existsSync(root + path) || existsSync(join(directory, path))) continue;
+    const base = git('show', PRESENTATION_BASE + ':' + path);
+    mkdirSync(dirname(join(directory, path)), { recursive: true });
+    writeFileSync(join(directory, path), base);
+  }
 }
 
 export function pinPresentationSource(path, source) {

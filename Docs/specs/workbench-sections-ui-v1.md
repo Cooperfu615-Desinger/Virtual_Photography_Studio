@@ -54,4 +54,6 @@
 | `scripts/workbench-v5/browser.mjs` | 1440、820、390 寬的操作檢查 |
 | `scripts/interface_smoke.mjs` | CI 的快速介面檢查 |
 
+被取代的 6 個元件已於 2026-12-23 移除：HeadPreview、ObservationCaptureWorkspace、PerformanceEditor、PhotographyControls、SceneEnvironmentControls、SceneLocationField。舊規格仍提到這些檔名，需要時從提交 1e3e3668 查看。
+
 新增款式照目錄流程處理，圖庫會自動列出。新增欄位時，在 `sectionEditor.js` 對應分區加一項，並補測試。`.jsx` 不放選值規則。
