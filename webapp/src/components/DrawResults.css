@@ -15,7 +15,6 @@
 .draw-tile .va-photo{display:grid;place-items:center;width:100%;height:100%;padding:0;margin:0;border-radius:0;background:none;color:var(--text-secondary);font-size:22px;font-weight:600;overflow:hidden}
 .draw-tile .va-photo img{width:100%;height:100%;object-fit:cover;object-position:50% 0;margin:0}
 .draw-tile[data-wide] .va-photo img{object-position:50% 50%}
-.draw-tile[data-row=styleId] .va-photo img{object-fit:contain}
 .draw-tile[data-pinned] .draw-picture{border-color:var(--accent)}
 .draw-tile[data-idle] .draw-picture{opacity:.45}
 .draw-pin{position:absolute;right:6px;top:calc(100cqw - 30px);width:24px;height:24px;min-height:0;padding:0;display:grid;place-items:center;border:0;border-radius:50%;cursor:pointer;background:var(--surface-translucent);color:var(--text-secondary);box-shadow:0 0 0 1px var(--border)}
