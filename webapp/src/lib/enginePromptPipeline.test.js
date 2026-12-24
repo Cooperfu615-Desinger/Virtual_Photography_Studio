@@ -345,7 +345,8 @@ test('Z-Image single-subject prompt keeps fixed subject lead and full body type 
   assert.match(prompt.zImagePrompt, /F–G cup bust, lean limbs, narrow defined waist, rounded hips/i);
   assert.match(prompt.zImagePrompt, /height 168–173 cm, bust–waist–hip 94–58–92 cm/i);
   assert.match(prompt.zImagePrompt, /F–G cup bust, lean limbs, narrow defined waist, rounded hips, long legs, dramatic lean hourglass silhouette/i);
-  assert.match(prompt.zImagePrompt, /long soft waves with defined wave shape[\s\S]*sleek wet finish[\s\S]*natural black hair/i);
+  assert.match(prompt.zImagePrompt, /long soft waves with defined wave shape[\s\S]*natural black hair/i);
+  assert.doesNotMatch(prompt.zImagePrompt, /sleek wet finish/i);
 
   assert.match(paragraphs.find((paragraph) => /^She wears /i.test(paragraph)) || '', /white triangle bikini top/i);
   assert.match(prompt.zImagePrompt, /white low-rise side-tie bikini bottoms/i);
@@ -379,7 +380,8 @@ test('AI single-subject prompt uses fixed subject lead while preserving eyewear 
 
   assert.match(aiPrompt, /^Photorealistic editorial portrait\. Full-body portrait\. A 20s seductive stunning adult Japanese or Korean woman\./i);
   assert.doesNotMatch(aiPrompt, /F–G cup bust, lean limbs, narrow defined waist, rounded hips/i);
-  assert.match(aiPrompt, /long soft waves with defined wave shape[\s\S]*sleek wet finish[\s\S]*bold thick-frame glasses/i);
+  assert.match(aiPrompt, /long soft waves with defined wave shape[\s\S]*bold thick-frame glasses/i);
+  assert.doesNotMatch(aiPrompt, /sleek wet finish/i);
   assert.match(aiPrompt, /She wears a bikini top.*side-tie bikini bottoms/i);
   assert.doesNotMatch(aiPrompt, /^(Image Type|Scene|Subject|Wardrobe|Pose and Composition):/m);
   assert.doesNotMatch(aiPrompt, /A stunning mid-20s/i);

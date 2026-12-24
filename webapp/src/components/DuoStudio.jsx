@@ -44,7 +44,7 @@ export default function DuoStudio({locks,updateLocks,section}) {
       updateLocks(changes);
     }
     return <details className="pair-tools"><summary>複製與交換{name}</summary>
-      <p>以目前指定值取代目標人物的設定。要保留隨機結果，請先套用目前預覽。</p>
+      <p>以目前指定值取代目標人物的設定。要保留隨機結果，請先在「更多操作」按「固定整組」。</p>
       <div className="pair-actions">{Object.entries({A:'人物 1 → 2',B:'人物 2 → 1',swap:'交換'+name,...(section==='wardrobe'?{style:'同款保留配色 1 → 2',color:'只複製配色 1 → 2'}:{})}).map(([k,label])=><button type="button" className="secondary" key={k} onClick={()=>apply(transferPair(locks,section,k))}>{label}</button>)}
       {section==='wardrobe' && <><small>只補上身、下身、連身與外套的隨機色。指定色與全無保留。</small>
         {palettes.map(([name,...colors])=>{

@@ -44,6 +44,34 @@ async function inspect(page, label) {
   assert.ok(found.overflow <= 1 && !found.broken.length, label + ' ' + JSON.stringify(found));
 }
 
+// The main screen: pinning, going back to a group, and undoing a big step.
+async function mainScreen(page, width) {
+  const text = () => page.locator('.output-sheet textarea').inputValue();
+  const group = () => page.locator('.draw-history p b').innerText();
+  const generate = page.getByRole('button', { name: /^隨機生成/ }).locator('visible=true');
+  const cells = page.locator('.draw-cells button');
+  const tile = page.locator('.draw-tile:has(.draw-pin[aria-pressed=false])').first();
+  const row = await tile.getAttribute('data-row');
+  const kept = page.locator(`.draw-tile[data-row="${row}"]`);
+  const name = await kept.locator('b').innerText();
+  const before = await text(), first = await group(), count = await cells.count();
+  await kept.locator('.draw-pin').click();
+  assert.equal(await kept.locator('.draw-pin').getAttribute('aria-pressed'), 'true', width + ' pinned');
+  assert.equal(await text(), before, width + ' pinning keeps the result');
+  await generate.click();
+  assert.equal(await cells.count(), count + 1, width + ' one more group');
+  assert.equal(await kept.locator('b').innerText(), name, width + ' the pinned choice stays');
+  await inspect(page, width + ' main screen');
+  await page.getByRole('button', { name: '上一組' }).locator('visible=true').click();
+  assert.equal(await group(), first, width + ' back to the group');
+  assert.equal(await text(), before, width + ' the group is unchanged');
+  await page.locator('.page1-sidebar summary', { hasText: '更多操作' }).click();
+  await page.getByRole('button', { name: /^全部放開/ }).click();
+  assert.notEqual(await group(), first, width + ' releasing everything draws again');
+  await page.locator('.toast').getByRole('button', { name: '復原' }).click();
+  assert.equal(await text(), before, width + ' undo');
+}
+
 async function check(width, height) {
   const page = await open(width, height);
   const dialog = page.locator('dialog.v5-modal');
@@ -79,6 +107,7 @@ async function check(width, height) {
   await dialog.getByRole('button', { name: '完成', exact: true }).click();
   await dialog.waitFor({ state: 'detached' });
   assert.ok((await page.locator('.output-sheet textarea').inputValue()).trim(), width + ' prompt text');
+  await mainScreen(page, width);
   const workspaces = page.locator('.page-mode-button');
   assert.equal(await workspaces.count(), 6, 'six workspaces');
   for (const link of await workspaces.all()) {

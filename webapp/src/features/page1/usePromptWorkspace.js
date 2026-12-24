@@ -2,6 +2,8 @@ import { prepareCaptureEntry } from '../../lib/observationCaptureImport.js';
 import { rerollCapture, CAPTURE_GROUPS } from '../../lib/observationCaptureMode.js';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
+import { addDraw, current, editDraw, goTo, pinLocks, setLocks, startHistory } from './drawHistory.js';
+
 import {
   createEmptyLocks,
   generatePrompts,
@@ -23,6 +25,7 @@ import {
 } from '../../lib/engine/poseScenePolicy.js';
 import {
   attachMidjourneySettingsToPrompt,
+  carryMidjourneySettings,
   createPromptGenerationLocks,
 } from './midjourneyParameterState.js';
 import { buildPage1ControlGroups } from './page1Selectors.js';
@@ -31,25 +34,31 @@ import { retirePage1PoseComposerLocks } from './retiredPoseLocks.js';
 
 export const LOCKS_STORAGE_KEY = 'vps.locks';
 const EMPTY_LIBRARY = Object.freeze([]);
+const signature = locks => JSON.stringify(createPromptGenerationLocks(locks));
+
+function drawPrompt(locks, excludePreviousSelection = null) {
+  const [prompt] = generatePrompts(1, JSON.parse(signature(locks)), EMPTY_LIBRARY, { writingVersions: true, excludePreviousSelection });
+  return prompt || null;
+}
 
 export function usePromptWorkspace() {
   const activeLibrary = EMPTY_LIBRARY;
   const lockControls = useMemo(() => getLockControls(activeLibrary), [activeLibrary]);
-  const [locks, setLocks] = useState(() => {
+  const [history, setHistory] = useState(() => {
     const emptyLocks = createEmptyLocks();
     const normalizedLocks = sanitizeLocksForCloseupMode(
       normalizeLocks(loadJsonStorage(LOCKS_STORAGE_KEY, { ...emptyLocks, ...getNewMidjourneyParameterSettings() })),
       lockControls,
     );
-    return retirePage1PoseComposerLocks(reconcilePage1SingleWardrobeLocks({
+    const locks = retirePage1PoseComposerLocks(reconcilePage1SingleWardrobeLocks({
       previousLocks: emptyLocks,
       candidateLocks: normalizedLocks,
       lockControls,
       restoringSelection: true,
     }));
+    return startHistory(locks, drawPrompt(locks));
   });
-  const [previewGenerationNonce, setPreviewGenerationNonce] = useState(0);
-  const [previewRerollExclusion, setPreviewRerollExclusion] = useState(null);
+  const { locks, prompt: previewPromptBase } = current(history);
   const supineSceneRestoreRef = useRef(null);
 
   const sceneDependentOptions = useMemo(
@@ -72,19 +81,6 @@ export function usePromptWorkspace() {
     () => buildPage1ControlGroups({ lockControls, locks, sceneDependentOptions }),
     [lockControls, locks, sceneDependentOptions],
   );
-  const promptGenerationLockSignature = useMemo(
-    () => JSON.stringify(createPromptGenerationLocks(locks)),
-    [locks],
-  );
-  const previewPromptBase = useMemo(() => {
-    const promptGenerationLocks = JSON.parse(promptGenerationLockSignature);
-    const [prompt] = generatePrompts(1, promptGenerationLocks, activeLibrary, {
-      writingVersions: true,
-      excludePreviousSelection: previewRerollExclusion,
-      previewGenerationNonce,
-    });
-    return prompt || null;
-  }, [activeLibrary, promptGenerationLockSignature, previewGenerationNonce, previewRerollExclusion]);
   const previewPrompt = useMemo(
     () => attachMidjourneySettingsToPrompt(previewPromptBase, locks),
     [locks, previewPromptBase],
@@ -94,20 +90,22 @@ export function usePromptWorkspace() {
     saveJsonStorage(LOCKS_STORAGE_KEY, locks);
   }, [locks]);
 
-  const updateLocks = useCallback((updater, { restoringSelection = false, discardSupineSceneRestore = false, midjourneyOnly = false } = {}) => {
-    // Preserve the resolved draw, including exclusions from the most recent reroll.
-    if (midjourneyOnly) {
-      setLocks(updater);
-      return;
-    }
-    setPreviewRerollExclusion(null);
-    setLocks((previousLocks) => {
+  // `keepResult` changes what the next draw may touch and leaves this result alone.
+  // `edit` marks one visit to the editor, which adds one group.
+  const updateLocks = useCallback((updater, { restoringSelection = false, discardSupineSceneRestore = false, midjourneyOnly = false,
+    keepResult = false, why = '', edit = 0 } = {}) => {
+    setHistory((history) => {
+      const { locks: previousLocks, prompt: previousPrompt } = current(history);
+      if (midjourneyOnly) return setLocks(history, typeof updater === 'function' ? updater(previousLocks) : updater);
       let candidateLocks = typeof updater === 'function'
         ? updater(previousLocks)
         : { ...previousLocks, ...updater };
 
+      // Pinning settles every step itself; running the rules once more over all of them could differ.
+      if (keepResult && !restoringSelection) return pinLocks(history, retirePage1PoseComposerLocks(candidateLocks));
+
       if (!restoringSelection && previousLocks.captureMode !== 'observation' && candidateLocks.captureMode === 'observation') {
-        candidateLocks = { ...candidateLocks, observationCapture: prepareCaptureEntry(candidateLocks.observationCapture, previewPromptBase) };
+        candidateLocks = { ...candidateLocks, observationCapture: prepareCaptureEntry(candidateLocks.observationCapture, previousPrompt) };
       }
 
       // An explicit global clear must not recover the scene it just removed.
@@ -146,24 +144,34 @@ export function usePromptWorkspace() {
           || Object.fromEntries(SUPINE_SCENE_RESTORE_KEYS.map(key => [key, previousLocks[key]]));
       }
 
-      return retirePage1PoseComposerLocks(transitionPage1Locks({
+      const next = retirePage1PoseComposerLocks(transitionPage1Locks({
         previousLocks,
         candidateLocks,
         lockControls,
         activeLibrary,
         restoringSelection,
       }));
+      if (keepResult) return pinLocks(history, next);
+      if (signature(next) === signature(previousLocks)) return setLocks(history, next);
+      return editDraw(history, { locks: next, prompt: drawPrompt(next), why, edit });
     });
-  }, [activeLibrary, lockControls, previewPromptBase]);
+  }, [activeLibrary, lockControls]);
 
   const rerollPreview = useCallback(() => {
     if (locks.captureMode === 'observation') {
       if (!CAPTURE_GROUPS.every(g => locks.observationCapture?.fixed?.[g.key])) updateLocks({ observationCapture: rerollCapture(locks.observationCapture).profile });
       return;
     }
-    setPreviewRerollExclusion(previewPrompt?.selection || null);
-    setPreviewGenerationNonce((current) => current + 1);
-  }, [previewPrompt, locks, updateLocks]);
+    setHistory((history) => {
+      const { locks, prompt } = current(history);
+      return addDraw(history, { locks, prompt: drawPrompt(locks, prompt?.selection) });
+    });
+  }, [locks, updateLocks]);
+
+  const showGroup = useCallback((no) => {
+    supineSceneRestoreRef.current = null;
+    setHistory((history) => goTo(history, no, carryMidjourneySettings));
+  }, []);
 
   return {
     activeLibrary,
@@ -177,6 +185,8 @@ export function usePromptWorkspace() {
     isCloseupMode,
     isWormEyeAngle,
     closeupAllowedKeys,
+    history,
+    showGroup,
     previewPrompt,
     updateLocks,
     rerollPreview,

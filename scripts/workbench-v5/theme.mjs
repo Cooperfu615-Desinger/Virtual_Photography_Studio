@@ -26,7 +26,7 @@ async function inspect(p,tag) {
   const report=await p.evaluate(()=>({
     overflow:document.documentElement.scrollWidth-innerWidth,
     images:[...document.images].filter(i=>i.complete&&!i.naturalWidth&&i.getClientRects().length).map(i=>i.src),
-    size:[...document.querySelectorAll('.v5-thumbs img')].filter(i=>i.getClientRects().length&&(i.offsetWidth!==100||i.offsetHeight!==100)).length
+    size:[...document.querySelectorAll('.draw-picture')].filter(i=>i.getClientRects().length&&Math.abs(i.offsetWidth-i.offsetHeight)>1).length
   }))
   assert.ok(report.overflow<=1&&!report.images.length&&!report.size,tag+' '+JSON.stringify(report))
 }

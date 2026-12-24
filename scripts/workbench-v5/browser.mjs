@@ -28,7 +28,7 @@ async function inspect(p,tag) {
   const report=await p.evaluate(()=>({
     overflow:document.documentElement.scrollWidth-innerWidth,
     images:[...document.images].filter(i=>i.complete&&!i.naturalWidth&&i.getClientRects().length).map(i=>i.src),
-    size:[...document.querySelectorAll('.v5-thumbs img')].filter(i=>i.getClientRects().length&&(i.offsetWidth!==100||i.offsetHeight!==100)).length
+    size:[...document.querySelectorAll('.draw-picture')].filter(i=>i.getClientRects().length&&Math.abs(i.offsetWidth-i.offsetHeight)>1).length
   }))
   assert.ok(report.overflow<=1&&!report.images.length&&!report.size,tag+' '+JSON.stringify(report))
 }
@@ -111,7 +111,7 @@ async function modes(width) {
       await inspect(p,width+mode+' performance')
       if(mode==='單人'){
         await p.keyboard.press('Escape')
-        await loc('.v5-thumbs [title=手勢]').click()
+        await loc('.draw-tile[data-row=gesture] .draw-picture').click()
         assert.equal(await loc('.acc-row[data-current]').getAttribute('data-row'),'gesture')
         await press('A 人物設定')
         await pick('頭髮',2,'hairstyleId')
@@ -124,7 +124,7 @@ async function modes(width) {
         await pick('下身',5,'bottom')
         const worn=await loc('.acc-row[data-current] b').innerText()
         await p.keyboard.press('Escape')
-        await loc('.v5-block').filter({hasText:'穿搭設定'}).locator('.v5-thumbs button').first().click()
+        await loc('.draw-tile[data-row=bottom] .draw-picture').click()
         assert.equal(await loc('.acc-row[data-current] b').innerText(),worn)
         // A whole look asks before it removes a chosen piece, and cancel keeps it.
         await show('套裝')

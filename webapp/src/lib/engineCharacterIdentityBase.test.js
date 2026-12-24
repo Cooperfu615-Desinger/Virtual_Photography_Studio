@@ -328,13 +328,18 @@ test('legacy identity base locks migrate into the merged options', () => {
     normalizeLocks({ ...locks, hairstyleId: 'character:髮型-hairstyle:短髮-齊耳法式短鮑伯:3' }).hairstyleId,
     optionByLabel('hairstyleId', '乾淨短鮑伯').id
   );
-  const legacyWetLocks = normalizeLocks({
-    ...locks,
-    hairstyleId: 'character:髮型-hairstyle:直髮-濕感:13',
-  });
+  // Old data has no styling state of its own.
+  const beforeStylingState = { ...locks };
+  delete beforeStylingState.hairStylingStateId;
+  const wetStyle = 'character:髮型-hairstyle:直髮-濕感:13';
   assert.equal(
-    legacyWetLocks.hairStylingStateId,
+    normalizeLocks({ ...beforeStylingState, hairstyleId: wetStyle }).hairStylingStateId,
     optionByLabel('hairStylingStateId', '濕髮分束').id
+  );
+  // A state that is there was chosen, 柔順自然 included.
+  assert.equal(
+    normalizeLocks({ ...locks, hairstyleId: wetStyle }).hairStylingStateId,
+    locks.hairStylingStateId
   );
   assert.equal(
     normalizeLocks({ ...locks, hairstyleId: 'character:髮型-hairstyle:長髮-放髮-姬髮式長直髮:17' }).hairstyleId,

@@ -1,7 +1,7 @@
 // Node-only inverse for immutable pre-v2 feature snapshots. It replaces only
 // an exact resolved body source, leaving every other byte and selection intact.
 // Current full-source behavior is independently gated in bodyTypeCatalog.test.
-import { generatePrompts, getLockControls } from '../engine.js';
+import { createEmptyLocks, generatePrompts, getLockControls } from '../engine.js';
 import legacyBodies from './bodyTypeLegacyFixtures.json' with { type: 'json' };
 import { createCompositionVisibilityProjection } from './compositionVisibilityContract.js';
 import { applyDefaultEthnicity } from './defaultEthnicity.js';
@@ -146,6 +146,12 @@ export function normalizeLegacyBodyPrompt(prompt, catalog) {
   };
 }
 
+// These seals were made while 柔順自然 on six hairstyles still turned into wet hair.
+// Data without the field keeps that old rule, so replay the same input that way.
+function withoutDefaultHairState(locks) {
+  const plain = createEmptyLocks().hairStylingStateId;
+  return Object.fromEntries(Object.entries(locks).filter(([key, value]) => !(/^hairStylingState[AB]?Id$/.test(key) && value === plain)));
+}
 export function generateLegacyBodyPrompts(count, locks, catalog, options) {
-  return generatePrompts(count, locks, catalog, options).map(p => normalizeLegacyBodyPrompt(p, catalog));
+  return generatePrompts(count, withoutDefaultHairState(locks), catalog, options).map(p => normalizeLegacyBodyPrompt(p, catalog));
 }

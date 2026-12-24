@@ -1,0 +1,73 @@
+/* What this draw holds, the last ten groups, and the phone action bar. */
+.draw-section{border-top:1px solid var(--border);margin-top:14px;padding-top:12px;font-size:13px}
+.draw-section header{display:flex;gap:8px;align-items:center;justify-content:space-between}
+.draw-section h3{font-size:15px;margin:0;font-weight:700}
+.draw-section header small{color:var(--text-secondary);font-size:13px}
+.draw-section header b{color:var(--accent-text)}
+.draw-section :is(.draw-links,p) button{font:inherit;font-weight:600;color:var(--text-primary);background:var(--surface-control);border:1px solid var(--border);border-radius:9px;cursor:pointer}
+.draw-links{display:flex;gap:6px;margin:8px 0 10px}
+.draw-section .draw-links button{flex:1;min-height:40px;padding:5px 8px}
+.draw-section p{margin:10px 0 0;color:var(--text-secondary);line-height:1.5}
+.draw-section p button{min-height:30px;padding:2px 10px;margin-left:6px;font-size:12px}
+.draw-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:12px 9px}
+.draw-tile{position:relative;min-width:0;container:draw-tile/inline-size;font-size:12px;line-height:1.4;color:var(--text-primary)}
+.draw-tile .draw-picture{display:block;width:100%;aspect-ratio:1;padding:0;border:2px solid transparent;border-radius:11px;background:var(--surface-subtle);overflow:hidden;cursor:pointer;color:inherit}
+.draw-tile .va-photo{display:grid;place-items:center;width:100%;height:100%;padding:0;margin:0;border-radius:0;background:none;color:var(--text-secondary);font-size:22px;font-weight:600;overflow:hidden}
+.draw-tile .va-photo img{width:100%;height:100%;object-fit:cover;object-position:50% 0;margin:0}
+.draw-tile[data-wide] .va-photo img{object-position:50% 50%}
+.draw-tile[data-pinned] .draw-picture{border-color:var(--accent)}
+.draw-tile[data-idle] .draw-picture{opacity:.45}
+.draw-pin{position:absolute;right:6px;top:calc(100cqw - 30px);width:24px;height:24px;min-height:0;padding:0;display:grid;place-items:center;border:0;border-radius:50%;cursor:pointer;background:var(--surface-translucent);color:var(--text-secondary);box-shadow:0 0 0 1px var(--border)}
+.draw-pin::after{content:"";position:absolute;inset:-10px -6px -6px -10px}
+.draw-pin svg{width:14px;height:14px}
+.draw-pin:hover{background:var(--surface-raised);color:var(--accent-text)}
+.draw-pin[aria-pressed=true]{background:var(--action-fill);color:var(--on-accent);box-shadow:0 0 0 1.5px var(--surface-raised)}
+.draw-pin[aria-pressed=true] svg{fill:currentColor}
+.draw-tile small{display:block;margin-top:5px;font-size:12px;color:var(--text-secondary)}
+.draw-tile b{font-weight:600;overflow-wrap:anywhere}
+.draw-detail{display:block;color:var(--text-secondary)}
+.draw-detail span+span::before{content:"・"}
+.draw-detail i{display:inline-block;width:11px;height:11px;margin-right:3px;vertical-align:-1px;border:1px solid var(--border);border-radius:50%}
+.draw-note{display:block;color:var(--warning)}
+.draw-section button:focus-visible,.draw-history button:focus-visible,.draw-dock button:focus-visible{outline:2px solid var(--accent-text);outline-offset:2px}
+
+.draw-history{border:1px solid var(--border);border-radius:12px;padding:8px;background:var(--surface-subtle)}
+.draw-strip{display:grid;grid-template-columns:40px minmax(0,1fr) 40px;gap:6px;align-items:center}
+.draw-strip>button,.draw-dock>button{font:inherit;font-weight:600;font-size:20px;padding:0;color:var(--text-primary);background:var(--surface-control);border:1px solid var(--border);border-radius:9px;cursor:pointer}
+.draw-strip>button{height:58px}
+.draw-strip>button:disabled,.draw-dock>button:disabled{opacity:.42;cursor:default}
+.draw-cells{display:flex;gap:5px;overflow-x:auto;padding:3px;scrollbar-width:thin}
+.draw-cells button{position:relative;flex:0 0 46px;height:60px;min-height:0;padding:0;display:grid;grid-template-rows:37px 19px;border:2px solid transparent;border-radius:9px;overflow:hidden;cursor:pointer;background:var(--surface-control);color:var(--text-secondary)}
+.draw-cells .va-photo{display:grid;place-items:center;width:100%;height:100%;min-height:0;border-radius:0;overflow:hidden;font-size:11px;background:none}
+.draw-cells .va-photo img{width:100%;height:100%;min-height:0;object-fit:cover;object-position:50% 0;margin:0}
+.draw-cells [aria-current=true]{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-border)}
+.draw-cells u{position:absolute;left:2px;top:2px;padding:2px 4px;border-radius:6px;font-size:11px;line-height:1;font-weight:600;text-decoration:none;color:var(--text-primary);background:var(--surface-translucent)}
+.draw-history p{margin:6px 3px 0;font-size:13px;line-height:1.45;color:var(--text-secondary)}
+.draw-history p b{color:var(--text-primary)}
+
+.draw-more{display:grid;gap:6px;margin-bottom:6px}
+#root .draw-more button{width:100%;height:auto;min-height:44px;padding:7px 12px;text-align:left;font:inherit;font-weight:500;color:var(--text-primary);background:var(--surface-control);border:1px solid var(--border);border-radius:9px;cursor:pointer}
+#root .draw-more button:disabled{opacity:.5;cursor:default}
+.draw-more b{display:block;font-size:14px;font-weight:600}
+.draw-more small{font-size:12px;color:var(--text-secondary)}
+
+.draw-dock{display:none}
+.toast:has(button){display:flex;gap:12px;align-items:center;padding:8px 9px 8px 18px;max-width:calc(100vw - 24px)}
+.toast button{flex:none;min-height:34px;padding:4px 14px;border:0;border-radius:999px;font:inherit;font-weight:700;color:var(--action-fill);background:var(--on-accent);cursor:pointer}
+@media(max-width:800px){
+  .draw-tiles{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .draw-section .draw-links button,.draw-section p button{min-height:44px}
+  .draw-pin{width:28px;height:28px;top:calc(100cqw - 34px)}
+  .draw-pin::after{inset:-10px -6px -6px -10px}
+  .draw-pin svg{width:16px;height:16px}
+  .draw-strip{grid-template-columns:minmax(0,1fr)}
+  .draw-strip>button{display:none}
+  #root .v5-shell{padding-bottom:86px}
+  #root .v5-shell .page1-generation-actions{grid-template-columns:minmax(0,1fr)}
+  #root .v5-shell .page1-random-generate-btn{display:none}
+  .draw-dock{display:grid;grid-template-columns:52px minmax(0,1fr) 52px;gap:8px;position:fixed;inset:auto 0 0;z-index:30;padding:9px 10px calc(9px + env(safe-area-inset-bottom));background:var(--surface-translucent);backdrop-filter:blur(12px);border-top:1px solid var(--border)}
+  .draw-dock>button{min-height:48px}
+  .draw-dock>.primary-copy-btn{font-size:15px;color:var(--on-accent);background:var(--action-fill);border-color:var(--action-fill)}
+  .draw-dock small{display:block;font-size:12px;font-weight:500;line-height:1.2}
+  .container:has(.draw-dock)~.toast,.container:has(.draw-dock) .toast,:has(.draw-dock)>.toast{bottom:calc(80px + env(safe-area-inset-bottom));width:max-content;max-width:calc(100vw - 24px);border-radius:16px}
+}

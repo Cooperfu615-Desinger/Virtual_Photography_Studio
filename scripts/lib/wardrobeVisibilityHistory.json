@@ -17603,6 +17603,469 @@
           ]
         }
       ]
+    },
+    {
+      "base": "fa861655d491493970e225bf2878baa9cb378e09",
+      "files": [
+        {
+          "path": "webapp/src/features/page1/midjourneyParameterState.js",
+          "beforeHash": "08d538ec2996bb32acd74c8e253ba5cbabb440a0f60191154aef37df0b273681",
+          "afterHash": "c7be9dc2fc3cd865c44d43d83f941f78893f2ae40248ef06bbf0825c02f81b2c",
+          "afterBytes": 1788,
+          "edits": [
+            {
+              "line": 17,
+              "before": [],
+              "after": [
+                "\n",
+                "// MJ parameters never take part in a draw: they stay as they are now.\n",
+                "export const carryMidjourneySettings = (locks, now) => ({ ...createPromptGenerationLocks(locks),\n",
+                "  ...Object.fromEntries(Object.entries(now).filter(([key]) => MIDJOURNEY_PARAMETER_KEY_SET.has(key))) });\n"
+              ]
+            }
+          ]
+        },
+        {
+          "path": "webapp/src/features/page1/usePromptWorkspace.js",
+          "beforeHash": "4fe5ceb486b7c34b1f656aa719ac9c73eea25ae480d9396e45c68d62e78f4b85",
+          "afterHash": "28087168ba6d36f117d9a619ced1bb41a2aa944fde3a51f61abe5d9d448c5914",
+          "afterBytes": 8283,
+          "edits": [
+            {
+              "line": 3,
+              "before": [],
+              "after": [
+                "\n",
+                "import { addDraw, current, editDraw, goTo, pinLocks, setLocks, startHistory } from './drawHistory.js';\n"
+              ]
+            },
+            {
+              "line": 27,
+              "before": [],
+              "after": [
+                "  carryMidjourneySettings,\n"
+              ]
+            },
+            {
+              "line": 36,
+              "before": [],
+              "after": [
+                "const signature = locks => JSON.stringify(createPromptGenerationLocks(locks));\n",
+                "\n",
+                "function drawPrompt(locks, excludePreviousSelection = null) {\n",
+                "  const [prompt] = generatePrompts(1, JSON.parse(signature(locks)), EMPTY_LIBRARY, { writingVersions: true, excludePreviousSelection });\n",
+                "  return prompt || null;\n",
+                "}\n"
+              ]
+            },
+            {
+              "line": 46,
+              "before": [
+                "  const [locks, setLocks] = useState(() => {\n"
+              ],
+              "after": [
+                "  const [history, setHistory] = useState(() => {\n"
+              ]
+            },
+            {
+              "line": 52,
+              "before": [
+                "    return retirePage1PoseComposerLocks(reconcilePage1SingleWardrobeLocks({\n"
+              ],
+              "after": [
+                "    const locks = retirePage1PoseComposerLocks(reconcilePage1SingleWardrobeLocks({\n"
+              ]
+            },
+            {
+              "line": 58,
+              "before": [],
+              "after": [
+                "    return startHistory(locks, drawPrompt(locks));\n"
+              ]
+            },
+            {
+              "line": 60,
+              "before": [
+                "  const [previewGenerationNonce, setPreviewGenerationNonce] = useState(0);\n",
+                "  const [previewRerollExclusion, setPreviewRerollExclusion] = useState(null);\n"
+              ],
+              "after": [
+                "  const { locks, prompt: previewPromptBase } = current(history);\n"
+              ]
+            },
+            {
+              "line": 83,
+              "before": [
+                "  const promptGenerationLockSignature = useMemo(\n",
+                "    () => JSON.stringify(createPromptGenerationLocks(locks)),\n",
+                "    [locks],\n",
+                "  );\n",
+                "  const previewPromptBase = useMemo(() => {\n",
+                "    const promptGenerationLocks = JSON.parse(promptGenerationLockSignature);\n",
+                "    const [prompt] = generatePrompts(1, promptGenerationLocks, activeLibrary, {\n",
+                "      writingVersions: true,\n",
+                "      excludePreviousSelection: previewRerollExclusion,\n",
+                "      previewGenerationNonce,\n",
+                "    });\n",
+                "    return prompt || null;\n",
+                "  }, [activeLibrary, promptGenerationLockSignature, previewGenerationNonce, previewRerollExclusion]);\n"
+              ],
+              "after": []
+            },
+            {
+              "line": 92,
+              "before": [
+                "  const updateLocks = useCallback((updater, { restoringSelection = false, discardSupineSceneRestore = false, midjourneyOnly = false } = {}) => {\n",
+                "    // Preserve the resolved draw, including exclusions from the most recent reroll.\n",
+                "    if (midjourneyOnly) {\n",
+                "      setLocks(updater);\n",
+                "      return;\n",
+                "    }\n",
+                "    setPreviewRerollExclusion(null);\n",
+                "    setLocks((previousLocks) => {\n"
+              ],
+              "after": [
+                "  // `keepResult` changes what the next draw may touch and leaves this result alone.\n",
+                "  // `edit` marks one visit to the editor, which adds one group.\n",
+                "  const updateLocks = useCallback((updater, { restoringSelection = false, discardSupineSceneRestore = false, midjourneyOnly = false,\n",
+                "    keepResult = false, why = '', edit = 0 } = {}) => {\n",
+                "    setHistory((history) => {\n",
+                "      const { locks: previousLocks, prompt: previousPrompt } = current(history);\n",
+                "      if (midjourneyOnly) return setLocks(history, typeof updater === 'function' ? updater(previousLocks) : updater);\n"
+              ]
+            },
+            {
+              "line": 103,
+              "before": [],
+              "after": [
+                "      // Pinning settles every step itself; running the rules once more over all of them could differ.\n",
+                "      if (keepResult && !restoringSelection) return pinLocks(history, retirePage1PoseComposerLocks(candidateLocks));\n",
+                "\n"
+              ]
+            },
+            {
+              "line": 107,
+              "before": [
+                "        candidateLocks = { ...candidateLocks, observationCapture: prepareCaptureEntry(candidateLocks.observationCapture, previewPromptBase) };\n"
+              ],
+              "after": [
+                "        candidateLocks = { ...candidateLocks, observationCapture: prepareCaptureEntry(candidateLocks.observationCapture, previousPrompt) };\n"
+              ]
+            },
+            {
+              "line": 146,
+              "before": [
+                "      return retirePage1PoseComposerLocks(transitionPage1Locks({\n"
+              ],
+              "after": [
+                "      const next = retirePage1PoseComposerLocks(transitionPage1Locks({\n"
+              ]
+            },
+            {
+              "line": 153,
+              "before": [],
+              "after": [
+                "      if (keepResult) return pinLocks(history, next);\n",
+                "      if (signature(next) === signature(previousLocks)) return setLocks(history, next);\n",
+                "      return editDraw(history, { locks: next, prompt: drawPrompt(next), why, edit });\n"
+              ]
+            },
+            {
+              "line": 157,
+              "before": [
+                "  }, [activeLibrary, lockControls, previewPromptBase]);\n"
+              ],
+              "after": [
+                "  }, [activeLibrary, lockControls]);\n"
+              ]
+            },
+            {
+              "line": 164,
+              "before": [
+                "    setPreviewRerollExclusion(previewPrompt?.selection || null);\n",
+                "    setPreviewGenerationNonce((current) => current + 1);\n",
+                "  }, [previewPrompt, locks, updateLocks]);\n"
+              ],
+              "after": [
+                "    setHistory((history) => {\n",
+                "      const { locks, prompt } = current(history);\n",
+                "      return addDraw(history, { locks, prompt: drawPrompt(locks, prompt?.selection) });\n",
+                "    });\n",
+                "  }, [locks, updateLocks]);\n",
+                "\n",
+                "  const showGroup = useCallback((no) => {\n",
+                "    supineSceneRestoreRef.current = null;\n",
+                "    setHistory((history) => goTo(history, no, carryMidjourneySettings));\n",
+                "  }, []);\n"
+              ]
+            },
+            {
+              "line": 187,
+              "before": [],
+              "after": [
+                "    history,\n",
+                "    showGroup,\n"
+              ]
+            }
+          ]
+        },
+        {
+          "path": "webapp/src/features/saved-cards/cardCodec.js",
+          "beforeHash": "0c6aefcfe84bc7ff32c7f68f5591c859bfb5e21c93fa519996c24caa4534f71b",
+          "afterHash": "de59168bbca0914da2c48313e4cdbf17a7fd97b3c730ad48242001ac2dafb5ee",
+          "afterBytes": 43415,
+          "edits": [
+            {
+              "line": 592,
+              "before": [],
+              "after": [
+                "// 整理狀態 is newer than the hairstyles. Fill it from the old hairstyle only when\n",
+                "// the stored data has none of its own, before the empty defaults hide that.\n",
+                "function addOlderHairState(locks, stored) {\n",
+                "  for (const role of ['', 'A', 'B']) {\n",
+                "    const hair = `hairstyle${role}Id`, state = `hairStylingState${role}Id`;\n",
+                "    if (!Object.hasOwn(stored, state) && stored[hair]) locks[state] = normalizeLocks({ [hair]: stored[hair] })[state];\n",
+                "  }\n",
+                "  return locks;\n",
+                "}\n",
+                "\n",
+                "// Any stored value here, even 全無, hands the accessories of two people to each\n",
+                "// person and drops the piece they share. Fields that were empty stay empty.\n",
+                "const DUO_ACCESSORY_KEYS = ['A', 'B'].flatMap(role => ['headAccessory', 'eyewear', 'earrings', 'neckAccessory', 'waistAccessory']\n",
+                "  .map(name => name + role + 'Id').concat(`eyewear${role}ColorId`, `eyewear${role}PlacementId`));\n",
+                "\n"
+              ]
+            },
+            {
+              "line": 609,
+              "before": [],
+              "after": [
+                "  addOlderHairState(restoredLocks, nextLocks);\n",
+                "  const sharedAccessories = restoredLocks.subjectCount === '2' && !DUO_ACCESSORY_KEYS.some(key => restoredLocks[key]);\n"
+              ]
+            },
+            {
+              "line": 621,
+              "before": [
+                "    if (restoredLocks[control.key]) return;\n"
+              ],
+              "after": [
+                "    if (restoredLocks[control.key] || sharedAccessories && DUO_ACCESSORY_KEYS.includes(control.key)) return;\n",
+                "    // Two people inherit this shared state while their own is 柔順自然; 全無 would erase it.\n",
+                "    if (control.key === 'hairStylingStateId' && restoredLocks.subjectCount === '2') {\n",
+                "      restoredLocks[control.key] = createEmptyLocks()[control.key];\n",
+                "      return;\n",
+                "    }\n"
+              ]
+            },
+            {
+              "line": 777,
+              "before": [
+                "  const normalized = normalizeLocks({ ...createEmptyLocks(), ...selection });\n"
+              ],
+              "after": [
+                "  const normalized = normalizeLocks(addOlderHairState({ ...createEmptyLocks(), ...selection }, selection));\n"
+              ]
+            },
+            {
+              "line": 795,
+              "before": [
+                "    ? normalizeLocks({ ...createEmptyLocks(), ...rawSelection })\n"
+              ],
+              "after": [
+                "    ? normalizeLocks(addOlderHairState({ ...createEmptyLocks(), ...rawSelection }, rawSelection))\n"
+              ]
+            }
+          ]
+        },
+        {
+          "path": "webapp/src/lib/engine.js",
+          "beforeHash": "c49b6ad5e7540c455c42fcd15b839eba76fbb31b6960070913120f5a2f141a71",
+          "afterHash": "069e24a8b6895fba07157e17a6bb3ba5a3fce863d6bb0771c91ea6d2587b123d",
+          "afterBytes": 974096,
+          "edits": [
+            {
+              "line": 3138,
+              "before": [
+                "    if (Object.prototype.hasOwnProperty.call(rawLocks || {}, stateKey)\n",
+                "      && rawLocks[stateKey] !== HAIR_STYLING_STATE_DEFAULT_ID) return;\n"
+              ],
+              "after": [
+                "    // Six current hairstyles still use an old \"wet\" ID. Only data without its own\n",
+                "    // state may be migrated; a stored 柔順自然 is a real choice.\n",
+                "    if (Object.hasOwn(rawLocks || {}, stateKey)) return;\n"
+              ]
+            },
+            {
+              "line": 17439,
+              "before": [],
+              "after": [
+                "  const drawableLocation = (item) => locationMatchesSceneAttribute(item, sceneAttribute)\n",
+                "    && (!applyCapturePairing || (seasonAllowsAmbient(item, captureAmbientAnchor) && styleAllowsLocation(captureStyleAnchor, item)));\n",
+                "  // A chosen light keeps its place in the frame, so a drawn location has to suit it.\n",
+                "  // Choices that suit no location together leave the ordinary pool unchanged.\n",
+                "  const chosenLight = (list, id) => {\n",
+                "    const item = capture || isRandomLockValue(id) ? null : findById(list, id);\n",
+                "    return isNoneLikeItem(item) ? null : item;\n",
+                "  };\n",
+                "  const chosenLighting = chosenLight(runtime.flatCatalog.lighting, effectiveLocks.lightingId);\n",
+                "  const chosenDirection = chosenLight(runtime.flatCatalog.lightDirection, effectiveLocks.lightDirectionId);\n",
+                "  const lightFraming = findById(runtime.flatCatalog.framing, effectiveLocks.framingId) || { meta: { visibility: 'medium' } };\n",
+                "  const lightingOpen = !effectiveLocks.lightingId || isRandomLockValue(effectiveLocks.lightingId);\n",
+                "  const suitsChosenLight = (item) => (!chosenLighting || locationSupportsLighting(item, chosenLighting))\n",
+                "    && (!chosenDirection || lightDirectionSupportsScene(chosenDirection, lightFraming, item, chosenLighting))\n",
+                "    // While the ambient light is still open, the place must leave one that suits both.\n",
+                "    && (!chosenDirection || !lightingOpen || runtime.flatCatalog.lighting.some((light) => !isNoneLikeItem(light)\n",
+                "      && locationSupportsLighting(item, light) && lightDirectionSupportsScene(chosenDirection, lightFraming, item, light)));\n",
+                "  const lightNarrowsLocation = Boolean(chosenLighting || chosenDirection)\n",
+                "    && runtime.flatCatalog.locations.some((item) => !isNoneLikeItem(item) && drawableLocation(item) && suitsChosenLight(item));\n"
+              ]
+            },
+            {
+              "line": 17463,
+              "before": [
+                "      (item) => locationMatchesSceneAttribute(item, sceneAttribute)\n",
+                "        && (!applyCapturePairing || (seasonAllowsAmbient(item, captureAmbientAnchor) && styleAllowsLocation(captureStyleAnchor, item))),\n"
+              ],
+              "after": [
+                "      (item) => drawableLocation(item) && (!lightNarrowsLocation || suitsChosenLight(item)),\n"
+              ]
+            },
+            {
+              "line": 17601,
+              "before": [],
+              "after": [
+                "  const drawableLighting = (item) => (locationForLightingCompatibility ? locationSupportsLighting(locationForLightingCompatibility, item) : true)\n",
+                "    && (!applyNightPartyRandomAmbient || nightPartyAllowsRandomAmbient(location, item))\n",
+                "    && (!applyCapturePairing || (seasonAllowsAmbient(location, item) && styleAllowsAmbient(style, item)));\n",
+                "  const suitsChosenDirection = (item) => lightDirectionSupportsScene(chosenDirection, framing, locationForLightingCompatibility, item);\n",
+                "  const directionNarrowsLighting = Boolean(chosenDirection) && !fixedCompositionSetActive\n",
+                "    && runtime.flatCatalog.lighting.some((item) => !isNoneLikeItem(item) && drawableLighting(item) && suitsChosenDirection(item));\n"
+              ]
+            },
+            {
+              "line": 17610,
+              "before": [
+                "    (item) => (locationForLightingCompatibility ? locationSupportsLighting(locationForLightingCompatibility, item) : true)\n",
+                "      && (!applyNightPartyRandomAmbient || nightPartyAllowsRandomAmbient(location, item))\n",
+                "      && (!applyCapturePairing || (seasonAllowsAmbient(location, item) && styleAllowsAmbient(style, item))),\n"
+              ],
+              "after": [
+                "    (item) => drawableLighting(item) && (!directionNarrowsLighting || suitsChosenDirection(item)),\n"
+              ]
+            }
+          ]
+        },
+        {
+          "path": "webapp/src/lib/engine/bodyTypeLegacyTestSupport.js",
+          "beforeHash": "526a21c4d349e198061d1992bdb140c9082e9d17801f4755efd9b862fde611e8",
+          "afterHash": "1467a87b0425814080d17e3fb5b8fc2ee0120e0e4dbd5aeac10c6a06b897fe0f",
+          "afterBytes": 8928,
+          "edits": [
+            {
+              "line": 3,
+              "before": [
+                "import { generatePrompts, getLockControls } from '../engine.js';\n"
+              ],
+              "after": [
+                "import { createEmptyLocks, generatePrompts, getLockControls } from '../engine.js';\n"
+              ]
+            },
+            {
+              "line": 148,
+              "before": [],
+              "after": [
+                "// These seals were made while 柔順自然 on six hairstyles still turned into wet hair.\n",
+                "// Data without the field keeps that old rule, so replay the same input that way.\n",
+                "function withoutDefaultHairState(locks) {\n",
+                "  const plain = createEmptyLocks().hairStylingStateId;\n",
+                "  return Object.fromEntries(Object.entries(locks).filter(([key, value]) => !(/^hairStylingState[AB]?Id$/.test(key) && value === plain)));\n",
+                "}\n"
+              ]
+            },
+            {
+              "line": 155,
+              "before": [
+                "  return generatePrompts(count, locks, catalog, options).map(p => normalizeLegacyBodyPrompt(p, catalog));\n"
+              ],
+              "after": [
+                "  return generatePrompts(count, withoutDefaultHairState(locks), catalog, options).map(p => normalizeLegacyBodyPrompt(p, catalog));\n"
+              ]
+            }
+          ]
+        },
+        {
+          "path": "webapp/src/lib/engineCharacterIdentityBase.test.js",
+          "beforeHash": "baf97505b5d456147d339175b3717ba24911e4541592316cf89555b4559e20da",
+          "afterHash": "baf965dcc94dffbda3370c7c23ea7b7a47aec5136c447d497453dc64f7ade400",
+          "afterBytes": 16551,
+          "edits": [
+            {
+              "line": 330,
+              "before": [
+                "  const legacyWetLocks = normalizeLocks({\n",
+                "    ...locks,\n",
+                "    hairstyleId: 'character:髮型-hairstyle:直髮-濕感:13',\n",
+                "  });\n"
+              ],
+              "after": [
+                "  // Old data has no styling state of its own.\n",
+                "  const beforeStylingState = { ...locks };\n",
+                "  delete beforeStylingState.hairStylingStateId;\n",
+                "  const wetStyle = 'character:髮型-hairstyle:直髮-濕感:13';\n"
+              ]
+            },
+            {
+              "line": 335,
+              "before": [
+                "    legacyWetLocks.hairStylingStateId,\n"
+              ],
+              "after": [
+                "    normalizeLocks({ ...beforeStylingState, hairstyleId: wetStyle }).hairStylingStateId,\n"
+              ]
+            },
+            {
+              "line": 337,
+              "before": [],
+              "after": [
+                "  );\n",
+                "  // A state that is there was chosen, 柔順自然 included.\n",
+                "  assert.equal(\n",
+                "    normalizeLocks({ ...locks, hairstyleId: wetStyle }).hairStylingStateId,\n",
+                "    locks.hairStylingStateId\n"
+              ]
+            }
+          ]
+        },
+        {
+          "path": "webapp/src/lib/enginePromptPipeline.test.js",
+          "beforeHash": "e49e5dafcd0db29401ac754e867fe2d4b66728b933a06e7bf6604ffc3d9ece6b",
+          "afterHash": "051333d8e43f75e018f666031584d39fe605b481fb186188a6f45931bc8b6548",
+          "afterBytes": 110984,
+          "edits": [
+            {
+              "line": 347,
+              "before": [
+                "  assert.match(prompt.zImagePrompt, /long soft waves with defined wave shape[\\s\\S]*sleek wet finish[\\s\\S]*natural black hair/i);\n"
+              ],
+              "after": [
+                "  assert.match(prompt.zImagePrompt, /long soft waves with defined wave shape[\\s\\S]*natural black hair/i);\n",
+                "  assert.doesNotMatch(prompt.zImagePrompt, /sleek wet finish/i);\n"
+              ]
+            },
+            {
+              "line": 382,
+              "before": [
+                "  assert.match(aiPrompt, /long soft waves with defined wave shape[\\s\\S]*sleek wet finish[\\s\\S]*bold thick-frame glasses/i);\n"
+              ],
+              "after": [
+                "  assert.match(aiPrompt, /long soft waves with defined wave shape[\\s\\S]*bold thick-frame glasses/i);\n",
+                "  assert.doesNotMatch(aiPrompt, /sleek wet finish/i);\n"
+              ]
+            }
+          ]
+        }
+      ]
     }
   ]
 }

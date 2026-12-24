@@ -33,6 +33,7 @@ const LABELS = {
 const DUO_ONLY_CHOSEN = ['eyewear'];
 const PIERCINGS = ['nosePiercing', 'lipPiercing'];
 const ORDER = PARTS.flatMap(part => part.slots).flatMap(slot => slot === 'left' ? ['left', 'right'] : [slot]);
+export const byBody = (a, b) => ORDER.indexOf(a.slot) - ORDER.indexOf(b.slot);
 const NONE = { id: 'none' };
 const follow = Object.fromEntries(SHARED_FIELDS.map(field => [field, 'shared']));
 // A field missing from older data generates as "original". It only counts as
@@ -170,7 +171,6 @@ export function readAccessories(catalog, locks, preview) {
         locked: Boolean(value.locked?.length), covers: facts.item?.occupies || [slot] });
     }
   }
-  const byBody = (a, b) => ORDER.indexOf(a.slot) - ORDER.indexOf(b.slot);
   for (const piece of [...worn, ...barred]) piece.label = slotLabel(piece.slot, pair);
   return { catalog, pair, worn: worn.sort(byBody), open: open.sort(byBody), barred: barred.sort(byBody), shared };
 }
@@ -320,6 +320,37 @@ export function randomizeUnlocked(catalog, locks) {
   return next;
 }
 
+// Keep what a draw put here. `drawn` holds the result in the same shape as the settings.
+export function keepPiece(catalog, locks, drawn, slot) {
+  const plain = catalog.plain[slot];
+  if (plain) {
+    let next = locks;
+    for (const control of [plain.control, ...plain.extras]) if (drawn[control.key]) next = selectControlValue(next, control, drawn[control.key], catalog.controls);
+    return next;
+  }
+  const got = readAccessories(catalog, drawn), piece = pieceAt(got, slot);
+  if (piece?.kind !== 'jewelry') return locks;
+  const value = { ...piece.stored, locked: [] };
+  const ears = slot === 'left' && got.pair;
+  return write(catalog, locks, { [slot]: value }, ['left', 'right'].includes(slot) ? ears : undefined);
+}
+
+// Let generation decide this place again. A group of places reopens with its last piece.
+export function release(catalog, locks, slot) {
+  const plain = catalog.plain[slot];
+  if (plain) {
+    const keys = [plain.control, ...plain.extras].map(control => control.key);
+    return plain.canRandom ? randomizeLockKeys(locks, keys, {}, catalog.controls) : setLockKeysToNone(locks, keys, catalog.controls);
+  }
+  const group = groupOf(slot), who = catalog.who;
+  const next = write(catalog, locks, { [slot]: null });
+  if (catalog.role || group.slots.some(name => ![undefined, 'none'].includes(next.jewelry?.[who]?.[name]?.id))) return next;
+  const person = { ...next.jewelry?.[who] };
+  for (const name of group.slots) delete person[name];
+  if (group.key === 'earrings') delete person.pair;
+  return { ...next, [group.key + 'Id']: '', ...(next.jewelry && { jewelry: { ...next.jewelry, [who]: person } }) };
+}
+
 // From an empty list back to "generation decides".
 export function leaveOpen(catalog, locks) {
   const plainKeys = Object.values(catalog.plain).filter(entry => entry.canRandom)
@@ -443,8 +474,9 @@ export function setEars(catalog, locks, slot, mode) {
 export function slotForKey(model, key) {
   const name = key.replace(/([AB])?(?:Color|Placement)?Id$/, '');
   if (model.catalog.plain[name]) return name;
-  const group = GROUPS.find(entry => entry.key === name);
-  return group ? [...model.worn, ...model.open].find(piece => group.slots.includes(piece.slot))?.slot || '' : '';
+  const group = GROUPS.find(entry => entry.key === name || entry.slots.includes(name));
+  const pieces = group ? [...model.worn, ...model.open].filter(piece => group.slots.includes(piece.slot)) : [];
+  return (pieces.find(piece => piece.slot === name) || pieces[0])?.slot || '';
 }
 
 // Generation leaves these pieces out while something covers them. The rules

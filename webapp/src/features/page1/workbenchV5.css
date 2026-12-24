@@ -22,9 +22,6 @@
 .v5-block summary{font-size:15px;font-weight:700;cursor:pointer;padding:12px 0}
 .v5-block small{float:right;font-weight:500;color:var(--text-secondary)}
 .v5-link{width:100%;text-align:left;overflow-wrap:anywhere}
-.v5-thumbs{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
-.v5-thumbs button{width:100px;background:transparent;padding:0;overflow:hidden;text-overflow:ellipsis;font-size:12px;border:none;cursor:pointer;color:inherit}
-.v5-thumbs .va-photo,.v5-thumbs img{display:grid;place-items:center;width:100px;height:100px;object-fit:cover;border-radius:9px;background:var(--surface-subtle);overflow:hidden;margin-bottom:5px}
 dialog.v5-modal[open]{display:grid;grid-template-rows:auto minmax(0,1fr) auto;width:min(96vw,1680px);max-width:none;height:94dvh;max-height:none;overflow:hidden;padding:12px;gap:10px;background:var(--bg-panel)}
 .v5-tabs,.v5-bottom{display:flex;gap:6px;overflow:auto}
 .v5-tabs button{flex:1;white-space:nowrap}
@@ -60,7 +57,6 @@ dialog.v5-modal[open]{width:100vw;height:100dvh;margin:0;padding:8px;border-radi
  #root .container:has(>.v5-shell){height:auto;min-height:100dvh;overflow:visible}
  #root .v5-shell{flex:none;height:90dvh}
 }
-.v5-block .va-photo img{object-fit:cover!important;width:100%;height:100%;margin:0}
 #root .v5-modes .capture-mode-hint{font-size:12px;overflow-wrap:anywhere}
 .v5-layout{display:grid;grid-template-columns:164px minmax(0,1fr) clamp(320px,27vw,440px);height:100%;min-height:0;gap:10px}
 .v5-layout:has(.v5-rail:empty){display:block;overflow:auto}
@@ -171,8 +167,6 @@ dialog.v5-modal[open]{width:100vw;height:100dvh;margin:0;padding:8px;border-radi
 .v5-right .dll-prompt-source-fields>.v5-source{flex-basis:100%}
 .v5-reason{padding:8px;background:var(--warning-soft);color:var(--warning);border-radius:8px;font-size:14px}
 .v5-reason button{margin-inline-start:8px;min-height:34px;padding:4px 12px;font:inherit;font-weight:650;color:var(--text-primary);background:var(--surface-control);border:1px solid currentColor;border-radius:8px;cursor:pointer}
-.v5-thumbs button{position:relative;align-self:flex-start}
-.v5-thumbs button strong{position:absolute;top:4px;right:4px;padding:3px 6px;background:var(--action-fill);color:var(--on-accent);border-radius:5px}
 .v5-bottom button:first-child{margin-right:auto}
 .v5-bottom button{white-space:nowrap;flex:none}
 @media(max-width:420px){
@@ -186,7 +180,6 @@ dialog.v5-modal[open]{width:100vw;height:100dvh;margin:0;padding:8px;border-radi
 #root .v5-shell{margin-block:0}
 #root .v5-shell .primary-copy-btn{color:var(--on-accent);background:var(--action-fill)}
 #root .v5-block>.v5-link+.v5-link{margin-top:5px}
-.v5-thumbs .va-photo:has(>span:only-child)+span{display:none}
 dialog.studio-dialog:is(.wardrobe-picker-modal,.reference-modal){width:min(1100px,96vw);max-height:92dvh;overflow:auto}
 #root .v5-performance .bp-main nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
 #root .v5-performance .bp-main nav button{width:auto;padding:6px}

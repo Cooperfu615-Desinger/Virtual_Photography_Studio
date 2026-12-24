@@ -1,5 +1,7 @@
 # Virtual Photography Studio Current Project State
 
+**2026-12-24**　主畫面左欄改為[抽到的結果](specs/workbench-results-ui-v1.md)，可逐項或整組固定、回到最近 10 組、復原大動作。組別只存在記憶體。引擎修正固定光線後的場景相容與 6 款髮型的整理狀態。沒有固定光線時的抽選與儲存格式未變。
+
 **2026-12-23**　編輯彈窗 A–F 改為[共用三欄版面](specs/workbench-sections-ui-v1.md)，規則集中在 `webapp/src/features/page1/sectionEditor.js`。觀察式抓拍版面未動。儲存格式與 Prompt 引擎未變。
 
 **2026-12-23**　介面檔退出[歷史回放](specs/ui-presentation-replay-v1.md)，完整測試拆成 4 組並新增[介面專用 CI 路徑](specs/ci-interface-v1.md)。編輯彈窗第一階段修訂見[工作台 V5](specs/prompt-workbench-v5.md)。配件細節已依草圖第三版改為[已配戴清單](specs/accessory-details-ui-v2.md)，儲存格式與 Prompt 引擎未變。

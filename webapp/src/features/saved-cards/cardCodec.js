@@ -590,8 +590,25 @@ export function parseLocksFromStandardPrompt(promptText, controls, { legacyDress
   return { locks, matchedControls, hasRecoveredLegacyDressPalette };
 }
 
+// 整理狀態 is newer than the hairstyles. Fill it from the old hairstyle only when
+// the stored data has none of its own, before the empty defaults hide that.
+function addOlderHairState(locks, stored) {
+  for (const role of ['', 'A', 'B']) {
+    const hair = `hairstyle${role}Id`, state = `hairStylingState${role}Id`;
+    if (!Object.hasOwn(stored, state) && stored[hair]) locks[state] = normalizeLocks({ [hair]: stored[hair] })[state];
+  }
+  return locks;
+}
+
+// Any stored value here, even 全無, hands the accessories of two people to each
+// person and drops the piece they share. Fields that were empty stay empty.
+const DUO_ACCESSORY_KEYS = ['A', 'B'].flatMap(role => ['headAccessory', 'eyewear', 'earrings', 'neckAccessory', 'waistAccessory']
+  .map(name => name + role + 'Id').concat(`eyewear${role}ColorId`, `eyewear${role}PlacementId`));
+
 export function buildRestoreLocks(nextLocks, controls, { restoringSelection = true } = {}) {
   const restoredLocks = { ...createEmptyLocks(), ...nextLocks };
+  addOlderHairState(restoredLocks, nextLocks);
+  const sharedAccessories = restoredLocks.subjectCount === '2' && !DUO_ACCESSORY_KEYS.some(key => restoredLocks[key]);
 
   controls.forEach((control) => {
     if (nextLocks.captureMode === 'observation' && nextLocks.observationCapture?.personSource === 'full-body'
@@ -602,7 +619,12 @@ export function buildRestoreLocks(nextLocks, controls, { restoringSelection = tr
       const legacy = !current && control.options?.find(option => option.legacyIds?.includes(value));
       if (legacy) restoredLocks[control.key] = legacy.id;
     }
-    if (restoredLocks[control.key]) return;
+    if (restoredLocks[control.key] || sharedAccessories && DUO_ACCESSORY_KEYS.includes(control.key)) return;
+    // Two people inherit this shared state while their own is 柔順自然; 全無 would erase it.
+    if (control.key === 'hairStylingStateId' && restoredLocks.subjectCount === '2') {
+      restoredLocks[control.key] = createEmptyLocks()[control.key];
+      return;
+    }
     const noneOption = control.options?.find((option) => option.zh === '全無');
     if (noneOption) restoredLocks[control.key] = noneOption.id;
   });
@@ -753,7 +775,7 @@ export function parseExportedMarkdownPrompt(markdownText, controls, fallbackId) 
 export function compactPromptSelection(selection) {
   if (!selection || typeof selection !== 'object') return null;
 
-  const normalized = normalizeLocks({ ...createEmptyLocks(), ...selection });
+  const normalized = normalizeLocks(addOlderHairState({ ...createEmptyLocks(), ...selection }, selection));
   return Object.fromEntries(
     Object.entries(normalized).filter(([key, value]) => {
       if (key === 'subjectCount' || key === 'aspectRatio') return true;
@@ -771,7 +793,7 @@ export function sanitizeStoredPrompt(prompt, controls = getLockControls()) {
   const source = String(prompt.source || 'page1');
   const rawSelection = prompt.selection && typeof prompt.selection === 'object' ? prompt.selection : null;
   const selection = ['page1', 'actionPose'].includes(source) && rawSelection
-    ? normalizeLocks({ ...createEmptyLocks(), ...rawSelection })
+    ? normalizeLocks(addOlderHairState({ ...createEmptyLocks(), ...rawSelection }, rawSelection))
     : null;
   const summaryFields = prompt.summaryFields && typeof prompt.summaryFields === 'object'
     ? prompt.summaryFields

@@ -1,8 +1,8 @@
 import { presentOutputs } from '../features/page1/page1OutputPresentation.js';
 import AtlasLayout from '../features/page1/AtlasLayout.jsx';
 import '../features/page1/workbenchV5.css';
-import { atlasKind } from '../features/visualAtlas/catalog.js';
-import { PerformancePhoto } from '../features/visualAtlas/VisualAtlas.jsx';
+import { DrawDock, DrawHistory, DrawSection } from './DrawResults.jsx';
+import { allowAgain, drawHint, groupFace, planKeepAll, planPin, planRelease, readDraw, readSections } from '../features/page1/drawResults.js';
 import SectionEditor, { Chips, ControlChips } from './SectionEditor.jsx';
 import PoseDetail, { StudioChips } from './PoseDetail.jsx';
 import MidjourneySection from './MidjourneySection.jsx';
@@ -67,8 +67,7 @@ import {
   withLiftTopPreview,
 } from '../lib/page1WorkspaceSummary.js';
 import { FIXED_SET_STRICT_CAMERA_KEYS, selectControlValue } from '../features/page1/controlSelection.js';
-import { SECTION_RANDOM_LABEL, WORKBENCH_RANDOM_LABEL } from '../features/page1/uiText.js';
-import { performanceCards, galleryTarget } from '../features/page1/workbenchSelections.js';
+import { KEEP_ALL_LABEL, RELEASE_ALL_LABEL, SECTION_RANDOM_LABEL, WORKBENCH_RANDOM_LABEL } from '../features/page1/uiText.js';
 import { getCharacterCardOptions, CHARACTER_CARD_LAYER_LABELS } from '../lib/characterCardLab.js';
 import {
   buildPage1GenerationPromptCards,
@@ -80,9 +79,7 @@ import {
 import { createEmptyLocks } from '../lib/engine.js';
 import {
   SINGLE_POSE_CONTROL_KEYS,
-  SECTION_SUBPANELS,
   WORKSPACE_SECTIONS,
-  getSectionKeys,
 } from '../features/page1/page1Schema.js';
 import { buildAllNoneLocks, isNoneSelected } from '../features/page1/page1Selectors.js';
 import { isSupinePoseSelection } from '../lib/engine/poseScenePolicy.js';
@@ -198,32 +195,9 @@ const NAMED_COLOR_SWATCHES = {
   'bold multicolored horizontal stripes, wide stripe bands, clearly separated random colors': ['#f45b69', '#f7d154', '#4ecdc4'],
 };
 
-const FIXED_SCENE_DETAIL_KEYS = ['fixedSetPositionId', 'fixedSetBackgroundStateId', 'fixedSetCaptureModeId', 'fixedSetPerformanceStateId'];
-
-function countEffectiveSelections(sectionId, locks, controls) {
-  const fixedScene = getControlOptionLabel(controls, 'fixedCompositionSetId', locks.fixedCompositionSetId);
-  return Array.from(new Set(getSectionKeys(sectionId)))
-    .filter((key) => fixedScene || !FIXED_SCENE_DETAIL_KEYS.includes(key))
-    .filter((key) => locks.subjectCount !== '2' || !['character', 'wardrobe'].includes(sectionId) || getDuoFieldRole(key))
-    .filter((key) => getControlOptionLabel(controls, key, locks[key]))
-    .length;
-}
-
-function formatSelectionStatus(count) {
-  return count > 0 ? `已選 ${count}` : '未設定';
-}
-
 function areLocksEqual(left, right) {
   const keys = new Set([...Object.keys(left || {}), ...Object.keys(right || {})]);
   return Array.from(keys).every((key) => JSON.stringify(left?.[key]) === JSON.stringify(right?.[key]));
-}
-
-function formatSectionStatus(sectionId, count, isCleared) {
-  if (!isCleared) return formatSelectionStatus(count);
-  if (sectionId === 'character') return '保留必要預設';
-  if (sectionId === 'scene') return '隨機／保留預設';
-  if (sectionId === 'photography') return '保留預設';
-  return '隨機';
 }
 
 function findControlOption(control, value) {
@@ -281,7 +255,7 @@ export default function Page1Workspace({ workspace, actions, importDialog, openS
     closeupAllowedKeys,
     lockControls,
     previewPrompt, versionedPreview, writingVersions, dllPromptSources, appendixPreferences,
-    referenceAvailable, referencePrompt, fullWorkspacePromptSources,
+    referenceAvailable, referencePrompt, fullWorkspacePromptSources, drawHistory,
   } = workspace;
   const {
     updateLocks:commitLocks,
@@ -289,7 +263,7 @@ export default function Page1Workspace({ workspace, actions, importDialog, openS
     handleGenerate, changeWritingVersion,
     changeAppendixPreferences,
     handleRerollPreview,
-    handleApplyPreviewSelection,
+    showGroup,
     onApplyPage3WorldSceneArchitecture,
     showToast,
   } = actions;
@@ -345,33 +319,16 @@ export default function Page1Workspace({ workspace, actions, importDialog, openS
   const indoorSeat = indoorSeatingModel(locks, selectedLocationOption, lockControls);
   const indoorLean = indoorLeaningModel(locks, selectedLocationOption, lockControls);
   const indoorKneel = indoorKneelingModel(locks, selectedLocationOption, lockControls);
-  const previousKneelLocks = useRef(locks);
+  const previousSupport = useRef({ locks, moves: drawHistory.moves });
   useEffect(() => {
-    const previous = previousKneelLocks.current;
-    previousKneelLocks.current = locks;
-    if (previous.indoorKneelId && !locks.indoorKneelId
-        && (previous.locationId !== locks.locationId || previous.specifiedActionId !== locks.specifiedActionId)) {
-      showToast('跪姿表面已回到未指定：目前的場景或姿勢不適用。');
+    const { locks: previous, moves } = previousSupport.current;
+    previousSupport.current = { locks, moves: drawHistory.moves };
+    // Another group simply has its own support; nothing was taken away.
+    if (moves !== drawHistory.moves || previous.locationId === locks.locationId && previous.specifiedActionId === locks.specifiedActionId) return;
+    for (const [key, label] of [['indoorKneelId', '跪姿表面'], ['indoorLeanId', '倚靠物件'], ['indoorSeatId', '坐具']]) {
+      if (previous[key] && !locks[key]) showToast(label + '已回到未指定：目前的場景或姿勢不適用。');
     }
-  }, [locks, showToast]);
-  const previousLeanLocks = useRef(locks);
-  useEffect(() => {
-    const previous = previousLeanLocks.current;
-    previousLeanLocks.current = locks;
-    if (previous.indoorLeanId && !locks.indoorLeanId
-        && (previous.locationId !== locks.locationId || previous.specifiedActionId !== locks.specifiedActionId)) {
-      showToast('倚靠物件已回到未指定：目前的場景或姿勢不適用。');
-    }
-  }, [locks, showToast]);
-  const previousSeatLocks = useRef(locks);
-  useEffect(() => {
-    const previous = previousSeatLocks.current;
-    previousSeatLocks.current = locks;
-    if (previous.indoorSeatId && !locks.indoorSeatId
-        && (previous.locationId !== locks.locationId || previous.specifiedActionId !== locks.specifiedActionId)) {
-      showToast('坐具已回到未指定：目前的場景或姿勢不適用。');
-    }
-  }, [locks, showToast]);
+  }, [locks, drawHistory.moves, showToast]);
   const lyingSurfaceNote = !selectedLocationOption ? null : selectedLocationOption.lyingSurface
     ? { tone: 'ok', text: `可躺：${LYING_SURFACE_LABELS[selectedLocationOption.lyingSurface.type] || '表面'}（${selectedLocationOption.lyingSurface.en}）` }
     : { tone: 'warn', text: '沒有躺姿表面：隨機不抽躺姿；手動選的躺姿動作不寫表面。' };
@@ -460,59 +417,6 @@ export default function Page1Workspace({ workspace, actions, importDialog, openS
     fixedCompositionSetActive ? '固定構圖場景' : '',
     locks.zImageVisibleTextEnabled && locks.zImageVisibleTextContent ? 'Z-Image 畫面文字' : '',
   ].filter(Boolean);
-  const sectionDiagnostics = {
-    character: {
-      status: isDedicatedSubjectMode ? '接管中' : formatSectionStatus('character', countEffectiveSelections('character', locks, isDuoMode ? characterLockControls.map(prepareDuoControl).filter(control => !control.disabled) : lockControls), isClearedLockState),
-      chips: [
-        isSpecialSubjectMode ? (specialSubjectOption?.zh || '特殊角色') : '',
-        isCharacterProfileMode ? (characterProfileOption?.zh || '角色卡') : '',
-        isDuoMode ? '雙人設定' : '',
-      ].filter(Boolean),
-    },
-    pose: {
-      status: fixedScenePosition ? '固定場景人物位置接管' : activeSpecifiedAction ? '指定動作接管' : formatSectionStatus('pose', countEffectiveSelections('pose', locks, lockControls), isClearedLockState),
-      chips: [
-        fixedScenePosition?.zh || '',
-        activeSpecifiedAction ? activeSpecifiedAction.zh : '',
-        selectedPoseActionLocksOrbit ? '自拍動作鎖定環繞' : '',
-        isDuoMode ? '雙人姿態' : '',
-        isCloseupMode ? '特寫收斂' : '',
-      ].filter(Boolean),
-    },
-    wardrobe: {
-      status: isSpecialSubjectMode ? '已停用' : (coverGestureActive || isAnyOutfitPresetActive || isSpecialOutfitActive || importedCharacterCardLayers.length > 0 ? '接管中' : formatSectionStatus('wardrobe', countEffectiveSelections('wardrobe', locks, isDuoMode ? wardrobeLockControls.map(prepareDuoControl).filter(control => !control.disabled) : lockControls), isClearedLockState)),
-      chips: [
-        coverGestureActive ? '手勢鎖定服裝' : '',
-        isSpecialSubjectMode ? '特殊角色停用穿搭' : '',
-        isCharacterProfileMode && importedCharacterCardLayers.length > 0 ? '角色卡服裝層' : '',
-        isSpecialOutfitActive ? '特殊穿搭接管' : '',
-        isAnyOutfitPresetActive ? '套裝接管單件' : '',
-      ].filter(Boolean),
-    },
-    scene: {
-      status: isCloseupMode ? '特寫中' : formatSectionStatus('scene', countEffectiveSelections('scene', locks, lockControls), isClearedLockState),
-      chips: [
-        fixedCompositionSetActive ? '固定構圖場景' : '',
-        getControlOptionLabel(lockControls, 'locationId', locks.locationId) ? '場景錨點' : '',
-        getControlOptionLabel(lockControls, 'lightingId', locks.lightingId) ? '環境光條件' : '',
-        locks.zImageVisibleTextEnabled && locks.zImageVisibleTextContent ? '精確畫面文字' : '',
-      ].filter(Boolean),
-    },
-    photography: {
-      status: isCloseupMode ? '特寫中' : formatSectionStatus('photography', countEffectiveSelections('photography', locks, lockControls), isClearedLockState),
-      chips: [
-        fixedCompositionSetActive ? '固定場景接管構圖' : '',
-        isCloseupMode ? '收斂構圖欄位' : '',
-        getControlOptionLabel(lockControls, 'styleId', locks.styleId) ? '攝影風格' : '',
-        getControlOptionLabel(lockControls, 'filmId', locks.filmId) ? '成像模擬' : '',
-      ].filter(Boolean),
-    },
-    midjourney: {
-      status: '獨立設定',
-      chips: [],
-    },
-  };
-
   const buildPoseComposerControl = (control) => {
     if (control.key === 'orbitId') return prepareCompanionOrbitControl(control, locks, { fixedCompositionSetActive });
     if (fixedScenePosition && FIXED_SCENE_MANAGED_POSE_KEYS.includes(control.key)) {
@@ -664,11 +568,6 @@ export default function Page1Workspace({ workspace, actions, importDialog, openS
     if (pausesWardrobeControl(control.key)) return;
     updateLocks((prev) => selectControlValue(prev, control, value, lockControls));
   };
-
-  function prepareDuoControl(control) {
-    const prepared = prepareBottomRiseControl(prepareUnderbustTopControl(prepareOuterwearClosureControl(prepareAccessoryControl(control, locks), locks, lockControls), locks, lockControls), locks, lockControls);
-    return { ...prepared, displayLabel: prepared.label.replace(/^人物\s*[12]\s*/, ''), disabled: isControlDisabled(prepared) || Boolean(prepared.closureDisabled) };
-  }
 
   const prepareControlField = (rawControl) => {
     if (coverGestureActive && pausesWardrobeControl(rawControl.key)) {
@@ -929,24 +828,28 @@ export default function Page1Workspace({ workspace, actions, importDialog, openS
     customEnabled && (customText.trim() ? '自訂附加已啟用' : '請輸入攝影備註'),
   ].filter(Boolean);
 
+  // A step that changes everything can be taken back: the group before it is still there.
+  const big = (why, patch, options) => {
+    const { no } = drawHistory.groups[drawHistory.at];
+    updateLocks(patch, { ...options, why });
+    showToast(why, () => showGroup(no));
+  };
   const handleClearSelected = () => {
-    updateLocks((previousLocks) => ({
+    big('已全部放開', (previousLocks) => ({
       ...clearedLocks,
       ...normalizeMidjourneyParameterDraft(previousLocks),
       ...normalizeZImageVisibleTextSettings(previousLocks),
     }));
-    showToast?.('已清除可選欄位，必要欄位保留預設值');
   };
 
   const handleSetAllNone = () => {
-    updateLocks((previousLocks) => {
+    big('已全部設為全無', (previousLocks) => {
       const cleared = { ...buildAllNoneLocks(lockControls, previousLocks), captureMode: 'standard' };
       if (!previousLocks.jewelry) return cleared;
       return applyJewelryPanelAction({...cleared,jewelry:previousLocks.jewelry},lockControls.map(c=>c.key),false);
     }, {
       discardSupineSceneRestore: true,
     });
-    showToast?.('一般選項已全部設為全無');
   };
 
   const [initialKey,targetField]=useState(openScene?'importedScene':'');
@@ -956,21 +859,24 @@ export default function Page1Workspace({ workspace, actions, importDialog, openS
     if(editing)sectionTabs.current?.querySelector('[aria-pressed=true]')?.scrollIntoView({block:'nearest',inline:'center'});
   },[editing,activeSection]);
   const [history,setHistory]=useState({past:[],next:[]});
+  // One visit to the editor becomes one group, however many choices it holds.
+  const editVisit=useRef(drawHistory.serial+1);
+  const inEdit=options=>editing?{why:'改了設定',...options,edit:editVisit.current}:options;
   function updateLocks(patch,options){
     if(editing)setHistory(h=>({past:[...h.past.slice(-39),locks],next:[]}));
-    commitLocks(patch,options);
+    commitLocks(patch,inEdit(options));
   }
   function travel(redo){
     const from=redo?'next':'past', to=redo?'past':'next';
     const target=history[from].at(-1);
     if(!target)return;
     setHistory({...history,[from]:history[from].slice(0,-1),[to]:[...history[to],locks]});
-    commitLocks(()=>target,{restoringSelection:true});
+    commitLocks(()=>target,inEdit({restoringSelection:true}));
   }
   function showEditor(section,panel=activeSubpanels[section],field='') {
     targetField(field);
     if(getDuoFieldRole(field))setDuoView(getDuoFieldRole(field));
-    if(!editing)setHistory({past:[],next:[]});
+    if(!editing){setHistory({past:[],next:[]});editVisit.current=drawHistory.serial+1;}
     setActiveSection(section);
     if(panel)setActiveSubpanels(prev=>({...prev,[section]:panel}));
     setEditing(true);
@@ -991,6 +897,36 @@ export default function Page1Workspace({ workspace, actions, importDialog, openS
     const source=getSceneEditorSource(locks,lockControls,supineSurfaceOnly).id;
     showEditor(section.id,section.id==='scene'?(source==='surface'?'space':source):activeSubpanels[section.id]);
   }
+  const visibleSections = WORKSPACE_SECTIONS.filter(section=>!captureActive||!['pose','scene'].includes(section.id)&&(!importedCaptureActive||!['character','wardrobe'].includes(section.id)));
+  const drawOptions = { duo: isDuoMode, sections: visibleSections.map(section => section.id).filter(id => id !== 'midjourney') };
+  const draw = useMemo(() => readDraw(previewPrompt, lockControls), [previewPrompt, lockControls]);
+  const faces = useMemo(() => drawHistory.groups.map(group => groupFace(group.prompt, lockControls)), [drawHistory.groups, lockControls]);
+  const drawCamera = draw && buildCamera();
+  const drawContext = role => ({ ...sectionContext(role), camera: drawCamera });
+  const drawn = draw ? readSections(drawContext, draw, drawOptions) : {};
+  const pinnedCount = Object.values(drawn).reduce((sum, section) => sum + section.pinned.length, 0);
+  // Pinning and releasing leave this result as it is; only the next draw changes.
+  const pinThese = rows => {
+    const plan = planPin(drawContext, rows, draw, locks, drawOptions);
+    commitLocks(() => plan.locks, { keepResult: true });
+    if (plan.notice) showToast(plan.notice);
+  };
+  const keepAll = () => {
+    const plan = planKeepAll(drawContext, previewPrompt.selection, draw, locks, drawOptions);
+    commitLocks(() => plan.locks, { restoringSelection: true, keepResult: true });
+    showToast(plan.notice);
+  };
+  const releaseThese = rows => {
+    const plan = planRelease(drawContext, rows, drawHistory.origins, draw, locks, drawOptions);
+    commitLocks(() => plan.locks, { keepResult: true });
+    if (plan.notice) showToast(plan.notice);
+  };
+  const openRow = row => {
+    if (row.role) setDuoView(row.role);
+    showEditor(row.section, row.accessory ? 'accessories' : row.section === 'wardrobe' ? 'overall' : undefined, row.key || row.id);
+  };
+  const drawLabel = captureActive ? '重抽隨機項目' : '隨機生成';
+  const drawDisabled = !previewPrompt || captureActive && Object.values(captureResult.profile.fixed).every(Boolean);
   return (
     <>
       <div className="capture-mode-bar lock-panel v5-modes">
@@ -1019,76 +955,33 @@ export default function Page1Workspace({ workspace, actions, importDialog, openS
           <small>{currentModeBadges.join(' · ')}</small>
           <details><summary>更多操作</summary>
           <p className="studio-hint">以下操作影響整個工作台。只改一組選項時，請使用編輯設定裡的「{SECTION_RANDOM_LABEL}」。</p>
-          <div className="page1-sidebar-actions">
-            <button className="secondary" onClick={handleApplyPreviewSelection} disabled={!previewPrompt?.selection}>套用目前預覽</button>
-            <button
-              className="secondary danger"
-              title="清除可選欄位；人物數量、成品類型等必要欄位會保留預設值。"
-              onClick={handleClearSelected}
-            >
-              清除可選欄位
-            </button>
-            <button
-              className="secondary"
-              title="只隨機化可隨機欄位；必要欄位與接管型欄位會保留預設狀態。"
-              onClick={() => updateLocks((prev) => randomizeLockKeys(
-                { ...prev, captureMode: 'standard' },
-                lockControls.map((control) => control.key),
-                createEmptyLocks(),
-                lockControls,
-              ))}
-            >
-              {WORKBENCH_RANDOM_LABEL}
-            </button>
-            <button
-              className="secondary subtle-action"
-              title="一般選項全部設為全無；人物數量、MJ 參數與畫面文字保留，成品類型回到寫實攝影。"
-              onClick={handleSetAllNone}
-            >
-              全部全無
-            </button>
-            <button className="secondary" onClick={() => setIsImportPromptOpen(true)}>
-              回填 Prompt
-            </button>
-          </div>
+          <div className="draw-more">{[
+            [KEEP_ALL_LABEL, '這組全部留下，沒抽到的也維持沒有', keepAll, !previewPrompt?.selection],
+            [RELEASE_ALL_LABEL, '回到預設的自動抽選，人數與成品類型回到預設', handleClearSelected, isClearedLockState],
+            [WORKBENCH_RANDOM_LABEL, '動作、手勢、頭部和眼神也一起抽', () => big('整個工作台已改為隨機', (prev) => randomizeLockKeys(
+              { ...prev, captureMode: 'standard' },
+              lockControls.map((control) => control.key),
+              createEmptyLocks(),
+              lockControls,
+            ))],
+            ['全部全無', '一般選項都不使用，人數、MJ 參數與畫面文字保留', handleSetAllNone],
+            ['回填 Prompt', '貼上本工具輸出的 Prompt，帶回選項', () => setIsImportPromptOpen(true)],
+          ].map(([label, note, act, off], index) => <button type="button" key={label} aria-label={label} aria-describedby={'draw-more-' + index} onClick={act} disabled={off}>
+            <b>{label}</b><small id={'draw-more-' + index}>{note}</small></button>)}</div>
           </details>
           <div className="page1-section-nav">
             {captureActive&&<details open className="v5-block"><summary>觀察式抓拍</summary>
               <button className="v5-link" onClick={()=>showEditor('capture')}>{importedCaptureActive?'全身角色照':'角色卡'} · 拍攝人物 ↗</button>
               {Object.entries(captureResult.selections||{}).map(([key,item])=><button key={key} className="v5-link" onClick={()=>showEditor('capture','',key)}>{item?.zh} · {captureResult.profile.fixed[key]?'固定':'隨機'}</button>)}
             </details>}
-            {WORKSPACE_SECTIONS.filter(x=>!captureActive||!['pose','scene'].includes(x.id)&&(!importedCaptureActive||!['character','wardrobe'].includes(x.id))).map(section=>{
-              const snapshot=workspaceSummary[section.id];
-              const panels=SECTION_SUBPANELS[section.id]||[];
-              const cards=lockControls.flatMap(control=>{
-                const panel=panels.find(item=>item.keys?.includes(control.key));
-                if(!panel||control.compatibilityOnly||control.key==='subjectCount')return [];
-                if(['character','wardrobe'].includes(section.id)&&Boolean(getDuoFieldRole(control.key))!==isDuoMode)return [];
-                if(section.id==='pose' && (isDuoMode || control.key!=='specifiedActionId'))return [];
-                if(!atlasKind(control.key)&&!['specifiedActionId','locationId','specialSubjectId','characterProfileId'].includes(control.key))return [];
-                const item=control.options?.find(x=>x.id===locks[control.key]);
-                if(!item||['全無','隨機'].includes(item.zh))return [];
-                return [{control, panel, field:galleryTarget(control.key), role:getDuoFieldRole(control.key),
-                  item:{...item,image:portraits.get(item.id)||item.meta?.referenceImage||item.image},
-                  status:control.key==='specifiedActionId'&&!activeSpecifiedAction?'暫停':''}];
-              });
-              if(section.id==='pose')cards.push(...performanceCards(locks,lockControls,{action:activeSpecifiedAction,fixed:fixedScenePosition},isDuoMode));
-              const status = sectionDiagnostics[section.id].status;
-              const badge = cards.length && status === '未設定' ? '已選 ' + cards.length : status;
-              return <details key={section.id} open className="v5-block">
-                <summary>{section.label} <small>{badge}</small></summary>
-                <button className="v5-link" onClick={()=>chooseSection(section)}>{cards.length? '編輯'+section.label.slice(2):snapshot.summary||'選擇設定'} ↗</button>
-                <div className="v5-thumbs">{cards.map(({control,item,panel,field,role,status})=>
-                  <button key={control.key} title={control.label} onClick={()=>{
-                    if(isDuoMode && role)setDuoView(role);
-                    showEditor(section.id,panel.id,field||control.key);
-                  }}>
-                    {control.key==='specifiedActionId'&&item.id.startsWith('specified-')?<img alt="" src={import.meta.env.BASE_URL+'reference/specified-actions/'+item.id+'.webp'}/>:<PerformancePhoto item={item}/>}
-                    {status&&<strong>{status}</strong>}
-                    <span>{isDuoMode&&role?(role==='A'?'① ':'② '):''}{item.zh}</span>
-                  </button>)}</div>
-              </details>;
-            })}
+            {visibleSections.map(section => drawn[section.id]
+              ? <DrawSection key={section.id} label={section.label} data={drawn[section.id]} duo={isDuoMode} swatch={paletteSwatch}
+                edit={() => chooseSection(section)} open={openRow} toggle={row => row.state === 'pinned' ? releaseThese([row]) : pinThese([row])}
+                pinAll={pinThese} releaseAll={releaseThese}
+                allow={rows => big('已改回隨機', previous => allowAgain(drawContext, rows)(previous))}/>
+              : <section key={section.id} className="draw-section" aria-label={section.label}><header><h3>{section.label}</h3><small>{section.id === 'midjourney' && '不參與隨機'}</small></header>
+                <div className="draw-links"><button type="button" onClick={() => chooseSection(section)}>編輯{section.label.slice(2)} ↗</button></div>
+                {workspaceSummary[section.id].summary && <p>{workspaceSummary[section.id].summary}</p>}</section>)}
           </div>
         </aside>
         {editing&&<StudioDialog className="v5-modal" label="拍攝設定" onClose={()=>setEditing(false)}>
@@ -1125,13 +1018,14 @@ export default function Page1Workspace({ workspace, actions, importDialog, openS
               changeWritingVersion={changeWritingVersion} summary={generationSummary}>
               {captureError ? <div className="capture-error" role="alert">{captureError} 請回到抓拍設定調整。</div> : null}
               <div className="primary-action-row page1-generation-actions">
-                <button className="secondary page1-random-generate-btn" onClick={handleRerollPreview} disabled={!previewPrompt || captureActive && Object.values(captureResult.profile.fixed).every(Boolean)}>
-                  {captureActive ? '重抽隨機項目' : '隨機生成'}
+                <button className="secondary page1-random-generate-btn" onClick={handleRerollPreview} disabled={drawDisabled}>
+                  {drawLabel}
                 </button>
                 <button className="secondary page1-save-current-btn" onClick={handleGenerate} disabled={!previewPrompt}>
                   加入最愛
                 </button>
               </div>
+              <DrawHistory history={drawHistory} faces={faces} show={showGroup} hint={captureActive ? '重抽只換沒有固定的抓拍項目' : drawHint(drawn)}/>
             </Page1GenerationOutputs>
             <p className="studio-source-hint">預覽與複製包含已套用的附加。加入最愛及快速生成使用原始版本。</p>
             <div className="page1-appendix-and-notes">
@@ -1227,6 +1121,8 @@ export default function Page1Workspace({ workspace, actions, importDialog, openS
         </aside>
         </div>
       </section>
+
+      <DrawDock history={drawHistory} show={showGroup} draw={handleRerollPreview} label={drawLabel} disabled={drawDisabled} pinned={pinnedCount}/>
 
       {isImportPromptOpen ? (
         <StudioDialog label="標準格式回填" className="prompt-import-modal" onClose={() => setIsImportPromptOpen(false)}>

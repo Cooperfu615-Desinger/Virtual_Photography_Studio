@@ -101,12 +101,12 @@ function bulkFor(ctx, keys, cleared = []) {
 
 // ---- C 穿搭 ----
 const WHOLE = ['special', 'preset', 'dress'];
-const MAIN = [...WHOLE, 'top', 'bottom'];
-const LAYERS = ['outerwear', 'legwear', 'shoes'];
+export const MAIN = [...WHOLE, 'top', 'bottom'];
+export const LAYERS = ['outerwear', 'legwear', 'shoes'];
 const GARMENTS = { special: ['特殊穿搭', 'specialOutfit'], preset: ['套裝', 'outfitPreset'], dress: ['連身', 'dress'],
   top: ['上身', 'top'], bottom: ['下身', 'pants', 'skirt'], outerwear: ['外套', 'outerwear'], legwear: ['襪類', 'legwear'], shoes: ['鞋款', 'shoes'] };
-const garmentKeys = (id, role) => GARMENTS[id].slice(1).map(prefix => prefix + role + 'Id');
-const garmentFields = (id, role) => ({
+export const garmentKeys = (id, role) => GARMENTS[id].slice(1).map(prefix => prefix + role + 'Id');
+export const garmentFields = (id, role) => ({
   preset: ['PrimaryColor', 'ContrastColor', 'LockedPalette'].map(part => 'outfitPreset' + role + part + 'Id'),
   dress: ['dress' + role + 'ColorId'],
   top: ['ColorId', 'PatternId'].map(part => 'top' + role + part).concat(['topFit' + role + 'Id', 'topStyling' + role + 'Id']),
@@ -314,7 +314,7 @@ function scene(ctx) {
 }
 
 // ---- E 攝影 ----
-const CAMERA = { framingId: '景別', angleId: '俯仰角度', orbitId: '環繞角度', lyingCameraId: '躺姿機位', lensId: '焦段', apertureId: '光圈景深',
+export const CAMERA = { framingId: '景別', angleId: '俯仰角度', orbitId: '環繞角度', lyingCameraId: '躺姿機位', lensId: '焦段', apertureId: '光圈景深',
   shutterId: '快門動態', opticalEffectId: '光學效果', styleId: '攝影風格', filmId: '底片與相機' };
 function photography(ctx) {
   const { controls, camera, duo } = ctx;

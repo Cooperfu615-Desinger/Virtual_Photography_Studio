@@ -44,6 +44,7 @@ import {
 } from './features/saved-cards/cardCodec.js';
 import { chooseLibraryMode } from './features/saved-cards/storageMode.js';
 import { useFavoritesWorkspace } from './features/saved-cards/useFavoritesWorkspace.js';
+import { UNDO_LABEL } from './features/page1/uiText.js';
 import { usePromptWorkspace } from './features/page1/usePromptWorkspace.js';
 import {
   readPromptAppendixPreferences, subscribePromptAppendixPreferences, writePromptAppendixPreferences,
@@ -133,9 +134,13 @@ function Studio({ useLibrary, storageBlocked }) {
     return () => query.removeEventListener('change', sync);
   }, [appearance]);
 
-  const showToast = useCallback((label) => {
+  const toastTimer = useRef(0);
+  const [toastUndo, setToastUndo] = useState(null);
+  const showToast = useCallback((label, undo = null) => {
+    window.clearTimeout(toastTimer.current);
     setCopiedLabel(label);
-    window.setTimeout(() => setCopiedLabel(''), 1800);
+    setToastUndo(() => undo);
+    toastTimer.current = window.setTimeout(() => setCopiedLabel(''), undo ? 8000 : 1800);
   }, []);
 
   const {
@@ -149,6 +154,8 @@ function Studio({ useLibrary, storageBlocked }) {
     isCloseupMode,
     isWormEyeAngle,
     closeupAllowedKeys,
+    history: drawHistory,
+    showGroup,
     previewPrompt,
     updateLocks,
     rerollPreview,
@@ -247,11 +254,6 @@ function Studio({ useLibrary, storageBlocked }) {
       ? '原始版本已存到 Saved Cards，未含附加' : '目前 Prompt 已存到 Saved Cards');
   }, [addFavoritePrompt, versionedPreview, showToast, templateId, referenceEnabled, customEnabled, customText]);
 
-  const handleRerollPreview = useCallback(() => {
-    rerollPreview();
-    showToast('已依目前設定重新隨機生成');
-  }, [rerollPreview, showToast]);
-
   const handleApplyPage3WorldSceneArchitecture = useCallback(() => {
     const architecture = buildPage1WorldSceneArchitecture(page3Profile);
     if (!architecture.text) {
@@ -272,16 +274,6 @@ function Studio({ useLibrary, storageBlocked }) {
     }));
     showToast(`已套用 PAGE3 空景架構：${architecture.label}`);
   }, [page3Profile, showToast, updateLocks]);
-
-  const handleApplyPreviewSelection = useCallback(() => {
-    if (!previewPrompt?.selection) {
-      showToast('目前沒有可回填的預覽選項');
-      return;
-    }
-    const restoredLocks = buildRestoreLocks(previewPrompt.selection, lockControls);
-    updateLocks(() => normalizeLocks(restoredLocks), { restoringSelection: true });
-    showToast('已將目前預覽回填到所有選項');
-  }, [lockControls, previewPrompt, showToast, updateLocks]);
 
   const handleApplyActionPoseCardToPage1 = useCallback((cardId, successLabel = '') => {
     const card = getActionPoseCardById(cardId);
@@ -386,11 +378,9 @@ function Studio({ useLibrary, storageBlocked }) {
     if (!text) return;
     try {
       await copyTextToClipboard(text);
-      setCopiedLabel(label);
-      window.setTimeout(() => setCopiedLabel(''), 1800);
+      showToast(label);
     } catch {
-      setCopiedLabel('Copy failed');
-      window.setTimeout(() => setCopiedLabel(''), 1800);
+      showToast('Copy failed');
     }
   };
 
@@ -676,16 +666,16 @@ function Studio({ useLibrary, storageBlocked }) {
               isOutfitPresetActive,
               lockControls,
               previewPrompt, versionedPreview, writingVersions, dllPromptSources, appendixPreferences,
-              referenceAvailable, referencePrompt, fullWorkspacePromptSources,
+              referenceAvailable, referencePrompt, fullWorkspacePromptSources, drawHistory,
             }}
             actions={{
               updateLocks,
               handleCopyText,
               handleGenerate,
-              handleRerollPreview,
+              handleRerollPreview: rerollPreview,
               changeWritingVersion,
               changeAppendixPreferences,
-              handleApplyPreviewSelection,
+              showGroup,
               onApplyPage3WorldSceneArchitecture: handleApplyPage3WorldSceneArchitecture,
               showToast,
             }}
@@ -753,6 +743,7 @@ function Studio({ useLibrary, storageBlocked }) {
       {copiedLabel ? (
         <div className="toast" role="status" aria-live="polite" aria-atomic="true">
           {copiedLabel}
+          {toastUndo && <button type="button" onClick={() => { toastUndo(); setCopiedLabel(''); }}>{UNDO_LABEL}</button>}
         </div>
       ) : null}
     </div>

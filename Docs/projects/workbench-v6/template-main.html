@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>主畫面草圖 保留抽到的結果</title>
+<style>
+:root{--line:#d2d2d7;--soft:#f2f2f7;--sub:#586379;--ink:#1d1d1f;--sel:#eaf3ff;--act:#075bd7;--acc:#007aff;--txt:#0753bc}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:#f5f5f7;color:var(--ink);font:14px/1.45 -apple-system,"PingFang TC","Noto Sans TC",sans-serif}
+button{font:inherit;color:inherit;background:var(--soft);border:1px solid var(--line);border-radius:9px;padding:6px 12px;cursor:pointer;min-height:40px;font-weight:600}
+button:focus-visible,summary:focus-visible,textarea:focus-visible{outline:2px solid var(--acc);outline-offset:2px}button:disabled{opacity:.42;cursor:default}
+button[aria-pressed=true]{background:var(--sel);border-color:var(--acc);color:var(--txt)}
+.pri{background:var(--act);border-color:var(--act);color:#fff}.muted{color:var(--sub);font-size:13px;margin:0}
+.note{background:#1d1d1f;color:#fff;padding:8px 16px;display:flex;gap:6px 16px;align-items:center;flex-wrap:wrap;font-size:13px}.note p{margin:0;flex:1 1 320px}.note span{display:flex;gap:6px}.note button{background:#3a3a3c;border-color:#666;color:#fff;min-height:32px;padding:3px 10px}.note [aria-pressed=true]{background:#fff;color:#000}
+.stage{container:stage/inline-size;margin:0 auto;width:100%;max-width:1680px}.stage.phone{width:390px;max-width:100%;border-inline:1px solid var(--line)}
+.head{display:flex;align-items:center;justify-content:space-between;padding:10px 14px}.head b{color:var(--act);letter-spacing:.06em;font-size:18px;font-weight:600}
+.nav{display:flex;gap:8px;padding:0 14px 10px;flex-wrap:wrap}.nav button{min-width:120px}.nav .on{background:var(--act);border-color:var(--act);color:#fff}
+.cols{display:grid;grid-template-columns:360px minmax(0,1.08fr) minmax(0,1fr);gap:12px;padding:0 14px 12px;height:calc(100vh - 158px);min-height:520px}
+.card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:12px;overflow:auto;min-width:0;scrollbar-width:thin}
+.row{display:flex;gap:8px;align-items:center;justify-content:space-between}.row>.g{flex:1}
+h2{font-size:15px;margin:0}
+details>summary{cursor:pointer;padding:9px 0}.ops{display:grid;gap:6px;margin-bottom:6px}.ops button{text-align:left;font-weight:500;padding:7px 12px}.ops b{display:block;font-size:14px}.ops small{color:var(--sub);font-size:12px}
+.sec{border-top:1px solid var(--line);margin-top:14px;padding-top:12px}.sec>.row small{color:var(--sub);font-size:13px}.sec small b{color:var(--txt)}
+.links{display:flex;gap:6px;margin:8px 0 10px}.links button{flex:1;padding:5px 8px;font-size:13px}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 9px}
+.t{position:relative;min-width:0;container-type:inline-size;font-size:12px;line-height:1.35}
+.t .pic{display:block;width:100%;padding:0;border:2px solid transparent;border-radius:11px;background:var(--soft);aspect-ratio:1;overflow:hidden;min-height:0}
+.t img{width:100%;height:100%;object-fit:cover;object-position:50% 0;display:block}.t.fit img{object-fit:contain}.t .tx{display:grid;place-items:center;height:100%;padding:4px 6px 34px;font-size:12px;font-weight:600;color:var(--sub);overflow-wrap:anywhere}
+.t.on .pic{border-color:var(--acc)}
+.pin{position:absolute;right:6px;top:calc(100cqw - 30px);width:24px;height:24px;min-height:0;padding:0;display:grid;place-items:center;border:0;border-radius:50%;background:#ffffffd9;color:#586379;box-shadow:0 0 0 1px #0000001a}
+.pin::after{content:"";position:absolute;inset:-10px -6px -6px -10px}.pin svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linejoin:round;stroke-linecap:round}.pin:hover{background:#fff;color:var(--txt)}
+.t.on .pin{background:var(--act);color:#fff;box-shadow:0 0 0 1.5px #fff}.t.on .pin svg{fill:currentColor}
+.t small{font-size:12px;color:var(--sub);display:block;margin-top:5px}.t b{font-weight:600;overflow-wrap:anywhere}.t .d{color:var(--sub);display:block}.d span{white-space:nowrap}.sw{display:inline-block;margin-right:3px;vertical-align:-1px;width:11px;height:11px;border-radius:50%;border:1px solid #0003;flex:none}
+.t .off{color:#8a4b00}.t.idle .pic{opacity:.45}
+.line{margin-top:10px;font-size:13px;color:var(--sub)}.line button{min-height:30px;padding:2px 10px;font-size:12px;margin-left:4px}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}.acts button{min-height:44px}
+.hist{border:1px solid var(--line);border-radius:12px;padding:8px;background:#fafafc}.strip{display:grid;grid-template-columns:40px minmax(0,1fr) 40px;gap:6px;align-items:center}.strip>button{padding:0;height:58px;font-size:20px}
+.cells{display:flex;gap:5px;overflow-x:auto;padding:3px}.cells button{flex:0 0 46px;width:46px;height:60px;min-height:0;padding:0;border:2px solid transparent;overflow:hidden;position:relative;display:grid;grid-template-rows:37px 19px;background:var(--soft)}
+.cells img{width:100%;height:100%;object-fit:cover;object-position:50% 0;min-height:0}.cells i{font-style:normal;font-size:11px;display:grid;place-items:end center}.cells [aria-current=true]{border-color:var(--acc);box-shadow:0 0 0 2px #007aff40}
+.cells u{position:absolute;left:2px;top:2px;text-decoration:none;background:#1d1d1fcc;color:#fff;border-radius:6px;font-size:11px;line-height:1;padding:2px 4px;font-weight:600}
+.hist p{margin:6px 3px 0;font-size:13px;color:var(--sub)}.hist p b{color:var(--ink)}
+.outs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:12px 0}
+textarea{width:100%;height:max(260px,calc(100vh - 560px));border:1px solid var(--line);border-radius:12px;background:var(--soft);padding:12px;font:14px/1.7 -apple-system,sans-serif;color:inherit;resize:none}
+.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:#1d1d1f;color:#fff;border-radius:12px;padding:9px 10px 9px 16px;display:flex;gap:12px;align-items:center;z-index:9;max-width:calc(100vw - 24px);box-shadow:0 6px 24px #0005}.toast button{background:#fff;color:#000;min-height:34px;border:0;white-space:nowrap}
+.dock{display:none}.ghost{border:1px dashed var(--line);border-radius:12px;padding:26px 16px;color:var(--sub);text-align:center;margin-top:14px}
+@container stage (max-width:1120px){.cols{grid-template-columns:340px minmax(0,1fr)}.right{display:none}}
+@container stage (max-width:800px){.head b{font-size:16px}.nav{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;padding:0 8px 8px}.nav button{min-width:0;padding:4px;font-size:13px}
+.cols{display:block;height:auto;padding:0 8px 86px}.card{overflow:visible;margin-bottom:10px}.right{display:block}.pin{width:28px;height:28px;top:calc(100cqw - 34px)}.pin svg{width:16px;height:16px}.pin::after{inset:-12px -6px -6px -12px}.links button,.line button{min-height:40px}
+.acts .rnd{display:none}.acts{grid-template-columns:1fr}textarea{height:320px}.strip{grid-template-columns:minmax(0,1fr)}.strip>button{display:none}
+.dock{display:grid;grid-template-columns:52px minmax(0,1fr) 52px;gap:8px;position:fixed;bottom:0;width:inherit;max-width:100cqw;padding:9px 10px calc(9px + env(safe-area-inset-bottom));background:#fffffff5;border-top:1px solid var(--line);z-index:5;width:100cqw}.dock button{min-height:48px;padding:2px 6px}.dock small{display:block;font-weight:500;font-size:12px;line-height:1.2}}
+.phone~#toast .toast{bottom:80px;width:max-content;max-width:366px}@media(max-width:800px){.toast{bottom:80px;width:max-content}}
+</style></head><body>
+<div class="note"><p><b>主畫面草圖</b>　Prompt 由現有引擎真的抽出來。編輯設定、快速生成與雙人、抓拍沒有畫。</p><span><button data-w="" aria-pressed="true">桌機</button><button data-w="phone" aria-pressed="false">手機</button></span></div>
+<div class="stage" id="stage">
+<div class="head"><b>VIRTUAL PHOTOGRAPHY STUDIO</b></div>
+<div class="nav"><button class="on">Prompt 工作台</button><button disabled>角色建模</button><button disabled>場景建模</button><button disabled>DLL_PIC Pro</button><button disabled>DLL_VIDEO Pro</button><button disabled>Saved Cards</button></div>
+<div class="cols"><aside class="card" id="left" aria-label="拍攝設定"></aside><section class="card" id="mid" aria-label="Prompt 輸出"></section>
+<aside class="card right"><h2>DLL_PIC PRO</h2><div class="ghost">快速生成這一欄維持不變，會跟著目前選的那一組。</div></aside></div>
+<div class="dock" id="dock"></div></div>
+<div id="toast" role="status"></div>
+<script>/*CORE*/</script><script>const PIC=/*PIC*/,SW=/*SW*/;
+/*CODE*/</script></body></html>

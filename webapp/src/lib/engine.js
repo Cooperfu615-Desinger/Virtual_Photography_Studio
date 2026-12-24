@@ -3136,8 +3136,9 @@ function applyLegacyHairStylingStateMigration(normalizedLocks, rawLocks, control
     ])),
   );
   const apply = (styleKey, stateKey) => {
-    if (Object.prototype.hasOwnProperty.call(rawLocks || {}, stateKey)
-      && rawLocks[stateKey] !== HAIR_STYLING_STATE_DEFAULT_ID) return;
+    // Six current hairstyles still use an old "wet" ID. Only data without its own
+    // state may be migrated; a stored 柔順自然 is a real choice.
+    if (Object.hasOwn(rawLocks || {}, stateKey)) return;
     const stateZh = legacyStyleIds.get(rawLocks?.[styleKey]);
     if (!stateZh) return;
     const state = getControlOptionByZh(controls, stateKey, stateZh);
@@ -17436,13 +17437,31 @@ function generateSinglePrompt(index, inputLocks, runtime, runtimeOptions = {}) {
   const captureStyleAnchor = applyCapturePairing ? findById(runtime.flatCatalog.regional, effectiveLocks.styleId) : null;
   const captureSubjectAnchor = applyCapturePairing ? findById(runtime.flatCatalog.lightDirection, effectiveLocks.lightDirectionId) : null;
   const captureShutterAnchor = applyCapturePairing ? findById(runtime.flatCatalog.shutter, effectiveLocks.shutterId) : null;
+  const drawableLocation = (item) => locationMatchesSceneAttribute(item, sceneAttribute)
+    && (!applyCapturePairing || (seasonAllowsAmbient(item, captureAmbientAnchor) && styleAllowsLocation(captureStyleAnchor, item)));
+  // A chosen light keeps its place in the frame, so a drawn location has to suit it.
+  // Choices that suit no location together leave the ordinary pool unchanged.
+  const chosenLight = (list, id) => {
+    const item = capture || isRandomLockValue(id) ? null : findById(list, id);
+    return isNoneLikeItem(item) ? null : item;
+  };
+  const chosenLighting = chosenLight(runtime.flatCatalog.lighting, effectiveLocks.lightingId);
+  const chosenDirection = chosenLight(runtime.flatCatalog.lightDirection, effectiveLocks.lightDirectionId);
+  const lightFraming = findById(runtime.flatCatalog.framing, effectiveLocks.framingId) || { meta: { visibility: 'medium' } };
+  const lightingOpen = !effectiveLocks.lightingId || isRandomLockValue(effectiveLocks.lightingId);
+  const suitsChosenLight = (item) => (!chosenLighting || locationSupportsLighting(item, chosenLighting))
+    && (!chosenDirection || lightDirectionSupportsScene(chosenDirection, lightFraming, item, chosenLighting))
+    // While the ambient light is still open, the place must leave one that suits both.
+    && (!chosenDirection || !lightingOpen || runtime.flatCatalog.lighting.some((light) => !isNoneLikeItem(light)
+      && locationSupportsLighting(item, light) && lightDirectionSupportsScene(chosenDirection, lightFraming, item, light)));
+  const lightNarrowsLocation = Boolean(chosenLighting || chosenDirection)
+    && runtime.flatCatalog.locations.some((item) => !isNoneLikeItem(item) && drawableLocation(item) && suitsChosenLight(item));
   const selectedLocation = supineSurfaceOnly
     ? SCENE_NONE_LOCATION_OPTION
     : pickLocked(
       runtime.flatCatalog.locations,
       effectiveLocks.locationId,
-      (item) => locationMatchesSceneAttribute(item, sceneAttribute)
-        && (!applyCapturePairing || (seasonAllowsAmbient(item, captureAmbientAnchor) && styleAllowsLocation(captureStyleAnchor, item))),
+      (item) => drawableLocation(item) && (!lightNarrowsLocation || suitsChosenLight(item)),
       sample,
       ['locationId'],
     );
@@ -17580,12 +17599,16 @@ function generateSinglePrompt(index, inputLocks, runtime, runtimeOptions = {}) {
     && !fixedCompositionSetActive && !supineSurfaceOnly && effectiveLocks.poseBaseId !== 'lying'
     && (!effectiveLocks.importedWorldSceneMode || effectiveLocks.importedWorldSceneMode === 'none')
     && (!effectiveLocks.lightingId || isRandomLockValue(effectiveLocks.lightingId));
+  const drawableLighting = (item) => (locationForLightingCompatibility ? locationSupportsLighting(locationForLightingCompatibility, item) : true)
+    && (!applyNightPartyRandomAmbient || nightPartyAllowsRandomAmbient(location, item))
+    && (!applyCapturePairing || (seasonAllowsAmbient(location, item) && styleAllowsAmbient(style, item)));
+  const suitsChosenDirection = (item) => lightDirectionSupportsScene(chosenDirection, framing, locationForLightingCompatibility, item);
+  const directionNarrowsLighting = Boolean(chosenDirection) && !fixedCompositionSetActive
+    && runtime.flatCatalog.lighting.some((item) => !isNoneLikeItem(item) && drawableLighting(item) && suitsChosenDirection(item));
   const lighting = pickLighting(
     runtime.flatCatalog.lighting,
     effectiveLocks.lightingId,
-    (item) => (locationForLightingCompatibility ? locationSupportsLighting(locationForLightingCompatibility, item) : true)
-      && (!applyNightPartyRandomAmbient || nightPartyAllowsRandomAmbient(location, item))
-      && (!applyCapturePairing || (seasonAllowsAmbient(location, item) && styleAllowsAmbient(style, item))),
+    (item) => drawableLighting(item) && (!directionNarrowsLighting || suitsChosenDirection(item)),
     sample,
     ['lightingId'],
   );

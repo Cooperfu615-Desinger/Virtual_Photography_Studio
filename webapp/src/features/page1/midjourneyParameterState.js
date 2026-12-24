@@ -16,6 +16,10 @@ export function createPromptGenerationLocks(locks = {}) {
   );
 }
 
+// MJ parameters never take part in a draw: they stay as they are now.
+export const carryMidjourneySettings = (locks, now) => ({ ...createPromptGenerationLocks(locks),
+  ...Object.fromEntries(Object.entries(now).filter(([key]) => MIDJOURNEY_PARAMETER_KEY_SET.has(key))) });
+
 export function attachMidjourneySettingsToPrompt(prompt, settings = {}) {
   if (!prompt) return null;
   const baseSelection = prompt.selection || {};
