@@ -1,6 +1,7 @@
 import { memo, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Copy, Dices, Lock, LockOpen, Plus, Trash2 } from 'lucide-react';
-import { PerformancePhoto } from '../features/visualAtlas/VisualAtlas.jsx';
+import { PerformancePhoto, StyleCaption, StyleZoom } from '../features/visualAtlas/VisualAtlas.jsx';
+import { hasStyleImage } from '../features/visualAtlas/imageSources.js';
 import { recallPlace, rememberPlace } from '../features/page1/atlasContext.js';
 import { readChoice, rowForKey } from '../features/page1/sectionEditor.js';
 import atlas from '../features/page1/photographyAtlas.json';
@@ -21,10 +22,11 @@ export function Picture({ item, large, glyph, text }) {
   return <PerformancePhoto item={item} variant={item.atlasVariant} level={large ? 'preview' : 'thumb'}/>;
 }
 
-const Tile = memo(function Tile({ item, text, on, disabled, pick }) {
+const Tile = memo(function Tile({ item, text, on, disabled, pick, styleCard }) {
   const drawn = !item;
   return <button type="button" className={'acc-tile' + (text || drawn && pick.startsWith('text|') ? ' acc-text' : '')} data-pick={pick} aria-pressed={on} disabled={disabled} title={disabled ? item?.reason : undefined}>
-    {!text && <Picture item={item}/>}{item?.zh || pick.split('|')[3]}
+    {!text && <Picture item={item} large={styleCard}/>}
+    {styleCard ? <StyleCaption name={item.zh}/> : item?.zh || pick.split('|')[3]}
   </button>;
 });
 
@@ -59,7 +61,7 @@ function Row({ row, on, select, edit }) {
     data-drawn={row.state === 'random' || undefined} data-current={on || undefined}>
     <button type="button" className="acc-go" aria-pressed={on} onClick={select}>
       <Picture item={row.item} glyph={row.glyph} text={!!row.glyph}/>
-      <span><b>{row.name}</b><small>{[row.label, state, row.locked && '已鎖定'].filter(Boolean).join(' · ')}</small></span>
+      <span><b>{row.id === 'styleId' ? <StyleCaption name={row.name}/> : row.name}</b><small>{[row.label, state, row.locked && '已鎖定'].filter(Boolean).join(' · ')}</small></span>
     </button>
     {row.lockable && <button type="button" className="acc-icon" aria-pressed={row.locked} aria-label={(row.locked ? '解鎖' : '鎖定') + row.label}
       title={row.locked ? '解鎖' : '鎖定'} onClick={() => edit(row.lock)}>{row.locked ? <Lock size={16}/> : <LockOpen size={16}/>}</button>}
@@ -67,7 +69,7 @@ function Row({ row, on, select, edit }) {
   </div>;
 }
 
-function Detail({ row, person, edit, change, copy, field, applyControl, swatch, more, empty }) {
+function Detail({ row, styles, person, edit, change, copy, field, applyControl, swatch, more, empty }) {
   if (!row) return <section className="acc-detail" aria-label="這一項"><p className="acc-empty">{empty}</p></section>;
   const drawn = row.state === 'random', off = row.state === 'off';
   const details = !!row.details?.length && row.details.map(key => <ControlChips key={key} field={field(key)} apply={applyControl} swatch={swatch}/>);
@@ -75,10 +77,11 @@ function Detail({ row, person, edit, change, copy, field, applyControl, swatch, 
     <div className="acc-head">
       <Picture item={row.item} glyph={row.glyph} text={!!row.glyph} large/>
       <div>
-        <h4>{off ? row.label : row.name}</h4>
+        <h4>{off ? row.label : styles ? <StyleCaption name={row.name}/> : row.name}</h4>
         <p>{!row.shared && person}{off ? '還沒有用到' : row.label}{row.note && ' · ' + row.note}</p>
         {row.hint && !off && <p>{row.hint}</p>}
         <div className="acc-actions">
+          {styles && row.item && <StyleZoom item={row.item} items={styles}/>}
           {row.lockable && <button type="button" aria-pressed={row.locked} onClick={() => edit(row.lock)}>{row.locked ? <Lock size={14}/> : <LockOpen size={14}/>}{row.locked ? '已鎖定' : '鎖定'}</button>}
           {row.canRandom && (!drawn || row.randomLabel) && row.state !== 'paused' && <button type="button" disabled={row.locked} onClick={() => edit(row.random)}>{row.randomLabel || '改隨機'}</button>}
           {!off && <button type="button" disabled={row.locked} onClick={() => edit(row.remove)}>拿掉</button>}
@@ -136,7 +139,14 @@ function Gallery({ model, view, setView, act, title, person, close, panel }) {
     const fit = wanted.filter(item => !item.reason || item.id === value), barred = wanted.filter(item => item.reason && item.id !== value);
     const chosen = fit.find(item => item.id === value), limit = entry.wide || entry.gaze ? SHOWN_WIDE : SHOWN;
     const shown = cat || query ? fit : fit.slice(0, limit).includes(chosen) || !chosen ? fit.slice(0, limit) : [chosen, ...fit.slice(0, limit - 1)];
-    const tile = item => <Tile key={item.id} item={item} text={entry.text} on={item.id === value} disabled={!!reason || item.disabled || !!item.reason && item.id !== value} pick={['pick', entry.id, item.id].join('|')}/>;
+    const tile = item => {
+      const styleCard = entry.id === 'styleId' && hasStyleImage(item.id);
+      const button = <Tile key={item.id} item={item} text={entry.text || entry.id === 'styleId' && !styleCard} styleCard={styleCard} on={item.id === value}
+        disabled={!!reason || item.disabled || !!item.reason && item.id !== value} pick={['pick', entry.id, item.id].join('|')}/>;
+      return styleCard ? <div key={item.id} className="sec-style-card">
+        {button}<StyleZoom item={item} items={wanted}/>
+      </div> : button;
+    };
     const draws = view.sub ? [] : (cat || query ? randoms : randoms.slice(0, 1)).filter(item => hit(query, item));
     if (!shown.length && !draws.length && !barred.length && !(entry.panel && !query)) return null;
     return <section key={entry.id} aria-label={entry.label} data-cat={entry.id}>
@@ -263,6 +273,7 @@ export default function SectionEditor({ place, initialKey, people, models, locks
         </section>;
       })}{foot}</div>
       <Detail row={chosen} person={person && person + ' '} edit={edit} field={fieldOf} applyControl={applyControl} swatch={swatch} copy={onCopy}
+        styles={chosen?.id === 'styleId' && hasStyleImage(chosen.item?.id) && model.cats.find(cat => cat.id === 'styleId')?.items}
         change={() => { setView({ cat: catOf(model, chosen.id), sub: '', query: '' }); showSheet(true); }} more={chosen && detail?.(chosen, role, model)}
         empty="點一項看它的設定，或直接點圖挑選。"/>
       <Gallery model={model} view={{ ...view, cat: shownCat }} setView={setView} act={act} person={person} close={() => showSheet(false)} panel={panel}

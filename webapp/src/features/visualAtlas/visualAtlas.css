@@ -44,6 +44,10 @@ body:has(.va-dialog[open]) { overflow:hidden; }
 .va-zoom img { max-height:56dvh; }
 .va-zoom[aria-pressed=true] { width:175%; cursor:zoom-out; }
 .va-zoom[aria-pressed=true] :is(.va-photo,img) { max-height:none; }
+.va-style-caption { display:block; font-weight:600; }
+.va-style-caption > span { display:block; font-size:12px; font-weight:400; color:var(--text-secondary); }
+.va-style .va-zoom[aria-pressed=false] :is(.va-photo,img) { max-height:min(680px,calc(94dvh - 208px)); }
+.va-style .va-zoom[aria-pressed=true] { width:clamp(100%,1024px,175%); }
 @media (max-width:850px) {
   .va-shell .va-list { grid-template-columns:repeat(3,minmax(0,1fr)); }
   .va-shell .va-bar,.va-tools,.va-list,.va-view,.va-variants { padding:9px; gap:7px; }

@@ -332,9 +332,10 @@ function photography(ctx) {
     const row = entry(field, { id: key, label, name: managed && (kept?.zh || (managed.value === '全無' ? '不使用' : managed.value)), reason: why });
     const item = managed ? kept : row.item;
     rows.push({ ...row, after: managed && ctx.fixedSet && !kept ? '換成其他場景後會回到隨機。' : '', item: item && named(item), name: item ? named(item).zh : row.name, extra: field.disabled ? [] : extra,
+      glyph: key === 'styleId' && item?.id === 'capture-owned' ? '攝' : undefined,
       note: extra.filter(other => !other.disabled && other.value).map(other => other.control.options.find(option => option.id === other.value)?.zh).filter(Boolean).join('・'),
       hint: field.control.helpText, remove: set(controls, key, noneOf(find(controls, key))), random: set(controls, key, readChoice(field).random ?? '') });
-    const cat = gallery(field, { id: key, label, row: key, text: ['styleId', 'lyingCameraId'].includes(key), reason: field.disabled ? why : '', pick: simplePick(ctx, key, key) });
+    const cat = gallery(field, { id: key, label, row: key, text: key === 'lyingCameraId', reason: field.disabled ? why : '', pick: simplePick(ctx, key, key) });
     cats.push({ ...cat, items: cat.items.map(named) });
   }
   if (duo) {

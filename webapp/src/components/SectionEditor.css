@@ -8,6 +8,13 @@
 .acc-wide { grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); }
 .acc-wide .va-photo { aspect-ratio:16/9; }
 .acc-tall .va-photo { aspect-ratio:3/4; }
+.sec [data-cat=styleId] .acc-tiles { grid-template-columns:repeat(auto-fill,minmax(min(100%,142px),1fr)); }
+.sec [data-cat=styleId] .va-photo, .sec [data-row=styleId] .va-photo { aspect-ratio:4/5; }
+.sec [data-cat=styleId] .va-photo img, .sec [data-row=styleId] .va-photo img { object-fit:contain; }
+.sec-style-card { display:flex; flex-direction:column; gap:4px; min-width:0; }
+.sec-style-card .acc-tile { flex:1; }
+#root .sec .va-style-open { display:inline-flex; align-items:center; justify-content:center; gap:4px; color:var(--accent-text); }
+#root .sec .sec-style-card .va-style-open { width:100%; }
 /* Pose drawings have white paper; --on-accent is white in both themes. */
 [data-cat=specifiedActionId] .acc-tile:has(img) .va-photo { background:var(--on-accent); }
 .acc-tall .va-photo img { object-fit:contain; }
@@ -34,6 +41,8 @@
 #root .acc .acc-link { width:100%; margin-top:12px; text-align:left; }
 
 @media (max-width:800px), (max-height:580px) {
+  .sec [data-cat=styleId] .acc-tiles { grid-template-columns:repeat(auto-fill,minmax(min(42%,142px),1fr)); }
+  #root .sec .va-style-open { min-height:44px; }
   .acc-wide, .acc-eyes { grid-template-columns:repeat(2,minmax(0,1fr)); }
   .acc-subs { position:static; }
   .sec-mj-pane { overflow:visible; padding:10px 0; }

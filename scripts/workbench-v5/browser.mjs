@@ -188,6 +188,20 @@ async function modes(width) {
         if(tab==='E 攝影成像'){
           await pick('景別','牛仔中景','framingId')
           for(const [cat,row] of [['光圈景深','apertureId'],['焦段','lensId']])await pick(cat,2,row)
+          await show('攝影風格')
+          assert.equal(await loc('.sec-style-card').count(),26)
+          const zoom=loc('.sec-style-card').filter({hasText:'橫浪修'}).locator('.va-style-open')
+          const held=await p.evaluate(()=>localStorage.getItem('vps.locks'))
+          await zoom.click()
+          await p.waitForFunction(()=>document.querySelector('.va-style .va-view img')?.naturalWidth===1792)
+          assert.equal(await loc('.va-style .va-primary').count(),0)
+          await p.keyboard.press('ArrowRight')
+          await p.keyboard.press('Escape')
+          assert.equal(await p.evaluate(()=>localStorage.getItem('vps.locks')),held)
+          assert.ok(await zoom.evaluate(el=>el===document.activeElement))
+          await pick('攝影風格','橫浪修','styleId')
+          await loc('.acc-detail .va-photo').first().scrollIntoViewIfNeeded()
+          await loc('.acc-detail img[src*="/photography-v1/preview/"]').waitFor()
         }
         if(tab==='F MJ 參數設定'){
           await press('Niji 8')

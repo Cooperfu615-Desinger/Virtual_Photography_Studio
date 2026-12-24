@@ -8,7 +8,8 @@ import {actions} from '../webapp/src/lib/engine/duoActions.js';
 import {CAPTURE_GROUPS} from '../webapp/src/lib/observationCaptureMode.js';
 import {getCharacterCardOptions} from '../webapp/src/lib/characterCardLab.js';
 import {atlasKind, selectSource, locationSource, performanceSources, variants, worldSource, locationPreview} from '../webapp/src/features/visualAtlas/catalog.js';
-import {assetKey, bundle, indexPath, localPath, hairRoot, targetsKiB} from '../webapp/src/features/visualAtlas/imageSources.js';
+import {assetKey, bundle, indexPath, localPath, hairRoot, styleRoot, targetsKiB} from '../webapp/src/features/visualAtlas/imageSources.js';
+import styles from '../webapp/src/features/visualAtlas/styleImages.json' with {type:'json'};
 import hair from '../webapp/src/features/page1/hairAtlas.json' with {type:'json'};
 import jewelry from '../webapp/src/data/jewelryThumbnails.json' with {type:'json'};
 import performance from '../webapp/src/components/performanceAtlas.json' with {type:'json'};
@@ -44,21 +45,34 @@ export function inventory(directory = root) {
       if (file.bytes > targetsKiB[tier]*1024) oversized.push({owner,name,tier,bytes:file.bytes});
     }
   }
+  function checkTiers(key,row,root) {
+    for (const tier of ['thumb','preview','hd']) {
+      if (root===bundle && tier==='hd' && !row.hd) continue;
+      const path = root+row[tier];
+      reference(path,key,tier);
+      const file = files.get(path);
+      const prefix = root===styleRoot ? tier+'/' : '';
+      if (file && row[tier]!==prefix+file.digest.slice(0,24)+(tier==='thumb'?'.webp':'.avif'))
+        errors.push({key,path,reason:'content hash or format mismatch'});
+    }
+  }
   const index = JSON.parse(readFileSync(resolve(directory,indexPath),'utf8'));
   for (const [key,row] of Object.entries(index)) {
     if (!row.id || key!==assetKey(row.id,row.variant)) errors.push({key,reason:'ID or variant mismatch'});
-    for (const tier of ['thumb','preview','hd']) {
-      if (tier==='hd' && !row.hd) continue;
-      const path = bundle+row[tier];
-      reference(path,key,tier);
-      const file = files.get(path);
-      if (file && row[tier]!==file.digest.slice(0,24)+(tier==='thumb'?'.webp':'.avif'))
-        errors.push({key,path,reason:'content hash or format mismatch'});
-    }
+    checkTiers(key,row,bundle);
     if (row.old) reference(row.old,key);
   }
   const controls = getLockControls();
   function check(field, items, variant) {
+    if (field==='styleId') {
+      const ids = new Set(items.map(item=>item.id));
+      for (const id of Object.keys(styles)) if (!ids.has(id)) errors.push({id,reason:'unknown photography style'});
+      for (const id of ids) {
+        if (!Object.hasOwn(styles,id)) errors.push({id,reason:'missing photography style'});
+        else checkTiers(id,styles[id],styleRoot);
+      }
+      return;
+    }
     for (const item of items) {
       const key = assetKey(item.sourceLocationId || item.id,variant);
       if (Object.hasOwn(hair,item.id)) continue;
@@ -90,7 +104,7 @@ export function inventory(directory = root) {
   check('special',locationPreview('special',{}).items);
   check('duoAction', actions);
   for (const g of CAPTURE_GROUPS) check('capture.'+g.key,g.options);
-  return {images:files.size, indexed:Object.keys(index).length, totals, errors, missing, oversized,
+  return {images:files.size, indexed:Object.keys(index).length, styles:Object.keys(styles).length, totals, errors, missing, oversized,
     duplicates:[...hashes.values()].filter(group=>group.length>1),
     unlinkedFiles:[...files.keys()].filter(name=>!referenced.has(name)).sort(),
     unlinkedKeys:Object.keys(index).filter(key=>!usedKeys.has(key))};
@@ -100,7 +114,7 @@ if (process.argv[1] && resolve(process.argv[1])===fileURLToPath(import.meta.url)
   const report = inventory();
   if (process.argv.includes('--json')) console.log(JSON.stringify(report,null,2));
   else {
-    console.log('公開圖片',report.images,'圖鑑鍵',report.indexed);
+  console.log('公開圖片',report.images,'圖鑑鍵',report.indexed,'攝影風格',report.styles);
     console.table(report.totals);
     for (const name of ['errors','missing','oversized','duplicates','unlinkedFiles','unlinkedKeys']) {
       console.log(name, report[name].length);

@@ -35,6 +35,15 @@ python3 scripts/visual_atlas.py --output "$atlas_dir"
 
 髮型另由 `webapp/src/features/page1/hairAtlas.json` 對應 `webapp/public/visual-atlas/hair-v1/{thumb,hd}` 的 31 組 WebP，依序為 256、1024 px。蓬鬆高馬尾用 H04 V2 正面版，正式檔名為 C02.webp。保留原灰階目錄做回退。更換素材時同步核對 ID、檔名和版本路徑。
 
+E 區攝影風格依 [styleImages.json](../webapp/src/features/visualAtlas/styleImages.json) 的正式 ID 對應 `webapp/public/visual-atlas/photography-v1/`。26 款皆採 Seedream 5.0 Pro，保留完整 4:5 構圖。縮圖為 256 × 320 WebP，預覽為 512 × 640 AVIF，高清為 1024 × 1280 AVIF，橫浪修採《風向》第二版 1792 × 2240 AVIF。工作台結果與清單用縮圖，圖庫和細節依可見停留升級預覽。選圖套用，獨立的放大按鈕開啟唯讀高清瀏覽，保留搜尋結果及順序。觀察式抓拍的代管狀態沒有圖，PAGE3 沿用文字選單。
+
+獲准重建時，將 `STYLE_SOURCE` 指向含 index.json 的本機 5.0 Pro 1K 原圖目錄，`STYLE_P25` 指向核准的 2K PNG。工具驗證來源雜湊、正式 ID、名稱及原始英文，再輸出圖檔和獨立索引。僅發布已驗證的衍生檔，不放入原圖、生成紀錄或比較頁。
+
+```sh
+style_dir="$(mktemp -d)"
+python3 scripts/build_photography_styles.py "$STYLE_SOURCE" "$STYLE_P25" "$style_dir"
+```
+
 其餘 902 組使用 WebP 縮圖 Q78。902 個位置均有 AVIF 預覽 Q55，僅八個示範位置有高清 Q72，超限重試 Q66。圖檔以內容 SHA-256 前 24 碼命名。使用 --extended 只可輸出至 public 外的獨立目錄，不得直接上傳或放入部署包。上線預算為 public 合計 64 MiB、單檔 512 KiB。達 75% 與 90% 時分級預警，超限阻擋部署。保留回退空間，勿直接複製整包進 public。
 
 ## 版本變更與驗收
@@ -87,7 +96,7 @@ node scripts/atlas_inventory.mjs --json
 
 - 第一項統計所有公開檔案。上限 64 MiB，48 MiB 開始提醒，達 90% 高度預警，超過上限或單檔超過 512 KiB 時失敗。既有部署與每日驗證均使用同一檢查。
 - 第二項核對現行 V2 目錄的來源鍵、雜湊與檔案集合。第三、四項為同一盤點的文字與 JSON 輸出。日常前端測試亦執行盤點。errors 為索引鍵、格式、指紋或引用檔案錯誤，會阻擋驗收。missing 代表目前圖鑑選項尚無圖源，包括抓拍明列的狀態格，供排程使用。未設圖格的文字控制、配色及 SVG 不計入。
-- totals 統計分級資產，包含專用髮型層級。oversized 是超過 S 10、M 35、L 180 KiB 目標的項目，先檢視品質。duplicates 是公開圖片位元組完全相同的組合。unlinkedFiles 與 unlinkedKeys 只代表未被目前掃描的索引或圖鑑選單引用，可能另有舊卡、參考表或其他用途，不可直接刪除。
+- totals 統計分級資產，包含專用髮型層級及攝影風格。indexed 是原 V2 索引數，styles 另計攝影風格。oversized 是超過 S 10、M 35、L 180 KiB 目標的項目，先檢視品質。duplicates 是公開圖片位元組完全相同的組合。unlinkedFiles 與 unlinkedKeys 只代表未被目前掃描的索引或圖鑑選單引用，可能另有舊卡、參考表或其他用途，不可直接刪除。
 - [圖源解析](../webapp/src/features/visualAtlas/imageSources.js) 依正式 ID、場景來源與變體解析 S、M、L。工作台摘要保留 S。V5 圖格與啟用的細節圖停留在可視範圍 220 毫秒後才請求 M。快速捲動或卸載取消尚未啟動的升級，已發出的請求交由瀏覽器處理。現有放大入口可請求 L。無 M 的髮型沿用彩色縮圖，放大才讀高清。直接指定的單圖維持原路徑。
 - 高清失敗時退到預覽，保留可用的縮圖或舊圖，最後顯示名稱。索引與基本圖固定同站。部署端將來可在 VisualAtlas.jsx 的 delivery 明確傳入受信任的 HTTPS cdn 前綴，只會影響 M、L，遠端失敗先重試同站同級。現行沒有外部端點、憑證、上傳或刪除作業。變更服務前另行確認授權、內容政策、快取、跨來源及回退。不得讓選項或匯入資料指定外部網域。
 - 啟動本機 5175 服務後執行 `node scripts/atlas_loading_browser.mjs` 及 `node scripts/workbench-v5/browser.mjs`。使用與工作台相同的 PLAYWRIGHT_MODULE 和 CHROMIUM_PATH。驗收可見預覽、失效 AVIF、索引損壞、回到工作台、明暗主題和各工作區。

@@ -8,7 +8,7 @@ export const labels = { top:'上身', expression:'表情', gaze:'眼神', hairst
 const fields = {
   bodyType:'體態', facialFeatures:'五官特徵', skinDetails:'膚質特徵',
   bottomChoice:'下身',
-  lens:'鏡頭焦段', aperture:'光圈景深', shutter:'快門動態', opticalEffect:'光學效果', film:'底片與相機',
+  lens:'鏡頭焦段', aperture:'光圈景深', shutter:'快門動態', opticalEffect:'光學效果', style:'攝影風格', film:'底片與相機',
   fixedCompositionSet:"固定構圖場景", lighting:"環境光條件", lightDirection:"光線表現", ...wardrobe, top:labels.top, hairstyle:labels.hairstyle, hairColor:'髮色', hairStylingState:'髮絲整理' };
 export function atlasKind(key) {
   const kind = key.match(/^([a-z][a-zA-Z]*?)[AB]?Id$/)?.[1];

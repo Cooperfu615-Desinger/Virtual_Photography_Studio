@@ -2,6 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {imagePlan, levels, hairPaths, bundle, localPath} from './imageSources.js';
 import {inventory} from '../../../../scripts/atlas_inventory.mjs';
+import styles from './styleImages.json' with {type:'json'};
+import {getLockControls, getPhotographyStyleOptions} from '../../lib/engine.js';
+import {selectSource} from './catalog.js';
 
 const row = {thumb:'s.webp',preview:'m.avif',hd:'l.avif',old:'legacy.webp'};
 const base = '/studio/';
@@ -32,10 +35,34 @@ test('a manifest cannot enable external access or escape the base directory', ()
     assert.throws(()=>levels(row,'preview',{cdn:bad}));
 });
 
+test('photography styles resolve by the existing IDs without relying on the base index or PAGE3 display order', () => {
+  const control = getLockControls().find(c => c.key === 'styleId');
+  const source = selectSource({control},assert.fail);
+  assert.equal(source.kind,'style');
+  assert.equal(source.none,'style-none');
+  assert.equal(source.random,'');
+  const ids = source.items.map(item => item.id);
+  assert.equal(ids.length,26);
+  assert.deepEqual(new Set(Object.keys(styles)),new Set(ids));
+  assert.deepEqual(getPhotographyStyleOptions().map(o => o.id),[source.none,...ids]);
+  const root = base + 'visual-atlas/photography-v1/';
+  for (const id of ids.toReversed()) {
+    const {thumb,preview,hd} = styles[id];
+    const plan = level => imagePlan({id,zh:'renamed'},null,null,level,{base});
+    assert.deepEqual(plan('thumb'),{small:[root+thumb],upgrades:[]});
+    assert.deepEqual(plan('preview'),{small:[root+thumb],upgrades:[root+preview]});
+    assert.deepEqual(plan('hd'),{small:[root+thumb],upgrades:[root+hd,root+preview]});
+  }
+  for (const id of [source.none,source.random,'@random','unknown'])
+    assert.deepEqual(imagePlan({id},null,null,'hd'),{small:[],upgrades:[]});
+});
+
 test('inventory checks all published mappings, allowing planned unillustrated options', () => {
   const report = inventory();
   assert.deepEqual(report.errors,[]);
-  assert.equal(report.totals.preview.count,report.indexed);
+  assert.equal(report.styles,26);
+  assert.equal(report.totals.preview.count,report.indexed+report.styles);
+  assert.ok(!report.unlinkedFiles.some(path => path.includes('/photography-v1/')));
   assert.ok(report.indexed>0);
   console.log('Image inventory',report.images,'missing artwork',report.missing.length,
     'duplicate groups',report.duplicates.length,'over targets',report.oversized.length,

@@ -8,7 +8,7 @@ import { HairPhoto } from '../../components/HairAtlas.jsx';
 import hair from '../page1/hairAtlas.json';
 import { assetKey, fieldLabel, labels, matches, variants, selectSource, worldSource, performanceSources } from './catalog.js';
 import TieredImage from './TieredImage.jsx';
-import { appearanceFile, imagePlan, indexPath } from './imageSources.js';
+import { appearanceFile, hasStyleImage, imagePlan, indexPath } from './imageSources.js';
 import './visualAtlas.css';
 
 const delivery = { base: import.meta.env.BASE_URL };
@@ -39,6 +39,22 @@ function Photo({index,item,variant,level='thumb',fallback}) {
 export function PerformancePhoto({item,variant,level='thumb'}) {
   const index = useIndex();
   return <Photo index={index} item={item} variant={variant} level={level}/>;
+}
+
+export function StyleCaption({name}) {
+  const [artist, description] = name.split('｜');
+  return description ? <span className="va-style-caption">{artist}<span>{description}</span></span> : name;
+}
+
+// A separate button keeps browsing out of the editor's delegated pick handler.
+export function StyleZoom({item,items}) {
+  const [open,setOpen] = useState(false);
+  return <>
+    <button type="button" className="va-style-open" aria-label={'放大' + item.zh} aria-haspopup="dialog"
+      onClick={() => setOpen(true)}><ZoomIn size={15} aria-hidden="true"/>放大</button>
+    {open && createPortal(<Gallery source={{kind:'style',items:items.filter(o => hasStyleImage(o.id))}}
+      zoom={item} close={() => setOpen(false)}/>,document.body)}
+  </>;
 }
 
 function Gallery({source,index,close,zoom}) {
@@ -75,6 +91,7 @@ function Gallery({source,index,close,zoom}) {
       (target || backButton.current)?.focus({preventScroll:true});
     } else if (current) {
       body.current.scrollTop = 0;
+      body.current.scrollLeft = 0;
       backButton.current.focus({preventScroll:true});
     }
   },[current]);
@@ -87,6 +104,7 @@ function Gallery({source,index,close,zoom}) {
   const groups = [...new Set(items.map(o => o.group).filter(Boolean))];
   return <StudioDialog className="va-dialog" label={fieldLabel(kind)+'圖鑑'} onClose={back}>
     <div className={'va-shell va-'+kind} onKeyDown={e => {
+      if (kind==='style' && (e.ctrlKey || e.metaKey)) e.stopPropagation();
       if (e.key==='Escape') {
         e.preventDefault();
         back();
@@ -116,7 +134,7 @@ function Gallery({source,index,close,zoom}) {
       </div>}
       {index && !Object.keys(index).length && kind!=='hairstyle' && <span role="status">圖片索引暫時無法載入，仍可使用文字選項。</span>}
       <div className="va-list" ref={list} hidden={!!current}>
-        {filtered.map(o => <article key={o.id} className={o.id===value?'va-selected':''}>
+        {!zoom && filtered.map(o => <article key={o.id} className={o.id===value?'va-selected':''}>
           <button className="va-card" aria-current={o.id===value ? 'true' : undefined} disabled={apply && blocked(o)} onClick={e => apply ? commit(o.id) : show(e.currentTarget,o)}>
             <Photo index={index} item={o} variant={variant}/><strong>{o.zh}</strong>
           </button>
@@ -131,7 +149,7 @@ function Gallery({source,index,close,zoom}) {
             <Photo index={index} item={current.item} variant={v} level="preview"/>{name}
           </button>)}</div> :
           <button className="va-zoom" aria-label={large?'縮小':'放大細節'} aria-pressed={large} onClick={() => enlarge(!large)}>
-            <Photo index={index} item={current.item} variant={variant} level={large?'hd':'preview'}/>
+            <Photo index={index} item={current.item} variant={variant} level={large || kind==='style'?'hd':'preview'}/>
           </button>)}
       </div>
       <div className="va-bar">

@@ -1,11 +1,14 @@
 import appearance from './appearance.json' with { type: 'json' };
+import styles from './styleImages.json' with { type: 'json' };
 
 export const appearanceFile = id => Object.hasOwn(appearance, id) ? appearance[id] : undefined;
+export const hasStyleImage = id => Object.hasOwn(styles, id);
 
 // Only deployment configuration can supply a CDN. Index entries never select an origin.
 export const bundle = 'visual-atlas/v2.0.0/';
 export const indexPath = bundle + 'index.json';
 export const hairRoot = 'visual-atlas/hair-v1/';
+export const styleRoot = 'visual-atlas/photography-v1/';
 export const assetKey = (id, variant) => variant ? id + '/' + variant : id;
 export const targetsKiB = { thumb: 10, preview: 35, hd: 180 };
 
@@ -24,13 +27,13 @@ function remoteRoot(value) {
   return url.href.replace(/\/?$/, '/');
 }
 
-export function levels(row, level = 'thumb', {base = '', cdn = ''} = {}) {
+export function levels(row, level = 'thumb', {base = '', cdn = ''} = {}, root = bundle) {
   const order = ['hd', 'preview', 'thumb', 'old'];
   const paths = [];
   for (const tier of order.slice(order.indexOf(level))) {
     const file = row?.[tier];
     if (!localPath(file)) continue;
-    const path = tier === 'old' ? file : bundle + file;
+    const path = tier === 'old' ? file : root + file;
     if (cdn && (tier === 'hd' || tier === 'preview')) paths.push(remoteRoot(cdn) + path);
     paths.push(base + path);
   }
@@ -51,7 +54,9 @@ export function imagePlan(item, index, variant, level, config = {}) {
   }
   if (item?.image && localPath(item.image))
     return {small: [(config.base || '') + item.image], upgrades: []};
-  const row = index?.[assetKey(item?.sourceLocationId || item?.id, variant ?? item?.atlasVariant)];
-  const small = levels(row, 'thumb', config);
-  return {small, upgrades: levels(row, level, config).filter(url => !small.includes(url))};
+  const style = hasStyleImage(item?.id);
+  const row = style ? styles[item.id] : index?.[assetKey(item?.sourceLocationId || item?.id, variant ?? item?.atlasVariant)];
+  const root = style ? styleRoot : bundle;
+  const small = levels(row, 'thumb', config, root);
+  return {small, upgrades: levels(row, level, config, root).filter(url => !small.includes(url))};
 }

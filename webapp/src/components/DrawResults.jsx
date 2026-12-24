@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { Pin } from 'lucide-react';
 import { Picture } from './SectionEditor.jsx';
+import { StyleCaption } from '../features/visualAtlas/VisualAtlas.jsx';
 import { withPicture } from '../features/visualAtlas/jewelry.js';
 import { ALLOW_LABEL } from '../features/page1/uiText.js';
 import './DrawResults.css';
@@ -17,7 +18,7 @@ function Tile({ row, duo, open, toggle, swatch }) {
       <Picture item={picture} glyph={row.glyph || row.label.slice(0, 1)} text={!picture || row.text || !!row.glyph}/></button>
     {!row.manual && row.state !== 'paused' && <button type="button" className="draw-pin" aria-pressed={pinned} aria-label={'固定' + name}
       title={pinned ? '已固定，按一下放開' : '固定這一項'} onClick={() => toggle(row)}><Pin aria-hidden="true"/></button>}
-    <small>{name}</small><b>{plain(row.name)}</b>
+    <small>{name}</small><b>{row.id === 'styleId' ? <StyleCaption name={plain(row.name)}/> : plain(row.name)}</b>
     {(row.details.length > 0 || row.note) && <span className="draw-detail">{row.details.map(({ key, item }) => { const color = swatch(item);
       return <span key={key}>{color && <i style={{ background: color }}/>}{item.zh}</span>; })}{row.note && <span>{row.note}</span>}</span>}
     {note && <span className="draw-note">{note}</span>}

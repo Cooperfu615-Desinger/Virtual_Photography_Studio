@@ -29,6 +29,31 @@ const worn = locks => {
 };
 const draws = locks => new Set(Array.from({ length: 25 }, () => worn(locks)).flat());
 
+test('photography artwork keeps the single and duo style pool, explicit none, random and paused picks', () => {
+  const key = 'styleId', field = control(key);
+  const ids = field.options.filter(item => item.id !== 'style-none').map(item => item.id);
+  for (const subjectCount of ['1', '2']) {
+    const locks = start({ subjectCount });
+    const editor = (value, disabled = false) => build('photography', { ...locks, styleId: value }, {
+      captured: disabled, camera: { groups: [{ id: 'look', actionKeys: [key], fields: [{ control: field, value, disabled }] }] },
+    });
+    const cat = editor('').cats.find(entry => entry.id === key);
+    assert.equal(cat.text, false);
+    assert.deepEqual(cat.items.map(item => item.id), ids);
+    for (const id of ids) {
+      const picked = cat.pick(id).apply(locks);
+      assert.equal(picked.styleId, id);
+      const row = editor(id).rows.find(entry => entry.id === key);
+      assert.equal(row.item.id, id);
+      assert.equal(row.remove(picked).styleId, 'style-none');
+      assert.equal(row.random(picked).styleId, '');
+    }
+    const paused = editor(ids[0], true).rows.find(entry => entry.id === key);
+    assert.equal(paused.state, 'paused');
+    assert.equal(paused.item.id, ids[0]);
+  }
+});
+
 test('the default wardrobe is one drawn look, as the generator draws it', () => {
   const single = start(), duo = start({ subjectCount: '2' });
   assert.deepEqual(listed(build('wardrobe', single)), ['whole:random', 'outerwear:random', 'legwear:random', 'shoes:random']);
