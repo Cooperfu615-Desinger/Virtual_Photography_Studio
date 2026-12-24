@@ -234,11 +234,11 @@ try {
       if (label === 'picture' && !baseline) {
         await page.locator('#dll-full-prompt').fill('Queue snapshot 137');
         await button('加入待生成').click();
-        await button(/任務與歷史.*待執行 1 筆/).click();
+        await page.locator('.dll-tasks summary').getByText('待執行 1 筆').click();
         await button('開始清單').waitFor();
         assert.ok(await button('開始清單').isDisabled());
         await capture('queue');
-        await button('收合任務與歷史').click();
+        await page.locator('.dll-tasks summary').click();
       }
     }
     if (!baseline) {

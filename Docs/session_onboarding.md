@@ -36,7 +36,7 @@
 | 修改目的 | 先讀的實作 | 邊界 |
 | --- | --- | --- |
 | 工作區切換、預覽與匯入 | `App.jsx`、`components/Page1Workspace.jsx`、`components/modelNavigation.js`、`components/StudioDialog.jsx` | 預告沿用實際鎖定轉換，按明確套用才更新。不要用資料目錄更改介面行為 |
-| 生成與影片 | `components/generationUi.js`、`components/VideoImagePicker.jsx`、`lib/useGenerationAccess.js`、`lib/dllWorkspaceStorage.js`、`lib/videoWorkspaceStorage.js` | 配合根目錄 `functions/index.js` 及 `functions/src/comfyQuota.js`。分開查核 Firebase 部署與前端版本 |
+| 生成與影片 | `components/generationUi.js`、`components/VideoImagePicker.jsx`、`components/DllGallery.jsx`（[圖庫規格](specs/dll-gallery-v1.md)）、`lib/useGenerationAccess.js`、`lib/dllWorkspaceStorage.js`、`lib/videoWorkspaceStorage.js` | 配合根目錄 `functions/index.js` 及 `functions/src/comfyQuota.js`。分開查核 Firebase 部署與前端版本 |
 | 收藏與同步 | `features/saved-cards/storageMode.js`、`safeLocalLibrary.js` 與 `useFavoritesWorkspace.js`（同目錄）、`useDurableFavorites.js` 與 `durable*.js`（同目錄）、`lib/favoriteTransactions.js`、`components/LibraryStatus.jsx` | 舊清單為預設。新版需保留原始快照、世代、帳號與未送操作。B 測試庫不作正式來源 |
 
 既有日期、工作目錄與舊階段授權僅對應當時紀錄。請確認現況後再採用。

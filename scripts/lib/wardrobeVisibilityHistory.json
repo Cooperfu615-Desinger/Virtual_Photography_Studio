@@ -18066,6 +18066,117 @@
           ]
         }
       ]
+    },
+    {
+      "base": "432b50b453a9bfdcad6530af17ba5636b2724e66",
+      "files": [
+        {
+          "path": "webapp/src/lib/dllWorkspaceController.js",
+          "beforeHash": "91e1a499c682010fd4a929ea5f9d82f36f6870f9dd37782735b0a1aa4ff705fb",
+          "afterHash": "f20b0d39f2c5a3ed3959322aa1752f730b72e67d1df6db962eddf886f2e13655",
+          "afterBytes": 12418,
+          "edits": [
+            {
+              "line": 116,
+              "before": [],
+              "after": [
+                "  // Finished records only. One storage transaction checks the latest status, so\n",
+                "  // this is safe while another task is generating.\n",
+                "  async function edit(owner, id, change) {\n",
+                "    const next = await storage.editTask(owner, id, task => task.status === 'waiting' || taskNeedsAttention(task) ? undefined : change(task));\n",
+                "    if (next === undefined) throw new Error('請先處理未完成任務');\n",
+                "    if (state.owner !== owner) return;\n",
+                "    if (next) update(next);\n",
+                "    else emit({ tasks: state.tasks.filter(t => t.id !== id) });\n",
+                "  }\n"
+              ]
+            },
+            {
+              "line": 127,
+              "before": [],
+              "after": [
+                "    star: (owner, id, index, starred) => edit(owner, id, task => ({ ...task,\n",
+                "      images: task.images.map((image, i) => i === index ? { ...image, starred } : image) })),\n",
+                "    // Keep the position of a deleted image. Stars, thumbnails and the link from\n",
+                "    // an upscaled version to its original all use the image index.\n",
+                "    discard: (owner, id, indexes) => edit(owner, id, task => {\n",
+                "      const images = (task.images || []).map((image, i) => indexes.includes(i) ? { deleted: true } : image);\n",
+                "      return images.some(image => !image.deleted) ? { ...task, images } : null;\n",
+                "    }),\n"
+              ]
+            }
+          ]
+        },
+        {
+          "path": "webapp/src/lib/dllWorkspaceStorage.js",
+          "beforeHash": "7db4dfb0995eaa548dbcd59de73413c277fa8ae7e1832d4793f4ce1d7df2187d",
+          "afterHash": "b9b88bfc5871101e29e4b9bd6ea1542e1e4790128fccb031f14eac9ac339fcdd",
+          "afterBytes": 5899,
+          "edits": [
+            {
+              "line": 11,
+              "before": [],
+              "after": [
+                "}\n",
+                "\n",
+                "// Polls update only the lightweight record, so its live fields are the latest.\n",
+                "function withLatestProgress(task, latest) {\n",
+                "  if (latest) for (const key of ['status', 'progress', 'queuePosition', 'sequenceIndex', 'requestId']) task[key] = latest[key];\n",
+                "  return task;\n"
+              ]
+            },
+            {
+              "line": 75,
+              "before": [
+                "    // Polls update only the lightweight record. Keep the original inputs and\n",
+                "    // materialized image bytes from the same transaction, never from a summary.\n",
+                "    if (latest.result) {\n",
+                "      for (const key of ['status', 'progress', 'queuePosition', 'sequenceIndex', 'requestId']) task[key] = latest.result[key];\n",
+                "    }\n",
+                "    return task;\n"
+              ],
+              "after": [
+                "    // Keep the original inputs and materialized image bytes from the same\n",
+                "    // transaction, never from a summary.\n",
+                "    return withLatestProgress(task, latest.result);\n"
+              ]
+            },
+            {
+              "line": 98,
+              "before": [],
+              "after": [
+                "  // Read, change and write one record in a single transaction. `change` returns\n",
+                "  // the new task, null to delete it, or undefined to leave it untouched.\n",
+                "  async editTask(owner, id, change) {\n",
+                "    const outcome = {};\n",
+                "    await transact(['tasks', 'summaries', 'previews'], 'readwrite', tx => {\n",
+                "      const stores = Object.fromEntries(['tasks', 'summaries', 'previews'].map(name => [name, tx.objectStore(name)]));\n",
+                "      const original = stores.tasks.get([owner, id]);\n",
+                "      const latest = stores.summaries.get([owner, id]);\n",
+                "      latest.onsuccess = () => {\n",
+                "        const next = original.result ? change(withLatestProgress(original.result, latest.result)) : null;\n",
+                "        if (next === undefined) return;\n",
+                "        if (next === null) {\n",
+                "          for (const name of ['tasks', 'summaries']) stores[name].delete([owner, id]);\n",
+                "          stores.previews.delete(imageRange(owner, id));\n",
+                "          outcome.task = null;\n",
+                "          return;\n",
+                "        }\n",
+                "        outcome.task = summarizeTask(next);\n",
+                "        stores.tasks.put(next);\n",
+                "        stores.summaries.put(outcome.task);\n",
+                "        next.images.forEach((image, index) => {\n",
+                "          if (image.deleted) stores.previews.delete(IDBKeyRange.bound([owner, id, index], [owner, id, index, []]));\n",
+                "        });\n",
+                "      };\n",
+                "    });\n",
+                "    return outcome.task;\n",
+                "  },\n"
+              ]
+            }
+          ]
+        }
+      ]
     }
   ]
 }

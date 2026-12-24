@@ -4,7 +4,7 @@ export function videoImageChoices({ ready, owner, tasks }, uid) {
   return [...tasks].reverse().flatMap(task => {
     if (task.owner !== owner) return [];
     return task.images.flatMap((image, index) => {
-      if (['image/gif', 'image/svg+xml'].includes(image.mimeType)) return [];
+      if (image.deleted || ['image/gif', 'image/svg+xml'].includes(image.mimeType)) return [];
       const label = task.snapshot.kind === 'upscale' ? `放大版本 · ${task.snapshot.scale} 倍` : task.snapshot.sourceLabel || '生成圖片';
       return [{ task, index, key: `${task.id}:${index}`, label: `${label} · 第 ${index + 1} 張`, src: image.src }];
     });

@@ -24,6 +24,8 @@
   --accent-border: rgba(0, 122, 255, 0.28);
   --accent-shadow: rgba(0, 122, 255, 0.15);
   --on-accent: #ffffff;
+  --star: #ffb800;
+  --image-shade: rgba(0, 0, 0, 0.62);
   --border: #d2d2d7;
   --border-muted: rgba(60, 60, 67, 0.14);
   --shadow-color: rgba(0, 0, 0, 0.12);
@@ -67,6 +69,8 @@
   --accent-border: rgba(10, 132, 255, 0.42);
   --accent-shadow: rgba(10, 132, 255, 0.22);
   --on-accent: #ffffff;
+  --star: #ffb800;
+  --image-shade: rgba(0, 0, 0, 0.62);
   --border: #48484a;
   --border-muted: rgba(235, 235, 245, 0.14);
   --shadow-color: rgba(0, 0, 0, 0.3);

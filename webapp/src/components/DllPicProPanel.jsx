@@ -162,6 +162,7 @@ export default function DllPicProPanel({
   onUseOriginal,
   sourceWorkspace,
   onShowTasks,
+  taskList,
   apiKeysButtonRef,
 }) {
   const availableSources = promptSources.filter((source) => source?.value?.trim());
@@ -216,7 +217,7 @@ export default function DllPicProPanel({
     if (full || !sharedTask?.summaryOnly || !sharedTask.images.length) return;
     let active = true;
     dllWorkspace.readTask(sharedTask).then(task => {
-      if (active) setQuickResult({ summary: sharedTask, images: task.images });
+      if (active) setQuickResult({ summary: sharedTask, images: task.images.filter(image => !image.deleted) });
     }).catch(() => {});
     return () => { active = false; };
   }, [full, sharedTask]);
@@ -511,7 +512,7 @@ export default function DllPicProPanel({
       {otherOwner ? '請切回原帳號核對上次任務。' : '有任務尚待核對，請先查詢結果。'}
       <button type="button" className="secondary" onClick={otherOwner
         ? () => window.dispatchEvent(new Event('dll-account-open'))
-        : onShowTasks || (() => openDllWorkspace({ taskId: sharedTask?.id, showTasks: true }))}>{otherOwner ? '帳號設定' : '查看任務與歷史'}</button>
+        : onShowTasks || (() => openDllWorkspace({ taskId: sharedTask?.id, showTasks: true }))}>{otherOwner ? '帳號設定' : '查看任務'}</button>
     </p>}
   </>;
   const quota = activeModel.provider === 'comfyCloud' && !DLL_LOCAL_ACCEPTANCE && !loraError && !seedreamError
@@ -524,6 +525,7 @@ export default function DllPicProPanel({
         <button className="primary-copy-btn dll-pic-generate-btn" type="button" onClick={handleGenerate} disabled={!canGenerate}><ImagePlus size={18} />{generateLabel}</button>
         <button type="button" className="secondary" disabled={!canQueue} onClick={async () => { try { await dllWorkspace.enqueue(snapshot()); setMessage('已加入待生成清單，保留排入時的文字與設定。'); } catch (error) { setMessage(error.message); } }}><ListPlus size={18} />加入待生成</button>
       </div>
+      {taskList}
       <p className="dll-generation-summary"><strong>所選資訊</strong> {activeModel.label} · {is55 && activeResolution === 'custom' ? `${seedreamSettings.customWidth} × ${seedreamSettings.customHeight}` : is26 && openaiSettings.outputFormat === 'gif' ? `${gifSizeLabel(openaiSettings.gifSize)}（GIF）` : is26 && activeResolution === 'auto' ? '自動尺寸' : is26 && activeResolution === 'custom' ? `${openaiSettings.customWidth} × ${openaiSettings.customHeight}` : `${aspectRatio} · ${activeModel.resolutionLabels?.[activeResolution] || activeResolution.toUpperCase()}`} · {count} 張{activeModel.provider === 'openai' && ` · 畫質：${{ auto: '自動', low: '低', medium: '中', high: '高', xhigh: '超高', max: '最高' }[quality]}`}</p>
       {faceReference && <p className="dll-face-summary"><img src={faceReference} alt="" />{hasFaceSupport ? '已套用臉部參考' : '此模型不會使用臉部參考'}</p>}
       <p className="dll-generation-context">{custom ? '自訂 Prompt' : selectedSource?.label || '尚未帶入來源'}{activeModel.provider === 'comfyCloud' && !isFlux31 && ` · Seed：${seed === '' ? '隨機' : seed}`}{loraSelection.enabled && ` · ${loraLabel} ${loraSelection.adjustable ? loraStrength : loraSelection.strength}`}</p>

@@ -20,7 +20,7 @@ try {
     const settings = page.getByRole('region', { name: '生成設定', exact: true });
     const actions = page.getByRole('region', { name: '生成操作' });
     const result = page.getByRole('region', { name: '圖片成果' });
-    const drawer = page.getByRole('dialog', { name: '任務與歷史' });
+    const tasks = page.locator('.dll-tasks');
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));
     page.on('console', message => { if (message.type() === 'error') errors.push(message.text()); });
@@ -32,7 +32,7 @@ try {
     await page.getByRole('combobox', { name: '模型', exact: true }).selectOption({ label: 'Comfy Cloud · Seedream 5.5' });
     assert.equal(await input.inputValue(), '');
     assert.equal(await button('生成圖像').isDisabled(), true);
-    assert.equal(await drawer.count(), 0);
+    assert.equal(await tasks.count(), 0);
     assert.ok(await button('生成圖像').evaluate(element => element.getBoundingClientRect().bottom + window.scrollY <= window.innerHeight));
     assert.equal(await prompt.getByRole('textbox').count(), 1);
     assert.deepEqual(await prompt.locator('summary').allTextContents(), ['工作區來源', '筆記與附加']);
@@ -66,7 +66,7 @@ try {
       await button('收合全文').click();
     } else {
       assert.ok(a.y > p.y + p.height && s.y > a.y + a.height);
-      await button('成果（0）').click();
+      await button('成果').click();
       const r = await result.boundingBox();
       const top = await actions.boundingBox();
       assert.ok(r.y > top.y + top.height);
@@ -166,12 +166,7 @@ try {
     assert.equal(await page.getByText(/本機模擬驗收/).isVisible(), true);
     await button('加入待生成').click();
     await actions.getByText('已加入待生成清單，保留排入時的文字與設定。', { exact: true }).waitFor();
-    const history = page.getByRole('button', { name: /^任務與歷史/ });
-    await history.click();
-    await drawer.getByText('待執行 1 筆', { exact: true }).waitFor();
-    await page.keyboard.press('Escape');
-    await drawer.waitFor({ state: 'hidden' });
-    assert.equal(await history.evaluate(element => element === document.activeElement), true);
+    await tasks.getByText('待執行 1 筆', { exact: true }).waitFor();
     await toggleNotes();
     assert.equal(await notes.locator('#dll-appendix').inputValue(), note);
     await notebook.fill('Changed after queue');
@@ -179,10 +174,11 @@ try {
     await apply.click();
     assert.equal(await input.inputValue(), external + '\n\nChanged after queue');
     await input.fill('Text for the next generation.');
-    await history.click();
-    await drawer.getByRole('button', { name: '開始清單' }).click();
-    await drawer.getByRole('button', { name: /自訂.*完成/ }).click();
-    await drawer.waitFor({ state: 'hidden' });
+    await tasks.locator('summary').click();
+    await tasks.getByRole('button', { name: '開始清單' }).click();
+    await tasks.waitFor({ state: 'hidden' });
+    if (viewport.width <= 820) await button('成果').click();
+    await result.locator('.dll-image-open img').waitFor();
     await page.getByText('查看實際生成設定', { exact: true }).click();
     assert.equal(await result.locator('pre').innerText(), annotated);
     assert.match(await result.locator('.dll-task-details').innerText(), /Seed 42/);
@@ -202,9 +198,10 @@ try {
     await busy.waitFor();
     assert.equal(await busy.isDisabled(), true);
     await button('生成圖像').waitFor();
-    if (viewport.width <= 820) await button('成果（2）').click();
-    const latest = result.getByRole('button', { name: '回到本次成果' });
-    if (await latest.isVisible()) await latest.click();
+    if (viewport.width <= 820) await button('成果').click();
+    // The new result replaces the picture that was open before.
+    await result.locator('.dll-recent button').nth(1).waitFor();
+    assert.equal(await result.locator('.dll-recent button').first().getAttribute('aria-pressed'), 'true');
     const details = result.locator('.dll-task-details');
     if (await details.getAttribute('open') === null) await details.locator('summary').click();
     assert.equal(await details.locator('pre').innerText(), second);
@@ -213,7 +210,7 @@ try {
     assert.equal(await page.locator('#page1-note-text').inputValue(), 'Changed after queue');
     assert.equal(await button('自訂附加').getAttribute('aria-pressed'), 'false');
     assert.deepEqual(errors, []);
-    console.log(`${viewport.width}×${viewport.height}: panel placement, live settings, direct paste, source locks, draft restore, task drawer and snapshot reuse passed`);
+    console.log(`${viewport.width}×${viewport.height}: panel placement, live settings, direct paste, source locks, draft restore, task list and snapshot reuse passed`);
     await context.close();
   }
 } finally {

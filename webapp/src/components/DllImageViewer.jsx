@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { X, ZoomIn, ZoomOut, Download, Maximize2 } from 'lucide-react';
+import { openModalLayer } from './modalLayer.js';
 import { downloadImageFile } from '../lib/imageDownload.js';
 import { downloadMagnificImageViaFirebase } from '../lib/magnificProxyClient.js';
 
@@ -14,13 +15,7 @@ export default function DllImageViewer({ images, onClose }) {
   const pinch = useRef(null);
   const panes = useRef([]);
   useEffect(() => {
-    const previous = document.activeElement;
-    const overflow = document.body.style.overflow;
-    const siblings = [...document.body.children].filter(el => !el.contains(dialog.current));
-    const inert = siblings.map(el => el.inert);
-    siblings.forEach(el => { el.inert = true; });
-    document.body.style.overflow = 'hidden';
-    dialog.current?.focus();
+    const release = openModalLayer(dialog.current);
     const escape = event => {
       if (event.key === 'Escape') onClose();
       if (event.key === 'Tab') {
@@ -37,7 +32,7 @@ export default function DllImageViewer({ images, onClose }) {
       setZoom(value => Math.max(.25, Math.min(4, (value || 1) - Math.sign(event.deltaY) * .25)));
     };
     root.addEventListener('wheel', wheel, { passive: false });
-    return () => { root.removeEventListener('wheel', wheel); siblings.forEach((el, index) => { el.inert = inert[index]; }); document.body.style.overflow = overflow; window.removeEventListener('keydown', escape); previous?.focus(); };
+    return () => { root.removeEventListener('wheel', wheel); window.removeEventListener('keydown', escape); release(); };
   }, [onClose]);
   const sync = (pane, x, y) => panes.current.forEach(other => {
     if (other !== pane) { other.scrollLeft = x * Math.max(0, other.scrollWidth - other.clientWidth); other.scrollTop = y * Math.max(0, other.scrollHeight - other.clientHeight); }

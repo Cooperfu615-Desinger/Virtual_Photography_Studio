@@ -9,7 +9,7 @@
 .dll-workspace-toolbar span, .dll-help, .dll-image-meta, .dll-result-heading small { color: var(--text-secondary); font-size: 12px; line-height: 1.6; }
 .dll-workspace-grid { display: grid; grid-template-columns: minmax(320px, 2fr) minmax(0, 3fr); gap: 16px; align-items: start; }
 .dll-workspace-form, .dll-workspace-main { display: grid; min-width: 0; gap: 16px; align-content: start; }
-.dll-prompt-panel, .dll-full-settings, .dll-generation-bar, .dll-results, .dll-tasks { padding: 20px; background: var(--bg-panel); border: 1px solid var(--border); border-radius: 20px; min-width: 0; }
+.dll-prompt-panel, .dll-full-settings, .dll-generation-bar, .dll-results { padding: 20px; background: var(--bg-panel); border: 1px solid var(--border); border-radius: 20px; min-width: 0; }
 .dll-prompt-panel { display: grid; gap: 12px; }
 .dll-full-settings .dll-pic-settings-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
 .dll-full-settings .dll-pic-lora-control, .dll-full-settings .dll-pic-lora-strength, .dll-full-settings .dll-pic-field:has(select[aria-label="模型"]) { grid-column: 1 / -1; }
@@ -37,9 +37,6 @@
 .dll-result-heading small { display: block; }
 .dll-image-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
 .dll-result-card { border: 1px solid var(--border); padding: 10px; border-radius: 12px; min-width: 0; }
-.dll-result-card.selected { border-color: var(--accent); }
-.dll-image-selection { display: flex; align-items: center; gap: 8px; font-size: 12px; margin-bottom: 10px; }
-.dll-image-selection input { width: 16px; height: 16px; }
 .dll-image-open { display: block !important; width: 100%; border: 0; padding: 0; background: var(--card-bg); border-radius: 8px; cursor: zoom-in; }
 .dll-image-open img { width: 100%; height: 330px; object-fit: contain; display: block; border-radius: 8px; }
 .dll-image-meta { overflow-wrap: anywhere; margin: 10px 0; }
@@ -50,16 +47,12 @@
 .dll-task-details pre { white-space: pre-wrap; overflow-wrap: anywhere; max-height: 220px; overflow: auto; font: inherit; }
 .dll-task-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(100px, 1fr) auto; align-items: center; gap: 10px; padding: 10px 0; border-top: 1px solid var(--border); font-size: 12px; }
 .dll-task-row > button { justify-content: start; text-align: left; overflow-wrap: anywhere; }
-.dll-tasks .dll-task-row > .dll-text-button { color: var(--text-primary); text-decoration: underline; text-underline-offset: 3px; }
-.dll-task-drawer .dll-task-row > button:is(:hover, :focus-visible),
-.dll-task-drawer .dll-history-item:is(:hover, :focus-visible),
 .dll-workspace .dll-text-button:is(:hover, :focus-visible) {
   color: var(--text-primary);
   background: var(--surface-hover);
   transform: none;
 }
-.dll-task-drawer .dll-history-item:is(:hover, :focus-visible) small { color: var(--text-label); }
-.dll-task-drawer button:focus-visible, .dll-workspace button:focus-visible {
+.dll-workspace button:focus-visible {
   outline: 2px solid var(--text-primary);
   outline-offset: 2px;
 }
@@ -95,11 +88,9 @@
   .dll-results { grid-area: results; }
   .dll-mobile-tabs { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
   .dll-mobile-tabs > button { min-height: 44px; padding: 8px 10px; }
-  .dll-mobile-tabs .dll-history-toggle { margin-left: auto; }
-  .dll-results .dll-history-toggle { display: none; }
   .mobile-settings .dll-results { display: none; }
   .mobile-results .dll-workspace-form { display: none; }
-  .dll-prompt-panel, .dll-full-settings, .dll-generation-bar, .dll-results, .dll-tasks { padding: 14px; border-radius: 14px; }
+  .dll-prompt-panel, .dll-full-settings, .dll-generation-bar, .dll-results { padding: 14px; border-radius: 14px; }
   .dll-prompt-panel { gap: 6px; }
   .dll-prompt-editor:not(.expanded) textarea { height: 80px; }
   .dll-generation-bar { padding-block: 12px; }
@@ -177,34 +168,10 @@
 .dll-card-actions button { flex: 1 1 auto; }
 .dll-tasks .dll-task-row { grid-template-columns: minmax(0,1fr) auto; }
 .dll-tasks .dll-task-row .dll-row { grid-column: 1 / -1; }
-.dll-tasks h3 { font-size: 15px; }
-.dll-tasks .dll-history-item {
-  display: flex;
-  width: 100%;
-  justify-content: flex-start;
-  border: 1px solid var(--border);
-  background: transparent;
-  color: inherit;
-  padding: 12px 11px;
-  margin: 0 0 5px;
-  text-align: left;
-}
-.dll-tasks h3 + .dll-history-item { margin-top: -5px; }
-.dll-tasks .dll-history-item[aria-pressed=true] { background: var(--card-bg); }
-.dll-history-item img { width: 52px; height: 64px; object-fit: cover; border-radius: 6px; }
-.dll-history-item small { display: block; color: var(--text-secondary); margin-top: 4px; }
 .dll-face-choices { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; margin-bottom: 12px; }
 .dll-face-choices img { display: block; width: 100%; height: 96px; object-fit: contain; }
 .dll-results button.dll-image-open { background: var(--surface-control); }
 .dll-face-field .dll-file-button { background: var(--surface-control); border: 1px solid var(--border); border-radius: 8px; padding: 8px; }
-.dll-history-toggle { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; flex-wrap: wrap; }
-.dll-history-toggle span { border-radius: 12px; padding: 1px 7px; background: var(--surface-selected); color: var(--text-primary); font-variant-numeric: tabular-nums; white-space: normal; }
-.dll-drawer-backdrop { justify-content: flex-end; padding: 0; }
-.dll-task-drawer { box-sizing: border-box; width: min(420px, 100%); height: 100%; max-height: 100dvh; overflow-y: auto; overscroll-behavior: contain; background: var(--bg-panel); color: var(--text-primary); border-left: 1px solid var(--border); }
-.dll-task-drawer .dll-tasks { border: 0; border-radius: 0; }
-.dll-drawer-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 18px; }
-.dll-drawer-heading h2 { margin: 0; font-size: 19px; }
-.dll-drawer-close { width: 44px; min-height: 44px; }
 
 .dll-draft-notes { min-width: 0; font-size: 13px; color: var(--text-secondary); }
 .dll-draft-notes summary { cursor: pointer; padding-block: 6px; }

@@ -1,5 +1,7 @@
 # Virtual Photography Studio Current Project State
 
+**2026-12-25**　DLL_PIC Pro 的「任務與歷史」改為[圖庫](specs/dll-gallery-v1.md)、最近 12 張成果與生成按鈕下方的任務清單。可加星號，刪除以單張為單位並可復原。資料庫名稱與版本未變，舊紀錄不需轉換。
+
 **2026-12-24**　主畫面左欄改為[抽到的結果](specs/workbench-results-ui-v1.md)，可逐項或整組固定、回到最近 10 組、復原大動作。組別只存在記憶體。引擎修正固定光線後的場景相容與 6 款髮型的整理狀態。沒有固定光線時的抽選與儲存格式未變。
 
 **2026-12-23**　編輯彈窗 A–F 改為[共用三欄版面](specs/workbench-sections-ui-v1.md)，規則集中在 `webapp/src/features/page1/sectionEditor.js`。觀察式抓拍版面未動。儲存格式與 Prompt 引擎未變。

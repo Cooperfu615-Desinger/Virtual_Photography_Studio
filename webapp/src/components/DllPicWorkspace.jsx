@@ -1,10 +1,7 @@
-import { gifSizeLabel } from '../lib/openaiImage26.js';
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
-import { Download, Film, History, Images, ArrowUpRight, UserRound, Trash2, RotateCcw, Play, Pause, Upload, X } from 'lucide-react';
-import { RequestDetails } from './DllGenerationReview.jsx';
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import { Download, Film, Images, ArrowUpRight, LayoutGrid, UserRound, Trash2, RotateCcw, Upload } from 'lucide-react';
 import DllPicProPanel from './DllPicProPanel.jsx';
 import GenerationAccessNotice from './GenerationAccessNotice.jsx';
-import { taskSummary } from './generationUi.js';
 import { readVideoImage } from './videoImageSource.js';
 import { useGenerationAccess } from '../lib/useGenerationAccess.js';
 import { resolveGenerationAccess } from '../lib/generationAccess.js';
@@ -12,9 +9,14 @@ import { restoreDllWritingSource } from '../lib/promptWritingVersions.js';
 import DllHistoryPreview from './DllHistoryPreview.jsx';
 import DllDialog from './DllDialog.jsx';
 import DllImageViewer from './DllImageViewer.jsx';
+import DllGallery, { StarButton } from './DllGallery.jsx';
+import DllPictureViewer from './DllPictureViewer.jsx';
+import DllTaskDetails from './DllTaskDetails.jsx';
+import DllTaskList from './DllTaskList.jsx';
+import { deletionsByTask, galleryImages, nextKeyAfter } from '../lib/dllGallery.js';
 import { dllWorkspace, DLL_LOCAL_ACCEPTANCE } from '../lib/dllWorkspaceRuntime.js';
 import { DLL_TASK_LABELS, taskNeedsAttention } from '../lib/dllWorkspaceController.js';
-import { getDllPicModelConfig, getDllPicLoraSelection, getDllPicApiKeyStorageKeys } from '../lib/dllPicProClient.js';
+import { getDllPicModelConfig, getDllPicApiKeyStorageKeys } from '../lib/dllPicProClient.js';
 import { openVideoWorkspace, prepareVideoPng } from '../lib/comfyVideoClient.js';
 import { downloadImageFile } from '../lib/imageDownload.js';
 import { downloadMagnificImageViaFirebase } from '../lib/magnificProxyClient.js';
@@ -35,6 +37,69 @@ function queueAccess({ uid, canGenerate }, owner, task) {
   return access.allowed ? access : { ...access, reason: `${label} · ${access.reason}` };
 }
 
+const RECENT = 12;
+const UNDO_MS = 7000;
+const isStill = image => !['image/gif', 'image/svg+xml'].includes(image.mimeType);
+
+// One unfinished deletion. It lets the next visit finish it after the page was closed.
+const DELETION_KEY = DLL_LOCAL_ACCEPTANCE ? 'dll_pic_acceptance_deletion_v1' : 'dll_pic_pending_deletion_v1';
+function readDeletion(owner) {
+  try {
+    const saved = JSON.parse(localStorage.getItem(DELETION_KEY));
+    return saved?.owner === owner && Array.isArray(saved.keys) && Array.isArray(saved.deletions) ? saved : null;
+  } catch { return null; }
+}
+function writeDeletion(saved) { try { localStorage.setItem(DELETION_KEY, JSON.stringify(saved)); } catch { /* It still finishes on this page. */ } }
+function clearDeletion({ owner, id }) { try { if (readDeletion(owner)?.id === id) localStorage.removeItem(DELETION_KEY); } catch { /* Nothing was saved. */ } }
+
+// Hide first, delete for real once the undo time has passed or the user leaves this workspace.
+function useUndoableDeletion(owner, onError) {
+  const [resumed] = useState(() => readDeletion(owner));
+  const [hidden, setHidden] = useState(() => new Set(resumed?.keys));
+  const [undoText, setUndoText] = useState(resumed?.text || '');
+  const job = useRef(null);
+  const report = useRef(onError);
+  useEffect(() => { report.current = onError; }, [onError]);
+  const release = keys => setHidden(current => { const next = new Set(current); keys.forEach(key => next.delete(key)); return next; });
+  const take = () => {
+    const current = job.current;
+    job.current = null;
+    if (current) { clearTimeout(current.timer); setUndoText(''); }
+    return current;
+  };
+  const commit = useCallback(async () => {
+    const current = take();
+    if (!current) return;
+    // Another tab may have restored or finished a deletion that this page only continued.
+    if (!current.resumed || readDeletion(current.owner)?.id === current.id) {
+      for (const { id, indexes } of current.deletions) {
+        try { await dllWorkspace.discard(current.owner, id, indexes); } catch (e) { report.current(e.message); }
+      }
+      clearDeletion(current);
+    }
+    release(current.keys);
+  }, []);
+  useEffect(() => {
+    if (resumed) job.current = { ...resumed, resumed: true, timer: setTimeout(commit, UNDO_MS) };
+    return () => { if (job.current?.resumed) clearTimeout(job.current.timer); else commit(); };
+  }, [resumed, commit]);
+  const remove = (keys, deletions, text) => {
+    commit();
+    const saved = { id: crypto.randomUUID(), owner, keys, deletions, text };
+    writeDeletion(saved);
+    job.current = { ...saved, timer: setTimeout(commit, UNDO_MS) };
+    setHidden(current => new Set([...current, ...keys]));
+    setUndoText(text);
+  };
+  const undo = () => {
+    const current = take();
+    if (!current) return;
+    clearDeletion(current);
+    release(current.keys);
+  };
+  return { hidden, undoText, remove, undo };
+}
+
 export default function DllPicWorkspace(props) {
   const state = useSyncExternalStore(dllWorkspace.subscribe, dllWorkspace.getSnapshot);
   return <ImageSession key={state.owner} state={state} {...props} />;
@@ -48,19 +113,18 @@ function ImageSession({ state, workbenchSources, rawWorkbenchSources, incoming, 
     if (fromVideo && state.ready) returnButton.current?.focus();
   }, [fromVideo, state.ready]);
   const [revision, setRevision] = useState(0);
-  const [historyId, setHistoryId] = useState(null);
-  const [imageIndex, setImageIndex] = useState(0);
+  const [shownKey, setShownKey] = useState(null);
   const [pickerPage, setPickerPage] = useState(0);
-  const [sidebarOpen, setSidebarOpen] = useState(Boolean(incoming?.showTasks));
+  const [tasksOpen, setTasksOpen] = useState(Boolean(incoming?.showTasks));
+  const taskRegion = useRef(null);
+  const [gallery, setGallery] = useState(false);
+  const [viewing, setViewing] = useState(null);
+  const [lastKey, setLastKey] = useState(null);
   const apiKeysButton = useRef(null);
-  const closeSidebar = useCallback(() => setSidebarOpen(false), []);
   const [picking, setPicking] = useState(false);
   const closePicker = useCallback(() => setPicking(false), []);
-  const [page, setPage] = useState(0);
-  const [taskLimit, setTaskLimit] = useState(20);
   const [mobile, setMobile] = useState('settings');
   const [generationRegion, setGenerationRegion] = useState(null);
-  const [checked, setChecked] = useState([]);
   const [viewer, setViewer] = useState(null);
   const [upscale, setUpscale] = useState(null);
   const [scale, setScale] = useState(2);
@@ -69,31 +133,32 @@ function ImageSession({ state, workbenchSources, rawWorkbenchSources, incoming, 
   const [uploadError, setUploadError] = useState('');
   const uploadSequence = useRef(0);
   const [error, setError] = useState('');
+  const { hidden, undoText, remove, undo } = useUndoableDeletion(state.owner, setError);
   const closeUpscale = useCallback(() => { uploadSequence.current++; setUpscale(null); setUploading(false); setAddingUpscale(false); setUploadError(''); }, []);
   const closeViewer = useCallback(() => setViewer(null), []);
   const upscaleTooLarge = Boolean(upscale?.width && (upscale.width * scale > 8192 || upscale.height * scale > 8192 || upscale.width * upscale.height * scale * scale > 32 * 1024 * 1024));
   const pending = DLL_LOCAL_ACCEPTANCE ? null : readComfyPending();
-  const access = useGenerationAccess({ owner: state.owner, usesServerProxy: Boolean(upscale || sidebarOpen), localAcceptance: DLL_LOCAL_ACCEPTANCE });
-  const tasks = [...state.tasks].reverse();
-  const current = tasks.find(t => t.id === state.selected) || tasks[0];
+  const access = useGenerationAccess({ owner: state.owner, usesServerProxy: Boolean(upscale || tasksOpen), localAcceptance: DLL_LOCAL_ACCEPTANCE });
+  const images = useMemo(() => galleryImages([...state.tasks].reverse(), hidden), [state.tasks, hidden]);
+  const withImages = new Set(images.map(image => image.task.id));
+  const tasks = [...state.tasks].reverse().filter(task => !hidden.has(task.id) && (!task.images.length || withImages.has(task.id)));
   const activeTasks = tasks.filter(task => task.status === 'waiting' || taskNeedsAttention(task));
-  const summary = taskSummary(activeTasks);
-  const waiting = state.tasks.filter(task => task.status === 'waiting');
-  const blocked = sidebarOpen && waiting.map(task => queueAccess(access, state.owner, task)).find(item => !item.allowed);
-  const needsReview = Boolean(pending || activeTasks.some(taskNeedsAttention));
+  const waiting = activeTasks.filter(task => task.status === 'waiting');
+  const blocked = tasksOpen && waiting.map(task => queueAccess(access, state.owner, task)).find(item => !item.allowed);
   const openKeys = () => {
-    closeSidebar();
     setMobile('settings');
     requestAnimationFrame(() => apiKeysButton.current?.click());
   };
-  const history = tasks.filter(task => task.status !== 'waiting' && !taskNeedsAttention(task));
-  const historical = tasks.find(task => task.id === historyId);
-  const displayed = historical || (current && !current.images.length && activeTasks.includes(current) ? tasks.find(task => task.images.length) || current : current);
-  const visible = displayed ? [displayed] : [];
-  const lastPage = Math.max(0, Math.ceil(history.length / 10) - 1);
-  const currentPage = Math.min(page, lastPage);
-  const displayedIndex = Math.min(imageIndex, Math.max(0, (displayed?.images.length || 1) - 1));
-  const allImages = tasks.flatMap(task => (task.images || []).map((image, index) => ({ ...image, key: `${task.id}:${index}`, task, index, label: task.snapshot.kind === 'upscale' ? `放大版本 · ${task.snapshot.scale} 倍` : `${task.snapshot.sourceLabel || '生成圖片'} · 第 ${index + 1} 張` })));
+  const current = tasks.find(t => t.id === state.selected) || tasks[0];
+  const unfinished = tasks.filter(task => !task.images.length && !activeTasks.includes(task));
+  // A new generation always shows its own result, not the picture chosen before it.
+  const [wasBusy, setWasBusy] = useState(state.busy);
+  if (wasBusy !== state.busy) { setWasBusy(state.busy); if (state.busy) setShownKey(null); }
+  const chosen = images.find(image => image.key === shownKey);
+  const displayed = chosen?.task || tasks.find(task => task.id === shownKey)
+    || (current && !current.images.length && activeTasks.includes(current) ? images[0]?.task || current : current);
+  const selectedImage = chosen || images.find(image => image.task.id === displayed?.id);
+  const displayedGroup = images.filter(image => image.task.id === displayed?.id);
   async function original(image) {
     if (image.src) return image;
     const task = await dllWorkspace.readTask(image.task);
@@ -103,11 +168,12 @@ function ImageSession({ state, workbenchSources, rawWorkbenchSources, incoming, 
   const reuse = (task, seed) => run(async () => {
     const { snapshot } = await dllWorkspace.readTask(task);
     if (dllWorkspace.getSnapshot().owner !== state.owner) return;
+    closeLayers();
     const source = { id: snapshot.sourceId, promptContext: snapshot.promptContext, label: snapshot.sourceLabel, value: snapshot.prompt, aspectRatio: snapshot.lockAspectRatio ? snapshot.aspectRatio : undefined, lockAspectRatio: snapshot.lockAspectRatio };
     applyDraft({ ...snapshot, sources: seed === undefined ? [source] : draft.sources, selectedSourceId: snapshot.sourceId, custom: true, customPrompt: snapshot.prompt, directInput: snapshot.workspace === '完整版' && snapshot.sourceId === 'custom' && !snapshot.lockAspectRatio, workspaceId: snapshot.workspace, ...(seed === undefined ? {} : { seed, count: 1 }) });
   });
-  const selectedImages = allImages.filter(image => checked.includes(image.key));
   const draft = state.draft || { sources: workbenchSources, workspaceId: 'Prompt 工作台', custom: true, directInput: true };
+  const closeLayers = () => { setGallery(false); setViewing(null); };
   const applyDraft = next => { dllWorkspace.draft(next); setRevision(value => value + 1); setMobile('settings'); };
   const bringSources = () => {
     if (draft.custom && draft.customPrompt && !window.confirm('帶入新來源將取代目前自訂 Prompt，確定帶入？')) return;
@@ -154,14 +220,14 @@ function ImageSession({ state, workbenchSources, rawWorkbenchSources, incoming, 
       const task = await dllWorkspace.readTask(image.task);
       source = task.snapshot.sourceImage && { ...task.snapshot.sourceImage, label: '上傳原圖' };
     } else {
-      const parent = allImages.find(item => item.key === image.task.snapshot.parentId);
+      const parent = images.find(item => item.key === image.task.snapshot.parentId);
       if (parent) source = await original(parent);
     }
     if (!source?.src) throw new Error('原圖已從此瀏覽器刪除');
     const result = await original(image);
     if (dllWorkspace.getSnapshot().owner === owner) setViewer([source, result]);
   });
-  const faceChoices = allImages.filter(image => !['image/gif', 'image/svg+xml'].includes(image.mimeType));
+  const faceChoices = images.filter(isStill);
   const applyFace = image => run(async () => {
     const owner = state.owner;
     const png = await prepareVideoPng((await original(image)).src);
@@ -169,35 +235,83 @@ function ImageSession({ state, workbenchSources, rawWorkbenchSources, incoming, 
     if (latest.owner !== owner) return;
     applyDraft({ ...(latest.draft || draft), faceReference: png.src });
     closePicker();
+    closeLayers();
   });
-  const selectedImage = allImages.find(image => image.task.id === displayed?.id && image.index === displayedIndex);
   const [preview, setPreview] = useState(null);
   const previewTask = selectedImage?.task;
+  const previewIndex = selectedImage?.index;
+  const previewKey = selectedImage?.key;
   useEffect(() => {
     let active = true;
     if (previewTask?.summaryOnly) dllWorkspace.readTask(previewTask).then(task => {
-      if (active) setPreview({ task: previewTask, index: displayedIndex, src: task.images[displayedIndex]?.src });
+      if (active) setPreview({ key: previewKey, src: task.images[previewIndex]?.src });
     }).catch(() => {});
 
     return () => { active = false; };
-  }, [previewTask, displayedIndex]);
-  const showHistory = task => {
-    setHistoryId(task.id);
-    setImageIndex(0);
-    setSidebarOpen(false);
+  }, [previewTask, previewIndex, previewKey]);
+  const showRecord = key => {
+    closeLayers();
+    setShownKey(key);
     setMobile('results');
     requestAnimationFrame(() => {
       results.current?.focus({ preventScroll: true });
       results.current?.scrollIntoView({ block: 'start' });
     });
   };
+  const showTasks = () => {
+    setTasksOpen(true);
+    requestAnimationFrame(() => taskRegion.current?.scrollIntoView({ block: 'nearest' }));
+  };
+  const openGallery = () => { setLastKey(null); setError(''); setGallery(true); };
+  const open = (image, list) => { setError(''); setViewing({ key: image.key, keys: list.map(item => item.key) }); };
+  const viewed = viewing && images.find(image => image.key === viewing.key);
+  const viewKeys = viewed ? viewing.keys.filter(key => images.some(image => image.key === key)) : [];
+  const step = offset => {
+    const key = viewKeys[viewKeys.indexOf(viewing.key) + offset];
+    if (key) setViewing({ ...viewing, key });
+  };
+  const closeViewing = () => {
+    if (gallery) setLastKey(viewing.key);
+    else setShownKey(viewing.key);
+    setViewing(null);
+  };
+  const star = image => run(() => dllWorkspace.star(image.task.owner, image.task.id, image.index, !image.starred));
+  const removeImages = list => {
+    setError('');
+    remove(list.map(image => image.key), deletionsByTask(list), `已刪除 ${list.length} 張`);
+  };
+  const removeRecord = task => {
+    setError('');
+    remove([task.id], [{ id: task.id, indexes: [] }], '已刪除 1 筆紀錄');
+  };
+  const removeViewed = () => {
+    const key = nextKeyAfter(viewKeys, viewing.key);
+    removeImages([viewed]);
+    setViewing(key && { ...viewing, key });
+  };
+  const downloadImages = list => run(async () => {
+    for (const [position, image] of list.entries()) {
+      await downloadImageFile({ src: (await original(image)).src, index: list.length > 1 ? position : image.index, remoteDownload: downloadMagnificImageViaFirebase });
+    }
+  });
   const sendToVideo = image => run(async () => {
     const source = await readVideoImage(image, dllWorkspace);
     openVideoWorkspace({ ...source, owner: state.owner }, image.index);
   });
-  const historyButton = <button type="button" className="secondary dll-history-toggle" aria-haspopup="dialog" aria-expanded={sidebarOpen} onClick={() => setSidebarOpen(true)}>
-    <History size={16} aria-hidden="true" />任務與歷史{summary && <span>{summary}</span>}
-  </button>;
+  const galleryButton = <button type="button" className="secondary dll-gallery-open" aria-haspopup="dialog" onClick={openGallery}><LayoutGrid size={16} aria-hidden="true" />圖庫 {images.length}</button>;
+  const notice = undoText && <div className="dll-undo" role="status"><span>{undoText}</span><button type="button" onClick={undo}>復原</button></div>;
+  const imageActions = image => <>
+    <button type="button" className="secondary" onClick={() => downloadImages([image])}><Download size={14} />下載</button>
+    <button type="button" className="secondary" disabled={draft.modelKey !== 'comfySeedream5Pro' || !isStill(image)} title="適用於 Seedream 5.0 Pro" onClick={() => applyFace(image)}><UserRound size={14} />用作臉部參考</button>
+    <button type="button" className="secondary" disabled={!isStill(image)} onClick={() => openImageUpscale(image)}><ArrowUpRight size={14} />提升解析度</button>
+    <button type="button" className="secondary" disabled={DLL_LOCAL_ACCEPTANCE || !isStill(image)} title={DLL_LOCAL_ACCEPTANCE ? '影片入口請至一般模式驗收' : undefined} onClick={() => sendToVideo(image)}><Film size={14} />{fromVideo ? '帶入影片' : '製作影片'}</button>
+  </>;
+  const imageLinks = ({ task, ...image }) => <>
+    {task.snapshot.modelKey !== 'comfyFlux31Image' && Number.isSafeInteger(image.meta?.seed) && task.snapshot.kind !== 'upscale' && <button type="button" className="dll-text-button" onClick={() => reuse(task, image.meta.seed)}>沿用此張 Seed</button>}
+    {(task.snapshot.parentId || task.snapshot.sourceKind === 'upload') && <button type="button" className="dll-text-button" onClick={() => compareUpscale({ task, ...image })}>比較原圖與放大版本</button>}
+  </>;
+  const imageMeta = ({ task, ...image }) => <p className="dll-image-meta">{image.width && `${image.width} × ${image.height} · `}{task.snapshot.kind === 'upscale' ? 'SeedVR2' : getDllPicModelConfig(task.snapshot.modelKey).label} {task.snapshot.modelKey !== 'comfyFlux31Image' && image.meta?.seed != null && `· Seed ${image.meta.seed}`}</p>;
+  const canDelete = task => task.status !== 'waiting' && !taskNeedsAttention(task);
   if (!state.ready) return <p role="status">{state.error || '正在載入此瀏覽器的圖片工作區…'}</p>;
   return <main className="dll-workspace">
     {fromVideo && <div className="dll-workspace-toolbar dll-video-return">
@@ -206,12 +320,13 @@ function ImageSession({ state, workbenchSources, rawWorkbenchSources, incoming, 
     </div>}
     {DLL_LOCAL_ACCEPTANCE && <p className="dll-workspace-error" role="status">本機模擬驗收 · 不呼叫生成服務、不扣額；範例圖片與放大效果均為測試資料，使用獨立儲存空間。</p>}
 
-    <div className="dll-mobile-tabs"><button aria-pressed={mobile === 'settings'} className={mobile === 'settings' ? 'tab-primary-active' : 'secondary'} onClick={() => setMobile('settings')}>設定</button><button aria-pressed={mobile === 'results'} className={mobile === 'results' ? 'tab-primary-active' : 'secondary'} onClick={() => setMobile('results')}>成果（{allImages.length}）</button>{historyButton}</div>
+    <div className="dll-mobile-tabs"><button aria-pressed={mobile === 'settings'} className={mobile === 'settings' ? 'tab-primary-active' : 'secondary'} onClick={() => setMobile('settings')}>設定</button><button aria-pressed={mobile === 'results'} className={mobile === 'results' ? 'tab-primary-active' : 'secondary'} onClick={() => setMobile('results')}>成果</button>{galleryButton}</div>
     {(error || state.error) && <p role="alert" className="dll-workspace-error">{error || state.error}</p>}
     <div className={`dll-workspace-grid mobile-${mobile}`}>
       <aside className="dll-workspace-form">
         <DllPicProPanel key={`${state.owner}:${revision}`} full generationRegion={generationRegion}
-          onShowTasks={() => setSidebarOpen(true)} apiKeysButtonRef={apiKeysButton}
+          onShowTasks={showTasks}
+          taskList={<DllTaskList state={state} tasks={activeTasks} pending={pending} blocked={blocked} open={tasksOpen} onOpen={setTasksOpen} onKeys={openKeys} onShow={task => showRecord(task.id)} run={run} regionRef={taskRegion} />} apiKeysButtonRef={apiKeysButton}
           rawWorkbenchSources={rawWorkbenchSources} fullWorkspacePromptSources={workbenchSources}
           onPickFace={() => { setPickerPage(0); setPicking(true); }} title="生成設定"
           onBringSources={bringSources} onUseOriginal={useCurrentOriginal} sourceWorkspace={incoming?.workspaceId} workspaceId={draft.workspaceId || '完整版'}
@@ -222,65 +337,37 @@ function ImageSession({ state, workbenchSources, rawWorkbenchSources, incoming, 
       <div className="dll-workspace-main">
         <section className="dll-generation-bar" aria-label="生成操作" ref={setGenerationRegion} />
         <section className="dll-results" aria-label="圖片成果" ref={results} tabIndex={-1}>
-          <div className="dll-results-toolbar"><strong>{historical ? '歷史成果' : '本次成果'}</strong>
-            {historical && <button className="dll-text-button" onClick={() => { setHistoryId(null); setImageIndex(0); }}>回到本次成果</button>}
-            {displayed?.images.length > 1 && <div className="dll-row"><button className="secondary" disabled={!displayedIndex} onClick={() => setImageIndex(displayedIndex - 1)}>上一張</button><span>{displayedIndex + 1} / {displayed.images.length}</span><button className="secondary" disabled={displayedIndex + 1 >= displayed.images.length} onClick={() => setImageIndex(displayedIndex + 1)}>下一張</button></div>}
-            <div className="dll-row"><button type="button" className="secondary" onClick={openUploadUpscale}><Upload size={14} />上傳圖片放大</button><button className="secondary" disabled={selectedImages.length !== 2} onClick={() => view(selectedImages)}>比較已選（{selectedImages.length}/2）</button>{historyButton}</div></div>
-          {!visible.some(t => t.images?.length) && <div className="dll-empty"><Images size={40} /><h2>{displayed ? DLL_TASK_LABELS[displayed.status] || '等待結果' : '從一張圖片開始'}</h2><p>{displayed && taskNeedsAttention(displayed) ? '請在任務與歷史查看目前進度或核對任務。' : '生成後可在這裡查看圖片。'}</p></div>}
-          {visible.map(task => <section key={task.id} className="dll-result-group">
-            <div className="dll-result-heading"><div><strong>{task.snapshot.kind === 'upscale' ? '提升解析度' : task.snapshot.sourceLabel || '生成圖片'}</strong><small>{new Date(task.createdAt).toLocaleString('zh-TW')} · {DLL_TASK_LABELS[task.status]}</small></div>
-              <div className="dll-row"><button className="dll-text-button" disabled={!task.snapshot.prompt} onClick={() => reuse(task)}><RotateCcw size={14} />沿用設定</button>
-              <button className="dll-text-button" disabled={state.busy || taskNeedsAttention(task)} onClick={() => { if (window.confirm('刪除此筆本機紀錄與圖片？已下載的檔案不受影響。')) run(() => dllWorkspace.remove(task.id)); }}><Trash2 size={14} />刪除</button></div></div>
-            <div className="dll-image-grid">{allImages.filter(image => image.task.id === task.id && image.index === displayedIndex).map(image => <article className={`dll-result-card ${checked.includes(image.key) ? 'selected' : ''}`} key={image.key}>
-              <label className="dll-image-selection"><input type="checkbox" checked={checked.includes(image.key)} onChange={event => setChecked(list => event.target.checked ? [...list.slice(-1), image.key] : list.filter(id => id !== image.key))} />{image.label}</label>
-              <button className="dll-image-open" onClick={() => view([image])}>{preview?.task === task && preview.index === image.index && preview.src ? <img src={preview.src} alt={image.label} /> : <DllHistoryPreview image={image} />}</button>
-              <p className="dll-image-meta">{image.width && `${image.width} × ${image.height} · `}{task.snapshot.kind === 'upscale' ? 'SeedVR2' : getDllPicModelConfig(task.snapshot.modelKey).label} {task.snapshot.modelKey !== 'comfyFlux31Image' && image.meta?.seed != null && `· Seed ${image.meta.seed}`}</p>
-              <div className="dll-card-actions"><button className="secondary" onClick={() => run(async () => downloadImageFile({ src: (await original(image)).src, index: image.index, remoteDownload: downloadMagnificImageViaFirebase }))}><Download size={14} />下載</button><button className="secondary" disabled={draft.modelKey !== 'comfySeedream5Pro' || ['image/gif', 'image/svg+xml'].includes(image.mimeType)} title="適用於 Seedream 5.0 Pro" onClick={() => applyFace(image)}><UserRound size={14} />用作臉部參考</button><button className="secondary" disabled={['image/gif', 'image/svg+xml'].includes(image.mimeType)} onClick={() => openImageUpscale(image)}><ArrowUpRight size={14} />提升解析度</button><button className="secondary" disabled={DLL_LOCAL_ACCEPTANCE || ['image/gif', 'image/svg+xml'].includes(image.mimeType)} title={DLL_LOCAL_ACCEPTANCE ? '影片入口請至一般模式驗收' : undefined} onClick={() => sendToVideo(image)}><Film size={14} />{fromVideo ? '帶入影片' : '製作影片'}</button></div>
-              {task.snapshot.modelKey !== 'comfyFlux31Image' && Number.isSafeInteger(image.meta?.seed) && task.snapshot.kind !== 'upscale' && <button className="dll-text-button" onClick={() => reuse(task, image.meta.seed)}>沿用此張 Seed</button>}
-              {(task.snapshot.parentId || task.snapshot.sourceKind === 'upload') && <button className="dll-text-button" onClick={() => compareUpscale(image)}>比較原圖與放大版本</button>}
-            </article>)}</div>
-            <details className="dll-task-details"><summary>查看實際生成設定</summary>
-              <RequestDetails label={task.snapshot.sourceLabel} context={task.snapshot.promptContext}
-                info={task.snapshot.requestInfo} roles={task.snapshot.referenceRoles} />
-              {task.images.map((img, index) => img.meta?.reportedModel || img.meta?.revisedPrompt
-                ? <div key={index}>
-                  {img.meta.reportedModel && <p>第 {index + 1} 張服務回報模型 · {img.meta.reportedModel}</p>}
-                  {img.meta.revisedPrompt && <details><summary>第 {index + 1} 張服務改寫的 Prompt</summary><pre>{img.meta.revisedPrompt}</pre></details>}
-                </div> : null)}
-              <p>{task.snapshot.kind === 'upscale' ? `SeedVR2 · ${task.snapshot.scale} 倍 · 保留原圖` : `${task.snapshot.outputFormat === 'gif' ? `${gifSizeLabel(task.snapshot.gifSize)}（GIF）` : task.snapshot.modelKey === 'comfyMinimaxH3Image' ? `${task.snapshot.aspectRatio} · ${getDllPicModelConfig(task.snapshot.modelKey).resolutionLabels?.[task.snapshot.resolution] || task.snapshot.resolution}` : task.snapshot.resolution === 'auto' ? '自動尺寸' : task.snapshot.resolution === 'custom' ? `${task.snapshot.customWidth} × ${task.snapshot.customHeight}` : `${task.snapshot.aspectRatio} · ${task.snapshot.resolution}`} · ${task.snapshot.count} 張 · ${task.snapshot.workspace}`}</p>{task.snapshot.modelKey === 'comfySeedream55' && <p>背景 {task.snapshot.background} · 浮水印 {task.snapshot.watermark ? '開啟' : '關閉'} · 參考圖 {task.snapshot.requestInfo?.referenceCount ?? task.snapshot.referenceImages?.length ?? '未記錄'} 張 · Seed {task.snapshot.seed === '' ? '隨機' : task.snapshot.seed}</p>}{task.snapshot.thinkingMode && <p>思考模式 · {task.snapshot.thinkingMode}</p>}{task.snapshot.flux31Mode && <p>生成模式 · {task.snapshot.flux31Mode}</p>}{task.snapshot.complexity && <><p>{task.snapshot.imageMode === 'edit' ? '圖片編輯' : '文字生圖'} · 複雜度 {task.snapshot.complexity} · 格式 {task.snapshot.outputFormat?.toUpperCase()} · 背景 {task.snapshot.background} · 內容審核 {task.snapshot.moderation}</p>{['jpeg', 'webp'].includes(task.snapshot.outputFormat) && <p>壓縮品質 · {task.snapshot.outputCompression}</p>}{task.snapshot.outputFormat === 'gif' && <p>影格數 · {task.snapshot.frameCount} · 每格 {task.snapshot.frameDurationMs} ms</p>}</>}{task.snapshot.quality && <p>畫質 · {{ auto: '自動', low: '低', medium: '中', high: '高', xhigh: '超高', max: '最高' }[task.snapshot.quality]}</p>}{task.snapshot.loraStrength !== undefined && <p>{getDllPicLoraSelection(task.snapshot.modelKey).label || 'LoRA'} · 強度 {task.snapshot.loraStrength}</p>}<pre>{task.snapshot.prompt || '此筆為圖片放大或舊任務，沒有保存 Prompt'}</pre>{task.message && <p>{task.message}</p>}</details>
-          </section>)}
+          <div className="dll-results-toolbar"><strong>成果</strong>
+            <div className="dll-row"><button type="button" className="secondary" onClick={openUploadUpscale}><Upload size={14} />上傳圖片放大</button>{galleryButton}</div></div>
+          {images.length > 0 && <div className="dll-recent" role="group" aria-label="最近成果">{images.slice(0, RECENT).map(image =>
+            <button type="button" key={image.key} aria-pressed={image.key === selectedImage?.key} aria-label={`${image.label} · ${new Date(image.task.createdAt).toLocaleString('zh-TW')}`} onClick={() => setShownKey(image.key)}><DllHistoryPreview image={image} /></button>)}</div>}
+          {!selectedImage && <div className="dll-empty"><Images size={40} /><h2>{displayed ? DLL_TASK_LABELS[displayed.status] || '等待結果' : '從一張圖片開始'}</h2><p>{displayed && activeTasks.includes(displayed) ? '進度與操作在生成按鈕下方。' : displayed?.message || '生成後可在這裡查看圖片。'}</p></div>}
+          {displayed && <section key={displayed.id} className="dll-result-group">
+            <div className="dll-result-heading"><div><strong>{displayed.snapshot.kind === 'upscale' ? '提升解析度' : displayed.snapshot.sourceLabel || '生成圖片'}</strong><small>{new Date(displayed.createdAt).toLocaleString('zh-TW')} · {DLL_TASK_LABELS[displayed.status]}{displayedGroup.length > 1 && ` · 第 ${displayedGroup.indexOf(selectedImage) + 1} 張，共 ${displayedGroup.length} 張`}</small></div>
+              <div className="dll-row">{selectedImage && <StarButton image={selectedImage} onStar={star} />}<button type="button" className="dll-text-button" disabled={!displayed.snapshot.prompt} onClick={() => reuse(displayed)}><RotateCcw size={14} />沿用設定</button>
+              <button type="button" className="dll-text-button" disabled={!canDelete(displayed)} onClick={() => selectedImage ? removeImages([selectedImage]) : removeRecord(displayed)}><Trash2 size={14} />刪除</button></div></div>
+            {selectedImage && <div className="dll-image-grid"><article className="dll-result-card" key={selectedImage.key}>
+              <button type="button" className="dll-image-open" aria-label="檢視大圖" onClick={() => open(selectedImage, images)}>{preview?.key === selectedImage.key && preview.src ? <img src={preview.src} alt={selectedImage.label} /> : <DllHistoryPreview image={selectedImage} />}</button>
+              {imageMeta(selectedImage)}
+              <div className="dll-card-actions">{imageActions(selectedImage)}</div>
+              {imageLinks(selectedImage)}
+            </article></div>}
+            <DllTaskDetails task={displayed} />
+          </section>}
         </section>
       </div>
     </div>
-    {sidebarOpen && <DllDialog label="任務與歷史" side onClose={closeSidebar}>
-        <section className="dll-tasks" aria-label="任務清單">
-          <div className="dll-drawer-heading"><h2>任務與歷史</h2><button type="button" className="secondary dll-drawer-close" aria-label="收合任務與歷史" onClick={closeSidebar}><X size={18} /></button></div>
-          {(error || state.error) && <p role="alert" className="dll-workspace-error">{error || state.error}</p>}
-          <div className="dll-results-toolbar"><strong role="status">{summary || '目前沒有待辦任務'}</strong>
-          <div className="dll-row"><button className="secondary" disabled={!waiting.length || state.busy || Boolean(blocked) || needsReview} onClick={() => run(dllWorkspace.start)}><Play size={14} />開始清單</button><button className="secondary" disabled={!state.busy || state.paused} onClick={dllWorkspace.pause}><Pause size={14} />暫停清單</button></div></div>
-          {blocked && <GenerationAccessNotice access={blocked} onKeys={openKeys} onBeforeAccount={closeSidebar} />}
-          {needsReview && !state.busy && <p className="dll-help">請先查詢待確認的任務，再開始清單。</p>}
-          <p className="dll-help">依序執行；暫停只停止下一筆。重新開啟後，待生成清單需手動開始。</p>
-          {!activeTasks.length && <p className="dll-help">回到設定，按「加入待生成」保留草稿與設定，按「開始清單」才會送出。</p>}
-          {pending && <button className="secondary" disabled={state.busy || Boolean(pending.uid && pending.uid !== state.owner)} onClick={() => run(() => dllWorkspace.recoverLegacy(pending))}>查詢上次 Comfy 任務</button>}
-          {activeTasks.slice(0, taskLimit).map(task => <div className="dll-task-row" key={task.id}><button className="dll-text-button" onClick={() => { showHistory(task); }}>{task.snapshot.kind === 'upscale' ? '圖片提升解析度' : task.snapshot.sourceLabel || '自訂 Prompt'}</button><span>{DLL_TASK_LABELS[task.status] || task.status}{task.sequenceIndex ? ` · 第 ${task.sequenceIndex} 張` : ''}{task.queuePosition != null ? ` · 排隊 ${task.queuePosition}` : ''}</span><div className="dll-row">
-            {taskNeedsAttention(task) && <button className="secondary" disabled={state.busy} onClick={() => run(() => dllWorkspace.resume(task.id))}>查詢</button>}
-            {task.status === 'uncertain' && !state.busy && !pending && <button className="secondary" onClick={() => { if (window.confirm('請先在供應商確認這筆任務已結束。結束本機追蹤不會取消雲端作業，也不會重新提交。確定已核對？')) run(() => dllWorkspace.acknowledge(task.id)); }}>已核對並結束追蹤</button>}
-            {(task.status === 'waiting' || taskNeedsAttention(task)) && <button className="secondary" onClick={() => run(() => dllWorkspace.cancel(task.id))}>{task.status === 'waiting' ? '移除待生成' : '請求取消'}</button>}
-          </div></div>)}
-          {activeTasks.length > taskLimit && <button className="secondary" onClick={() => setTaskLimit(value => value + 20)}>顯示更多任務</button>}
-          <h3>歷史成果</h3>
-          {!history.length && <p className="dll-help">還沒有歷史成果。</p>}
-          {history.slice(currentPage * 10, currentPage * 10 + 10).map(task => {
-            const image = allImages.find(item => item.task.id === task.id);
-            return <button key={task.id} className="dll-history-item" aria-pressed={displayed?.id === task.id} onClick={() => showHistory(task)}>
-              {image && <DllHistoryPreview image={image} />}
-              <span>{task.snapshot.sourceLabel || '生成圖片'}<small>{DLL_TASK_LABELS[task.status]} · {new Date(task.createdAt).toLocaleString('zh-TW')}</small></span>
-            </button>;
-          })}
-          {lastPage > 0 && <nav className="dll-row" aria-label="歷史成果分頁"><button className="secondary" disabled={!currentPage} onClick={() => setPage(currentPage - 1)}>上一頁</button><span>{currentPage + 1} / {lastPage + 1}</span><button className="secondary" disabled={currentPage === lastPage} onClick={() => setPage(currentPage + 1)}>下一頁</button></nav>}
-        </section>
-    </DllDialog>}
+    {gallery && <DllGallery images={images} unfinished={unfinished} lastKey={lastKey} notice={!viewed && notice} error={!viewed && error}
+      onClose={() => setGallery(false)} onOpen={open} onStar={star} onDelete={removeImages} onDownload={downloadImages} onCompare={view}
+      onReuse={task => reuse(task)} onShow={task => showRecord(task.id)} onDeleteRecord={removeRecord} />}
+    {viewed && <DllPictureViewer image={viewed} position={viewKeys.indexOf(viewed.key)} total={viewKeys.length} group={images.filter(image => image.task.id === viewed.task.id)}
+      load={original} notice={notice} error={error} canDelete={canDelete(viewed.task)}
+      onStep={step} onSelect={image => setViewing({ key: image.key, keys: viewKeys.includes(image.key) ? viewing.keys : images.map(item => item.key) })}
+      onStar={star} onDelete={removeViewed} onClose={closeViewing}
+      actions={<><button type="button" className="primary-copy-btn" disabled={!viewed.task.snapshot.prompt} onClick={() => reuse(viewed.task)}><RotateCcw size={14} />沿用設定</button>{imageActions(viewed)}</>}
+      details={<>{viewed.task.snapshot.prompt && <p className="dll-picture-prompt">{viewed.task.snapshot.prompt}</p>}
+        <p className="dll-image-meta">{new Date(viewed.task.createdAt).toLocaleString('zh-TW')}</p>{imageMeta(viewed)}{imageLinks(viewed)}<DllTaskDetails task={viewed.task} /></>} />}
+    {!gallery && !viewed && notice}
     {picking && <DllDialog onClose={closePicker} label="從成果選取"><h2>從成果選取</h2>
       {error && <p role="alert">{error}</p>}
       <div className="dll-face-choices">{faceChoices.slice(pickerPage * 10, pickerPage * 10 + 10).map(image =>

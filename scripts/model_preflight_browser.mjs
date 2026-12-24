@@ -144,7 +144,7 @@ try {
     await review.locator('summary').click();
     assert.match(await review.innerText(), /image 1.*scene[\s\S]*image 2.*outfit/);
     await generate.click();
-    if (width === 390) await button('成果（1）').click();
+    if (width === 390) await button('成果').click();
     await page.locator('.dll-result-heading').getByText(/已完成/).waitFor();
     await page.getByText('查看實際生成設定', { exact: true }).click();
     const history = page.locator('.dll-task-details');
@@ -182,7 +182,7 @@ try {
     await button('帶入Prompt 工作台來源').click();
     assert.equal(await prompt.inputValue(), 'A cup. Use the attached reference image.');
     await queue.click();
-    await button(/任務與歷史.*待執行 1 筆/).waitFor();
+    await page.locator('.dll-tasks').getByText('待執行 1 筆', { exact: true }).waitFor();
     await inspect('manual');
     await context.close();
     console.log(width, 'model choices, original copy, 4:5, transfers, references, reload, simulation, history, length and manual draft passed');

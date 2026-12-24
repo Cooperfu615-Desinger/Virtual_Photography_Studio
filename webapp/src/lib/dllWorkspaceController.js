@@ -114,8 +114,25 @@ export function createDllWorkspaceController({ storage, execute, resume, cancel,
       await mutate(await readTask(state.tasks.find(t => t.id === id), stamp), stamp);
     });
   }
+  // Finished records only. One storage transaction checks the latest status, so
+  // this is safe while another task is generating.
+  async function edit(owner, id, change) {
+    const next = await storage.editTask(owner, id, task => task.status === 'waiting' || taskNeedsAttention(task) ? undefined : change(task));
+    if (next === undefined) throw new Error('請先處理未完成任務');
+    if (state.owner !== owner) return;
+    if (next) update(next);
+    else emit({ tasks: state.tasks.filter(t => t.id !== id) });
+  }
   return {
     readTask,
+    star: (owner, id, index, starred) => edit(owner, id, task => ({ ...task,
+      images: task.images.map((image, i) => i === index ? { ...image, starred } : image) })),
+    // Keep the position of a deleted image. Stars, thumbnails and the link from
+    // an upscaled version to its original all use the image index.
+    discard: (owner, id, indexes) => edit(owner, id, task => {
+      const images = (task.images || []).map((image, i) => indexes.includes(i) ? { deleted: true } : image);
+      return images.some(image => !image.deleted) ? { ...task, images } : null;
+    }),
     subscribe: fn => { listeners.add(fn); return () => listeners.delete(fn); }, getSnapshot: () => state,
     async setUser(uid) {
       const owner = uid || 'anonymous';

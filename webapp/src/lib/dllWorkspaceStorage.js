@@ -11,6 +11,12 @@ export function summarizeTask(task) {
   }) };
 }
 
+// Polls update only the lightweight record, so its live fields are the latest.
+function withLatestProgress(task, latest) {
+  if (latest) for (const key of ['status', 'progress', 'queuePosition', 'sequenceIndex', 'requestId']) task[key] = latest[key];
+  return task;
+}
+
 async function openDatabase() {
   return new Promise((resolve, reject) => {
     const request = indexedDB.open(DB, 2);
@@ -67,12 +73,9 @@ export const dllWorkspaceStorage = {
     }));
     const task = original.result;
     if (!task) throw new Error('找不到原始任務，請重新開啟工作區');
-    // Polls update only the lightweight record. Keep the original inputs and
-    // materialized image bytes from the same transaction, never from a summary.
-    if (latest.result) {
-      for (const key of ['status', 'progress', 'queuePosition', 'sequenceIndex', 'requestId']) task[key] = latest.result[key];
-    }
-    return task;
+    // Keep the original inputs and materialized image bytes from the same
+    // transaction, never from a summary.
+    return withLatestProgress(task, latest.result);
   },
   saveProgress(task) {
     const summary = summarizeTask(task);
@@ -92,6 +95,33 @@ export const dllWorkspaceStorage = {
       tx.objectStore('summaries').put(summarizeTask(task));
       tx.objectStore('previews').delete(imageRange(task.owner, task.id));
     });
+  },
+  // Read, change and write one record in a single transaction. `change` returns
+  // the new task, null to delete it, or undefined to leave it untouched.
+  async editTask(owner, id, change) {
+    const outcome = {};
+    await transact(['tasks', 'summaries', 'previews'], 'readwrite', tx => {
+      const stores = Object.fromEntries(['tasks', 'summaries', 'previews'].map(name => [name, tx.objectStore(name)]));
+      const original = stores.tasks.get([owner, id]);
+      const latest = stores.summaries.get([owner, id]);
+      latest.onsuccess = () => {
+        const next = original.result ? change(withLatestProgress(original.result, latest.result)) : null;
+        if (next === undefined) return;
+        if (next === null) {
+          for (const name of ['tasks', 'summaries']) stores[name].delete([owner, id]);
+          stores.previews.delete(imageRange(owner, id));
+          outcome.task = null;
+          return;
+        }
+        outcome.task = summarizeTask(next);
+        stores.tasks.put(next);
+        stores.summaries.put(outcome.task);
+        next.images.forEach((image, index) => {
+          if (image.deleted) stores.previews.delete(IDBKeyRange.bound([owner, id, index], [owner, id, index, []]));
+        });
+      };
+    });
+    return outcome.task;
   },
   saveDraft: (owner, draft) => transact('drafts', 'readwrite', tx => tx.objectStore('drafts').put(draft, owner)),
   remove: (owner, id) => transact(['tasks', 'summaries', 'previews'], 'readwrite', tx => {
