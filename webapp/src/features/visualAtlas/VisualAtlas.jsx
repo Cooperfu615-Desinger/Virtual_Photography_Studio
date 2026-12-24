@@ -8,7 +8,7 @@ import { HairPhoto } from '../../components/HairAtlas.jsx';
 import hair from '../page1/hairAtlas.json';
 import { assetKey, fieldLabel, labels, matches, variants, selectSource, worldSource, performanceSources } from './catalog.js';
 import TieredImage from './TieredImage.jsx';
-import { appearanceFile, hasStyleImage, imagePlan, indexPath } from './imageSources.js';
+import { appearanceFile, hasFramingImage, hasStyleImage, imagePlan, indexPath } from './imageSources.js';
 import './visualAtlas.css';
 
 const delivery = { base: import.meta.env.BASE_URL };
@@ -26,7 +26,7 @@ function useIndex() {
   }, []);
   return index;
 }
-function Photo({index,item,variant,level='thumb',fallback}) {
+function Photo({legacy,index,item,variant,level='thumb',fallback}) {
   if (hair[item?.id]) {
     const detail = level !== 'thumb';
     return <span className="va-photo"><HairPhoto key={item.id + detail} id={item.id}
@@ -34,11 +34,12 @@ function Photo({index,item,variant,level='thumb',fallback}) {
   }
   const file = appearanceFile(item?.id);
   const plan = imagePlan(item, index, variant, level, delivery);
+  if (legacy) plan.small.push(legacy);
   return <span className="va-photo" data-appearance={file?.split('-')[0]}><TieredImage {...plan} alt="" fallback={fallback || item?.zh}/></span>;
 }
-export function PerformancePhoto({item,variant,level='thumb'}) {
+export function PerformancePhoto({legacy,item,variant,level='thumb'}) {
   const index = useIndex();
-  return <Photo index={index} item={item} variant={variant} level={level}/>;
+  return <Photo legacy={legacy} index={index} item={item} variant={variant} level={level}/>;
 }
 
 export function StyleCaption({name}) {
@@ -48,11 +49,13 @@ export function StyleCaption({name}) {
 
 // A separate button keeps browsing out of the editor's delegated pick handler.
 export function StyleZoom({item,items}) {
+  const framing = hasFramingImage(item.id);
+  const match = framing ? hasFramingImage : hasStyleImage;
   const [open,setOpen] = useState(false);
   return <>
     <button type="button" className="va-style-open" aria-label={'放大' + item.zh} aria-haspopup="dialog"
       onClick={() => setOpen(true)}><ZoomIn size={15} aria-hidden="true"/>放大</button>
-    {open && createPortal(<Gallery source={{kind:'style',items:items.filter(o => hasStyleImage(o.id))}}
+    {open && createPortal(<Gallery source={{kind:framing?'framing':'style',items:items.filter(o => match(o.id))}}
       zoom={item} close={() => setOpen(false)}/>,document.body)}
   </>;
 }
@@ -69,6 +72,7 @@ function Gallery({source,index,close,zoom}) {
   const choices = Object.entries(variants[kind] || {});
   const filtered = items.filter(o => matches(o,group,query,index?.[assetKey(o.id,variant)]?.code || hair[o.id]));
   const selected = items.find(o => o.id === value);
+  const photography = kind==='style' || kind==='framing';
   const readonly = disabled || !!reason || !apply;
   const blocked = item => readonly || item.disabled;
   const show = (opener,item,compare=false) => {
@@ -104,7 +108,7 @@ function Gallery({source,index,close,zoom}) {
   const groups = [...new Set(items.map(o => o.group).filter(Boolean))];
   return <StudioDialog className="va-dialog" label={fieldLabel(kind)+'圖鑑'} onClose={back}>
     <div className={'va-shell va-'+kind} onKeyDown={e => {
-      if (kind==='style' && (e.ctrlKey || e.metaKey)) e.stopPropagation();
+      if (photography && (e.ctrlKey || e.metaKey)) e.stopPropagation();
       if (e.key==='Escape') {
         e.preventDefault();
         back();
@@ -149,7 +153,7 @@ function Gallery({source,index,close,zoom}) {
             <Photo index={index} item={current.item} variant={v} level="preview"/>{name}
           </button>)}</div> :
           <button className="va-zoom" aria-label={large?'縮小':'放大細節'} aria-pressed={large} onClick={() => enlarge(!large)}>
-            <Photo index={index} item={current.item} variant={variant} level={large || kind==='style'?'hd':'preview'}/>
+            <Photo index={index} item={current.item} variant={variant} level={large || photography?'hd':'preview'}/>
           </button>)}
       </div>
       <div className="va-bar">

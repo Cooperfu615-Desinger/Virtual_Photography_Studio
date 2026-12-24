@@ -1,4 +1,5 @@
 import appearance from './appearance.json' with { type: 'json' };
+import frames from './framingImages.json' with { type: 'json' };
 import styles from './styleImages.json' with { type: 'json' };
 
 export const appearanceFile = id => Object.hasOwn(appearance, id) ? appearance[id] : undefined;
@@ -8,6 +9,8 @@ export const hasStyleImage = id => Object.hasOwn(styles, id);
 export const bundle = 'visual-atlas/v2.0.0/';
 export const indexPath = bundle + 'index.json';
 export const hairRoot = 'visual-atlas/hair-v1/';
+export const framingRoot = 'visual-atlas/framing-v1/';
+export const hasFramingImage = id => Object.hasOwn(frames, id);
 export const styleRoot = 'visual-atlas/photography-v1/';
 export const assetKey = (id, variant) => variant ? id + '/' + variant : id;
 export const targetsKiB = { thumb: 10, preview: 35, hd: 180 };
@@ -46,6 +49,11 @@ export function hairPaths(file, detail, base, legacy) {
 }
 
 export function imagePlan(item, index, variant, level, config = {}) {
+  if (hasFramingImage(item?.id)) {
+    const row = frames[item.id];
+    const small = levels(row, 'thumb', config, framingRoot);
+    return {small, upgrades: levels(row, level, config, framingRoot).filter(url => !small.includes(url))};
+  }
   const file = appearanceFile(item?.id);
   if (file) {
     const root = (config.base || '') + 'visual-atlas/appearance-v1/';

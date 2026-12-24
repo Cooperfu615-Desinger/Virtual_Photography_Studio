@@ -185,3 +185,11 @@ body:has(.va-dialog[open]) { overflow:hidden; }
 /* Match the approved skin contact sheet while preserving the full frame in detail. */
 .va-photo[data-appearance="skin"] > img { transform:scale(1.42); transform-origin:56% 61%; }
 .va-zoom .va-photo[data-appearance="skin"] > img { transform:none; }
+
+/* Match the viewer to the square framing photograph, including on portrait phones. */
+dialog.studio-dialog.va-dialog:has(.va-framing) { width:min(96vw, clamp(320px, 94dvh - 164px, 800px)); height:fit-content; }
+.va-shell.va-framing { height:auto; max-height:94dvh; }
+.va-framing .va-view { flex:0 1 auto; aspect-ratio:1; width:100%; padding:0; }
+.va-framing .va-zoom { border-radius:0; }
+.va-framing .va-zoom[aria-pressed=true] { width:clamp(125%,1024px,175%); }
+.va-framing .va-zoom :is(.va-photo,img) { aspect-ratio:1; width:100%; height:auto; max-height:none; object-fit:cover; border-radius:0; }

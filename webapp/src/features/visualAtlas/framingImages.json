@@ -1,0 +1,42 @@
+{
+  "camera:景別構圖-framing:全身鏡頭-full-body-shot:8": {
+    "thumb": "thumb/f0f2dbd89465d3f99dd38e00.webp",
+    "preview": "preview/a419960c6d46e5091f345940.avif",
+    "hd": "hd/5fec6a80ae0db277f29bcf7a.avif"
+  },
+  "camera:景別構圖-framing:牛仔中景-cowboy-shot:7": {
+    "thumb": "thumb/0c1e45a8527a570538212e93.webp",
+    "preview": "preview/cbf0243aad98598a87adeabe.avif",
+    "hd": "hd/22f37c3375f8508aba63104d.avif"
+  },
+  "camera:景別構圖-framing:中景鏡頭-medium-shot:6": {
+    "thumb": "thumb/64397b70956923b9a7f35125.webp",
+    "preview": "preview/bae68752580e45564e862326.avif",
+    "hd": "hd/79ec67c0cddf1ac045d6c6e4.avif"
+  },
+  "camera:景別構圖-framing:頭部主導近景:10": {
+    "thumb": "thumb/2710965804cfe0d37b9c5869.webp",
+    "preview": "preview/9f2e35aa263cc16a8d93086d.avif",
+    "hd": "hd/4e551bbfc46343af7930aabc.avif"
+  },
+  "camera:景別構圖-framing:portrait-headshot": {
+    "thumb": "thumb/a823306b72473ac8603f9ce9.webp",
+    "preview": "preview/879393d7e56fba3d3a75865e.avif",
+    "hd": "hd/29802eedd69f078d8a08eb67.avif"
+  },
+  "camera:景別構圖-framing:intimate-facial-close-up": {
+    "thumb": "thumb/f935b0a2efb830ab851bcf0f.webp",
+    "preview": "preview/dae196e37f4d230f22ad953b.avif",
+    "hd": "hd/829c61391656acb00491b088.avif"
+  },
+  "camera:景別構圖-framing:全臉傾斜特寫:9": {
+    "thumb": "thumb/ce4bd3e218da5450985b05d5.webp",
+    "preview": "preview/88e6a78e773c70885a764e67.avif",
+    "hd": "hd/f3edeac5a37284fee03bd388.avif"
+  },
+  "camera:景別構圖-framing:半臉傾斜特寫:1": {
+    "thumb": "thumb/21e4ae5894de6e0e7f82ed48.webp",
+    "preview": "preview/a95930c2949e3878a471ae37.avif",
+    "hd": "hd/37806bd4abfa6cb7e0faa91e.avif"
+  }
+}

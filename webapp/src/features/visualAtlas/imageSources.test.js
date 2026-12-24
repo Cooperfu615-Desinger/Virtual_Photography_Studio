@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {imagePlan, levels, hairPaths, bundle, localPath} from './imageSources.js';
 import {inventory} from '../../../../scripts/atlas_inventory.mjs';
+import frames from './framingImages.json' with {type:'json'};
 import styles from './styleImages.json' with {type:'json'};
 import {getLockControls, getPhotographyStyleOptions} from '../../lib/engine.js';
 import {selectSource} from './catalog.js';
@@ -61,10 +62,25 @@ test('inventory checks all published mappings, allowing planned unillustrated op
   const report = inventory();
   assert.deepEqual(report.errors,[]);
   assert.equal(report.styles,26);
-  assert.equal(report.totals.preview.count,report.indexed+report.styles);
+  assert.equal(report.frames,8);
+  assert.ok(!report.unlinkedFiles.some(path => path.includes('/framing-v1/')));
+  assert.equal(report.totals.preview.count,report.indexed+report.styles+report.frames);
   assert.ok(!report.unlinkedFiles.some(path => path.includes('/photography-v1/')));
   assert.ok(report.indexed>0);
   console.log('Image inventory',report.images,'missing artwork',report.missing.length,
     'duplicate groups',report.duplicates.length,'over targets',report.oversized.length,
     'review files',report.unlinkedFiles.length,'review keys',report.unlinkedKeys.length);
+});
+
+test('eight framing choices use square tiered photos in the editor and zoom', () => {
+  const ids = getLockControls().find(c=>c.key==='framingId').options.map(o=>o.id);
+  assert.equal(Object.keys(frames).length,8);
+  for (const [id,row] of Object.entries(frames)) {
+    assert.ok(ids.includes(id));
+    const path = k => '/studio/visual-atlas/framing-v1/'+row[k];
+    for (const [level,tiers] of [['thumb',[]],['preview',['preview']],['hd',['hd','preview']]]) {
+      assert.deepEqual(imagePlan({id},null,null,level,{base:'/studio/'}),
+        {small:[path('thumb')],upgrades:tiers.map(path)});
+    }
+  }
 });

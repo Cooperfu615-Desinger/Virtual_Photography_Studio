@@ -35,6 +35,8 @@ python3 scripts/visual_atlas.py --output "$atlas_dir"
 
 髮型另由 `webapp/src/features/page1/hairAtlas.json` 對應 `webapp/public/visual-atlas/hair-v1/{thumb,hd}` 的 31 組 WebP，依序為 256、1024 px。蓬鬆高馬尾用 H04 V2 正面版，正式檔名為 C02.webp。保留原灰階目錄做回退。更換素材時同步核對 ID、檔名和版本路徑。
 
+E 區景別依 [framingImages.json](../webapp/src/features/visualAtlas/framingImages.json) 的八個正式 ID 對應 `webapp/public/visual-atlas/framing-v1/`。Seedream 5.0 Pro 原圖中，全身、牛仔中景、全臉傾斜和半臉傾斜採第二版，其他四款採初版。保留正方形全幅，縮圖 256 px WebP、預覽 512 px AVIF、高清 1024 px AVIF。圖卡滿版顯示，選取與放大分開，舊素模保留給縮圖載入失敗和歷史景別。
+
 E 區攝影風格依 [styleImages.json](../webapp/src/features/visualAtlas/styleImages.json) 的正式 ID 對應 `webapp/public/visual-atlas/photography-v1/`。26 款皆採 Seedream 5.0 Pro，保留完整 4:5 構圖。縮圖為 256 × 320 WebP，預覽為 512 × 640 AVIF，高清為 1024 × 1280 AVIF，橫浪修採《風向》第二版 1792 × 2240 AVIF。工作台結果與清單用縮圖，圖庫和細節依可見停留升級預覽。選圖套用，獨立的放大按鈕開啟唯讀高清瀏覽，保留搜尋結果及順序。觀察式抓拍的代管狀態沒有圖，PAGE3 沿用文字選單。
 
 獲准重建時，將 `STYLE_SOURCE` 指向含 index.json 的本機 5.0 Pro 1K 原圖目錄，`STYLE_P25` 指向核准的 2K PNG。工具驗證來源雜湊、正式 ID、名稱及原始英文，再輸出圖檔和獨立索引。僅發布已驗證的衍生檔，不放入原圖、生成紀錄或比較頁。

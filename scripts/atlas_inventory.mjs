@@ -8,7 +8,8 @@ import {actions} from '../webapp/src/lib/engine/duoActions.js';
 import {CAPTURE_GROUPS} from '../webapp/src/lib/observationCaptureMode.js';
 import {getCharacterCardOptions} from '../webapp/src/lib/characterCardLab.js';
 import {atlasKind, selectSource, locationSource, performanceSources, variants, worldSource, locationPreview} from '../webapp/src/features/visualAtlas/catalog.js';
-import {assetKey, bundle, indexPath, localPath, hairRoot, styleRoot, targetsKiB} from '../webapp/src/features/visualAtlas/imageSources.js';
+import {assetKey, bundle, indexPath, localPath, hairRoot, framingRoot, styleRoot, targetsKiB} from '../webapp/src/features/visualAtlas/imageSources.js';
+import frames from '../webapp/src/features/visualAtlas/framingImages.json' with {type:'json'};
 import styles from '../webapp/src/features/visualAtlas/styleImages.json' with {type:'json'};
 import hair from '../webapp/src/features/page1/hairAtlas.json' with {type:'json'};
 import jewelry from '../webapp/src/data/jewelryThumbnails.json' with {type:'json'};
@@ -51,7 +52,7 @@ export function inventory(directory = root) {
       const path = root+row[tier];
       reference(path,key,tier);
       const file = files.get(path);
-      const prefix = root===styleRoot ? tier+'/' : '';
+      const prefix = root!==bundle ? tier+'/' : '';
       if (file && row[tier]!==prefix+file.digest.slice(0,24)+(tier==='thumb'?'.webp':'.avif'))
         errors.push({key,path,reason:'content hash or format mismatch'});
     }
@@ -62,6 +63,7 @@ export function inventory(directory = root) {
     checkTiers(key,row,bundle);
     if (row.old) reference(row.old,key);
   }
+  for (const [id,row] of Object.entries(frames)) checkTiers(id,row,framingRoot);
   const controls = getLockControls();
   function check(field, items, variant) {
     if (field==='styleId') {
@@ -104,7 +106,7 @@ export function inventory(directory = root) {
   check('special',locationPreview('special',{}).items);
   check('duoAction', actions);
   for (const g of CAPTURE_GROUPS) check('capture.'+g.key,g.options);
-  return {images:files.size, indexed:Object.keys(index).length, styles:Object.keys(styles).length, totals, errors, missing, oversized,
+  return {images:files.size, indexed:Object.keys(index).length, frames:Object.keys(frames).length, styles:Object.keys(styles).length, totals, errors, missing, oversized,
     duplicates:[...hashes.values()].filter(group=>group.length>1),
     unlinkedFiles:[...files.keys()].filter(name=>!referenced.has(name)).sort(),
     unlinkedKeys:Object.keys(index).filter(key=>!usedKeys.has(key))};
@@ -114,7 +116,7 @@ if (process.argv[1] && resolve(process.argv[1])===fileURLToPath(import.meta.url)
   const report = inventory();
   if (process.argv.includes('--json')) console.log(JSON.stringify(report,null,2));
   else {
-  console.log('公開圖片',report.images,'圖鑑鍵',report.indexed,'攝影風格',report.styles);
+  console.log('公開圖片',report.images,'圖鑑鍵',report.indexed,'攝影風格',report.styles,'景別',report.frames);
     console.table(report.totals);
     for (const name of ['errors','missing','oversized','duplicates','unlinkedFiles','unlinkedKeys']) {
       console.log(name, report[name].length);
