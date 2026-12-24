@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {imagePlan, levels, hairPaths, bundle, localPath} from './imageSources.js';
 import {inventory} from '../../../../scripts/atlas_inventory.mjs';
+import orbits from './orbitImages.json' with {type:'json'};
 import frames from './framingImages.json' with {type:'json'};
 import styles from './styleImages.json' with {type:'json'};
 import {getLockControls, getPhotographyStyleOptions} from '../../lib/engine.js';
@@ -63,8 +64,10 @@ test('inventory checks all published mappings, allowing planned unillustrated op
   assert.deepEqual(report.errors,[]);
   assert.equal(report.styles,26);
   assert.equal(report.frames,8);
+  assert.equal(report.orbits,9);
+  assert.ok(!report.unlinkedFiles.some(path => path.includes('/orbit-v1/')));
   assert.ok(!report.unlinkedFiles.some(path => path.includes('/framing-v1/')));
-  assert.equal(report.totals.preview.count,report.indexed+report.styles+report.frames);
+  assert.equal(report.totals.preview.count,report.indexed+report.styles+report.frames+report.orbits);
   assert.ok(!report.unlinkedFiles.some(path => path.includes('/photography-v1/')));
   assert.ok(report.indexed>0);
   console.log('Image inventory',report.images,'missing artwork',report.missing.length,
@@ -78,6 +81,18 @@ test('eight framing choices use square tiered photos in the editor and zoom', ()
   for (const [id,row] of Object.entries(frames)) {
     assert.ok(ids.includes(id));
     const path = k => '/studio/visual-atlas/framing-v1/'+row[k];
+    for (const [level,tiers] of [['thumb',[]],['preview',['preview']],['hd',['hd','preview']]]) {
+      assert.deepEqual(imagePlan({id},null,null,level,{base:'/studio/'}),
+        {small:[path('thumb')],upgrades:tiers.map(path)});
+    }
+  }
+});
+
+test('orbit photos cover all eight directions and companion without overriding none', () => {
+  const options = getLockControls().find(c=>c.key==='orbitId').options;
+  assert.deepEqual(Object.keys(orbits),options.filter(o=>o.zh!=='全無').map(o=>o.id));
+  for (const [id,row] of Object.entries(orbits)) {
+    const path = k => '/studio/visual-atlas/orbit-v1/'+row[k];
     for (const [level,tiers] of [['thumb',[]],['preview',['preview']],['hd',['hd','preview']]]) {
       assert.deepEqual(imagePlan({id},null,null,level,{base:'/studio/'}),
         {small:[path('thumb')],upgrades:tiers.map(path)});

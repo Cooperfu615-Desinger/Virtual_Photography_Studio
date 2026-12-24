@@ -1,4 +1,5 @@
 import appearance from './appearance.json' with { type: 'json' };
+import orbits from './orbitImages.json' with { type: 'json' };
 import frames from './framingImages.json' with { type: 'json' };
 import styles from './styleImages.json' with { type: 'json' };
 
@@ -10,7 +11,12 @@ export const bundle = 'visual-atlas/v2.0.0/';
 export const indexPath = bundle + 'index.json';
 export const hairRoot = 'visual-atlas/hair-v1/';
 export const framingRoot = 'visual-atlas/framing-v1/';
-export const hasFramingImage = id => Object.hasOwn(frames, id);
+export const orbitRoot = 'visual-atlas/orbit-v1/';
+export function squarePhotoKind(id) {
+  if (Object.hasOwn(frames, id)) return 'framing';
+  if (Object.hasOwn(orbits, id)) return 'orbit';
+  return undefined;
+}
 export const styleRoot = 'visual-atlas/photography-v1/';
 export const assetKey = (id, variant) => variant ? id + '/' + variant : id;
 export const targetsKiB = { thumb: 10, preview: 35, hd: 180 };
@@ -49,10 +55,12 @@ export function hairPaths(file, detail, base, legacy) {
 }
 
 export function imagePlan(item, index, variant, level, config = {}) {
-  if (hasFramingImage(item?.id)) {
-    const row = frames[item.id];
-    const small = levels(row, 'thumb', config, framingRoot);
-    return {small, upgrades: levels(row, level, config, framingRoot).filter(url => !small.includes(url))};
+  const kind = squarePhotoKind(item?.id);
+  if (kind) {
+    const root = kind === 'orbit' ? orbitRoot : framingRoot;
+    const row = (kind === 'orbit' ? orbits : frames)[item.id];
+    const small = levels(row, 'thumb', config, root);
+    return {small, upgrades: levels(row, level, config, root).filter(url => !small.includes(url))};
   }
   const file = appearanceFile(item?.id);
   if (file) {

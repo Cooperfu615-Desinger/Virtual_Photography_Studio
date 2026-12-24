@@ -8,7 +8,7 @@ import { HairPhoto } from '../../components/HairAtlas.jsx';
 import hair from '../page1/hairAtlas.json';
 import { assetKey, fieldLabel, labels, matches, variants, selectSource, worldSource, performanceSources } from './catalog.js';
 import TieredImage from './TieredImage.jsx';
-import { appearanceFile, hasFramingImage, hasStyleImage, imagePlan, indexPath } from './imageSources.js';
+import { appearanceFile, squarePhotoKind, hasStyleImage, imagePlan, indexPath } from './imageSources.js';
 import './visualAtlas.css';
 
 const delivery = { base: import.meta.env.BASE_URL };
@@ -49,13 +49,13 @@ export function StyleCaption({name}) {
 
 // A separate button keeps browsing out of the editor's delegated pick handler.
 export function StyleZoom({item,items}) {
-  const framing = hasFramingImage(item.id);
-  const match = framing ? hasFramingImage : hasStyleImage;
+  const kind = squarePhotoKind(item.id) || 'style';
+  const match = kind === 'style' ? hasStyleImage : id => squarePhotoKind(id) === kind;
   const [open,setOpen] = useState(false);
   return <>
     <button type="button" className="va-style-open" aria-label={'放大' + item.zh} aria-haspopup="dialog"
       onClick={() => setOpen(true)}><ZoomIn size={15} aria-hidden="true"/>放大</button>
-    {open && createPortal(<Gallery source={{kind:framing?'framing':'style',items:items.filter(o => match(o.id))}}
+    {open && createPortal(<Gallery source={{kind,items:items.filter(o => match(o.id))}}
       zoom={item} close={() => setOpen(false)}/>,document.body)}
   </>;
 }
@@ -72,7 +72,7 @@ function Gallery({source,index,close,zoom}) {
   const choices = Object.entries(variants[kind] || {});
   const filtered = items.filter(o => matches(o,group,query,index?.[assetKey(o.id,variant)]?.code || hair[o.id]));
   const selected = items.find(o => o.id === value);
-  const photography = kind==='style' || kind==='framing';
+  const photography = kind==='style' || kind==='framing' || kind==='orbit';
   const readonly = disabled || !!reason || !apply;
   const blocked = item => readonly || item.disabled;
   const show = (opener,item,compare=false) => {

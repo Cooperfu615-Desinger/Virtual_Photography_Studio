@@ -1,0 +1,47 @@
+{
+  "camera:拍攝方位-orbit-angle:正面-0-度:1": {
+    "thumb": "thumb/bd346a0c72b2732471040ecb.webp",
+    "preview": "preview/5292a31fa343d2169ff720a4.avif",
+    "hd": "hd/9b2beda8777ff516e4b1bae5.avif"
+  },
+  "camera:拍攝方位-orbit-angle:左前-45-度:2": {
+    "thumb": "thumb/7691535d1e10f1cb244cd539.webp",
+    "preview": "preview/5b96238d3501bf7cc57a0c3c.avif",
+    "hd": "hd/56f627ce904c35bddee93091.avif"
+  },
+  "camera:拍攝方位-orbit-angle:左側-90-度:3": {
+    "thumb": "thumb/5a6696bc97a8e99d5d891bf1.webp",
+    "preview": "preview/fd9e2e6a564dd91887c8ab3b.avif",
+    "hd": "hd/6d45c99c6f42edcc99e0fa39.avif"
+  },
+  "camera:拍攝方位-orbit-angle:左後-135-度:4": {
+    "thumb": "thumb/550cadb9d7eca4b236f74114.webp",
+    "preview": "preview/9e06f69cc3554ed68e957be4.avif",
+    "hd": "hd/7aab5368a59bf6101f951db1.avif"
+  },
+  "camera:拍攝方位-orbit-angle:背面-180-度:5": {
+    "thumb": "thumb/e8eb903927089d8a57dd8969.webp",
+    "preview": "preview/3fd8d52c0078b137c68f1bac.avif",
+    "hd": "hd/744f5d57a2c42e527bd884d9.avif"
+  },
+  "camera:拍攝方位-orbit-angle:右後-225-度:6": {
+    "thumb": "thumb/84f89f834d9d77dcf678e47a.webp",
+    "preview": "preview/a116b3bd04bc81b458e62bc9.avif",
+    "hd": "hd/66448fc23015013bdba7ef71.avif"
+  },
+  "camera:拍攝方位-orbit-angle:右側-270-度:7": {
+    "thumb": "thumb/3eb5093ba757f5f704293c9b.webp",
+    "preview": "preview/987e26cfcfa78486cc5d31e4.avif",
+    "hd": "hd/9d758b4ed341dae66c33cfa6.avif"
+  },
+  "camera:拍攝方位-orbit-angle:右前-315-度:8": {
+    "thumb": "thumb/7c0a5eb83596644320e6c83c.webp",
+    "preview": "preview/f86fd845379ce3e9659918d8.avif",
+    "hd": "hd/feabe07c6df854a6147266cf.avif"
+  },
+  "camera:拍攝方位-orbit-angle:companion-view": {
+    "thumb": "thumb/9031263586e50acd1fd781d7.webp",
+    "preview": "preview/4300f733806e05dbdad463f1.avif",
+    "hd": "hd/f91fed0294eaa29df3ce86ca.avif"
+  }
+}

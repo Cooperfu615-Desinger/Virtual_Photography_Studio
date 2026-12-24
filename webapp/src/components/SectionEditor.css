@@ -55,6 +55,6 @@
   .acc-row[data-paused] .acc-go small { overflow-wrap:anywhere; }
 }
 
-.sec .acc-head[data-framing] > .va-photo:not(.acc-dice,[data-appearance]) { aspect-ratio:1; min-height:0; }
-.sec .acc-head[data-framing] > .va-photo:not(.acc-dice,[data-appearance]) img { width:100%; height:100%; object-fit:cover; }
-.sec [data-cat=framingId] .va-photo img, .sec [data-row=framingId] .va-photo img { object-fit:cover; object-position:center; }
+.sec .acc-head[data-square-photo] > .va-photo:not(.acc-dice,[data-appearance]) { aspect-ratio:1; min-height:0; }
+.sec .acc-head[data-square-photo] > .va-photo:not(.acc-dice,[data-appearance]) img { width:100%; height:100%; object-fit:cover; }
+.sec :is([data-cat=framingId],[data-row=framingId],[data-cat=orbitId],[data-row=orbitId]) .va-photo img { object-fit:cover; object-position:center; }
