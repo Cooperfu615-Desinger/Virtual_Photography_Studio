@@ -2,6 +2,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { getLockControls } from '../../lib/engine.js';
+import looks from './lookImages.json' with {type:'json'};
+import { imagePlan, lookRoot } from './imageSources.js';
 import { selectSource } from './catalog.js';
 
 const controls = getLockControls();
@@ -11,7 +13,21 @@ function source(kind,suffix='',value='') {
   return selectSource({control,value},assert.fail);
 }
 
-test('Web complete looks use the original 173 images, keeping text-only presets and restore IDs', () => {
+test('174 portrait looks share all tiers across roles and keep legacy artwork as fallback', () => {
+  for (const role of ['', 'A', 'B']) {
+    const items = ['specialOutfit','outfitPreset','dress'].flatMap(kind => source(kind,role).items);
+    assert.equal(items.length,174);
+    assert.deepEqual(new Set(items.map(o => o.id)),new Set(Object.keys(looks)));
+    for (const item of items) {
+      const {thumb,preview,hd} = looks[item.id];
+      const small = [lookRoot+thumb, ...(item.image ? [item.image] : [])];
+      assert.deepEqual(imagePlan(item,null,null,'thumb'),{small,upgrades:[]});
+      assert.deepEqual(imagePlan(item,null,null,'hd'),{small,upgrades:[lookRoot+hd,lookRoot+preview]});
+    }
+  }
+});
+
+test('Web complete looks keep 173 legacy references and restore IDs', () => {
   for (const role of ['','A','B']) {
     const photos = new Set();
     for (const [kind,count] of [['dress',24],['outfitPreset',59],['specialOutfit',90]]) {

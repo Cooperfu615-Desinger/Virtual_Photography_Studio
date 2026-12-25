@@ -1,4 +1,5 @@
 import appearance from './appearance.json' with { type: 'json' };
+import looks from './lookImages.json' with { type: 'json' };
 import angles from './angleImages.json' with { type: 'json' };
 import orbits from './orbitImages.json' with { type: 'json' };
 import frames from './framingImages.json' with { type: 'json' };
@@ -13,6 +14,8 @@ export const indexPath = bundle + 'index.json';
 export const hairRoot = 'visual-atlas/hair-v1/';
 export const framingRoot = 'visual-atlas/framing-v1/';
 export const orbitRoot = 'visual-atlas/orbit-v1/';
+export const lookRoot = 'visual-atlas/looks-v1/';
+export const hasLookImage = id => Object.hasOwn(looks, id);
 export const angleRoot = 'visual-atlas/angle-v1/';
 const squareSources = {
   framing: {root: framingRoot, images: frames},
@@ -61,10 +64,11 @@ export function hairPaths(file, detail, base, legacy) {
 
 export function imagePlan(item, index, variant, level, config = {}) {
   const kind = squarePhotoKind(item?.id);
-  if (kind) {
-    const {root, images} = squareSources[kind];
+  if (kind || hasLookImage(item?.id)) {
+    const {root, images} = kind ? squareSources[kind] : {root: lookRoot, images: looks};
     const row = images[item.id];
     const small = levels(row, 'thumb', config, root);
+    if (!kind && localPath(item.image)) small.push((config.base || '') + item.image);
     return {small, upgrades: levels(row, level, config, root).filter(url => !small.includes(url))};
   }
   const file = appearanceFile(item?.id);

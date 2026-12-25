@@ -8,7 +8,7 @@ import { HairPhoto } from '../../components/HairAtlas.jsx';
 import hair from '../page1/hairAtlas.json';
 import { assetKey, fieldLabel, labels, matches, variants, selectSource, worldSource, performanceSources } from './catalog.js';
 import TieredImage from './TieredImage.jsx';
-import { appearanceFile, squarePhotoKind, hasStyleImage, imagePlan, indexPath } from './imageSources.js';
+import { appearanceFile, squarePhotoKind, hasLookImage, hasStyleImage, imagePlan, indexPath } from './imageSources.js';
 import './visualAtlas.css';
 
 const delivery = { base: import.meta.env.BASE_URL };
@@ -35,7 +35,7 @@ function Photo({legacy,index,item,variant,level='thumb',fallback}) {
   const file = appearanceFile(item?.id);
   const plan = imagePlan(item, index, variant, level, delivery);
   if (legacy) plan.small.push(legacy);
-  return <span className="va-photo" data-appearance={file?.split('-')[0]}><TieredImage {...plan} alt="" fallback={fallback || item?.zh}/></span>;
+  return <span className="va-photo" data-look={hasLookImage(item?.id) || undefined} data-appearance={file?.split('-')[0]}><TieredImage {...plan} alt="" fallback={fallback || item?.zh}/></span>;
 }
 export function PerformancePhoto({legacy,item,variant,level='thumb'}) {
   const index = useIndex();
@@ -49,8 +49,8 @@ export function StyleCaption({name}) {
 
 // A separate button keeps browsing out of the editor's delegated pick handler.
 export function StyleZoom({item,items}) {
-  const kind = squarePhotoKind(item.id) || 'style';
-  const match = kind === 'style' ? hasStyleImage : id => squarePhotoKind(id) === kind;
+  const kind = hasLookImage(item.id) ? 'look' : squarePhotoKind(item.id) || 'style';
+  const match = kind === 'look' ? hasLookImage : kind === 'style' ? hasStyleImage : id => squarePhotoKind(id) === kind;
   const [open,setOpen] = useState(false);
   return <>
     <button type="button" className="va-style-open" aria-label={'放大' + item.zh} aria-haspopup="dialog"
@@ -117,7 +117,7 @@ function Gallery({source,index,close,zoom}) {
   };
   const commit = id => { apply(id,variant); close(); };
   const groups = [...new Set(items.map(o => o.group).filter(Boolean))];
-  return <StudioDialog className="va-dialog" label={fieldLabel(kind)+'圖鑑'} onClose={back}>
+  return <StudioDialog className="va-dialog" label={(kind==='look'?'完整造型':fieldLabel(kind))+'圖鑑'} onClose={back}>
     <div className={'va-shell va-'+kind} onKeyDown={e => {
       if (photography && (e.ctrlKey || e.metaKey)) e.stopPropagation();
       if (e.key==='Escape') {
@@ -164,7 +164,7 @@ function Gallery({source,index,close,zoom}) {
             <Photo index={index} item={current.item} variant={v} level="preview"/>{name}
           </button>)}</div> :
           <button className="va-zoom" aria-label={large?'縮小':'放大細節'} aria-pressed={large} onClick={() => enlarge(!large)}>
-            <Photo index={index} item={current.item} variant={variant} level={large || photography?'hd':'preview'}/>
+            <Photo index={index} item={current.item} variant={variant} level={large || photography || hasLookImage(current.item.id)?'hd':'preview'}/>
           </button>)}
       </div>
       <div className="va-bar">

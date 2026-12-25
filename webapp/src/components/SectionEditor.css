@@ -58,3 +58,7 @@
 .sec .acc-head[data-square-photo] > .va-photo:not(.acc-dice,[data-appearance]) { aspect-ratio:1; min-height:0; }
 .sec .acc-head[data-square-photo] > .va-photo:not(.acc-dice,[data-appearance]) img { width:100%; height:100%; object-fit:cover; }
 .sec :is([data-cat=framingId],[data-row=framingId],[data-cat=orbitId],[data-row=orbitId],[data-cat=angleId],[data-row=angleId]) .va-photo img { object-fit:cover; object-position:center; }
+
+.sec :is([data-cat=special],[data-cat=preset],[data-cat=dress]) .acc-tiles {
+  grid-template-columns:repeat(auto-fill,minmax(min(42%,150px),1fr));
+}

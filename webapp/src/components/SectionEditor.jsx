@@ -1,7 +1,7 @@
 import { memo, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Copy, Dices, Lock, LockOpen, Plus, Trash2 } from 'lucide-react';
 import { PerformancePhoto, StyleCaption, StyleZoom } from '../features/visualAtlas/VisualAtlas.jsx';
-import { squarePhotoKind, hasStyleImage } from '../features/visualAtlas/imageSources.js';
+import { squarePhotoKind, hasLookImage, hasStyleImage } from '../features/visualAtlas/imageSources.js';
 import { recallPlace, rememberPlace } from '../features/page1/atlasContext.js';
 import { readChoice, rowForKey } from '../features/page1/sectionEditor.js';
 import atlas from '../features/page1/photographyAtlas.json';
@@ -26,7 +26,7 @@ export function Picture({ item, large, glyph, text }) {
 const Tile = memo(function Tile({ item, text, on, disabled, pick, styleCard }) {
   const drawn = !item;
   return <button type="button" className={'acc-tile' + (text || drawn && pick.startsWith('text|') ? ' acc-text' : '')} data-pick={pick} aria-pressed={on} disabled={disabled} title={disabled ? item?.reason : undefined}>
-    {!text && <Picture item={item} large={styleCard}/>}
+    {!text && <Picture item={item} large={styleCard || hasLookImage(item?.id)}/>}
     {styleCard ? <StyleCaption name={item.zh}/> : item?.zh || pick.split('|')[3]}
   </button>;
 });
@@ -78,7 +78,7 @@ function Detail({ row, styles, person, edit, change, copy, field, applyControl, 
     <div className="acc-head" data-square-photo={squarePhotoKind(row.item?.id) || undefined}>
       <Picture item={row.item} glyph={row.glyph} text={!!row.glyph} large/>
       <div>
-        <h4>{off ? row.label : styles ? <StyleCaption name={row.name}/> : row.name}</h4>
+        <h4>{off ? row.label : styles && !hasLookImage(row.item?.id) ? <StyleCaption name={row.name}/> : row.name}</h4>
         <p>{!row.shared && person}{off ? '還沒有用到' : row.label}{row.note && ' · ' + row.note}</p>
         {row.hint && !off && <p>{row.hint}</p>}
         <div className="acc-actions">
@@ -141,10 +141,11 @@ function Gallery({ model, view, setView, act, title, person, close, panel }) {
     const chosen = fit.find(item => item.id === value), limit = entry.wide || entry.gaze ? SHOWN_WIDE : SHOWN;
     const shown = cat || query ? fit : fit.slice(0, limit).includes(chosen) || !chosen ? fit.slice(0, limit) : [chosen, ...fit.slice(0, limit - 1)];
     const tile = item => {
+      const look = hasLookImage(item.id);
       const styleCard = (entry.id === 'styleId' && hasStyleImage(item.id)) || squarePhotoKind(item.id);
       const button = <Tile key={item.id} item={item} text={entry.text || entry.id === 'styleId' && !styleCard} styleCard={styleCard} on={item.id === value}
         disabled={!!reason || item.disabled || !!item.reason && item.id !== value} pick={['pick', entry.id, item.id].join('|')}/>;
-      return styleCard ? <div key={item.id} className="sec-style-card">
+      return styleCard || look ? <div key={item.id} className="sec-style-card">
         {button}<StyleZoom item={item} items={wanted}/>
       </div> : button;
     };
@@ -274,7 +275,7 @@ export default function SectionEditor({ place, initialKey, people, models, locks
         </section>;
       })}{foot}</div>
       <Detail row={chosen} person={person && person + ' '} edit={edit} field={fieldOf} applyControl={applyControl} swatch={swatch} copy={onCopy}
-        styles={(squarePhotoKind(chosen?.item?.id) || hasStyleImage(chosen?.item?.id)) && model.cats.find(cat => cat.id === chosen.id)?.items}
+        styles={(hasLookImage(chosen?.item?.id) || squarePhotoKind(chosen?.item?.id) || hasStyleImage(chosen?.item?.id)) && model.cats.find(cat => cat.id === chosen.id)?.items}
         change={() => { setView({ cat: catOf(model, chosen.id), sub: '', query: '' }); showSheet(true); }} more={chosen && detail?.(chosen, role, model)}
         empty="點一項看它的設定，或直接點圖挑選。"/>
       <Gallery model={model} view={{ ...view, cat: shownCat }} setView={setView} act={act} person={person} close={() => showSheet(false)} panel={panel}

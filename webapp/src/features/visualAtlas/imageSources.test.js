@@ -67,10 +67,12 @@ test('inventory checks all published mappings, allowing planned unillustrated op
   assert.equal(report.frames,8);
   assert.equal(report.orbits,9);
   assert.equal(report.angles,10);
+  assert.equal(report.looks,174);
+  assert.ok(!report.unlinkedFiles.some(path => path.includes('/looks-v1/')));
   assert.ok(!report.unlinkedFiles.some(path => path.includes('/angle-v1/')));
   assert.ok(!report.unlinkedFiles.some(path => path.includes('/orbit-v1/')));
   assert.ok(!report.unlinkedFiles.some(path => path.includes('/framing-v1/')));
-  assert.equal(report.totals.preview.count,report.indexed+report.styles+report.frames+report.orbits+report.angles);
+  assert.equal(report.totals.preview.count,report.indexed+report.styles+report.frames+report.orbits+report.angles+report.looks);
   assert.ok(!report.unlinkedFiles.some(path => path.includes('/photography-v1/')));
   assert.ok(report.indexed>0);
   console.log('Image inventory',report.images,'missing artwork',report.missing.length,

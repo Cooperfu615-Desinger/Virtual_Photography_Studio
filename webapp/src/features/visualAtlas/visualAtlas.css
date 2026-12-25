@@ -189,3 +189,11 @@ dialog.studio-dialog.va-dialog:has(:is(.va-framing,.va-orbit,.va-angle)) { width
 :is(.va-framing,.va-orbit,.va-angle) .va-zoom { border-radius:0; }
 :is(.va-framing,.va-orbit,.va-angle) .va-zoom[aria-pressed=true] { width:clamp(125%,1024px,175%); }
 :is(.va-framing,.va-orbit,.va-angle) .va-zoom :is(.va-photo,img) { aspect-ratio:1; width:100%; height:auto; max-height:none; object-fit:cover; border-radius:0; }
+
+/* Full looks preserve the entire garment, including hems and footwear. */
+.acc .va-photo[data-look], .va-card .va-photo[data-look] { aspect-ratio:600/804; }
+.draw-tile .draw-picture:has([data-look]) { aspect-ratio:600/804; }
+:is(.acc,.draw-cells) .va-photo[data-look] img, .draw-tile .va-photo[data-look] img { object-fit:contain; object-position:center; }
+dialog.studio-dialog.va-dialog:has(.va-look) { width:min(96vw,clamp(320px,69dvh - 105px,660px)); }
+.va-look .va-zoom[aria-pressed=false] :is(.va-photo,img) { max-height:calc(94dvh - 200px); }
+.va-look .va-zoom .va-photo[data-look] { aspect-ratio:auto; background:transparent; }
