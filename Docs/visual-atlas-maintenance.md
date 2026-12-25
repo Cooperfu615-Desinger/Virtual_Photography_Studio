@@ -35,6 +35,8 @@ python3 scripts/visual_atlas.py --output "$atlas_dir"
 
 髮型另由 `webapp/src/features/page1/hairAtlas.json` 對應 `webapp/public/visual-atlas/hair-v1/{thumb,hd}` 的 31 組 WebP，依序為 256、1024 px。蓬鬆高馬尾用 H04 V2 正面版，正式檔名為 C02.webp。保留原灰階目錄做回退。更換素材時同步核對 ID、檔名和版本路徑。
 
+E 區俯仰角度依 [angleImages.json](../webapp/src/features/visualAtlas/angleImages.json) 的十個正式 ID 對應 `webapp/public/visual-atlas/angle-v1/`。02～05 採全身取景新版，其餘六張採初版。沿用方形滿版瀏覽，縮圖 256 px WebP、預覽 512 px AVIF，08 鳥瞰與 09 正上方高清為 882 px，其餘高清為 624 px AVIF。
+
 E 區環繞角度依 [orbitImages.json](../webapp/src/features/visualAtlas/orbitImages.json) 的九個正式 ID 對應 `webapp/public/visual-atlas/orbit-v1/`。八方位採方案 B 的相機環繞構圖，男友／閨蜜視角採獨立重拍版。方形滿版顯示，縮圖 256 px WebP、預覽 512 px AVIF、高清八方位 624 px 和重拍版 1024 px AVIF。與景別共用瀏覽操作，上一張和下一張限同一類別。
 
 E 區景別依 [framingImages.json](../webapp/src/features/visualAtlas/framingImages.json) 的八個正式 ID 對應 `webapp/public/visual-atlas/framing-v1/`。Seedream 5.0 Pro 原圖中，全身、牛仔中景、全臉傾斜和半臉傾斜採第二版，其他四款採初版。保留正方形全幅，縮圖 256 px WebP、預覽 512 px AVIF、高清 1024 px AVIF。圖卡滿版顯示，選取與放大分開，舊素模保留給縮圖載入失敗和歷史景別。

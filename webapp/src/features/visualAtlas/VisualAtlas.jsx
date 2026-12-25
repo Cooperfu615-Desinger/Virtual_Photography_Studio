@@ -72,7 +72,7 @@ function Gallery({source,index,close,zoom}) {
   const choices = Object.entries(variants[kind] || {});
   const filtered = items.filter(o => matches(o,group,query,index?.[assetKey(o.id,variant)]?.code || hair[o.id]));
   const selected = items.find(o => o.id === value);
-  const photography = kind==='style' || kind==='framing' || kind==='orbit';
+  const photography = kind==='style' || kind==='framing' || kind==='orbit' || kind==='angle';
   const readonly = disabled || !!reason || !apply;
   const blocked = item => readonly || item.disabled;
   const show = (opener,item,compare=false) => {

@@ -14,7 +14,7 @@ export function atlasKind(key) {
   const kind = key.match(/^([a-z][a-zA-Z]*?)[AB]?Id$/)?.[1];
   return Object.hasOwn(fields,kind) ? kind : undefined;
 }
-const performanceLabels = { framing:'景別', orbit:'環繞角度', location:'場景', special:'特殊地點', jewelry:'飾品', gesture:'手勢', prop:'道具', head:'頭部姿態參照' };
+const performanceLabels = { framing:'景別', orbit:'環繞角度', angle:'俯仰角度', location:'場景', special:'特殊地點', jewelry:'飾品', gesture:'手勢', prop:'道具', head:'頭部姿態參照' };
 export const fieldLabel = kind => fields[kind] || labels[kind] || performanceLabels[kind];
 export const variants = {
   expression: { subtle:'細微', natural:'自然', pronounced:'明顯' },

@@ -1,0 +1,52 @@
+{
+  "camera:相機視角-angle:高位俯視鏡頭:1": {
+    "thumb": "thumb/19c11a52df03d0eabc305e22.webp",
+    "preview": "preview/4a6353f3819c95e4fda4c5b9.avif",
+    "hd": "hd/b7e5b344bd2cc3ec8bda25bf.avif"
+  },
+  "camera:相機視角-angle:平視高度鏡頭:2": {
+    "thumb": "thumb/a4be45f7b36511ac3701c429.webp",
+    "preview": "preview/f446a4371d7d0e637fef4622.avif",
+    "hd": "hd/1919749609de45aae0cbb272.avif"
+  },
+  "camera:相機視角-angle:肩部高度鏡頭:3": {
+    "thumb": "thumb/0abf770b1b8bbec395d9abbe.webp",
+    "preview": "preview/5b326d5f5512835195a59669.avif",
+    "hd": "hd/37a59deaad135db652c55cbe.avif"
+  },
+  "camera:相機視角-angle:腰部高度鏡頭:4": {
+    "thumb": "thumb/277c11ac8614a1b984cea8f0.webp",
+    "preview": "preview/8f8be83fa8b77ce9921a2605.avif",
+    "hd": "hd/ca9386ad658517540ba0959b.avif"
+  },
+  "camera:相機視角-angle:膝蓋高度鏡頭:5": {
+    "thumb": "thumb/d77da1ef7618c0cb9f817a8c.webp",
+    "preview": "preview/bac6d8e4db2103a845ece03f.avif",
+    "hd": "hd/4d7a6dd6e0947037532f7104.avif"
+  },
+  "camera:相機視角-angle:地面高度鏡頭:6": {
+    "thumb": "thumb/b9ee6a0f707c78f2b53ae81c.webp",
+    "preview": "preview/d9efb0acaa90f23bc1d28616.avif",
+    "hd": "hd/f3385246b3c77430489f69b0.avif"
+  },
+  "camera:相機視角-angle:蟲眼視角鏡頭:7": {
+    "thumb": "thumb/d98a5459255ad9d58bf6433d.webp",
+    "preview": "preview/067dda204e22f5a7b48b7e63.avif",
+    "hd": "hd/eafba9059087660d3cb22ed4.avif"
+  },
+  "camera:相機視角-angle:鳥瞰視角:8": {
+    "thumb": "thumb/efe016d56de791f07d48f121.webp",
+    "preview": "preview/c9e4b900724d9dab2ba9a967.avif",
+    "hd": "hd/9d893d678ea6f4b0cfcc0472.avif"
+  },
+  "camera:相機視角-angle:正上方俯視鏡頭:9": {
+    "thumb": "thumb/e99843d2e1d93729ee289628.webp",
+    "preview": "preview/28a764bbdfce88108607f308.avif",
+    "hd": "hd/ecbc15ca17afb48d8b093cd4.avif"
+  },
+  "camera:相機視角-angle:荷蘭角-傾斜-dutch-angle:10": {
+    "thumb": "thumb/ba142dd79e5dedfa99b1af60.webp",
+    "preview": "preview/f09c1878f8f1644ab005454d.avif",
+    "hd": "hd/fb74567e91873101b347189d.avif"
+  }
+}

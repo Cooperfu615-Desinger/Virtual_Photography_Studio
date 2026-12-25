@@ -8,7 +8,8 @@ import {actions} from '../webapp/src/lib/engine/duoActions.js';
 import {CAPTURE_GROUPS} from '../webapp/src/lib/observationCaptureMode.js';
 import {getCharacterCardOptions} from '../webapp/src/lib/characterCardLab.js';
 import {atlasKind, selectSource, locationSource, performanceSources, variants, worldSource, locationPreview} from '../webapp/src/features/visualAtlas/catalog.js';
-import {assetKey, bundle, indexPath, localPath, hairRoot, framingRoot, orbitRoot, styleRoot, targetsKiB} from '../webapp/src/features/visualAtlas/imageSources.js';
+import {assetKey, bundle, indexPath, localPath, hairRoot, framingRoot, orbitRoot, angleRoot, styleRoot, targetsKiB} from '../webapp/src/features/visualAtlas/imageSources.js';
+import angles from '../webapp/src/features/visualAtlas/angleImages.json' with {type:'json'};
 import orbits from '../webapp/src/features/visualAtlas/orbitImages.json' with {type:'json'};
 import frames from '../webapp/src/features/visualAtlas/framingImages.json' with {type:'json'};
 import styles from '../webapp/src/features/visualAtlas/styleImages.json' with {type:'json'};
@@ -66,6 +67,7 @@ export function inventory(directory = root) {
   }
   for (const [id,row] of Object.entries(frames)) checkTiers(id,row,framingRoot);
   for (const [id,row] of Object.entries(orbits)) checkTiers(id,row,orbitRoot);
+  for (const [id,row] of Object.entries(angles)) checkTiers(id,row,angleRoot);
   const controls = getLockControls();
   function check(field, items, variant) {
     if (field==='styleId') {
@@ -108,7 +110,7 @@ export function inventory(directory = root) {
   check('special',locationPreview('special',{}).items);
   check('duoAction', actions);
   for (const g of CAPTURE_GROUPS) check('capture.'+g.key,g.options);
-  return {images:files.size, indexed:Object.keys(index).length, orbits:Object.keys(orbits).length, frames:Object.keys(frames).length, styles:Object.keys(styles).length, totals, errors, missing, oversized,
+  return {images:files.size, indexed:Object.keys(index).length, angles:Object.keys(angles).length, orbits:Object.keys(orbits).length, frames:Object.keys(frames).length, styles:Object.keys(styles).length, totals, errors, missing, oversized,
     duplicates:[...hashes.values()].filter(group=>group.length>1),
     unlinkedFiles:[...files.keys()].filter(name=>!referenced.has(name)).sort(),
     unlinkedKeys:Object.keys(index).filter(key=>!usedKeys.has(key))};
@@ -118,7 +120,7 @@ if (process.argv[1] && resolve(process.argv[1])===fileURLToPath(import.meta.url)
   const report = inventory();
   if (process.argv.includes('--json')) console.log(JSON.stringify(report,null,2));
   else {
-  console.log('公開圖片',report.images,'圖鑑鍵',report.indexed,'攝影風格',report.styles,'景別',report.frames,'環繞角度',report.orbits);
+  console.log('公開圖片',report.images,'圖鑑鍵',report.indexed,'攝影風格',report.styles,'景別',report.frames,'環繞角度',report.orbits,'俯仰角度',report.angles);
     console.table(report.totals);
     for (const name of ['errors','missing','oversized','duplicates','unlinkedFiles','unlinkedKeys']) {
       console.log(name, report[name].length);

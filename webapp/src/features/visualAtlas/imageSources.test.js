@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {imagePlan, levels, hairPaths, bundle, localPath} from './imageSources.js';
 import {inventory} from '../../../../scripts/atlas_inventory.mjs';
+import angles from './angleImages.json' with {type:'json'};
 import orbits from './orbitImages.json' with {type:'json'};
 import frames from './framingImages.json' with {type:'json'};
 import styles from './styleImages.json' with {type:'json'};
@@ -65,9 +66,11 @@ test('inventory checks all published mappings, allowing planned unillustrated op
   assert.equal(report.styles,26);
   assert.equal(report.frames,8);
   assert.equal(report.orbits,9);
+  assert.equal(report.angles,10);
+  assert.ok(!report.unlinkedFiles.some(path => path.includes('/angle-v1/')));
   assert.ok(!report.unlinkedFiles.some(path => path.includes('/orbit-v1/')));
   assert.ok(!report.unlinkedFiles.some(path => path.includes('/framing-v1/')));
-  assert.equal(report.totals.preview.count,report.indexed+report.styles+report.frames+report.orbits);
+  assert.equal(report.totals.preview.count,report.indexed+report.styles+report.frames+report.orbits+report.angles);
   assert.ok(!report.unlinkedFiles.some(path => path.includes('/photography-v1/')));
   assert.ok(report.indexed>0);
   console.log('Image inventory',report.images,'missing artwork',report.missing.length,
@@ -93,6 +96,18 @@ test('orbit photos cover all eight directions and companion without overriding n
   assert.deepEqual(Object.keys(orbits),options.filter(o=>o.zh!=='全無').map(o=>o.id));
   for (const [id,row] of Object.entries(orbits)) {
     const path = k => '/studio/visual-atlas/orbit-v1/'+row[k];
+    for (const [level,tiers] of [['thumb',[]],['preview',['preview']],['hd',['hd','preview']]]) {
+      assert.deepEqual(imagePlan({id},null,null,level,{base:'/studio/'}),
+        {small:[path('thumb')],upgrades:tiers.map(path)});
+    }
+  }
+});
+
+test('all ten camera heights and tilts use their own thumbnails, previews and HD without a none image', () => {
+  const options = getLockControls().find(c=>c.key==='angleId').options;
+  assert.deepEqual(Object.keys(angles),options.filter(o=>o.zh!=='全無').map(o=>o.id));
+  for (const [id,row] of Object.entries(angles)) {
+    const path = k => '/studio/visual-atlas/angle-v1/'+row[k];
     for (const [level,tiers] of [['thumb',[]],['preview',['preview']],['hd',['hd','preview']]]) {
       assert.deepEqual(imagePlan({id},null,null,level,{base:'/studio/'}),
         {small:[path('thumb')],upgrades:tiers.map(path)});
