@@ -128,6 +128,37 @@ async function sceneScreen(page, width) {
   assert.ok(await shell.getByRole('button', { name: '復原', exact: true, includeHidden: true }).isEnabled(), width + ' undo survives a visit elsewhere');
 }
 
+// Blue buttons in the picture and key dialogs keep white text, whichever screen opened first.
+async function dialogButtons(width, height) {
+  const page = await open(width, height);
+  const picture = "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='768' height='1376'><rect width='768' height='1376' fill='teal'/></svg>";
+  await page.evaluate(() => localStorage.setItem('vps.pageMode', 'page3'));
+  await page.goto(origin + '/Virtual_Photography_Studio/?dllPicDemoImage=' + encodeURIComponent(picture));
+  const shell = page.locator('.scene-shell');
+  await shell.waitFor();
+  const white = async (button, name) => {
+    const [text, fill, blue] = await button.evaluate(element => {
+      const style = getComputedStyle(element), probe = document.body.appendChild(document.createElement('i'));
+      probe.style.color = 'var(--action-fill)';
+      const blue = getComputedStyle(probe).color;
+      probe.remove();
+      return [style.color, style.backgroundColor, blue];
+    });
+    assert.deepEqual([text, fill], ['rgb(255, 255, 255)', blue], width + ' ' + name + ' is readable');
+  };
+  if (width < 960) await shell.locator('.scene-views').getByRole('button', { name: '生成', exact: true }).click();
+  await shell.locator('.dll-brief-more summary').click();
+  await shell.getByRole('button', { name: 'API Keys', exact: true }).click();
+  const keys = page.locator('.dll-pic-api-modal');
+  await white(keys.getByRole('button', { name: '更新並儲存' }), 'save key');
+  await keys.getByRole('button', { name: '關閉' }).click();
+  await shell.getByRole('button', { name: '生成結果' }).click();
+  await shell.locator('.scene-result .dll-pic-image-select').click();
+  const large = page.locator('.dll-pic-lightbox');
+  for (const name of ['製作影片', '下載']) await white(large.getByRole('button', { name }), name);
+  await page.close();
+}
+
 async function check(width, height) {
   const page = await open(width, height);
   const dialog = page.locator('dialog.v5-modal');
@@ -179,6 +210,7 @@ async function check(width, height) {
 
 try {
   await Promise.all([check(1440, 900), check(390, 844)]);
+  await Promise.all([dialogButtons(1440, 900), dialogButtons(390, 844)]);
   assert.deepEqual(errors, []);
   if (outside.size) console.log('Blocked outside requests: ' + [...outside].join(', '));
 } finally {

@@ -226,6 +226,10 @@
   font-size: 0.74rem;
 }
 
+.dll-pic-save-key-btn {
+  color: var(--on-accent);
+}
+
 .dll-pic-actions {
   display: flex;
   align-items: center;
@@ -426,7 +430,7 @@
 .dll-pic-lightbox .dll-pic-download-btn {
   background: var(--action-fill);
   border-color: var(--border-muted);
-  color: var(--text-primary);
+  color: var(--on-accent);
 }
 
 .dll-pic-lightbox .dll-pic-download-btn:hover {
