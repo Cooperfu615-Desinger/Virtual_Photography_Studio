@@ -139,4 +139,29 @@ grass|草地望天|Lying on grass gazing skyward|xy
 nap|閉眼小憩|$1 rests with eyes closed while $2 watches her|xy
 prop|手肘撐起|$1 props herself on an elbow beside reclining $2|a
 pillow|共枕側躺|Sharing a pillow lying on their sides|hi`),
+  // Added 2026-12-25. New actions go below this line, so earlier ones keep their order.
+  ...group('日常抓拍', `
+menu|一起看菜單|$1 holds a menu open and $2 leans in to read it|axy
+dessert|分享甜點|$1 offers $2 a forkful of dessert|a
+earbuds|共用耳機|$1 and $2 share one pair of wired earphones, one earbud each
+scarf|幫忙圍圍巾|$1 wraps a scarf around the neck of $2|ab
+earring|幫忙戴耳環|$1 carefully fastens an earring for $2|ax
+cook|一起做菜|$1 stirs a pan while $2 chops vegetables beside her|ab
+taste|試吃一口|$1 holds out a spoon for $2 to taste|a
+fold|一起摺衣服|$1 and $2 fold a bedsheet together, each holding two corners|ab
+snack|挑選零食|$1 holds up two snack packets for $2 to choose from|ab
+timetable|一起等車|$1 checks the time while $2 watches for the train|xy
+rain|雨中快跑|$1 and $2 run through the rain under one jacket held overhead|ab`),
+  ...group('閨蜜互動', `
+twirl|牽手轉圈|$1 twirls $2 under a raised arm|ab
+polish|幫忙擦指甲油|$1 paints the nails of $2, both seated close|axy
+braid|幫忙編頭髮|$1 sits behind $2 and braids her hair|ax
+cake|一起吹蠟燭|$1 holds a small cake and both blow out the candle|axy`),
+  ...group('坐姿休息', `
+picnic|野餐|$1 and $2 sit on a picnic blanket sharing fruit
+movie|窩著看電影|$1 and $2 sit under one blanket watching a screen off frame|xy
+doze|靠著睡著|$1 dozes on the shoulder of $2, who stays awake|hx`),
+  ...group('時尚寫真', `
+sitback|一坐一站回望|$1 sits facing away and looks back while $2 stands facing the camera|xh
+coat|披著同一件外套|$1 and $2 stand wrapped in one oversized coat|ab`),
 ];

@@ -23,6 +23,8 @@ import { isSkirtLiftGesture } from '../lib/engine/skirtUnderlayers.js';
 import { THIGH_RISE, UNDERBUST_TEE_PAUSED_KEYS, WAISTBAND_LIFT_PAUSED_KEYS, adjustTopField, isRevealGesture, underbustTopField, underlayerField, waistbandLiftField } from '../lib/engine/manualUnderlayers.js';
 import { indoorKneelingModel } from '../lib/engine/indoorKneeling.js';
 import CaptureWorkspace from './CaptureWorkspace.jsx';
+import DuoWorkspace from './DuoWorkspace.jsx';
+import { pairOption } from '../features/page1/duoMoment.js';
 import { captureOption, captureScenePicture } from '../features/page1/captureEditor.js';
 import { getLegacyDressPalette } from '../features/page1/page1WardrobeExclusivity.js';
 import { CAPTURE_OWNED_KEYS, captureEligibility, resolveCapture } from '../lib/observationCaptureMode.js';
@@ -860,12 +862,14 @@ export default function Page1Workspace({ workspace, actions, importDialog, previ
   const [history,setHistory]=useState({past:[],next:[]});
   // One visit to the editor becomes one group, however many choices it holds.
   const editVisit=useRef(drawHistory.serial+1);
-  // On the capture screen a draw starts a group and the choices after it belong to that group.
+  // Capture and two people each have a screen of their own.
+  const pairActive=isDuoMode&&!captureActive, stageActive=captureActive||pairActive;
+  // There a draw starts a group and the choices after it belong to that group.
   const captureVisit=useRef(0);
   const inEdit=options=>editing?{why:'改了設定',...options,edit:editVisit.current}
-    :captureActive?{...options,edit:captureVisit.current||(captureVisit.current=drawHistory.serial+1)}:options;
+    :stageActive?{...options,edit:captureVisit.current||(captureVisit.current=drawHistory.serial+1)}:options;
   function updateLocks(patch,options){
-    if(editing||captureActive)setHistory(h=>({past:[...h.past.slice(-39),locks],next:[]}));
+    if(editing||stageActive)setHistory(h=>({past:[...h.past.slice(-39),locks],next:[]}));
     commitLocks(patch,inEdit(options));
   }
   function travel(redo){
@@ -878,7 +882,7 @@ export default function Page1Workspace({ workspace, actions, importDialog, previ
   function showEditor(section,panel=activeSubpanels[section],field='') {
     targetField(field);
     if(getDuoFieldRole(field))setDuoView(getDuoFieldRole(field));
-    if(!editing){if(!captureActive)setHistory({past:[],next:[]});editVisit.current=drawHistory.serial+1;}
+    if(!editing){if(!stageActive)setHistory({past:[],next:[]});editVisit.current=drawHistory.serial+1;}
     setActiveSection(section);
     if(panel)setActiveSubpanels(prev=>({...prev,[section]:panel}));
     setEditing(true);
@@ -886,8 +890,9 @@ export default function Page1Workspace({ workspace, actions, importDialog, previ
   }
   function standard(subjectCount){
     if(!captureActive && subjectCount===locks.subjectCount)return;
-    updateLocks({subjectCount,captureMode:'standard'});
-    if(captureActive){setHistory({past:[],next:[]});captureVisit.current=0;}
+    commitLocks({subjectCount,captureMode:'standard'},inEdit(editing?undefined:{why:subjectCount==='2'?'進入雙人':'回到單人'}));
+    setHistory({past:[],next:[]});
+    captureVisit.current=0;
     setActiveSection('character');
   }
   const renderSectionBody = () => <>
@@ -903,7 +908,7 @@ export default function Page1Workspace({ workspace, actions, importDialog, previ
     captureVisit.current=0;
     commitLocks({captureMode:'observation',observationCapture:captureResult.profile},{why:'進入抓拍'});
   }
-  function updateCapture(patch,{fresh,look,...options}){
+  function updateStage(patch,{fresh,look,...options}){
     if(fresh)captureVisit.current=drawHistory.serial+1;
     // Looking at another of the three moments is not a change to take back.
     if(look)commitLocks(patch,inEdit(options));
@@ -917,7 +922,8 @@ export default function Page1Workspace({ workspace, actions, importDialog, previ
   const drawOptions = { duo: isDuoMode, sections: visibleSections.map(section => section.id).filter(id => id !== 'midjourney') };
   const draw = useMemo(() => readDraw(previewPrompt, lockControls), [previewPrompt, lockControls]);
   const faces = useMemo(() => drawHistory.groups.map(({ prompt }) => {
-    const face = groupFace(prompt, lockControls), capture = prompt?.selection?.captureMode === 'observation' && prompt.selection.observationCapture.selected;
+    const face = groupFace(prompt, lockControls), pair = pairOption('action', prompt?.selection?.duoStudio?.action), capture = prompt?.selection?.captureMode === 'observation' && prompt.selection.observationCapture.selected;
+    if (pair) return { ...face, names: [...face.names, pair.zh] };
     if (!capture) return face;
     const card = getCharacterCardOptions(lockControls).find(option => option.id === prompt.selection.characterProfileId);
     const look = card ? { id: card.id, zh: card.label, image: card.primaryReferenceImage } : face.look, scene = captureScenePicture(capture.scene);
@@ -952,7 +958,7 @@ export default function Page1Workspace({ workspace, actions, importDialog, previ
   const drawMore = (
     <div className="draw-more">{[
             [KEEP_ALL_LABEL, '這組全部留下，沒抽到的也維持沒有', keepAll, !previewPrompt?.selection],
-            [RELEASE_ALL_LABEL, '回到預設的自動抽選，人數與成品類型回到預設', handleClearSelected, isClearedLockState],
+            [RELEASE_ALL_LABEL, pairActive ? '清掉所有選擇，回到單人' : '回到預設的自動抽選，人數與成品類型回到預設', handleClearSelected, isClearedLockState],
             [WORKBENCH_RANDOM_LABEL, '動作、手勢、頭部和眼神也一起抽', () => big('整個工作台已改為隨機', (prev) => randomizeLockKeys(
               { ...prev, captureMode: 'standard' },
               lockControls.map((control) => control.key),
@@ -961,7 +967,7 @@ export default function Page1Workspace({ workspace, actions, importDialog, previ
             ))],
             ['全部全無', '一般選項都不使用，人數、MJ 參數與畫面文字保留', handleSetAllNone],
             ['回填 Prompt', '貼上本工具輸出的 Prompt，帶回選項', () => setIsImportPromptOpen(true)],
-          ].map(([label, note, act, off], index) => <button type="button" key={label} aria-label={label} aria-describedby={'draw-more-' + index} onClick={act} disabled={off}>
+          ].filter(([label]) => !pairActive || ![KEEP_ALL_LABEL, WORKBENCH_RANDOM_LABEL].includes(label)).map(([label, note, act, off], index) => <button type="button" key={label} aria-label={label} aria-describedby={'draw-more-' + index} onClick={act} disabled={off}>
             <b>{label}</b><small id={'draw-more-' + index}>{note}</small></button>)}</div>
   );
   const promptExtras = (
@@ -1075,17 +1081,20 @@ export default function Page1Workspace({ workspace, actions, importDialog, previ
     });
     handleCopyText('已複製三張的 Prompt', texts.join('\n\n---\n\n'));
   };
-  const captureScreen = captureActive && <CaptureWorkspace locks={locks} controls={lockControls} result={captureResult} error={captureError} prompt={previewPrompt}
-    update={updateCapture} undo={history.past.length ? () => travel(false) : null} redo={history.next.length ? () => travel(true) : null}
-    notify={showToast} save={handleGenerate} leave={() => standard('1')} openSection={id => chooseSection(WORKSPACE_SECTIONS.find(section => section.id === id))}
-    copyText={() => { const { selected } = presentOutputs(generationPromptCards, reading); handleCopyText('已複製 ' + selected?.title, selected?.value); }} copyMoments={copyMoments}
-    output={<Page1GenerationOutputs selectedId={reading} setSelectedId={setReading} generation={previewPrompt?.structured||previewPrompt} cards={generationPromptCards}
-      writingVersions={writingVersions} changeWritingVersion={changeWritingVersion} summary={generationSummary}/>}
-    history={<DrawHistory history={drawHistory} faces={faces} show={no => { setHistory({past:[],next:[]}); showGroup(no); }} hint="抽選會開新的一組，點選會改目前這一組"/>}
-    extras={<><p className="scene-muted">預覽與複製包含已套用的附加。加入最愛及生成使用原始版本。</p>{promptExtras}</>} more={drawMore}
-    generation={{ reading: presentOutputs(generationPromptCards, reading).selected?.id, workspaceId: 'Prompt 工作台', description: '使用目前 prompt 直接生成圖像預覽。',
+  const stage = { locks, controls: lockControls, prompt: previewPrompt, update: updateStage, notify: showToast, save: handleGenerate, copyMoments, more: drawMore,
+    undo: history.past.length ? () => travel(false) : null, redo: history.next.length ? () => travel(true) : null,
+    copyText: () => { const { selected } = presentOutputs(generationPromptCards, reading); handleCopyText('已複製 ' + selected?.title, selected?.value); },
+    output: <Page1GenerationOutputs selectedId={reading} setSelectedId={setReading} generation={previewPrompt?.structured||previewPrompt} cards={generationPromptCards}
+      writingVersions={writingVersions} changeWritingVersion={changeWritingVersion} summary={generationSummary}/>,
+    history: <DrawHistory history={drawHistory} faces={faces} show={no => { setHistory({past:[],next:[]}); showGroup(no); }} hint="抽選會開新的一組，點選會改目前這一組"/>,
+    extras: <><p className="scene-muted">預覽與複製包含已套用的附加。加入最愛及生成使用原始版本。</p>{promptExtras}</>,
+    generation: { reading: presentOutputs(generationPromptCards, reading).selected?.id, workspaceId: 'Prompt 工作台', description: '使用目前 prompt 直接生成圖像預覽。',
       promptSources: dllPromptSources, writingVersions, onWritingChange: changeWritingVersion, fullWorkspacePromptSources, defaultSourceId: 'gpt',
-      batch: burstSources }}/>;
+      batch: burstSources } };
+  const stageScreen = captureActive ? <CaptureWorkspace {...stage} result={captureResult} error={captureError} leave={() => standard('1')}
+    openSection={id => chooseSection(WORKSPACE_SECTIONS.find(section => section.id === id))}/>
+    : pairActive ? <DuoWorkspace {...stage} fieldOf={fieldOf} swatch={paletteSwatch} openSection={openSection}
+      wardrobe={role => ({ ...buildSection('wardrobe', sectionContext(role)), palette: overallPalette(sectionContext(role)) })}/> : null;
   return (
     <>
       <div className="capture-mode-bar lock-panel v5-modes">
@@ -1102,7 +1111,7 @@ export default function Page1Workspace({ workspace, actions, importDialog, previ
           <button onClick={()=>jumpTo(quick.current)}>生成圖片</button>
         </nav>
       </div>
-      {captureActive ? <>{captureScreen}{settingsDialog}</> : <section className={`page1-workspace-shell v5-shell ${isDuoMode ? 'page1-workspace-duo' : ''}`}>
+      {stageScreen ? <>{stageScreen}{settingsDialog}</> : <section className={`page1-workspace-shell v5-shell ${isDuoMode ? 'page1-workspace-duo' : ''}`}>
         <aside ref={sections} tabIndex={0} aria-label="工作台選區" className="page1-sidebar lock-panel">
           <div className="page1-sidebar-header">
             <strong>拍攝設定</strong>
@@ -1162,7 +1171,7 @@ export default function Page1Workspace({ workspace, actions, importDialog, previ
         </div>
       </section>}
 
-      {!captureActive && <DrawDock history={drawHistory} show={showGroup} draw={handleRerollPreview} label={drawLabel} disabled={drawDisabled} pinned={pinnedCount}/>}
+      {!stageActive && <DrawDock history={drawHistory} show={showGroup} draw={handleRerollPreview} label={drawLabel} disabled={drawDisabled} pinned={pinnedCount}/>}
 
       {isImportPromptOpen ? (
         <StudioDialog label="標準格式回填" className="prompt-import-modal" onClose={() => setIsImportPromptOpen(false)}>

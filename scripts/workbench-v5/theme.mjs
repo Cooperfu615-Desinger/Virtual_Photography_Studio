@@ -40,7 +40,12 @@ async function checkModes(p,width,theme){
       const read=p.locator('.scene-views').getByRole('button',{name:'Prompt',exact:true})
       if(await read.isVisible())await read.click()
     }
-    if(name==='雙人')assert.ok(await btn('觀察式抓拍').isDisabled())
+    if(name==='雙人'){
+      assert.ok(await btn('觀察式抓拍').isDisabled())
+      for(const role of 'AB')await contrast(p,`.duo-badge[data-role=${role}]`)
+      const read=p.locator('.scene-views').getByRole('button',{name:'Prompt 與生成',exact:true})
+      if(await read.isVisible())await read.click()
+    }
     await inspect(p,width+theme+name)
     await p.evaluate(()=>scrollTo(0,0))
     const coords=await p.locator('.v5-modes').evaluate(bar=>[

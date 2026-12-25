@@ -31,3 +31,27 @@ export function alternative(ids,current,random=Math.random) {
   const pool=ids.filter(id=>id!==current);
   return pool[Math.floor(random()*pool.length)];
 }
+
+// What the two-person screen keeps next to the choices: pins, three takes, the outfit match and the settings it filled in.
+// None of it is written into a prompt.
+const PINS=['personA','personB','outfitA','outfitB','action','look','scene','light','shot'];
+const MATCHES=['own','tone','bw','style','same'];
+const plain=v=>Boolean(v)&&typeof v==='object'&&!Array.isArray(v);
+function readTake(raw) {
+  const s=readStudio(raw && {...raw.fine,action:raw.action});
+  if (!s?.action) return null;
+  const {action,...rest}=s;
+  return {action,fine:Object.fromEntries(Object.entries(rest).filter(([k])=>Object.hasOwn(personFields,k)))};
+}
+export function readMoment(raw) {
+  if (!plain(raw)) return;
+  const next={};
+  const pins=Array.isArray(raw.pins)?PINS.filter(k=>raw.pins.includes(k)):[];
+  if (pins.length) next.pins=pins;
+  if (MATCHES.includes(raw.match)) next.match=raw.match;
+  const takes=Array.isArray(raw.burst)&&raw.burst.length===3?raw.burst.map(readTake):[];
+  if (takes.length && takes.every(Boolean) && new Set(takes.map(t=>t.action)).size===3) next.burst=takes;
+  for (const part of ['filled','away']) if (plain(raw[part]))
+    next[part]=Object.fromEntries(Object.entries(raw[part]).filter(([k,v])=>/^[a-zA-Z]+Id$/.test(k)&&typeof v==='string'));
+  return next;
+}

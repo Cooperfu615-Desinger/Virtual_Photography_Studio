@@ -35,7 +35,11 @@ async function inspect(p,tag) {
 async function modes(width) {
   const p=await session(width)
   const loc=s=>p.locator(s)
-  const press=name=>p.getByRole('button',{name,exact:true}).first().click()
+  // An open dialog covers the page, which may hold a button of the same name.
+  const press=async name=>{
+    const dialog=loc('dialog[open]')
+    return (await dialog.count()?dialog.last():p).getByRole('button',{name,exact:true}).first().click()
+  }
   const source=loc('[aria-label="Prompt 來源"]').first()
   const ratio=loc('select[aria-label=比例]').first()
   const tabs=loc('.output-switch button')
@@ -68,7 +72,18 @@ async function modes(width) {
     if(mode==='觀察式抓拍')await press('單人')
     await press(mode)
     if(mode!=='觀察式抓拍'){
-      await press('編輯設定 ↗')
+      if(mode==='雙人'){
+        // Two people have a screen of their own; the rarer settings still open the editor.
+        await loc('.duo-shell').waitFor()
+        await inspect(p,width+mode+' screen')
+        const plain=loc('.scene-tile').filter({hasText:/^並肩站立$/})
+        if(await plain.getAttribute('aria-pressed')!=='true')await plain.click()
+        // A person's own look closes the finer pictures in the editor until it is left open.
+        await loc('.scene-item').filter({has:p.locator('small',{hasText:/^神情與視線$/})}).locator('.scene-go').click()
+        for(const at of [0,1])await loc('.duo-fine fieldset[data-role=A] select').nth(at).selectOption('')
+        await loc('.duo-blocks summary').click()
+        await loc('.capture-more .scene-link').first().click()
+      }else await press('編輯設定 ↗')
       const shut=async()=>{const x=loc('.acc-gallery header .acc-phone');if(await x.isVisible())await x.click()}
       const show=async cat=>{
         if(!await loc('.acc-gallery').isVisible())await loc('.acc-add').first().click()
@@ -89,11 +104,12 @@ async function modes(width) {
       }
       await press('B 神情姿態')
       await show(mode==='單人'?'動作':'雙人動作')
-      assert.equal(await loc('.acc-tile').count(),mode==='單人'?59:116)
+      assert.equal(await loc('.acc-tile').count(),mode==='單人'?59:136)
       if(mode==='單人')await pick('動作','自然站姿','specifiedActionId')
-      else await pick('雙人動作',0,'duoAction')
+      else await pick('雙人動作',1,'duoAction')
       await press('復原')
       await press('重做')
+      if(mode==='雙人')await press('復原')
       await inspect(p,width+mode+' B')
       for(const [cat,row] of [['手勢','gesture'],['道具','prop'],['頭部','head'],['眼神','gaze'],['表情','expression']])await pick(cat,2,row)
       assert.equal(await loc('.acc-levels .acc-tile').count(),3)
@@ -211,6 +227,10 @@ async function modes(width) {
       await inspect(p,width+mode+' scene')
     }
     if(mode!=='觀察式抓拍')await press('完成')
+    if(mode==='雙人'){
+      const read=loc('.scene-views').getByRole('button',{name:'Prompt 與生成',exact:true})
+      if(await read.isVisible())await read.click()
+    }
     await tabs.first().waitFor()
     assert.equal(await tabs.count(),mode==='雙人'?5:7)
     for(const tab of await tabs.all()){

@@ -3,7 +3,7 @@ import { newWaist, projectWaist, waistCatalog, waistSlots } from './engine/jewel
 import { jewelryOptions } from './engine/jewelryOptions.js';
 import { historicalNeckOnly, neckCatalog, neckSlots, newNeck, resolveLayers } from './engine/jewelryLayers.js';
 import { newEarring, projectEars, resolveEars } from './engine/earrings.js';
-import {readStudio,resolveStudio,ownsPerformance} from './engine/duoStudio.js';
+import {readMoment,readStudio,resolveStudio,ownsPerformance} from './engine/duoStudio.js';
 import {pairViews,cameraText} from './engine/duoCamera.js';
 import { isPhoneProp, phoneCaptureStatus, migratePhoneCaptureLocks, COMPANION_ORBIT_ID } from './engine/phoneCapture.js';
 import { createGarmentIndex } from './engine/garmentStructure.js';
@@ -3607,6 +3607,8 @@ export function normalizeLocks(rawLocks = {}, controls = getLockControls()) {
   Object.assign(normalizedWithLegacyColors, normalizeSubjectFraming(rawLocks));
   const studio = readStudio(rawLocks.duoStudio);
   if (studio) normalizedWithLegacyColors.duoStudio = studio;
+  const duoMoment = readMoment(rawLocks.duoMoment);
+  if (duoMoment) normalizedWithLegacyColors.duoMoment = duoMoment;
   return normalizeAccessoryConflicts(normalizedWithLegacyColors, controls);
 }
 
@@ -8717,6 +8719,9 @@ function buildWardrobeColors(wardrobeSlots, locks, random = Math.random) {
     (wardrobeSlots.outfitPresetA && !isNoneLikeItem(wardrobeSlots.outfitPresetA)) ||
     (wardrobeSlots.outfitPresetB && !isNoneLikeItem(wardrobeSlots.outfitPresetB))
   );
+  // Each of two people keeps the colours of their own garments, whatever the other one wears.
+  const hasOutfitPresetA = Boolean(wardrobeSlots.outfitPresetA && !isNoneLikeItem(wardrobeSlots.outfitPresetA));
+  const hasOutfitPresetB = Boolean(wardrobeSlots.outfitPresetB && !isNoneLikeItem(wardrobeSlots.outfitPresetB));
   const hasCompleteLook = Boolean(
     (wardrobeSlots.specialOutfit && !isNoneLikeItem(wardrobeSlots.specialOutfit)) ||
     (wardrobeSlots.outfitPreset && !isNoneLikeItem(wardrobeSlots.outfitPreset)) ||
@@ -8803,18 +8808,18 @@ function buildWardrobeColors(wardrobeSlots, locks, random = Math.random) {
   const topColor = !hasOutfitPreset && wardrobeSlots.top && !isNoneLikeItem(wardrobeSlots.top) && !isCharacterCardLayerSlot(wardrobeSlots.top)
     ? topBottomPalette?.topColor || pickGarmentColor(normalizedLocks.topColorId)
     : null;
-  const topAColor = !hasOutfitPreset && wardrobeSlots.topA && !isNoneLikeItem(wardrobeSlots.topA)
+  const topAColor = !hasOutfitPresetA && wardrobeSlots.topA && !isNoneLikeItem(wardrobeSlots.topA)
     ? topBottomPaletteA?.topColor || lockedTopAColor || pickGarmentColor('', [topBottomPaletteB?.topColor, lockedTopBColor])
     : null;
-  const topBColor = !hasOutfitPreset && wardrobeSlots.topB && !isNoneLikeItem(wardrobeSlots.topB)
+  const topBColor = !hasOutfitPresetB && wardrobeSlots.topB && !isNoneLikeItem(wardrobeSlots.topB)
     ? topBottomPaletteB?.topColor || lockedTopBColor || pickGarmentColor('', [topAColor])
     : null;
   const dressColor = !hasOutfitPreset && wardrobeSlots.dress && !isNoneLikeItem(wardrobeSlots.dress) && !isCharacterCardLayerSlot(wardrobeSlots.dress) ? topBottomPalette?.topColor || pickGarmentColor(normalizedLocks.dressColorId) : null;
-  const dressAColor = !hasOutfitPreset && wardrobeSlots.dressA && !isNoneLikeItem(wardrobeSlots.dressA) ? topBottomPaletteA?.topColor || lockedDressAColor || pickGarmentColor('', [topBottomPaletteB?.topColor, lockedDressBColor]) : null;
-  const dressBColor = !hasOutfitPreset && wardrobeSlots.dressB && !isNoneLikeItem(wardrobeSlots.dressB) ? topBottomPaletteB?.topColor || lockedDressBColor || pickGarmentColor('', [dressAColor]) : null;
+  const dressAColor = !hasOutfitPresetA && wardrobeSlots.dressA && !isNoneLikeItem(wardrobeSlots.dressA) ? topBottomPaletteA?.topColor || lockedDressAColor || pickGarmentColor('', [topBottomPaletteB?.topColor, lockedDressBColor]) : null;
+  const dressBColor = !hasOutfitPresetB && wardrobeSlots.dressB && !isNoneLikeItem(wardrobeSlots.dressB) ? topBottomPaletteB?.topColor || lockedDressBColor || pickGarmentColor('', [dressAColor]) : null;
   const bottomColor = !hasOutfitPreset && hasBottom ? topBottomPalette?.bottomColor || pickGarmentColor(normalizedLocks.bottomColorId) : null;
-  const bottomAColor = !hasOutfitPreset && hasBottomA ? topBottomPaletteA?.bottomColor || lockedBottomAColor || pickGarmentColor('', [topBottomPaletteB?.bottomColor, lockedBottomBColor]) : null;
-  const bottomBColor = !hasOutfitPreset && hasBottomB ? topBottomPaletteB?.bottomColor || lockedBottomBColor || pickGarmentColor('', [bottomAColor]) : null;
+  const bottomAColor = !hasOutfitPresetA && hasBottomA ? topBottomPaletteA?.bottomColor || lockedBottomAColor || pickGarmentColor('', [topBottomPaletteB?.bottomColor, lockedBottomBColor]) : null;
+  const bottomBColor = !hasOutfitPresetB && hasBottomB ? topBottomPaletteB?.bottomColor || lockedBottomBColor || pickGarmentColor('', [bottomAColor]) : null;
   const legwearColor = wardrobeSlots.legwear && !isNoneLikeItem(wardrobeSlots.legwear) ? getLegwearColorOption(normalizedLocks.legwearColorId) || sampleNonNone(SHARED_COLOR_OPTIONS, random) : null;
   const outerwearColor = wardrobeSlots.outerwear && !isNoneLikeItem(wardrobeSlots.outerwear) && !isCharacterCardLayerSlot(wardrobeSlots.outerwear) ? getGarmentColorOption(normalizedLocks.outerwearColorId) || sampleNonNone(SHARED_COLOR_OPTIONS, random) : null;
   const shoesColor = wardrobeSlots.shoes && !isNoneLikeItem(wardrobeSlots.shoes) && !isCharacterCardLayerSlot(wardrobeSlots.shoes) ? getLayerColorOption(normalizedLocks.shoesColorId) || sampleNonNone(SHARED_COLOR_OPTIONS, random) : null;

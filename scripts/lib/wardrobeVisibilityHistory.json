@@ -19106,6 +19106,156 @@
           ]
         }
       ]
+    },
+    {
+      "base": "b049dde0a4446f02526668aa66feb848a1a97a5b",
+      "files": [
+        {
+          "path": "webapp/src/features/page1/usePromptWorkspace.js",
+          "beforeHash": "6e1cdcc8c7d35a32dffa3f556764f733186c3da52379d6c75e523c13969dfc96",
+          "afterHash": "586ecd9c1ce60d0e188611f7df05dd2cfce0705ac8773b07ecf95a35aac0d6b3",
+          "afterBytes": 9313,
+          "edits": [
+            {
+              "line": 2,
+              "before": [],
+              "after": [
+                "import { followPair, pairBurstIndex, pairMoments } from './duoMoment.js';\n"
+              ]
+            },
+            {
+              "line": 37,
+              "before": [
+                "const signature = locks => JSON.stringify(createPromptGenerationLocks(locks));\n"
+              ],
+              "after": [
+                "// Pins and the other takes of a pair are kept with the settings but never written into this prompt.\n",
+                "const signature = locks => JSON.stringify(createPromptGenerationLocks({ ...locks, duoMoment: undefined }));\n"
+              ]
+            },
+            {
+              "line": 54,
+              "before": [
+                "    const locks = retirePage1PoseComposerLocks(reconcilePage1SingleWardrobeLocks({\n"
+              ],
+              "after": [
+                "    const locks = followPair(null, retirePage1PoseComposerLocks(reconcilePage1SingleWardrobeLocks({\n"
+              ]
+            },
+            {
+              "line": 59,
+              "before": [
+                "    }));\n"
+              ],
+              "after": [
+                "    })), { restoring: true });\n"
+              ]
+            },
+            {
+              "line": 92,
+              "before": [],
+              "after": [
+                "    const others = (moments, shown, drawn) => moments.map((moment, index) => index === shown ? previewPrompt\n",
+                "      : attachMidjourneySettingsToPrompt(drawPrompt(drawn(moment)), locks));\n",
+                "    if (locks.captureMode !== 'observation' && locks.subjectCount === '2') return others(pairMoments(locks), pairBurstIndex(locks), moment => moment);\n"
+              ]
+            },
+            {
+              "line": 97,
+              "before": [
+                "    const shown = captureMomentIndex(profile);\n",
+                "    return captureMoments(profile).map((moment, index) => index === shown ? previewPrompt\n",
+                "      : attachMidjourneySettingsToPrompt(drawPrompt({ ...locks, observationCapture: moment }), locks));\n"
+              ],
+              "after": [
+                "    return others(captureMoments(profile), captureMomentIndex(profile), moment => ({ ...locks, observationCapture: moment }));\n"
+              ]
+            },
+            {
+              "line": 123,
+              "before": [],
+              "after": [
+                "\n",
+                "      candidateLocks = followPair(previousLocks, candidateLocks, { restoring: restoringSelection });\n"
+              ]
+            }
+          ]
+        },
+        {
+          "path": "webapp/src/lib/engine.js",
+          "beforeHash": "069e24a8b6895fba07157e17a6bb3ba5a3fce863d6bb0771c91ea6d2587b123d",
+          "afterHash": "19d8a7ced3a83167001544742160653af1a5ca9471f1edd2e93cb637e209779a",
+          "afterBytes": 974553,
+          "edits": [
+            {
+              "line": 5,
+              "before": [
+                "import {readStudio,resolveStudio,ownsPerformance} from './engine/duoStudio.js';\n"
+              ],
+              "after": [
+                "import {readMoment,readStudio,resolveStudio,ownsPerformance} from './engine/duoStudio.js';\n"
+              ]
+            },
+            {
+              "line": 3609,
+              "before": [],
+              "after": [
+                "  const duoMoment = readMoment(rawLocks.duoMoment);\n",
+                "  if (duoMoment) normalizedWithLegacyColors.duoMoment = duoMoment;\n"
+              ]
+            },
+            {
+              "line": 8721,
+              "before": [],
+              "after": [
+                "  // Each of two people keeps the colours of their own garments, whatever the other one wears.\n",
+                "  const hasOutfitPresetA = Boolean(wardrobeSlots.outfitPresetA && !isNoneLikeItem(wardrobeSlots.outfitPresetA));\n",
+                "  const hasOutfitPresetB = Boolean(wardrobeSlots.outfitPresetB && !isNoneLikeItem(wardrobeSlots.outfitPresetB));\n"
+              ]
+            },
+            {
+              "line": 8810,
+              "before": [
+                "  const topAColor = !hasOutfitPreset && wardrobeSlots.topA && !isNoneLikeItem(wardrobeSlots.topA)\n"
+              ],
+              "after": [
+                "  const topAColor = !hasOutfitPresetA && wardrobeSlots.topA && !isNoneLikeItem(wardrobeSlots.topA)\n"
+              ]
+            },
+            {
+              "line": 8813,
+              "before": [
+                "  const topBColor = !hasOutfitPreset && wardrobeSlots.topB && !isNoneLikeItem(wardrobeSlots.topB)\n"
+              ],
+              "after": [
+                "  const topBColor = !hasOutfitPresetB && wardrobeSlots.topB && !isNoneLikeItem(wardrobeSlots.topB)\n"
+              ]
+            },
+            {
+              "line": 8817,
+              "before": [
+                "  const dressAColor = !hasOutfitPreset && wardrobeSlots.dressA && !isNoneLikeItem(wardrobeSlots.dressA) ? topBottomPaletteA?.topColor || lockedDressAColor || pickGarmentColor('', [topBottomPaletteB?.topColor, lockedDressBColor]) : null;\n",
+                "  const dressBColor = !hasOutfitPreset && wardrobeSlots.dressB && !isNoneLikeItem(wardrobeSlots.dressB) ? topBottomPaletteB?.topColor || lockedDressBColor || pickGarmentColor('', [dressAColor]) : null;\n"
+              ],
+              "after": [
+                "  const dressAColor = !hasOutfitPresetA && wardrobeSlots.dressA && !isNoneLikeItem(wardrobeSlots.dressA) ? topBottomPaletteA?.topColor || lockedDressAColor || pickGarmentColor('', [topBottomPaletteB?.topColor, lockedDressBColor]) : null;\n",
+                "  const dressBColor = !hasOutfitPresetB && wardrobeSlots.dressB && !isNoneLikeItem(wardrobeSlots.dressB) ? topBottomPaletteB?.topColor || lockedDressBColor || pickGarmentColor('', [dressAColor]) : null;\n"
+              ]
+            },
+            {
+              "line": 8820,
+              "before": [
+                "  const bottomAColor = !hasOutfitPreset && hasBottomA ? topBottomPaletteA?.bottomColor || lockedBottomAColor || pickGarmentColor('', [topBottomPaletteB?.bottomColor, lockedBottomBColor]) : null;\n",
+                "  const bottomBColor = !hasOutfitPreset && hasBottomB ? topBottomPaletteB?.bottomColor || lockedBottomBColor || pickGarmentColor('', [bottomAColor]) : null;\n"
+              ],
+              "after": [
+                "  const bottomAColor = !hasOutfitPresetA && hasBottomA ? topBottomPaletteA?.bottomColor || lockedBottomAColor || pickGarmentColor('', [topBottomPaletteB?.bottomColor, lockedBottomBColor]) : null;\n",
+                "  const bottomBColor = !hasOutfitPresetB && hasBottomB ? topBottomPaletteB?.bottomColor || lockedBottomBColor || pickGarmentColor('', [bottomAColor]) : null;\n"
+              ]
+            }
+          ]
+        }
+      ]
     }
   ]
 }

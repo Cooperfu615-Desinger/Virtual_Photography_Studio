@@ -1,5 +1,6 @@
 import { adoptWorkbenchPerson, prepareCaptureEntry } from '../../lib/observationCaptureImport.js';
 import { captureMomentIndex, captureMoments } from './captureEditor.js';
+import { followPair, pairBurstIndex, pairMoments } from './duoMoment.js';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { addDraw, current, editDraw, goTo, pinLocks, setLocks, startHistory } from './drawHistory.js';
@@ -34,7 +35,8 @@ import { retirePage1PoseComposerLocks } from './retiredPoseLocks.js';
 
 export const LOCKS_STORAGE_KEY = 'vps.locks';
 const EMPTY_LIBRARY = Object.freeze([]);
-const signature = locks => JSON.stringify(createPromptGenerationLocks(locks));
+// Pins and the other takes of a pair are kept with the settings but never written into this prompt.
+const signature = locks => JSON.stringify(createPromptGenerationLocks({ ...locks, duoMoment: undefined }));
 
 function drawPrompt(locks, excludePreviousSelection = null) {
   const [prompt] = generatePrompts(1, JSON.parse(signature(locks)), EMPTY_LIBRARY, { writingVersions: true, excludePreviousSelection });
@@ -50,12 +52,12 @@ export function usePromptWorkspace() {
       normalizeLocks(loadJsonStorage(LOCKS_STORAGE_KEY, { ...emptyLocks, ...getNewMidjourneyParameterSettings() })),
       lockControls,
     );
-    const locks = retirePage1PoseComposerLocks(reconcilePage1SingleWardrobeLocks({
+    const locks = followPair(null, retirePage1PoseComposerLocks(reconcilePage1SingleWardrobeLocks({
       previousLocks: emptyLocks,
       candidateLocks: normalizedLocks,
       lockControls,
       restoringSelection: true,
-    }));
+    })), { restoring: true });
     return startHistory(locks, drawPrompt(locks));
   });
   const { locks, prompt: previewPromptBase } = current(history);
@@ -88,11 +90,12 @@ export function usePromptWorkspace() {
 
   // A capture of three moments shows one and has the other two ready to copy or generate.
   const burstPrompts = useMemo(() => {
+    const others = (moments, shown, drawn) => moments.map((moment, index) => index === shown ? previewPrompt
+      : attachMidjourneySettingsToPrompt(drawPrompt(drawn(moment)), locks));
+    if (locks.captureMode !== 'observation' && locks.subjectCount === '2') return others(pairMoments(locks), pairBurstIndex(locks), moment => moment);
     const profile = locks.captureMode === 'observation' && previewPrompt?.selection?.observationCapture;
     if (!profile?.burst) return [];
-    const shown = captureMomentIndex(profile);
-    return captureMoments(profile).map((moment, index) => index === shown ? previewPrompt
-      : attachMidjourneySettingsToPrompt(drawPrompt({ ...locks, observationCapture: moment }), locks));
+    return others(captureMoments(profile), captureMomentIndex(profile), moment => ({ ...locks, observationCapture: moment }));
   }, [locks, previewPrompt]);
 
   useEffect(() => {
@@ -118,6 +121,8 @@ export function usePromptWorkspace() {
         candidateLocks = { ...candidateLocks, observationCapture: adoptWorkbenchPerson(
           prepareCaptureEntry(candidateLocks.observationCapture, previousPrompt), Boolean(card && !['none', 'random'].includes(card))) };
       }
+
+      candidateLocks = followPair(previousLocks, candidateLocks, { restoring: restoringSelection });
 
       // An explicit global clear must not recover the scene it just removed.
       if (discardSupineSceneRestore) supineSceneRestoreRef.current = null;

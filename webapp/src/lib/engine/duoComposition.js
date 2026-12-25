@@ -6,6 +6,7 @@ export const composition={
     levels:['高低差','faces at different heights'],shoulder:['肩後構圖','over the shoulder of Woman 1 toward Woman 2'],
     side:['側面對話','two profiles facing each other'],back:['背影同行','both seen from behind'],faces:['雙人特寫','close two-shot of both faces'],
     wide:['環境式寫真','small figures in expansive surroundings'],offset:['紀實偏移','off-center documentary framing'],
+    glass:['隔著玻璃','framed through a window with faint reflections'],overhead:['由上往下','seen from directly above, the two figures forming one shape'],
   }],
   subject:['畫面主體',{both:['同等重要','equal visual weight'],A:['人物 1','visual emphasis on Woman 1'],B:['人物 2','visual emphasis on Woman 2']}],
   focus:['焦點',{both:['兩人清晰','both faces in focus'],A:['人物 1','focus on Woman 1'],B:['人物 2','focus on Woman 2'],

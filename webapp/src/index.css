@@ -1,5 +1,17 @@
 :root {
   color-scheme: light;
+  --figure-badge: #7440b0;
+  --figure-wood-light: #f6e0bd;
+  --figure-wood: #e4c293;
+  --figure-wood-dark: #bd9058;
+  --figure-far-light: #d9b98a;
+  --figure-far: #c39f6c;
+  --figure-far-dark: #9c7646;
+  --figure-joint: #a97b45;
+  --figure-line: #6d4c2c;
+  --figure-prop: #ffffff;
+  --figure-device: #20232c;
+  --figure-veil: rgba(18, 22, 32, 0.24);
   --atlas-tile: #dbdbdb;
   --action-fill: #075bd7;
   --action-hover: #054fb9;

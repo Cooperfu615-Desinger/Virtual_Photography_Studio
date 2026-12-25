@@ -1,5 +1,7 @@
 # 雙人攝影 v2
 
+**2026-12-25**　雙人主畫面改依[雙人工作台 v3](duo-workspace-v3.md)。以下保留當時內容，未被 v3 取代的規則仍適用。
+
 ## Phase 0　2026-12-15
 
 基準 main ce4374a4e75d7ef15439aa86450b3c27eb3aad3b。沿用[人物分區](duo-workspace-ui-v1.md)、[背面分層](wardrobe-layering-v2.1.md)及[模型核對](model-generation-preflight-v2.md)。本機保有其他工作的手勢、手動內搭及文件修改。不得重錄歷史基準或切換收藏儲存。

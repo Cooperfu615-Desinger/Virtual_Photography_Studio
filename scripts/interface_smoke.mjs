@@ -216,13 +216,58 @@ async function captureScreen(page, width) {
   assert.ok(workbench.length && (await page.locator('.output-sheet textarea').inputValue()).length > 500, width + ' the ordinary workbench is back');
 }
 
+// Two people: a complete start, choices that reach the prompt, pins that hold, three takes, and the way back.
+async function duoScreen(page, width) {
+  const phone = width < 960, shell = page.locator('.duo-shell');
+  await page.getByRole('button', { name: '雙人', exact: true }).click();
+  await shell.waitFor();
+  const text = () => shell.locator('.output-sheet textarea').inputValue();
+  const item = label => shell.locator('.scene-item').filter({ has: page.locator('small', { hasText: new RegExp('^' + label + '$') }) });
+  const name = label => item(label).locator('b').textContent();
+  const roll = label => shell.getByRole('button', { name: label, exact: true }).locator('visible=true').click();
+  const other = shell.locator('.scene-tile[aria-pressed=false]:enabled');
+  assert.equal(await shell.locator('.duo-preview .duo-tag').count(), 2, width + ' two figures');
+  assert.equal(await shell.locator('.scene-tile').count(), 136, width + ' every action');
+  await inspect(page, width + ' duo actions');
+  const before = await text();
+  await other.nth(3).click();
+  assert.notEqual(await text(), before, width + ' an action reaches the prompt');
+  await shell.locator('.scene-rail').getByRole('button', { name: '復原', exact: true }).click();
+  assert.equal(await text(), before, width + ' one undo brings it back');
+  for (const label of ['神情與視線', '場景', '光線']) {
+    await item(label).locator('.scene-go').click();
+    await other.first().click();
+    await inspect(page, width + ' duo ' + label);
+  }
+  await shell.locator('.duo-role[data-role=B] .scene-go').nth(1).click();
+  await shell.getByRole('group', { name: '衣服' }).getByRole('button', { name: '連身', exact: true }).click();
+  const plain = await text();
+  await other.nth(2).click();
+  assert.notEqual(await text(), plain, width + ' clothes reach the prompt');
+  await inspect(page, width + ' duo clothes');
+  await shell.getByRole('button', { name: '固定場景' }).click();
+  const scene = await name('場景');
+  for (const label of ['換動作', '換兩個人', '換拍法', '全部重抽']) await roll(label);
+  assert.equal(await name('場景'), scene, width + ' a pinned place stays through draws');
+  assert.equal(await shell.locator('.capture-error').count(), 0, width + ' draws fit together');
+  await shell.getByRole('button', { name: '連拍 3 張' }).click();
+  const each = [];
+  for (const take of await shell.locator('.duo-takes button').all()) { await take.click(); each.push(await text()); }
+  assert.equal(new Set(each).size, 3, width + ' three different prompts');
+  if (phone) await shell.getByRole('button', { name: 'Prompt 與生成' }).click();
+  assert.equal(await shell.locator('.output-switch button').count(), 5, width + ' every output');
+  await inspect(page, width + ' duo prompt');
+  await page.getByRole('button', { name: '單人', exact: true }).click();
+  await page.locator('.page1-sidebar').waitFor();
+}
+
 // Three moments become three separate one-picture tasks; the simulated service costs nothing.
-async function captureGeneration() {
+async function burstGeneration(mode, start) {
   const page = await open(1440, 900);
   await page.goto(origin + '/Virtual_Photography_Studio/?dllAcceptance=1');
-  await page.getByRole('button', { name: '觀察式抓拍', exact: true }).click();
+  await page.getByRole('button', { name: mode, exact: true }).click();
   const shell = page.locator('.capture-shell');
-  await shell.getByRole('button', { name: '連拍 3 個瞬間' }).click();
+  await shell.getByRole('button', { name: start }).click();
   const button = shell.locator('.dll-pic-brief').getByRole('button', { name: /^生成/ });
   assert.equal(await shell.getByLabel('張數').inputValue(), '3');
   await button.click();
@@ -315,12 +360,12 @@ async function check(width, height) {
 try {
   await Promise.all([check(1440, 900), check(390, 844)]);
   await Promise.all([dialogButtons(1440, 900), dialogButtons(390, 844)]);
-  await Promise.all([[1440, 900], [390, 844]].map(async ([width, height]) => {
+  await Promise.all([[1440, 900], [390, 844]].flatMap(([width, height]) => [captureScreen, duoScreen].map(async screen => {
     const page = await open(width, height);
-    await captureScreen(page, width);
+    await screen(page, width);
     await page.close();
-  }));
-  await captureGeneration();
+  })));
+  await Promise.all([burstGeneration('觀察式抓拍', '連拍 3 個瞬間'), burstGeneration('雙人', '連拍 3 張')]);
   assert.deepEqual(errors, []);
   if (outside.size) console.log('Blocked outside requests: ' + [...outside].join(', '));
 } finally {
