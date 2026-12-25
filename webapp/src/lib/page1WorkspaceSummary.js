@@ -445,7 +445,7 @@ export function buildPage1GenerationSummary(locks, previewPrompt, controls) {
     const framing = captureCompositionLabel(capture.profile, getControlOptionLabel(controls, 'framingId', resolvedLocks.framingId));
     return [
       summary.character.summary, '觀察式抓拍', framing,
-      capture.error || CAPTURE_GROUPS.map(g => capture.selections[g.key].zh).join(' / '),
+      capture.error || [...CAPTURE_GROUPS.map(g => capture.selections[g.key].zh), capture.selections.crowd?.zh].filter(Boolean).join(' / '),
     ].filter(Boolean).join(' / ');
   }
   return [

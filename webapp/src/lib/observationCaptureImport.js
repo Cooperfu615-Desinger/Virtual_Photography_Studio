@@ -61,6 +61,12 @@ export function importCapturePerson(profile) {
   return { ...profile, personSource: 'full-body', importedPerson: normalizeImportedPerson(profile.availablePerson) || normalizeImportedPerson(profile.importedPerson) };
 }
 
+// Entering capture keeps whoever the workbench shows: the single person just generated, or the selected character card.
+export function adoptWorkbenchPerson(profile, hasCard) {
+  if (profile.availablePerson) return importCapturePerson(profile);
+  return hasCard ? { ...profile, personSource: 'card' } : profile;
+}
+
 export function activeImportedPerson(locks) {
   return locks.captureMode === 'observation' && locks.observationCapture?.personSource === 'full-body'
     ? normalizeImportedPerson(locks.observationCapture.importedPerson) : null;

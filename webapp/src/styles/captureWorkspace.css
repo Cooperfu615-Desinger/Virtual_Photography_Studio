@@ -1,0 +1,103 @@
+/* 觀察式抓拍：沿用場景建模的三欄，加上示意圖、連拍與分項抽選。 */
+.capture-mode-bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:14px 18px;margin-bottom:18px}
+.capture-mode-bar .capture-mode-hint{margin-left:auto;font-size:12px;color:var(--text-secondary)}
+.capture-mode-bar button[aria-pressed=true]{background:var(--action-fill);color:var(--on-accent)}
+#root .container:has(>.capture-shell) .v5-jumps{display:none}
+/* 標題與三顆模式按鈕的位置跟單人、雙人相同，切換時不跳動。 */
+#root .container:has(>.capture-shell)>.page-header{position:relative;top:auto;margin-bottom:0}
+#root .container:has(>.capture-shell)>.page-header::before{display:none}
+@media(min-width:801px) and (max-width:959px){#root .container:has(>.capture-shell){display:flex;flex-direction:column;gap:8px;padding-block:8px}}
+@media(max-width:800px){#root .container:has(>.capture-shell)>.page-header{margin-bottom:10px}}
+
+.capture-shell .capture-groups,.capture-shell .capture-group{display:grid;gap:5px;min-width:0}
+.capture-shell .capture-groups{gap:11px}
+.capture-group>.scene-muted{font-weight:600}
+#root .capture-shell .scene-rail .scene-go{min-height:40px}
+.capture-shell .scene-go .va-photo svg{margin:auto}
+#root .capture-shell .scene-rail .scene-link{justify-self:start;min-height:30px;padding:2px 4px;font-size:12px;white-space:normal;text-align:left}
+.capture-more{font-size:13px}
+.capture-more summary{min-height:30px;color:var(--accent-text);cursor:pointer;font-weight:600}
+.capture-more[open]{display:grid;gap:4px}
+.capture-more .draw-more{margin:6px 0 0}
+#root .capture-shell .capture-more .draw-more button{display:block;white-space:normal}
+
+.capture-diagram{position:absolute;inset:0;isolation:isolate;overflow:hidden;display:block}
+.capture-place{position:absolute;inset:0;transition:transform .25s}
+.capture-shell .capture-place .va-photo{position:absolute;inset:0;width:100%;height:100%;aspect-ratio:auto}
+.capture-figure{position:absolute;left:56%;width:auto;transform:translateX(-50%);fill:currentColor;color:var(--on-accent);opacity:.78;filter:drop-shadow(0 0 5px var(--shadow-color)) drop-shadow(0 0 3px var(--shadow-color))}
+.capture-front{position:absolute;display:none;background:var(--on-accent);filter:brightness(.11) blur(9px);opacity:.88}
+.capture-front[data-front]:not([data-front=none],[data-front=glass-reflection]){display:block}
+.capture-front[data-front=soft-doorframe]{left:-4%;top:-5%;bottom:-5%;width:22%}
+.capture-front[data-front=pillar-edge]{right:-4%;top:-5%;bottom:-5%;width:17%}
+.capture-front[data-front=machine-edge]{left:-4%;top:12%;bottom:-5%;width:20%}
+.capture-front[data-front=shelf-edge]{left:-3%;right:-3%;bottom:-6%;height:24%}
+.capture-front[data-front=railing-edge]{left:-3%;right:-3%;bottom:12%;height:8%}
+.capture-front[data-front=table-edge]{left:-3%;right:-3%;bottom:-6%;height:19%}
+.capture-front[data-front=passing-silhouette]{left:4%;top:12%;bottom:-6%;width:19%;border-radius:45% 45% 0 0}
+.capture-glass{position:absolute;inset:0;background:linear-gradient(112deg,transparent 18%,color-mix(in srgb,var(--on-accent) 34%,transparent) 24%,color-mix(in srgb,var(--on-accent) 8%,transparent) 34%,transparent 40%,transparent 62%,color-mix(in srgb,var(--on-accent) 26%,transparent) 68%,transparent 78%)}
+.capture-grain{position:absolute;inset:0;opacity:.3;mix-blend-mode:overlay;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E")}
+.capture-frame-note{position:absolute;left:8px;bottom:8px;padding:2px 8px;font-size:11px;color:var(--text-primary);background:var(--surface-translucent);border-radius:8px}
+.scene-frame[data-result] .capture-frame-note{display:none}
+.capture-shell .scene-result{z-index:1}
+.capture-shell .scene-frame-tabs{z-index:2}
+
+@media(min-width:960px){.capture-shell .scene-frame{max-height:32dvh}}
+#root .capture-shell .capture-sentence{margin:9px 0 0;font-size:14px;line-height:1.55}
+.capture-did{display:flex;align-items:center;gap:8px;margin-top:8px;padding:6px 6px 6px 11px;font-size:13px;background:var(--surface-selected);border-radius:10px}
+.capture-did span{flex:1}
+#root .capture-shell .capture-did button{min-height:30px;padding:2px 10px;font-size:12px}
+.capture-error{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:8px;padding:10px 12px;font-size:13px;line-height:1.6;background:var(--danger-soft);border-radius:10px}
+.capture-framing{display:flex;flex-wrap:wrap;gap:8px 12px;margin-top:9px}
+#root .capture-framing button{min-height:32px;padding:3px 9px}
+.capture-burst{display:flex;flex-wrap:wrap;align-items:center;gap:5px;padding-bottom:10px;border-bottom:1px solid var(--border)}
+#root .capture-shell .capture-burst button{white-space:normal;text-align:left}
+#root .capture-shell .capture-burst .scene-link{color:var(--accent-text);background:none;border-color:transparent}
+.capture-burst p{flex:1 1 100%}
+
+.capture-shell .scene-output{grid-template-columns:minmax(0,1fr);container-type:inline-size}
+.capture-shell .v6-output-header{display:none}
+.capture-shell .output-reader{gap:9px}
+#root .capture-shell .output-switch button{min-height:0;padding:0 1px;white-space:normal;font-size:12px}
+.capture-shell .output-sheet{padding:10px 12px}
+#root .capture-shell .output-sheet .prompt-preview-textarea{display:block;box-sizing:border-box;width:100%;height:220px;margin:6px 0 0;padding:6px 0 0;border:0;border-radius:0;font:13px/1.6 Arial,sans-serif;color:var(--text-primary);background:var(--bg-panel);resize:vertical;white-space:pre-wrap;overflow-wrap:anywhere}
+#root .capture-shell .draw-cells button{display:grid;align-items:stretch;justify-content:stretch;gap:0;min-height:0;padding:0;border:2px solid transparent}
+#root .capture-shell .draw-cells [aria-current=true]{border-color:var(--accent)}
+#root .capture-shell .draw-strip>button{padding:0;font-size:20px}
+.capture-shell .page1-appendix-and-notes{display:grid;gap:8px;margin:0}
+#root .capture-shell .page1-appendix-actions button{white-space:normal}
+
+.capture-shell .scene-gallery h3{margin:0;font-size:12px;font-weight:600;color:var(--text-secondary)}
+.capture-section{display:contents}
+.capture-section h3{grid-column:1/-1;margin-top:6px}
+.capture-section:first-child h3{margin-top:0}
+#root .capture-shell .scene-tile:disabled{opacity:.5}
+.capture-shell .scene-tiles[data-field=person]{grid-template-columns:repeat(auto-fill,minmax(104px,1fr))}
+.capture-shell .scene-tiles[data-field=person] .va-photo{aspect-ratio:3/4}
+#root .capture-shell .capture-current{grid-column:1/-1}
+.capture-shell .scene-tiles[data-field=shot]{grid-template-columns:repeat(auto-fill,minmax(180px,1fr))}
+.capture-shell .scene-tile>.capture-diagram{position:relative;inset:auto;width:100%;aspect-ratio:3/2;padding:0}
+.capture-dock{display:none}
+
+@media(max-width:959px){
+  #root .container:has(>.capture-shell) .v5-modes{position:static}
+  #root .capture-shell .scene-rail{gap:6px}
+  .capture-shell .capture-groups{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:4px}
+  .capture-shell .capture-group{display:contents}
+  .capture-group>.scene-muted,.capture-shell .capture-rolls{display:none}
+  .capture-shell .scene-item{flex:0 0 auto;max-width:215px}
+  #root .capture-shell .scene-rail .scene-link{flex:none;min-height:42px;white-space:nowrap}
+  .capture-more{flex:none;align-self:center}
+  .capture-more summary{min-height:42px;line-height:42px}
+  .capture-more[open]{width:min(80vw,320px)}
+  .capture-shell .scene-frame{height:200px}
+  #root .capture-shell .draw-strip{grid-template-columns:minmax(0,1fr)}
+  #root .capture-shell .draw-strip>button{display:none}
+  #root .capture-framing button{min-height:40px;padding:3px 10px}
+  .capture-shell .scene-tiles[data-field=person]{grid-template-columns:repeat(3,1fr)}
+  .capture-shell .scene-tiles[data-field=shot]{grid-template-columns:1fr 1fr}
+  .capture-dock{order:9;position:sticky;bottom:0;z-index:6;display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:8px 12px calc(8px + env(safe-area-inset-bottom));background:var(--bg-panel);border-top:1px solid var(--border);border-radius:0 0 16px 16px}
+  #root .capture-dock button{min-height:44px;padding:4px 2px;font-size:13px;font-weight:600;color:var(--text-primary);background:var(--surface-control);border:1px solid var(--border);border-radius:10px;box-shadow:none;transform:none}
+  .capture-dock svg{display:none}
+  .capture-shell[data-view=out] .capture-dock,.capture-shell[data-view=gen] .capture-dock{display:none}
+  .container:has(>.capture-shell[data-view=set])~.toast,.container:has(>.capture-shell[data-view=set]) .toast{bottom:76px}
+}

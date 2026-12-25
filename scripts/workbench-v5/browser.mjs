@@ -28,7 +28,7 @@ async function inspect(p,tag) {
   const report=await p.evaluate(()=>({
     overflow:document.documentElement.scrollWidth-innerWidth,
     images:[...document.images].filter(i=>i.complete&&!i.naturalWidth&&i.getClientRects().length).map(i=>i.src),
-    size:[...document.querySelectorAll('.draw-picture')].filter(i=>i.getClientRects().length&&Math.abs(i.offsetWidth-i.offsetHeight)>1).length
+    size:[...document.querySelectorAll('.draw-picture:not(:has([data-look]))')].filter(i=>i.getClientRects().length&&Math.abs(i.offsetWidth-i.offsetHeight)>1).length
   }))
   assert.ok(report.overflow<=1&&!report.images.length&&!report.size,tag+' '+JSON.stringify(report))
 }
@@ -36,17 +36,6 @@ async function modes(width) {
   const p=await session(width)
   const loc=s=>p.locator(s)
   const press=name=>p.getByRole('button',{name,exact:true}).first().click()
-  async function checkDetail(field) {
-    await loc(`.v5-rail [data-field="${field}"]`).first().click()
-    const detail=loc('.v5-details')
-    assert.equal(await detail.getAttribute('data-current'),field)
-    assert.equal(await detail.locator('[data-detail-active=true]').count(),1)
-    assert.equal(await detail.locator('.v5-choice:visible').count(),
-      await detail.locator('[data-text-field][data-detail-active=true]').count()?0:1,field)
-    assert.equal(await detail.locator('[data-detail-active=false]:visible').count(),0,field)
-    assert.equal(await detail.locator('.v5-classic:visible').count()<=1,true)
-    assert.ok(await detail.evaluate(node=>node.scrollWidth<=node.clientWidth+1),field)
-  }
   const source=loc('[aria-label="Prompt 來源"]').first()
   const ratio=loc('select[aria-label=比例]').first()
   const tabs=loc('.output-switch button')
@@ -211,18 +200,17 @@ async function modes(width) {
         await inspect(p,width+mode+tab)
       }
     } else {
-      assert.equal(await loc('.v5-rail button').count(),9)
-      await loc('.v5-tiles button:enabled').first().click()
-      await loc('[data-field="scene"]').click()
-      await loc('.v5-tiles button:enabled').first().click()
-      for(const key of ['action','discovery','position','foreground','lens','lighting','texture','scene']){
-        await checkDetail(key)
-        assert.equal(await loc('.capture-group:visible').count(),1)
-        assert.equal(await loc('.capture-imagine-composition:visible').count(),Number(key==='lens'))
+      await loc('.capture-shell').waitFor()
+      for(const label of ['人物','場景','光線與天氣','人潮','動作','察覺鏡頭','拍法']){
+        await loc('.scene-item').filter({has:p.locator('small',{hasText:new RegExp('^'+label+'$')})}).locator('.scene-go').click()
+        await loc('.scene-tile:enabled').nth(1).click()
+        await inspect(p,width+mode+label)
       }
+      const read=loc('.scene-views').getByRole('button',{name:'Prompt',exact:true})
+      if(await read.isVisible())await read.click()
       await inspect(p,width+mode+' scene')
     }
-    await press('完成')
+    if(mode!=='觀察式抓拍')await press('完成')
     await tabs.first().waitFor()
     assert.equal(await tabs.count(),mode==='雙人'?5:7)
     for(const tab of await tabs.all()){

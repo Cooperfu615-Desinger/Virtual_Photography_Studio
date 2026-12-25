@@ -26,7 +26,7 @@ async function inspect(p,tag) {
   const report=await p.evaluate(()=>({
     overflow:document.documentElement.scrollWidth-innerWidth,
     images:[...document.images].filter(i=>i.complete&&!i.naturalWidth&&i.getClientRects().length).map(i=>i.src),
-    size:[...document.querySelectorAll('.draw-picture')].filter(i=>i.getClientRects().length&&Math.abs(i.offsetWidth-i.offsetHeight)>1).length
+    size:[...document.querySelectorAll('.draw-picture:not(:has([data-look]))')].filter(i=>i.getClientRects().length&&Math.abs(i.offsetWidth-i.offsetHeight)>1).length
   }))
   assert.ok(report.overflow<=1&&!report.images.length&&!report.size,tag+' '+JSON.stringify(report))
 }
@@ -36,15 +36,16 @@ async function checkModes(p,width,theme){
   for(const name of ['單人','雙人','單人','觀察式抓拍']){
     await btn(name).click()
     if(name==='觀察式抓拍'){
-      await p.locator('.v5-tiles button:enabled').first().click()
-      await p.locator('[data-field="scene"]').click()
-      await p.locator('.v5-tiles button:enabled').first().click()
-      await btn('完成').click()
+      await p.locator('.scene-tile:enabled').first().click()
+      const read=p.locator('.scene-views').getByRole('button',{name:'Prompt',exact:true})
+      if(await read.isVisible())await read.click()
     }
     if(name==='雙人')assert.ok(await btn('觀察式抓拍').isDisabled())
     await inspect(p,width+theme+name)
+    await p.evaluate(()=>scrollTo(0,0))
     const coords=await p.locator('.v5-modes').evaluate(bar=>[
-      bar.offsetHeight,...Array.from(bar.querySelectorAll('.v5-switch button'),b=>b.offsetLeft)
+      // The capture screen has its own shortcuts, so its bar may be shorter. The three buttons never move.
+      ...Array.from(bar.querySelectorAll('.v5-switch button'),b=>Math.round(b.getBoundingClientRect().left)),Math.round(bar.querySelector('.v5-switch').getBoundingClientRect().top+scrollY)
     ])
     assert.equal(coords.length,4)
     initial??=coords

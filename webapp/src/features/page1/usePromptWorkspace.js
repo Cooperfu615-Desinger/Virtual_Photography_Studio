@@ -1,5 +1,5 @@
-import { prepareCaptureEntry } from '../../lib/observationCaptureImport.js';
-import { rerollCapture, CAPTURE_GROUPS } from '../../lib/observationCaptureMode.js';
+import { adoptWorkbenchPerson, prepareCaptureEntry } from '../../lib/observationCaptureImport.js';
+import { captureMomentIndex, captureMoments } from './captureEditor.js';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { addDraw, current, editDraw, goTo, pinLocks, setLocks, startHistory } from './drawHistory.js';
@@ -86,6 +86,15 @@ export function usePromptWorkspace() {
     [locks, previewPromptBase],
   );
 
+  // A capture of three moments shows one and has the other two ready to copy or generate.
+  const burstPrompts = useMemo(() => {
+    const profile = locks.captureMode === 'observation' && previewPrompt?.selection?.observationCapture;
+    if (!profile?.burst) return [];
+    const shown = captureMomentIndex(profile);
+    return captureMoments(profile).map((moment, index) => index === shown ? previewPrompt
+      : attachMidjourneySettingsToPrompt(drawPrompt({ ...locks, observationCapture: moment }), locks));
+  }, [locks, previewPrompt]);
+
   useEffect(() => {
     saveJsonStorage(LOCKS_STORAGE_KEY, locks);
   }, [locks]);
@@ -105,7 +114,9 @@ export function usePromptWorkspace() {
       if (keepResult && !restoringSelection) return pinLocks(history, retirePage1PoseComposerLocks(candidateLocks));
 
       if (!restoringSelection && previousLocks.captureMode !== 'observation' && candidateLocks.captureMode === 'observation') {
-        candidateLocks = { ...candidateLocks, observationCapture: prepareCaptureEntry(candidateLocks.observationCapture, previousPrompt) };
+        const card = candidateLocks.characterProfileId;
+        candidateLocks = { ...candidateLocks, observationCapture: adoptWorkbenchPerson(
+          prepareCaptureEntry(candidateLocks.observationCapture, previousPrompt), Boolean(card && !['none', 'random'].includes(card))) };
       }
 
       // An explicit global clear must not recover the scene it just removed.
@@ -158,15 +169,11 @@ export function usePromptWorkspace() {
   }, [activeLibrary, lockControls]);
 
   const rerollPreview = useCallback(() => {
-    if (locks.captureMode === 'observation') {
-      if (!CAPTURE_GROUPS.every(g => locks.observationCapture?.fixed?.[g.key])) updateLocks({ observationCapture: rerollCapture(locks.observationCapture).profile });
-      return;
-    }
     setHistory((history) => {
       const { locks, prompt } = current(history);
       return addDraw(history, { locks, prompt: drawPrompt(locks, prompt?.selection) });
     });
-  }, [locks, updateLocks]);
+  }, []);
 
   const showGroup = useCallback((no) => {
     supineSceneRestoreRef.current = null;
@@ -188,6 +195,7 @@ export function usePromptWorkspace() {
     history,
     showGroup,
     previewPrompt,
+    burstPrompts,
     updateLocks,
     rerollPreview,
   };

@@ -155,6 +155,7 @@ function Studio({ useLibrary, storageBlocked }) {
     history: drawHistory,
     showGroup,
     previewPrompt,
+    burstPrompts,
     updateLocks,
     rerollPreview,
   } = usePromptWorkspace();
@@ -652,7 +653,7 @@ function Studio({ useLibrary, storageBlocked }) {
               isOutfitPresetActive,
               lockControls,
               previewPrompt, versionedPreview, writingVersions, dllPromptSources, appendixPreferences,
-              referenceAvailable, referencePrompt, fullWorkspacePromptSources, drawHistory,
+              referenceAvailable, referencePrompt, fullWorkspacePromptSources, drawHistory, burstPrompts,
             }}
             actions={{
               updateLocks,

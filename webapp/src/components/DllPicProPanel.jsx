@@ -168,6 +168,7 @@ export default function DllPicProPanel({
   resultRegion,
   onGenerate,
   onResultCount,
+  batch,
 }) {
   const availableSources = promptSources.filter((source) => source?.value?.trim());
   const initialSourceId = defaultSourceId || availableSources[0]?.id || promptSources[0]?.id || '';
@@ -217,17 +218,23 @@ export default function DllPicProPanel({
   const [flux31Mode, setFlux31Mode] = useState(initialSettings.flux31Mode || 'quality');
   const comfyPending = DLL_LOCAL_ACCEPTANCE ? null : readComfyPending();
   const [quickResult, setQuickResult] = useState(null);
+  // One task per picture when several prompts are generated together; otherwise just the latest task.
+  const [batchIds, setBatchIds] = useState([]);
+  const shownTasks = useMemo(() => {
+    const together = batchIds.includes(sharedTask?.id) ? shared.tasks.filter(task => batchIds.includes(task.id)) : [];
+    return together.length ? together : sharedTask ? [sharedTask] : [];
+  }, [batchIds, shared.tasks, sharedTask]);
   useEffect(() => {
-    if (full || !sharedTask?.summaryOnly || !sharedTask.images.length) return;
+    if (full || !shownTasks.some(task => task.summaryOnly && task.images.length)) return;
     let active = true;
-    dllWorkspace.readTask(sharedTask).then(task => {
-      if (active) setQuickResult({ summary: sharedTask, images: task.images.filter(image => !image.deleted) });
+    Promise.all(shownTasks.map(task => dllWorkspace.readTask(task))).then(tasks => {
+      if (active) setQuickResult({ summary: shownTasks, images: tasks.flatMap(task => (task.images || []).filter(image => !image.deleted)) });
     }).catch(() => {});
     return () => { active = false; };
-  }, [full, sharedTask]);
-  const images = !full && sharedTask?.summaryOnly
-    ? (quickResult?.summary === sharedTask ? quickResult.images : [])
-    : sharedTask?.images || loadDevPreviewImages();
+  }, [full, shownTasks]);
+  const images = !full && shownTasks.some(task => task.summaryOnly)
+    ? (quickResult?.summary === shownTasks ? quickResult.images : [])
+    : sharedTask ? shownTasks.flatMap(task => task.images || []) : loadDevPreviewImages();
   const [selectedImageIndex, setSelectedImageIndex] = useState(0);
   const [previewImageIndex, setPreviewImageIndex] = useState(null);
   const [previewImageSize, setPreviewImageSize] = useState(null);
@@ -322,7 +329,13 @@ export default function DllPicProPanel({
     sourceLabel: custom ? '自訂' : selectedSource?.label, workspace: directInput ? '完整版' : workspaceId,
     lockAspectRatio: !directInput && Boolean(selectedSource?.lockAspectRatio),
   });
-  const review = reviewGeneration(snapshot());
+  // The same settings for every prompt of a batch, one picture each.
+  const batchSnapshots = () => (batch || []).map(sources => {
+    const entry = sources.find(source => source.id === activeId), projected = projectDllPrompt(entry, writingVersion, chosenProjection);
+    return { ...snapshot(), prompt: projected.text, promptContext: projected.context, count: 1 };
+  });
+  const shownReview = reviewGeneration(snapshot());
+  const review = batchSnapshots().map(reviewGeneration).find(entry => entry.error) || shownReview;
   const draftSignature = JSON.stringify({ sources: promptSources, draftAppendix, projection, modelKey, loraStrength, selectedSourceId:activeId, aspectRatio, resolution: activeResolution, count, thinkingMode, ...(isFlux31 ? { flux31Mode } : {}), ...(is55 ? { ...seedreamSettings, referenceImages: undefined } : isFlux31 ? { referenceRoles: fluxRefs.referenceRoles } : {}), ...(is26 ? openaiSettings : {}), quality, custom, customPrompt, directInput, seed: isFlux31 ? '' : seed, workspaceId });
   useEffect(() => { if (full && shared.ready) dllWorkspace.draft({ ...JSON.parse(draftSignature), faceReference, ...(is55 || isFlux31 ? { referenceImages: is55 ? seedreamSettings.referenceImages : fluxRefs.referenceImages } : {}) }); }, [full, shared.ready, draftSignature, faceReference, is55, seedreamSettings.referenceImages, isFlux31, fluxRefs.referenceImages]);
   const isAspectRatioSupported = isDllPicAspectRatioSupported(modelKey, aspectRatio);
@@ -399,7 +412,16 @@ export default function DllPicProPanel({
     onGenerate?.();
     try {
       saveStoredGenerationSettings(modelKey, activeResolution);
-      await dllWorkspace.enqueue(snapshot(), true);
+      const jobs = batch ? batchSnapshots() : [snapshot()], ids = [];
+      for (const [index, job] of jobs.entries()) {
+        if (batch) setMessage(`正在生成第 ${index + 1} 張，共 ${jobs.length} 張`);
+        ids.push(await dllWorkspace.enqueue(job, true));
+        setBatchIds(batch ? [...ids] : []);
+        // A picture that did not finish may still be charged. Never send the next one before it is checked.
+        const status = dllWorkspace.getSnapshot().tasks.find(task => task.id === ids[index])?.status;
+        if (batch && status !== 'succeeded') { setMessage(`第 ${index + 1} 張沒有完成，後面的先不送出`); return; }
+      }
+      if (batch) setMessage(`${jobs.length} 張都完成了`);
     } catch (error) { setMessage(getGenerationErrorMessage(error)); }
     finally { setSubmitting(false); }
   };
@@ -653,8 +675,8 @@ export default function DllPicProPanel({
   const countField = (
     <label className="field dll-pic-field">
       {full && <span>張數</span>}
-      <select aria-label="張數" value={count} disabled={!full && isGenerating} onChange={(event) => setCount(Number(event.target.value))}>
-        {countOptions.map((amount) => (
+      <select aria-label="張數" value={batch ? batch.length : count} disabled={Boolean(batch) || !full && isGenerating} onChange={(event) => setCount(Number(event.target.value))}>
+        {(batch ? [batch.length] : countOptions).map((amount) => (
           <option key={amount} value={amount}>
             {amount} 張
           </option>
@@ -899,7 +921,7 @@ export default function DllPicProPanel({
   // Compact row for a workspace that shows the picture itself; the same controls and checks, arranged differently.
   if (brief) return (
     <section className="dll-pic-panel dll-pic-brief" aria-label={title} aria-description={description}>
-      <p className="dll-pic-model-note">用 {selectedSource?.label} 生成</p>
+      <p className="dll-pic-model-note">用 {selectedSource?.label} 生成{batch && `，${batch.length} 個瞬間各一張，依序送出`}</p>
       <div className="dll-brief-row">
         {modelField}
         {ratioField}

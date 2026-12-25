@@ -1,5 +1,8 @@
 import { OBSERVATION_CAPTURE_OPTION_GROUPS } from '../data/observationCapturePromptOptions.js';
 import { CAPTURE_EXPANSION_SCENES, CAPTURE_EXPANSION_ACTIONS, CAPTURE_EXPANSION_LIGHTING, CAPTURE_EXPANSION_FOREGROUNDS } from '../data/observationCaptureExpansion.js';
+import {
+  CAPTURE_CROWDS, CAPTURE_MOMENT_ACTIONS, CAPTURE_MOMENT_DISCOVERIES, CAPTURE_MOMENT_LIGHTING, CAPTURE_MOMENT_POSITIONS, CAPTURE_SCENE_PEOPLE,
+} from '../data/observationCaptureMoments.js';
 import { activeImportedPerson, importedPersonLocks, normalizeImportedPerson } from './observationCaptureImport.js';
 import { COMPOSITION_VISIBILITY_BUCKETS } from './engine/compositionVisibilityContract.js';
 
@@ -24,12 +27,12 @@ export const CAPTURE_SUBJECT_SIZE_OPTIONS = [
 const optional = { id: 'none', zh: '不額外添加', en: '' };
 export const CAPTURE_GROUPS = [
   { key: 'scene', label: '場景', options: [...OBSERVATION_CAPTURE_OPTION_GROUPS.scenes, ...CAPTURE_EXPANSION_SCENES] },
-  { key: 'action', label: '生活動作', options: [...OBSERVATION_CAPTURE_OPTION_GROUPS.actions, ...CAPTURE_EXPANSION_ACTIONS] },
-  { key: 'discovery', label: '察覺鏡頭', options: OBSERVATION_CAPTURE_OPTION_GROUPS.discoveryStates },
-  { key: 'position', label: '觀察位置', options: OBSERVATION_CAPTURE_OPTION_GROUPS.positions },
+  { key: 'action', label: '生活動作', options: [...OBSERVATION_CAPTURE_OPTION_GROUPS.actions, ...CAPTURE_EXPANSION_ACTIONS, ...CAPTURE_MOMENT_ACTIONS] },
+  { key: 'discovery', label: '察覺鏡頭', options: [...OBSERVATION_CAPTURE_OPTION_GROUPS.discoveryStates, ...CAPTURE_MOMENT_DISCOVERIES] },
+  { key: 'position', label: '觀察位置', options: [...OBSERVATION_CAPTURE_OPTION_GROUPS.positions, ...CAPTURE_MOMENT_POSITIONS] },
   { key: 'foreground', label: '前景遮擋', options: [...OBSERVATION_CAPTURE_OPTION_GROUPS.foregrounds, ...CAPTURE_EXPANSION_FOREGROUNDS, optional] },
   { key: 'lens', label: '鏡頭', options: OBSERVATION_CAPTURE_OPTION_GROUPS.lenses },
-  { key: 'lighting', label: '環境光線', options: [...OBSERVATION_CAPTURE_OPTION_GROUPS.lighting, ...CAPTURE_EXPANSION_LIGHTING] },
+  { key: 'lighting', label: '環境光線', options: [...OBSERVATION_CAPTURE_OPTION_GROUPS.lighting, ...CAPTURE_EXPANSION_LIGHTING, ...CAPTURE_MOMENT_LIGHTING] },
   { key: 'texture', label: '成像質感', options: [...OBSERVATION_CAPTURE_OPTION_GROUPS.textures, optional] },
 ];
 export const CAPTURE_OWNED_KEYS = [
@@ -55,12 +58,26 @@ function normalizeCaptureComposition(value) {
   };
 }
 
+// Three moments share everything except action and discovery. `selected` always shows one of them.
+export const CAPTURE_MOMENT_KEYS = ['action', 'discovery'];
+function normalizeCaptureBurst(value) {
+  if (!Array.isArray(value.burst) || value.burst.length !== 3) return null;
+  const known = (key, id) => CAPTURE_GROUPS.find(group => group.key === key).options.some(option => option.id === id);
+  const burst = value.burst.map(moment => Object.fromEntries(CAPTURE_MOMENT_KEYS.map(key => [key, moment?.[key]])));
+  return burst.every(moment => CAPTURE_MOMENT_KEYS.every(key => known(key, moment[key])))
+    && new Set(burst.map(moment => moment.action)).size === 3
+    && burst.some(moment => CAPTURE_MOMENT_KEYS.every(key => moment[key] === value.selected?.[key])) ? burst : null;
+}
+
 export function normalizeCaptureProfile(raw = {}) {
   const value = raw && typeof raw === 'object' ? raw : {};
+  const crowd = CAPTURE_CROWDS.find(option => option.id === value.crowd)?.id;
+  const burst = normalizeCaptureBurst(value);
   return { version: 1, seed: Number.isSafeInteger(value.seed) && value.seed > 0 ? value.seed : 1,
     selected: Object.fromEntries(CAPTURE_GROUPS.map(({ key }) => [key, typeof value.selected?.[key] === 'string' ? value.selected[key] : ''])),
     fixed: Object.fromEntries(CAPTURE_GROUPS.map(({ key }) => [key, value.fixed?.[key] === true])),
     ...normalizeCaptureComposition(value),
+    ...(crowd && { crowd }), ...(burst && { burst }),
     ...(value.personSource === 'full-body' ? { personSource: 'full-body', importedPerson: normalizeImportedPerson(value.importedPerson) }
       : value.importedPerson ? { importedPerson: normalizeImportedPerson(value.importedPerson) } : {}),
     ...('availablePerson' in value ? { availablePerson: normalizeImportedPerson(value.availablePerson) } : {}),
@@ -89,10 +106,36 @@ export function captureEligibility(locks, controls) {
 const expansionScenes = new Map(CAPTURE_EXPANSION_SCENES.map(scene => [scene.id, scene]));
 const expansionActions = new Map(CAPTURE_EXPANSION_ACTIONS.map(action => [action.id, action]));
 const expansionForegrounds = new Set(CAPTURE_EXPANSION_FOREGROUNDS.map(option => option.id));
+export const isCaptureActionMoving = action => Boolean(action.moving) || ['walking-through', 'turning-back'].includes(action.id);
+export const isCaptureActionSeated = action => Boolean(action.seated) || action.id.startsWith('seated-');
+const isCaptureActionFocused = action => Boolean(action.focused) || ['checking-phone', 'browsing-shelf', 'leaning-on-rail'].includes(action.id);
+// Limits of the later additions. Everything else is still checked by the rules below.
+function momentConflict({ scene, action, discovery, position, foreground, lens, lighting, texture }) {
+  for (const [option, label] of [[action, '生活動作'], [position, '觀察位置'], [lighting, '環境光線']]) {
+    if (option?.fresh && scene && !option.scenes.includes(scene.id)) return `${scene.zh}不適合「${option.zh}」${label}。`;
+  }
+  if ((action?.fresh || discovery?.fresh) && action && discovery && isCaptureActionFocused(action) && discovery.id !== 'unaware') return '此生活動作需要專注於眼前活動，請搭配沒有察覺鏡頭。';
+  if (action?.lights && lighting && !action.lights.includes(lighting.id)) return '撐傘需搭配雨天或雨後的光線。';
+  if (lighting?.id === 'rainy-daylight' && ['park-bench-reading', 'park-bench-sandwich'].includes(action?.id)) return '雨天不適合坐在戶外長椅。';
+  if (position?.fresh) {
+    if (lens && !position.lenses.includes(lens.id)) return `「${position.zh}」不適合這顆鏡頭。`;
+    if (foreground && !(position.foregrounds || ['none', 'passing-silhouette']).includes(foreground.id)) return `「${position.zh}」前方沒有這種遮擋。`;
+    if (texture?.id === 'reflection-interference') return `「${position.zh}」沒有玻璃反射。`;
+    if (position.moving && action && !isCaptureActionMoving(action)) return '並肩同行需搭配走動的動作。';
+    if (position.seated && action && !isCaptureActionSeated(action)) return '同桌對面需搭配坐著的動作。';
+  }
+  if (texture?.id === 'minor-motion-blur' && action?.fresh && !action.moving) return '動態模糊需要走動、回頭或整理動作。';
+  return '';
+}
 // Pairwise constraints are evaluated for partial candidates too. A backtracking
 // search respects ALL fixed fields, including ones later in the display order.
 export function captureConflict(s) {
-  const { scene, action, discovery, position, foreground, lens, lighting, texture } = s;
+  const reason = momentConflict(s);
+  if (reason) return reason;
+  // The later additions answer only to their own rules above.
+  const old = option => (option?.fresh ? undefined : option);
+  const { scene, foreground, lens, texture } = s;
+  const action = old(s.action), discovery = old(s.discovery), position = old(s.position), lighting = old(s.lighting);
   const expandedScene = scene && expansionScenes.get(scene.id);
   if (expandedScene) {
     for (const [option, allowed, label] of [
@@ -147,13 +190,15 @@ export function resolveCapture(raw, { reroll = false } = {}) {
   }
   const error = captureConflict(chosen);
   if (error) return { profile, error, selections: null };
+  // Older profiles must keep drawing exactly what they drew before, so later additions only fill in for one another.
+  let additions = false;
   const order = ['scene', 'position', 'action', 'discovery', 'lens', 'foreground', 'lighting', 'texture'];
   const search = index => {
     if (index === order.length) return { ...chosen };
     const key = order[index];
     if (chosen[key]) return search(index + 1);
     const group = CAPTURE_GROUPS.find(g => g.key === key);
-    const candidates = group.options.map(option => ({ option, rank: random() })).sort((a, b) => a.rank - b.rank).map(x => x.option);
+    const candidates = group.options.filter(option => additions || !option.fresh).map(option => ({ option, rank: random() })).sort((a, b) => a.rank - b.rank).map(x => x.option);
     const prior = group.options.find(o => o.id === profile.selected[key]);
     if (!reroll && prior) candidates.unshift(prior);
     if (reroll && prior) candidates.sort((a,b) => Number(a.id === prior.id) - Number(b.id === prior.id));
@@ -164,7 +209,10 @@ export function resolveCapture(raw, { reroll = false } = {}) {
     }
     return null;
   };
-  const selections = search(0);
+  const usesAdditions = CAPTURE_GROUPS.some(group => (chosen[group.key] || group.options.find(o => o.id === profile.selected[group.key]))?.fresh);
+  let selections = search(0);
+  if (!selections && usesAdditions) { additions = true; selections = search(0); }
+  if (selections && profile.crowd) selections.crowd = CAPTURE_CROWDS.find(option => option.id === profile.crowd);
   return { profile: selections ? { ...profile, selected: Object.fromEntries(CAPTURE_GROUPS.map(g => [g.key, selections[g.key].id])) } : profile,
     selections, error: selections ? '' : '固定項目無法組成相容組合，請調整或解除固定。' };
 }
@@ -183,10 +231,19 @@ export function captureEffectiveLocks(locks) {
     imageTypePresetId: 'photography', specifiedActionSceneRestore: null,
   };
 }
+// Right after the place name: shorter outputs keep only the first fragments of a scene.
+function withCrowd(text, { scene, crowd }) {
+  if (!crowd) return text;
+  for (const phrase of CAPTURE_SCENE_PEOPLE[scene.id] || []) {
+    for (const joint of [', and ', ' and ', ', ']) text = text.replace(joint + phrase, '');
+  }
+  const people = crowd.withPerson || crowd.en;
+  return /^[^,]* with /.test(text) ? text.replace(' with ', ` with ${people}, `) : text.replace(/,|$/, ` with ${people}$&`);
+}
 const item = (option, en = option.en) => ({ ...option, en, meta: { tags: [], minVisibility: 'full' } });
 export function captureContext(selections) {
   const s = selections;
-  const sceneText = s.scene.en + (s.action.id === 'leaning-on-rail' && s.scene.id === 'park-path' ? ', with a railing beside the park path' : '');
+  const sceneText = withCrowd(s.scene.en, s) + (s.action.id === 'leaning-on-rail' && s.scene.id === 'park-path' ? ', with a railing beside the park path' : '');
   // Camera location supplies its own glass once; a matching foreground only
   // adds the visible reflection fragment, never a second camera statement.
   const position = s.position.en;
@@ -221,11 +278,11 @@ export function capturePoseItem(s) {
 }
 
 export function captureChestScene(s) {
-  return (s.scene.chestEn || s.scene.en)
+  return withCrowd((s.scene.chestEn || s.scene.en)
     .replace('with storefronts, polished floor reflections, and everyday foot traffic', 'with storefronts and everyday foot traffic')
     .replace('with storefronts, curb edges, passing bicycles, and layered urban background detail', 'with storefronts and layered urban background detail')
     .replace('with trees, benches, a paved walkway, and ordinary visitors in the middle distance', 'with trees and ordinary visitors in the middle distance')
-    .replace('with practical shop lights, signs, wet pavement, and people moving through the scene', 'with practical shop lights, signs, and people moving through the scene');
+    .replace('with practical shop lights, signs, wet pavement, and people moving through the scene', 'with practical shop lights, signs, and people moving through the scene'), s);
 }
 
 export function captureCompositionSettings(profile) {

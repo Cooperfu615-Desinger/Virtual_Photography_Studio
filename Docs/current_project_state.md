@@ -1,5 +1,7 @@
 # Virtual Photography Studio Current Project State
 
+**2026-12-25**　觀察式抓拍改為[這一刻、示意圖與 Prompt、圖庫三欄](specs/observation-capture-workspace-v2.md)。新增 42 個動作、光線天氣、位置與察覺選項，以及人潮、六組拍法、分項抽選與連拍三張。進入時自動沿用工作台人物。只改寫一句觀察位置的英文，其餘既有設定的 Prompt 逐字不變。
+
 **2026-12-25**　場景建模改為[目前場景、參考圖與 Prompt、圖庫三欄](specs/scene-builder-v1.md)。新增拍攝位置、天氣、季節、人潮與 8 個特殊地點，可固定、分開隨機與復原，並在同一頁帶回工作台。沒選攝影師風格時不再寫入 `Editorial photography mood.`，其餘既有選擇的 Prompt 逐字不變。
 
 **2026-12-25**　DLL_PIC Pro 的「任務與歷史」改為[圖庫](specs/dll-gallery-v1.md)、最近 12 張成果與生成按鈕下方的任務清單。可加星號，刪除以單張為單位並可復原。資料庫名稱與版本未變，舊紀錄不需轉換。

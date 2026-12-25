@@ -410,7 +410,9 @@ test('capture fixture matrix passes all six public output contracts', async () =
 
 test('approved expansion exposes twelve scenes and thirty-three single-moment actions', () => {
   assert.equal(CAPTURE_GROUPS.find(g => g.key === 'scene').options.length, 20);
-  assert.equal(CAPTURE_GROUPS.find(g => g.key === 'action').options.length, 42);
+  const added = key => CAPTURE_GROUPS.find(g => g.key === key).options.filter(o => o.fresh).length;
+  assert.equal(CAPTURE_GROUPS.find(g => g.key === 'action').options.filter(o => !o.fresh).length, 42);
+  assert.deepEqual(['scene', 'action', 'discovery', 'position', 'foreground', 'lens', 'lighting', 'texture'].map(added), [0, 24, 2, 4, 0, 0, 12, 0]);
   for (const group of CAPTURE_GROUPS) assert.equal(new Set(group.options.map(o => o.id)).size, group.options.length);
 });
 
@@ -467,7 +469,7 @@ test('each approved new-scene menu resolves while every unapproved pairing is di
     for (const [key, allowed] of [['action',scene.actions],['position',scene.positions],['foreground',scene.foregrounds],['lighting',scene.lighting]]) {
       for (const option of CAPTURE_GROUPS.find(g=>g.key===key).options) {
         const reason=captureOptionReason(fixed({scene:scene.id}),key,option.id);
-        assert.equal(Boolean(reason),!allowed.includes(option.id),`${scene.id}/${key}/${option.id}: ${reason}`);
+        assert.equal(Boolean(reason),!(option.fresh ? option.scenes : allowed).includes(option.fresh ? scene.id : option.id),`${scene.id}/${key}/${option.id}: ${reason}`);
       }
     }
     for(let seed=1;seed<=30;seed++) {

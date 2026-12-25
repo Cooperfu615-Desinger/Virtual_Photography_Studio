@@ -85,7 +85,7 @@ export const OBSERVATION_CAPTURE_POSITIONS = freezeOptions([
   {
     id: 'below-railing',
     zh: '從欄杆或桌面下方觀察',
-    en: 'the camera sits low behind a railing, bench, or table edge, creating a grounded hidden-observation angle',
+    en: 'the camera sits low beside a railing, bench, or table edge, creating a grounded low viewpoint',
     kinds: ['outdoor', 'indoor'],
   },
 ]);

@@ -18765,6 +18765,347 @@
           ]
         }
       ]
+    },
+    {
+      "base": "31ee1ac0d9aac3455f6b814134df81400a50c662",
+      "files": [
+        {
+          "path": "webapp/src/data/observationCapturePromptOptions.js",
+          "beforeHash": "8e21418e96f45ed43e3f3c36dc8d220cfd087f99165c5bb37a5f1eeb6f8b1f88",
+          "afterHash": "e539532c33b17b938a6f87d7b1afd4955155d0b580184377aaf4dfeb97a26bfd",
+          "afterBytes": 9924,
+          "edits": [
+            {
+              "line": 87,
+              "before": [
+                "    en: 'the camera sits low behind a railing, bench, or table edge, creating a grounded hidden-observation angle',\n"
+              ],
+              "after": [
+                "    en: 'the camera sits low beside a railing, bench, or table edge, creating a grounded low viewpoint',\n"
+              ]
+            }
+          ]
+        },
+        {
+          "path": "webapp/src/features/page1/usePromptWorkspace.js",
+          "beforeHash": "28087168ba6d36f117d9a619ced1bb41a2aa944fde3a51f61abe5d9d448c5914",
+          "afterHash": "6e1cdcc8c7d35a32dffa3f556764f733186c3da52379d6c75e523c13969dfc96",
+          "afterBytes": 8745,
+          "edits": [
+            {
+              "line": 0,
+              "before": [
+                "import { prepareCaptureEntry } from '../../lib/observationCaptureImport.js';\n",
+                "import { rerollCapture, CAPTURE_GROUPS } from '../../lib/observationCaptureMode.js';\n"
+              ],
+              "after": [
+                "import { adoptWorkbenchPerson, prepareCaptureEntry } from '../../lib/observationCaptureImport.js';\n",
+                "import { captureMomentIndex, captureMoments } from './captureEditor.js';\n"
+              ]
+            },
+            {
+              "line": 88,
+              "before": [],
+              "after": [
+                "  // A capture of three moments shows one and has the other two ready to copy or generate.\n",
+                "  const burstPrompts = useMemo(() => {\n",
+                "    const profile = locks.captureMode === 'observation' && previewPrompt?.selection?.observationCapture;\n",
+                "    if (!profile?.burst) return [];\n",
+                "    const shown = captureMomentIndex(profile);\n",
+                "    return captureMoments(profile).map((moment, index) => index === shown ? previewPrompt\n",
+                "      : attachMidjourneySettingsToPrompt(drawPrompt({ ...locks, observationCapture: moment }), locks));\n",
+                "  }, [locks, previewPrompt]);\n",
+                "\n"
+              ]
+            },
+            {
+              "line": 116,
+              "before": [
+                "        candidateLocks = { ...candidateLocks, observationCapture: prepareCaptureEntry(candidateLocks.observationCapture, previousPrompt) };\n"
+              ],
+              "after": [
+                "        const card = candidateLocks.characterProfileId;\n",
+                "        candidateLocks = { ...candidateLocks, observationCapture: adoptWorkbenchPerson(\n",
+                "          prepareCaptureEntry(candidateLocks.observationCapture, previousPrompt), Boolean(card && !['none', 'random'].includes(card))) };\n"
+              ]
+            },
+            {
+              "line": 171,
+              "before": [
+                "    if (locks.captureMode === 'observation') {\n",
+                "      if (!CAPTURE_GROUPS.every(g => locks.observationCapture?.fixed?.[g.key])) updateLocks({ observationCapture: rerollCapture(locks.observationCapture).profile });\n",
+                "      return;\n",
+                "    }\n"
+              ],
+              "after": []
+            },
+            {
+              "line": 175,
+              "before": [
+                "  }, [locks, updateLocks]);\n"
+              ],
+              "after": [
+                "  }, []);\n"
+              ]
+            },
+            {
+              "line": 197,
+              "before": [],
+              "after": [
+                "    burstPrompts,\n"
+              ]
+            }
+          ]
+        },
+        {
+          "path": "webapp/src/lib/observationCaptureImport.js",
+          "beforeHash": "0a672f502075b441792f426abc61bb18cc28ef14408ed5d8b3aa123408f1aad4",
+          "afterHash": "de9858da9c8a3946988a0ce633ff84bc220d21f08ef2796c16a9a01e1a6e29a1",
+          "afterBytes": 5309,
+          "edits": [
+            {
+              "line": 63,
+              "before": [],
+              "after": [
+                "// Entering capture keeps whoever the workbench shows: the single person just generated, or the selected character card.\n",
+                "export function adoptWorkbenchPerson(profile, hasCard) {\n",
+                "  if (profile.availablePerson) return importCapturePerson(profile);\n",
+                "  return hasCard ? { ...profile, personSource: 'card' } : profile;\n",
+                "}\n",
+                "\n"
+              ]
+            }
+          ]
+        },
+        {
+          "path": "webapp/src/lib/observationCaptureMode.js",
+          "beforeHash": "c200f480ed6858a890de0afc9a35f23fcbf12569712125e0ccb968af17cb19f1",
+          "afterHash": "22030cdaf2f7ca0601c2ecf5441c02676a13e03e7e2ced176689869b21fc5b41",
+          "afterBytes": 23987,
+          "edits": [
+            {
+              "line": 2,
+              "before": [],
+              "after": [
+                "import {\n",
+                "  CAPTURE_CROWDS, CAPTURE_MOMENT_ACTIONS, CAPTURE_MOMENT_DISCOVERIES, CAPTURE_MOMENT_LIGHTING, CAPTURE_MOMENT_POSITIONS, CAPTURE_SCENE_PEOPLE,\n",
+                "} from '../data/observationCaptureMoments.js';\n"
+              ]
+            },
+            {
+              "line": 29,
+              "before": [
+                "  { key: 'action', label: '生活動作', options: [...OBSERVATION_CAPTURE_OPTION_GROUPS.actions, ...CAPTURE_EXPANSION_ACTIONS] },\n",
+                "  { key: 'discovery', label: '察覺鏡頭', options: OBSERVATION_CAPTURE_OPTION_GROUPS.discoveryStates },\n",
+                "  { key: 'position', label: '觀察位置', options: OBSERVATION_CAPTURE_OPTION_GROUPS.positions },\n"
+              ],
+              "after": [
+                "  { key: 'action', label: '生活動作', options: [...OBSERVATION_CAPTURE_OPTION_GROUPS.actions, ...CAPTURE_EXPANSION_ACTIONS, ...CAPTURE_MOMENT_ACTIONS] },\n",
+                "  { key: 'discovery', label: '察覺鏡頭', options: [...OBSERVATION_CAPTURE_OPTION_GROUPS.discoveryStates, ...CAPTURE_MOMENT_DISCOVERIES] },\n",
+                "  { key: 'position', label: '觀察位置', options: [...OBSERVATION_CAPTURE_OPTION_GROUPS.positions, ...CAPTURE_MOMENT_POSITIONS] },\n"
+              ]
+            },
+            {
+              "line": 34,
+              "before": [
+                "  { key: 'lighting', label: '環境光線', options: [...OBSERVATION_CAPTURE_OPTION_GROUPS.lighting, ...CAPTURE_EXPANSION_LIGHTING] },\n"
+              ],
+              "after": [
+                "  { key: 'lighting', label: '環境光線', options: [...OBSERVATION_CAPTURE_OPTION_GROUPS.lighting, ...CAPTURE_EXPANSION_LIGHTING, ...CAPTURE_MOMENT_LIGHTING] },\n"
+              ]
+            },
+            {
+              "line": 60,
+              "before": [],
+              "after": [
+                "// Three moments share everything except action and discovery. `selected` always shows one of them.\n",
+                "export const CAPTURE_MOMENT_KEYS = ['action', 'discovery'];\n",
+                "function normalizeCaptureBurst(value) {\n",
+                "  if (!Array.isArray(value.burst) || value.burst.length !== 3) return null;\n",
+                "  const known = (key, id) => CAPTURE_GROUPS.find(group => group.key === key).options.some(option => option.id === id);\n",
+                "  const burst = value.burst.map(moment => Object.fromEntries(CAPTURE_MOMENT_KEYS.map(key => [key, moment?.[key]])));\n",
+                "  return burst.every(moment => CAPTURE_MOMENT_KEYS.every(key => known(key, moment[key])))\n",
+                "    && new Set(burst.map(moment => moment.action)).size === 3\n",
+                "    && burst.some(moment => CAPTURE_MOMENT_KEYS.every(key => moment[key] === value.selected?.[key])) ? burst : null;\n",
+                "}\n",
+                "\n"
+              ]
+            },
+            {
+              "line": 73,
+              "before": [],
+              "after": [
+                "  const crowd = CAPTURE_CROWDS.find(option => option.id === value.crowd)?.id;\n",
+                "  const burst = normalizeCaptureBurst(value);\n"
+              ]
+            },
+            {
+              "line": 79,
+              "before": [],
+              "after": [
+                "    ...(crowd && { crowd }), ...(burst && { burst }),\n"
+              ]
+            },
+            {
+              "line": 108,
+              "before": [],
+              "after": [
+                "export const isCaptureActionMoving = action => Boolean(action.moving) || ['walking-through', 'turning-back'].includes(action.id);\n",
+                "export const isCaptureActionSeated = action => Boolean(action.seated) || action.id.startsWith('seated-');\n",
+                "const isCaptureActionFocused = action => Boolean(action.focused) || ['checking-phone', 'browsing-shelf', 'leaning-on-rail'].includes(action.id);\n",
+                "// Limits of the later additions. Everything else is still checked by the rules below.\n",
+                "function momentConflict({ scene, action, discovery, position, foreground, lens, lighting, texture }) {\n",
+                "  for (const [option, label] of [[action, '生活動作'], [position, '觀察位置'], [lighting, '環境光線']]) {\n",
+                "    if (option?.fresh && scene && !option.scenes.includes(scene.id)) return `${scene.zh}不適合「${option.zh}」${label}。`;\n",
+                "  }\n",
+                "  if ((action?.fresh || discovery?.fresh) && action && discovery && isCaptureActionFocused(action) && discovery.id !== 'unaware') return '此生活動作需要專注於眼前活動，請搭配沒有察覺鏡頭。';\n",
+                "  if (action?.lights && lighting && !action.lights.includes(lighting.id)) return '撐傘需搭配雨天或雨後的光線。';\n",
+                "  if (lighting?.id === 'rainy-daylight' && ['park-bench-reading', 'park-bench-sandwich'].includes(action?.id)) return '雨天不適合坐在戶外長椅。';\n",
+                "  if (position?.fresh) {\n",
+                "    if (lens && !position.lenses.includes(lens.id)) return `「${position.zh}」不適合這顆鏡頭。`;\n",
+                "    if (foreground && !(position.foregrounds || ['none', 'passing-silhouette']).includes(foreground.id)) return `「${position.zh}」前方沒有這種遮擋。`;\n",
+                "    if (texture?.id === 'reflection-interference') return `「${position.zh}」沒有玻璃反射。`;\n",
+                "    if (position.moving && action && !isCaptureActionMoving(action)) return '並肩同行需搭配走動的動作。';\n",
+                "    if (position.seated && action && !isCaptureActionSeated(action)) return '同桌對面需搭配坐著的動作。';\n",
+                "  }\n",
+                "  if (texture?.id === 'minor-motion-blur' && action?.fresh && !action.moving) return '動態模糊需要走動、回頭或整理動作。';\n",
+                "  return '';\n",
+                "}\n"
+              ]
+            },
+            {
+              "line": 132,
+              "before": [
+                "  const { scene, action, discovery, position, foreground, lens, lighting, texture } = s;\n"
+              ],
+              "after": [
+                "  const reason = momentConflict(s);\n",
+                "  if (reason) return reason;\n",
+                "  // The later additions answer only to their own rules above.\n",
+                "  const old = option => (option?.fresh ? undefined : option);\n",
+                "  const { scene, foreground, lens, texture } = s;\n",
+                "  const action = old(s.action), discovery = old(s.discovery), position = old(s.position), lighting = old(s.lighting);\n"
+              ]
+            },
+            {
+              "line": 192,
+              "before": [],
+              "after": [
+                "  // Older profiles must keep drawing exactly what they drew before, so later additions only fill in for one another.\n",
+                "  let additions = false;\n"
+              ]
+            },
+            {
+              "line": 200,
+              "before": [
+                "    const candidates = group.options.map(option => ({ option, rank: random() })).sort((a, b) => a.rank - b.rank).map(x => x.option);\n"
+              ],
+              "after": [
+                "    const candidates = group.options.filter(option => additions || !option.fresh).map(option => ({ option, rank: random() })).sort((a, b) => a.rank - b.rank).map(x => x.option);\n"
+              ]
+            },
+            {
+              "line": 211,
+              "before": [
+                "  const selections = search(0);\n"
+              ],
+              "after": [
+                "  const usesAdditions = CAPTURE_GROUPS.some(group => (chosen[group.key] || group.options.find(o => o.id === profile.selected[group.key]))?.fresh);\n",
+                "  let selections = search(0);\n",
+                "  if (!selections && usesAdditions) { additions = true; selections = search(0); }\n",
+                "  if (selections && profile.crowd) selections.crowd = CAPTURE_CROWDS.find(option => option.id === profile.crowd);\n"
+              ]
+            },
+            {
+              "line": 233,
+              "before": [],
+              "after": [
+                "// Right after the place name: shorter outputs keep only the first fragments of a scene.\n",
+                "function withCrowd(text, { scene, crowd }) {\n",
+                "  if (!crowd) return text;\n",
+                "  for (const phrase of CAPTURE_SCENE_PEOPLE[scene.id] || []) {\n",
+                "    for (const joint of [', and ', ' and ', ', ']) text = text.replace(joint + phrase, '');\n",
+                "  }\n",
+                "  const people = crowd.withPerson || crowd.en;\n",
+                "  return /^[^,]* with /.test(text) ? text.replace(' with ', ` with ${people}, `) : text.replace(/,|$/, ` with ${people}$&`);\n",
+                "}\n"
+              ]
+            },
+            {
+              "line": 245,
+              "before": [
+                "  const sceneText = s.scene.en + (s.action.id === 'leaning-on-rail' && s.scene.id === 'park-path' ? ', with a railing beside the park path' : '');\n"
+              ],
+              "after": [
+                "  const sceneText = withCrowd(s.scene.en, s) + (s.action.id === 'leaning-on-rail' && s.scene.id === 'park-path' ? ', with a railing beside the park path' : '');\n"
+              ]
+            },
+            {
+              "line": 280,
+              "before": [
+                "  return (s.scene.chestEn || s.scene.en)\n"
+              ],
+              "after": [
+                "  return withCrowd((s.scene.chestEn || s.scene.en)\n"
+              ]
+            },
+            {
+              "line": 284,
+              "before": [
+                "    .replace('with practical shop lights, signs, wet pavement, and people moving through the scene', 'with practical shop lights, signs, and people moving through the scene');\n"
+              ],
+              "after": [
+                "    .replace('with practical shop lights, signs, wet pavement, and people moving through the scene', 'with practical shop lights, signs, and people moving through the scene'), s);\n"
+              ]
+            }
+          ]
+        },
+        {
+          "path": "webapp/src/lib/observationCaptureMode.test.js",
+          "beforeHash": "0bb861867893c28f380f4df16e1bd66bb4b1dc31c2f2d28eb5b3d868b1354e73",
+          "afterHash": "f0163e223b0d040e64a4c3b5a5fdf2b63a487ef830951018e5eadfd47e0aa95d",
+          "afterBytes": 35965,
+          "edits": [
+            {
+              "line": 412,
+              "before": [
+                "  assert.equal(CAPTURE_GROUPS.find(g => g.key === 'action').options.length, 42);\n"
+              ],
+              "after": [
+                "  const added = key => CAPTURE_GROUPS.find(g => g.key === key).options.filter(o => o.fresh).length;\n",
+                "  assert.equal(CAPTURE_GROUPS.find(g => g.key === 'action').options.filter(o => !o.fresh).length, 42);\n",
+                "  assert.deepEqual(['scene', 'action', 'discovery', 'position', 'foreground', 'lens', 'lighting', 'texture'].map(added), [0, 24, 2, 4, 0, 0, 12, 0]);\n"
+              ]
+            },
+            {
+              "line": 471,
+              "before": [
+                "        assert.equal(Boolean(reason),!allowed.includes(option.id),`${scene.id}/${key}/${option.id}: ${reason}`);\n"
+              ],
+              "after": [
+                "        assert.equal(Boolean(reason),!(option.fresh ? option.scenes : allowed).includes(option.fresh ? scene.id : option.id),`${scene.id}/${key}/${option.id}: ${reason}`);\n"
+              ]
+            }
+          ]
+        },
+        {
+          "path": "webapp/src/lib/page1WorkspaceSummary.js",
+          "beforeHash": "a4056824851d5303df49019d2021cc4e6b081183552b6d83527cbd724d28bcef",
+          "afterHash": "3cef84544b8ce9bffa4caae9997176714233542177846c1d5321d73279506ba8",
+          "afterBytes": 25672,
+          "edits": [
+            {
+              "line": 447,
+              "before": [
+                "      capture.error || CAPTURE_GROUPS.map(g => capture.selections[g.key].zh).join(' / '),\n"
+              ],
+              "after": [
+                "      capture.error || [...CAPTURE_GROUPS.map(g => capture.selections[g.key].zh), capture.selections.crowd?.zh].filter(Boolean).join(' / '),\n"
+              ]
+            }
+          ]
+        }
+      ]
     }
   ]
 }

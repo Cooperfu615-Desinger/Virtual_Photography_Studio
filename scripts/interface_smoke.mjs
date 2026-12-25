@@ -128,6 +128,110 @@ async function sceneScreen(page, width) {
   assert.ok(await shell.getByRole('button', { name: '復原', exact: true, includeHidden: true }).isEnabled(), width + ' undo survives a visit elsewhere');
 }
 
+// Candid capture: keeps the workbench person, says what a choice also changes, draws around pins, takes it back, and prepares three moments.
+async function captureScreen(page, width) {
+  const phone = width < 960, shell = page.locator('.capture-shell');
+  const workbench = await page.locator('.output-sheet textarea').inputValue();
+  await page.getByRole('button', { name: '觀察式抓拍', exact: true }).click();
+  await shell.waitFor();
+  const view = async name => { if (phone) await shell.locator('.scene-views').getByRole('button', { name, exact: true }).click(); };
+  const text = () => shell.locator('.output-sheet textarea').inputValue();
+  const name = label => shell.locator('.scene-item').filter({ has: page.locator('small', { hasText: new RegExp('^' + label + '$') }) }).locator('b').textContent();
+  const go = async label => shell.locator('.scene-item').filter({ has: page.locator('small', { hasText: new RegExp('^' + label + '$') }) }).locator('.scene-go').click();
+  const roll = label => shell.getByRole('button', { name: label, exact: true }).locator('visible=true').click();
+  const undo = () => shell.locator('.scene-rail').getByRole('button', { name: '復原', exact: true }).click();
+  const tiles = shell.locator('.scene-tile');
+  assert.equal(await name('人物'), '工作台的人物', width + ' the person on the workbench comes along');
+  assert.ok((await text()).length > 500, width + ' a prompt right away');
+  await go('場景');
+  assert.equal(await tiles.count(), 20, width + ' every capture place');
+  await inspect(page, width + ' capture places');
+  const before = await text(), scene = await name('場景'), other = shell.locator('.scene-tile[aria-pressed=false]:enabled:has(.capture-cost)').first();
+  await other.click();
+  assert.notEqual(await name('場景'), scene, width + ' another place');
+  assert.match(await shell.locator('.capture-did').innerText(), /換/, width + ' says what else changed');
+  await shell.locator('.capture-did button').click();
+  assert.equal(await text(), before, width + ' one undo brings it all back');
+  await shell.getByRole('button', { name: '固定場景' }).click();
+  for (const label of ['全部重抽', '換動作', '換拍法']) await roll(label);
+  assert.equal(await name('場景'), scene, width + ' a pinned place stays through draws');
+  assert.ok(await shell.getByRole('button', { name: '換場景' }).locator('visible=true').isDisabled(), width + ' a pinned place cannot be drawn');
+  await shell.getByRole('button', { name: '放開場景' }).click();
+  await go('拍法');
+  assert.equal(await tiles.count(), 6, width + ' six ways of shooting');
+  await inspect(page, width + ' capture shots');
+  await shell.getByRole('button', { name: /^細調/ }).click();
+  await go('鏡頭');
+  await inspect(page, width + ' capture detail');
+  await shell.getByRole('button', { name: '收起細調' }).click();
+  await go('人潮');
+  const crowd = shell.locator('.scene-tile[aria-pressed=false]:enabled').first(), words = await crowd.locator('small[lang=en]').textContent();
+  await crowd.click();
+  assert.ok((await text()).toLowerCase().includes(words.toLowerCase()), width + ' crowd reaches the prompt');
+  await undo();
+  await shell.getByRole('group', { name: '景別' }).getByRole('button', { name: '胸上' }).click();
+  const chest = await text();
+  await shell.getByRole('group', { name: '景別' }).getByRole('button', { name: '腰上' }).click();
+  assert.notEqual(await text(), chest, width + ' framing reaches the prompt');
+  await go('人物');
+  await tiles.nth(1).click();
+  await inspect(page, width + ' capture people');
+  await view('Prompt');
+  const tabs = await shell.locator('.output-switch button').all();
+  assert.equal(tabs.length, 7, width + ' every output');
+  for (const tab of tabs) { await tab.click(); assert.ok((await text()).trim(), width + ' no empty output'); }
+  await tabs[0].click();
+  const alone = await text(), moments = shell.locator('.capture-burst [aria-pressed]');
+  await shell.getByRole('button', { name: '連拍 3 個瞬間' }).click();
+  assert.equal(new Set(await moments.allInnerTexts()).size, 3, width + ' three different moments');
+  const each = [];
+  for (const moment of await moments.all()) { await moment.click(); each.push(await text()); }
+  assert.equal(new Set(each).size, 3, width + ' three different prompts');
+  await page.evaluate(() => Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: async value => { window.copied = value; } } }));
+  await shell.getByRole('button', { name: '三張一起複製' }).click();
+  await page.waitForFunction(() => window.copied);
+  assert.equal(await page.evaluate(() => window.copied), each.join('\n\n---\n\n'), width + ' copies exactly what each moment shows');
+  const fit = await shell.evaluate(node => {
+    const width = selector => node.querySelector(selector).clientWidth, cell = node.querySelector('.draw-cells button');
+    return { text: width('.output-sheet textarea') / width('.output-sheet'), picture: cell.querySelector('.va-photo').offsetWidth / cell.clientWidth };
+  });
+  assert.ok(fit.text > .85 && fit.picture > .9, width + ' readable text and whole history pictures ' + JSON.stringify(fit));
+  await inspect(page, width + ' capture prompt');
+  await view('生成');
+  await shell.locator('.dll-pic-brief select[aria-label="Prompt 來源"], .dll-pic-brief').first().waitFor();
+  await inspect(page, width + ' capture generate');
+  await view('Prompt');
+  await shell.getByRole('button', { name: '改回一張' }).click();
+  assert.equal(await moments.count(), 0, width + ' back to one');
+  assert.ok(alone.length > 500);
+  // A second visit keeps the scene; leaving restores the ordinary setup.
+  await view('設定');
+  const kept = [await name('場景'), await name('動作')].join();
+  await page.locator('.page-mode-button', { hasText: 'Saved Cards' }).click();
+  await page.locator('.page-mode-button', { hasText: 'Prompt 工作台' }).click();
+  await shell.waitFor();
+  assert.equal([await name('場景'), await name('動作')].join(), kept, width + ' kept after a visit elsewhere');
+  await page.getByRole('button', { name: '單人', exact: true }).click();
+  await page.locator('.page1-sidebar').waitFor();
+  assert.ok(workbench.length && (await page.locator('.output-sheet textarea').inputValue()).length > 500, width + ' the ordinary workbench is back');
+}
+
+// Three moments become three separate one-picture tasks; the simulated service costs nothing.
+async function captureGeneration() {
+  const page = await open(1440, 900);
+  await page.goto(origin + '/Virtual_Photography_Studio/?dllAcceptance=1');
+  await page.getByRole('button', { name: '觀察式抓拍', exact: true }).click();
+  const shell = page.locator('.capture-shell');
+  await shell.getByRole('button', { name: '連拍 3 個瞬間' }).click();
+  const button = shell.locator('.dll-pic-brief').getByRole('button', { name: /^生成/ });
+  assert.equal(await shell.getByLabel('張數').inputValue(), '3');
+  await button.click();
+  await shell.getByText('3 張都完成了').waitFor({ timeout: 30000 });
+  assert.equal(await shell.locator('.scene-result img').count(), 3, 'three pictures together');
+  await inspect(page, 'three pictures');
+  await page.close();
+}
+
 // Blue buttons in the picture and key dialogs keep white text, whichever screen opened first.
 async function dialogButtons(width, height) {
   const page = await open(width, height);
@@ -211,6 +315,12 @@ async function check(width, height) {
 try {
   await Promise.all([check(1440, 900), check(390, 844)]);
   await Promise.all([dialogButtons(1440, 900), dialogButtons(390, 844)]);
+  await Promise.all([[1440, 900], [390, 844]].map(async ([width, height]) => {
+    const page = await open(width, height);
+    await captureScreen(page, width);
+    await page.close();
+  }));
+  await captureGeneration();
   assert.deepEqual(errors, []);
   if (outside.size) console.log('Blocked outside requests: ' + [...outside].join(', '));
 } finally {
