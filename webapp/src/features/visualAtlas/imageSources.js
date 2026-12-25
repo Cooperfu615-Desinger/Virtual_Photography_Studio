@@ -1,5 +1,6 @@
 import appearance from './appearance.json' with { type: 'json' };
 import looks from './lookImages.json' with { type: 'json' };
+import heads from './headImages.json' with { type: 'json' };
 import angles from './angleImages.json' with { type: 'json' };
 import orbits from './orbitImages.json' with { type: 'json' };
 import frames from './framingImages.json' with { type: 'json' };
@@ -17,12 +18,17 @@ export const orbitRoot = 'visual-atlas/orbit-v1/';
 export const lookRoot = 'visual-atlas/looks-v1/';
 export const hasLookImage = id => Object.hasOwn(looks, id);
 export const angleRoot = 'visual-atlas/angle-v1/';
+export const headRoot = 'visual-atlas/head-v1/';
 const squareSources = {
+  head: {root: headRoot, images: heads},
   framing: {root: framingRoot, images: frames},
   orbit: {root: orbitRoot, images: orbits},
   angle: {root: angleRoot, images: angles},
 };
-export function squarePhotoKind(id) {
+export function squarePhotoKind(item) {
+  const id = item?.id;
+  // Head codes are local to the reference sheet, not global catalog IDs.
+  if (Object.hasOwn(heads, id)) return item.image === 'head-gaze/head-'+id+'.webp' ? 'head' : undefined;
   return Object.keys(squareSources).find(kind => Object.hasOwn(squareSources[kind].images, id));
 }
 export const styleRoot = 'visual-atlas/photography-v1/';
@@ -63,12 +69,12 @@ export function hairPaths(file, detail, base, legacy) {
 }
 
 export function imagePlan(item, index, variant, level, config = {}) {
-  const kind = squarePhotoKind(item?.id);
+  const kind = squarePhotoKind(item);
   if (kind || hasLookImage(item?.id)) {
     const {root, images} = kind ? squareSources[kind] : {root: lookRoot, images: looks};
     const row = images[item.id];
     const small = levels(row, 'thumb', config, root);
-    if (!kind && localPath(item.image)) small.push((config.base || '') + item.image);
+    if ((!kind || kind === 'head') && localPath(item.image)) small.push((config.base || '') + item.image);
     return {small, upgrades: levels(row, level, config, root).filter(url => !small.includes(url))};
   }
   const file = appearanceFile(item?.id);

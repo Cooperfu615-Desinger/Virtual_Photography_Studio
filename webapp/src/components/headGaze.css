@@ -17,6 +17,7 @@
 .bp .hg-body :focus-visible{outline:2px solid var(--accent-text);outline-offset:1px}
 .hg-summary{width:56px;flex-shrink:0}
 .bp .hg-zoom{width:min(90vw,620px);height:auto;padding:20px}
+.hg-zoom .va-photo[data-head]{width:min(100%,56dvh);margin:auto}
 .hg-zoom img{display:block;margin:auto;max-width:100%;max-height:56dvh}
 @media(max-width:850px){
 .bp .hg-layout{display:block}

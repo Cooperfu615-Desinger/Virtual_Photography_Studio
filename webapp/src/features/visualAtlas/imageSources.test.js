@@ -2,6 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {imagePlan, levels, hairPaths, bundle, localPath} from './imageSources.js';
 import {inventory} from '../../../../scripts/atlas_inventory.mjs';
+import heads from './headImages.json' with {type:'json'};
+import {headCards} from '../../lib/engine/headCards.js';
 import angles from './angleImages.json' with {type:'json'};
 import orbits from './orbitImages.json' with {type:'json'};
 import frames from './framingImages.json' with {type:'json'};
@@ -66,13 +68,15 @@ test('inventory checks all published mappings, allowing planned unillustrated op
   assert.equal(report.styles,26);
   assert.equal(report.frames,8);
   assert.equal(report.orbits,9);
+  assert.equal(report.heads,27);
+  assert.ok(!report.unlinkedFiles.some(path => path.includes('/head-v1/')));
   assert.equal(report.angles,10);
   assert.equal(report.looks,174);
   assert.ok(!report.unlinkedFiles.some(path => path.includes('/looks-v1/')));
   assert.ok(!report.unlinkedFiles.some(path => path.includes('/angle-v1/')));
   assert.ok(!report.unlinkedFiles.some(path => path.includes('/orbit-v1/')));
   assert.ok(!report.unlinkedFiles.some(path => path.includes('/framing-v1/')));
-  assert.equal(report.totals.preview.count,report.indexed+report.styles+report.frames+report.orbits+report.angles+report.looks);
+  assert.equal(report.totals.preview.count,report.indexed+report.styles+report.frames+report.orbits+report.angles+report.heads+report.looks);
   assert.ok(!report.unlinkedFiles.some(path => path.includes('/photography-v1/')));
   assert.ok(report.indexed>0);
   console.log('Image inventory',report.images,'missing artwork',report.missing.length,
@@ -114,5 +118,18 @@ test('all ten camera heights and tilts use their own thumbnails, previews and HD
       assert.deepEqual(imagePlan({id},null,null,level,{base:'/studio/'}),
         {small:[path('thumb')],upgrades:tiers.map(path)});
     }
+  }
+});
+
+test('head references resolve all three tiers by sheet and code, with mannequin fallback', () => {
+  assert.deepEqual(Object.keys(heads), headCards.map(card => card.code));
+  for (const [id, row] of Object.entries(heads)) {
+    const image = 'head-gaze/head-'+id+'.webp';
+    const url = tier => '/studio/visual-atlas/head-v1/'+row[tier];
+    const plan = level => imagePlan({id,image}, {}, undefined, level, {base:'/studio/'});
+    assert.deepEqual(plan('thumb'), {small:[url('thumb'),'/studio/'+image], upgrades:[]});
+    assert.deepEqual(plan('preview').upgrades, [url('preview')]);
+    assert.deepEqual(plan('hd').upgrades, [url('hd'),url('preview')]);
+    assert.deepEqual(imagePlan({id,image:'other.webp'}, {}, undefined, 'hd').small, ['other.webp']);
   }
 });

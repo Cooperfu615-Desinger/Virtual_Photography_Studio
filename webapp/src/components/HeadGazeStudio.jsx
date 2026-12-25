@@ -20,7 +20,7 @@ function Viewer({list,start,close}){
   const m=list[index];
   return <dialog className="hg-zoom" ref={dialog} aria-label="放大參照" onCancel={e=>{e.preventDefault();e.stopPropagation();close()}}
     onKeyDown={e=>{if(e.key==='ArrowLeft')step(-1);if(e.key==='ArrowRight')step(1)}}>
-    <AtlasPhoto key={m.code+retry} code={m.code} label={m.zh}/>
+    <AtlasPhoto level="hd" key={m.code+retry} code={m.code} label={m.zh}/>
     <p aria-live="polite">{m.zh}</p>
     <div className="hg-wrap"><button onClick={()=>step(-1)}>上一張</button><button onClick={()=>step(1)}>下一張</button>
       <button onClick={()=>reload(retry+1)}>重試</button><button onClick={close}>返回圖鑑</button></div>

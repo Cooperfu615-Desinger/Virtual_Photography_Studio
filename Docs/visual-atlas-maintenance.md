@@ -13,6 +13,12 @@
 
 僅更換圖片時保留 ID、別名順序、隨機池、配色、鎖定及收藏格式。不得讓瀏覽行為取用亂數或寫入選值。PAGE3 在自己的圖庫點圖即套用地點，帶回工作台前仍須確認一次。放大檢視時切換視角只改預覽。特殊地點可用 `imageSourceId` 借用工作台場景的圖，不必新增圖檔。
 
+## 頭部姿態滿版圖
+
+B 區的 27 款依 [headCards.js](../webapp/src/lib/engine/headCards.js) 的 A01～A09、B01～B09、D01～D09 排序。以代碼及 `head-gaze/head-代碼.webp` 共同識別，避免其他圖鑑同碼誤用。沿用人物與畫面左右的既有轉換，不因標籤方向變更而翻轉素材。
+
+[headImages.json](../webapp/src/features/visualAtlas/headImages.json) 對應 `webapp/public/visual-atlas/head-v1/` 下的 256 px WebP 縮圖、512 px AVIF 預覽及 1024 px AVIF 高清圖。B06、B07 採姿態參考重拍，B08 採 B09 水平鏡像。更新時以核准原圖分別編碼三層，保留舊素模供載入失敗時回退。以 `node scripts/atlas_inventory.mjs` 核對內容雜湊，再檢查工作台選圖、滿版放大和返回。
+
 ## 完整造型直式圖
 
 特殊穿搭 90 款、套裝 60 款、連身 24 款共用 [lookImages.json](../webapp/src/features/visualAtlas/lookImages.json)，以正式 ID 查找 `webapp/public/visual-atlas/looks-v1/` 下的三層圖。選款以 600 × 804 比例完整顯示，縮圖長邊 320 px，預覽 560 px，高清保留 APP 來源長邊 804 px，新圖長邊 1200 px。高清失敗時依序嘗試預覽、縮圖、既有參考圖及文字。舊參考圖共 173 張，女忍者套裝沒有舊圖。

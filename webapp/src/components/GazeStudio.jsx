@@ -25,8 +25,10 @@ export default function GazeStudio({model,targets,apply,scale,photo,mutual,filte
   </fieldset>;
 }
 
-export function AtlasPhoto({code,label}){
+export function AtlasPhoto({code,label,level}){
   const [failed,setFailed]=useState(false);
+  if (code.startsWith('head-')) return <PerformancePhoto level={level}
+    item={{id:code.slice(5), image:'head-gaze/'+code+'.webp', zh:label || code}}/>;
   const mood=moods.find(m=>m.code===code);
   if(mood)return <span className="va-gaze"><PerformancePhoto item={mood}/></span>;
   return failed?<span>{label} · 圖片未載入</span>:<img alt={label||code} loading="lazy"

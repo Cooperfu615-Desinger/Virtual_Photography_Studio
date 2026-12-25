@@ -35,7 +35,7 @@ function Photo({legacy,index,item,variant,level='thumb',fallback}) {
   const file = appearanceFile(item?.id);
   const plan = imagePlan(item, index, variant, level, delivery);
   if (legacy) plan.small.push(legacy);
-  return <span className="va-photo" data-look={hasLookImage(item?.id) || undefined} data-appearance={file?.split('-')[0]}><TieredImage {...plan} alt="" fallback={fallback || item?.zh}/></span>;
+  return <span className="va-photo" data-head={squarePhotoKind(item) === 'head' || undefined} data-look={hasLookImage(item?.id) || undefined} data-appearance={file?.split('-')[0]}><TieredImage {...plan} alt="" fallback={fallback || item?.zh}/></span>;
 }
 export function PerformancePhoto({legacy,item,variant,level='thumb'}) {
   const index = useIndex();
@@ -49,13 +49,13 @@ export function StyleCaption({name}) {
 
 // A separate button keeps browsing out of the editor's delegated pick handler.
 export function StyleZoom({item,items}) {
-  const kind = hasLookImage(item.id) ? 'look' : squarePhotoKind(item.id) || 'style';
-  const match = kind === 'look' ? hasLookImage : kind === 'style' ? hasStyleImage : id => squarePhotoKind(id) === kind;
+  const kind = hasLookImage(item.id) ? 'look' : squarePhotoKind(item) || 'style';
+  const match = o => kind === 'look' ? hasLookImage(o.id) : kind === 'style' ? hasStyleImage(o.id) : squarePhotoKind(o) === kind;
   const [open,setOpen] = useState(false);
   return <>
     <button type="button" className="va-style-open" aria-label={'放大' + item.zh} aria-haspopup="dialog"
       onClick={() => setOpen(true)}><ZoomIn size={15} aria-hidden="true"/>放大</button>
-    {open && createPortal(<Gallery source={{kind,items:items.filter(o => match(o.id))}}
+    {open && createPortal(<Gallery source={{kind,items:items.filter(match)}}
       zoom={item} close={() => setOpen(false)}/>,document.body)}
   </>;
 }
@@ -83,7 +83,7 @@ function Gallery({source,index,close,zoom}) {
   const choices = Object.entries(variants[kind] || {});
   const filtered = items.filter(o => matches(o,group,query,index?.[assetKey(o.id,variant)]?.code || hair[o.id]));
   const selected = items.find(o => o.id === value);
-  const photography = kind==='style' || kind==='framing' || kind==='orbit' || kind==='angle';
+  const photography = kind==='style' || kind==='framing' || kind==='orbit' || kind==='angle' || kind==='head';
   const readonly = disabled || !!reason || !apply;
   const blocked = item => readonly || item.disabled;
   const show = (opener,item,compare=false) => {
