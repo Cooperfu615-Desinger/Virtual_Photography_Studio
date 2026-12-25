@@ -303,7 +303,7 @@ test('all three PAGE3 outputs retain the reviewed Taipei street capture and empt
     for (const cue of [
       /Xinyi/i, /Taipei 101/i, /commercial facades/i, /wide crosswalks/i,
       /Leica M/i, /35mm/i, /glass with reflections, glare, and layered interior-exterior depth/i,
-      /color negative film grain/i, /overcast daylight/i, /editorial photography mood/i,
+      /color negative film grain/i, /overcast daylight/i,
       /incidental pedestrians and traffic/i, /no deliberate portrait subject/i,
       /not oversized/i, /avoid Hong Kong-like harbor skyline/i,
     ]) assert.match(prompt, cue);
@@ -369,7 +369,7 @@ test('world locations keep the original cities and Hallstatt, and append the thr
 });
 
 test('special scene locations preserve their original order and append the new nature and interior settings', () => {
-  assert.equal(SPECIAL_SCENE_LOCATIONS.length, 19);
+  assert.equal(SPECIAL_SCENE_LOCATIONS.length, 27);
   assert.deepEqual(
     SPECIAL_SCENE_LOCATIONS.slice(0, 7).map((location) => location.labelZh),
     [
@@ -385,6 +385,8 @@ test('special scene locations preserve their original order and append the new n
   assert.deepEqual(SPECIAL_SCENE_LOCATIONS.slice(7).map(item => item.id), [
     'special-forest-trail', 'special-japanese-washitsu', 'special-ruins-cement-factory',
     ...specialAdditions.map(place => place.id),
+    'special-subway-platform', 'special-commuter-train', 'special-wooden-library', 'special-american-diner',
+    'special-rooftop-skyline', 'special-resort-pool', 'special-opera-house', 'special-live-house-backstage',
   ]);
   assert.equal(SPECIAL_SCENE_LOCATIONS.every((location) => location.generic), true);
 });
@@ -474,7 +476,8 @@ test('photographer style none disables photographer-inspired language', () => {
 
   assert.doesNotMatch(prompt, /photographer's visual language/i);
   assert.doesNotMatch(prompt, /Inspired by/i);
-  assert.match(summary, /全無/);
+  assert.match(summary, /街拍/);
+  assert.doesNotMatch(summary, /全無/);
 });
 
 test('aerial mode uses elevated spatial language and realism guards', () => {
@@ -539,7 +542,7 @@ test('special location prompt avoids forced world-city context', () => {
 test('field options expose scene modes and the first city pack locations', () => {
   assert.equal(PAGE3_WORLD_SCENE_FIELD_OPTIONS.sceneMode.length, 5);
   assert.equal(PAGE3_WORLD_SCENE_FIELD_OPTIONS.worldLocation.length, 56);
-  assert.equal(PAGE3_WORLD_SCENE_FIELD_OPTIONS.specialLocation.length, 21);
+  assert.equal(PAGE3_WORLD_SCENE_FIELD_OPTIONS.specialLocation.length, 29);
   assert.equal(PAGE3_WORLD_SCENE_FIELD_OPTIONS.photographerStyle.length, 28);
   assert.equal(PAGE3_WORLD_SCENE_FIELD_OPTIONS.shootingMethod.length, 9);
   assert.equal(PAGE3_WORLD_SCENE_FIELD_OPTIONS.sceneFocus.length, 9);

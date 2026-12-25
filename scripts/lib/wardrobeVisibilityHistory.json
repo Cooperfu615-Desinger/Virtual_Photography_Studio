@@ -18177,6 +18177,594 @@
           ]
         }
       ]
+    },
+    {
+      "base": "bbf7a3e0541d0fb2fb053d34017b796be2baa45b",
+      "files": [
+        {
+          "path": "webapp/src/data/page3WorldScenes.js",
+          "beforeHash": "a0ce274631ffe3b15a398c8651213dc01c810f57ac5f9811c6f31c5960bf1f02",
+          "afterHash": "1db1f4eaac8a086bd6eaa4e0bdf3763b4a75d76404665ec7c3dafc7029382d8b",
+          "afterBytes": 94280,
+          "edits": [
+            {
+              "line": 14,
+              "before": [],
+              "after": [
+                "  imageSourceId,\n"
+              ]
+            },
+            {
+              "line": 29,
+              "before": [],
+              "after": [
+                "  // 沒有專屬圖片時，借用工作台場景的圖。\n",
+                "  ...(imageSourceId && { imageSourceId }),\n"
+              ]
+            },
+            {
+              "line": 1246,
+              "before": [],
+              "after": [
+                "  makeLocation({\n",
+                "    id: 'special-subway-platform',\n",
+                "    city: 'Special Location',\n",
+                "    country: '',\n",
+                "    district: 'Subway platform',\n",
+                "    locationName: 'subway platform',\n",
+                "    labelZh: '特殊地點｜地鐵月台',\n",
+                "    landmarkCues: ['worn plastic bench seating', 'tiled wall panels and metal columns', 'platform edge markings'],\n",
+                "    streetPositions: ['beside the bench looking along the platform edge', 'next to a metal column facing the tiled wall'],\n",
+                "    cityscapePositions: ['from one end of the platform toward the far tunnel', 'across the empty tracks toward the opposite wall'],\n",
+                "    aerialPositions: ['from a raised camera inside the station, looking down along the platform edge'],\n",
+                "    realismGuards: ['keep the platform underground with its tiled walls'],\n",
+                "    generic: true,\n",
+                "    imageSourceId: 'locations:城市與社群感-urban-social-snapshots:室內-無人月台長椅區:4',\n",
+                "    framing: {\n",
+                "      indoors: true,\n",
+                "      capture: { 'through-window': 'shot through a train window toward the platform bench' },\n",
+                "      focus: {\n",
+                "        'free-framing': 'Frame the worn edge of the plastic bench',\n",
+                "        'signs-storefronts': 'Frame the small station sign plate on the tiled wall',\n",
+                "        'windows-reflections': 'Catch the platform lights reflected in the tiles',\n",
+                "        'alley-corner-depth': 'Follow the platform edge toward the tunnel',\n",
+                "        'ground-rain-texture': 'Pick out the platform edge markings and scuffed floor',\n",
+                "        'sky-building-slice': 'Crop the ceiling line where it meets the columns',\n",
+                "        'landmark-fragment': 'Isolate a metal column against the tiled wall',\n",
+                "      },\n",
+                "    },\n",
+                "  }),\n",
+                "  makeLocation({\n",
+                "    id: 'special-commuter-train',\n",
+                "    city: 'Special Location',\n",
+                "    country: '',\n",
+                "    district: 'Japanese commuter train car',\n",
+                "    locationName: 'Japanese commuter train car',\n",
+                "    labelZh: '特殊地點｜電車車廂',\n",
+                "    landmarkCues: ['overhead hand straps and vertical grab poles', 'side bench seats', 'sliding doors, train windows, and route map panels'],\n",
+                "    streetPositions: ['beside the sliding doors looking along the bench seats', 'from the aisle beneath the hand straps'],\n",
+                "    cityscapePositions: ['down the full length of the car from the end door', 'across the aisle toward the opposite windows'],\n",
+                "    aerialPositions: ['from a raised camera inside the car, looking down along the aisle and bench seats'],\n",
+                "    realismGuards: ['keep the view inside a single commuter train car'],\n",
+                "    generic: true,\n",
+                "    imageSourceId: 'locations:城市與社群感-urban-social-snapshots:室內-電車車廂側面走道視角:9',\n",
+                "    framing: {\n",
+                "      indoors: true,\n",
+                "      capture: { 'through-window': 'shot through the train window with the interior reflected in the glass' },\n",
+                "      focus: {\n",
+                "        'free-framing': 'Frame a row of hanging hand straps',\n",
+                "        'signs-storefronts': 'Frame the route map panel above the doors',\n",
+                "        'windows-reflections': 'Catch the seats reflected in the train windows',\n",
+                "        'alley-corner-depth': 'Follow the aisle toward the end door',\n",
+                "        'ground-rain-texture': 'Pick out the floor texture beside the sliding doors',\n",
+                "        'sky-building-slice': 'Crop the overhead rail where it meets the ceiling',\n",
+                "        'landmark-fragment': 'Isolate a grab pole against the window light',\n",
+                "      },\n",
+                "    },\n",
+                "  }),\n",
+                "  makeLocation({\n",
+                "    id: 'special-wooden-library',\n",
+                "    city: 'Special Location',\n",
+                "    country: '',\n",
+                "    district: 'Historic wooden library',\n",
+                "    locationName: 'historic wooden library',\n",
+                "    labelZh: '特殊地點｜木造圖書館',\n",
+                "    landmarkCues: ['aged wood reading tables', 'desk lamps and stacked books', 'rows of tall shelves'],\n",
+                "    streetPositions: ['beside a reading table looking past the desk lamp', 'between two shelf rows at the edge of the reading area'],\n",
+                "    cityscapePositions: ['across the reading room toward the tall shelves', 'along the central row of reading tables'],\n",
+                "    aerialPositions: ['from a raised camera inside the reading room, looking down across the tables and lamps'],\n",
+                "    realismGuards: ['keep the aged wood and the working order of a library in use'],\n",
+                "    generic: true,\n",
+                "    imageSourceId: 'locations:生活感室內-indoor-lifestyle:室內-木造圖書館閱讀桌旁:13',\n",
+                "    framing: {\n",
+                "      indoors: true,\n",
+                "      capture: { 'through-window': 'shot through a window pane into the reading room, with shelves visible beyond' },\n",
+                "      focus: {\n",
+                "        'free-framing': 'Frame a stack of books beside the desk lamp',\n",
+                "        'signs-storefronts': 'Frame the end panel of a bookshelf',\n",
+                "        'windows-reflections': 'Catch the desk lamp reflected in the window pane',\n",
+                "        'alley-corner-depth': 'Follow the gap between two shelf rows',\n",
+                "        'ground-rain-texture': 'Pick out the worn wooden floor beneath the tables',\n",
+                "        'sky-building-slice': 'Crop the top of the shelves where they meet the ceiling',\n",
+                "        'landmark-fragment': 'Isolate the wood grain at the corner of a reading table',\n",
+                "      },\n",
+                "    },\n",
+                "  }),\n",
+                "  makeLocation({\n",
+                "    id: 'special-american-diner',\n",
+                "    city: 'Special Location',\n",
+                "    country: '',\n",
+                "    district: 'Retro American diner',\n",
+                "    locationName: 'retro American diner',\n",
+                "    labelZh: '特殊地點｜復古美式餐廳',\n",
+                "    landmarkCues: ['red leather booth seating', 'chrome-edged tables and counter stools', 'a jukebox in the corner'],\n",
+                "    streetPositions: ['from the booth edge across the chrome table', 'beside the counter stools facing the jukebox corner'],\n",
+                "    cityscapePositions: ['from the entrance across the booths and counter', 'along the counter toward the jukebox corner'],\n",
+                "    aerialPositions: ['from a raised camera inside the diner, looking down over the booths and tiled floor'],\n",
+                "    realismGuards: ['keep the booths, counter, and floor tiles at the scale of a real diner'],\n",
+                "    generic: true,\n",
+                "    imageSourceId: 'locations:生活感室內-indoor-lifestyle:室內-復古美式-diner:12',\n",
+                "    framing: {\n",
+                "      indoors: true,\n",
+                "      capture: { 'through-window': 'shot through the front window with the red booths visible inside' },\n",
+                "      focus: {\n",
+                "        'free-framing': 'Frame the chrome edge of a table',\n",
+                "        'signs-storefronts': 'Frame the jukebox and its lit panel',\n",
+                "        'windows-reflections': 'Catch the red booths reflected in the front window',\n",
+                "        'alley-corner-depth': 'Follow the row of counter stools',\n",
+                "        'ground-rain-texture': 'Pick out the checkered floor beside the booths',\n",
+                "        'sky-building-slice': 'Crop the top of the booth backrest against the window',\n",
+                "        'landmark-fragment': 'Isolate the curve of a red leather booth',\n",
+                "      },\n",
+                "    },\n",
+                "  }),\n",
+                "  makeLocation({\n",
+                "    id: 'special-rooftop-skyline',\n",
+                "    city: 'Special Location',\n",
+                "    country: '',\n",
+                "    district: 'High-rise rooftop overlooking a modern city',\n",
+                "    locationName: 'high-rise rooftop overlooking a modern city',\n",
+                "    labelZh: '特殊地點｜高樓頂樓天際線',\n",
+                "    landmarkCues: ['rooftop guardrail and concrete parapet', 'layered urban towers in the distance', 'a broad rooftop ledge'],\n",
+                "    streetPositions: ['beside the parapet looking along the guardrail', 'from the middle of the roof toward the skyline'],\n",
+                "    cityscapePositions: ['across the rooftop with the full skyline beyond', 'from the rooftop corner where two sides of the city are visible'],\n",
+                "    aerialPositions: ['from a raised camera above the roof, looking down over the parapet and city blocks'],\n",
+                "    realismGuards: ['keep the rooftop surface and guardrail visible in front of the city'],\n",
+                "    generic: true,\n",
+                "    imageSourceId: 'locations:城市與社群感-urban-social-snapshots:戶外-高樓頂樓城市天際線:54',\n",
+                "    framing: {\n",
+                "      capture: { 'through-window': 'shot through a stairwell window toward the rooftop and skyline' },\n",
+                "      focus: {\n",
+                "        'free-framing': 'Frame a section of the guardrail against the city',\n",
+                "        'signs-storefronts': 'Frame the rooftop access door',\n",
+                "        'windows-reflections': 'Catch the skyline reflected in a rooftop window',\n",
+                "        'alley-corner-depth': 'Follow the parapet toward the far corner',\n",
+                "        'ground-rain-texture': 'Pick out the weathered concrete roof surface',\n",
+                "        'sky-building-slice': 'Frame the strip of sky above the distant towers',\n",
+                "        'landmark-fragment': 'Isolate one distant tower beyond the parapet',\n",
+                "      },\n",
+                "    },\n",
+                "  }),\n",
+                "  makeLocation({\n",
+                "    id: 'special-resort-pool',\n",
+                "    city: 'Special Location',\n",
+                "    country: '',\n",
+                "    district: 'Resort poolside terrace',\n",
+                "    locationName: 'resort poolside terrace',\n",
+                "    labelZh: '特殊地點｜度假村泳池露台',\n",
+                "    landmarkCues: ['swimming pool edge and wet stone deck', 'lounge chairs and palm planters', 'balcony facade with wall lamps'],\n",
+                "    streetPositions: ['at the pool edge looking across the water', 'beside a lounge chair facing the palm planters'],\n",
+                "    cityscapePositions: ['from the far end of the pool toward the balcony facade', 'across the terrace with the pool and lounge chairs in view'],\n",
+                "    aerialPositions: ['from a raised balcony, looking down over the pool and stone deck'],\n",
+                "    realismGuards: ['keep the pool, deck, and facade at the scale of a single resort terrace'],\n",
+                "    generic: true,\n",
+                "    imageSourceId: 'locations:城市與社群感-urban-social-snapshots:戶外-飯店度假村泳池露台:55',\n",
+                "    framing: {\n",
+                "      capture: { 'through-window': 'shot through a glass terrace door toward the pool' },\n",
+                "      focus: {\n",
+                "        'free-framing': 'Frame a lounge chair corner beside the water',\n",
+                "        'signs-storefronts': 'Frame the wall lamps on the balcony facade',\n",
+                "        'windows-reflections': 'Catch the facade reflected in the pool',\n",
+                "        'alley-corner-depth': 'Follow the pool edge toward the planters',\n",
+                "        'ground-rain-texture': 'Pick out the wet stone deck',\n",
+                "        'sky-building-slice': 'Frame the strip of sky above the balcony facade',\n",
+                "        'landmark-fragment': 'Isolate palm leaves against the balcony wall',\n",
+                "      },\n",
+                "    },\n",
+                "  }),\n",
+                "  makeLocation({\n",
+                "    id: 'special-opera-house',\n",
+                "    city: 'Special Location',\n",
+                "    country: '',\n",
+                "    district: 'Opulent opera house interior',\n",
+                "    locationName: 'opulent opera house interior',\n",
+                "    labelZh: '特殊地點｜歌劇院',\n",
+                "    landmarkCues: ['rows of velvet seats', 'chandelier fixtures', 'ornate balcony rails and carved wall panels'],\n",
+                "    streetPositions: ['from the side aisle beside the velvet seats', 'beneath the balcony looking toward the chandelier'],\n",
+                "    cityscapePositions: ['from the rear of the hall across the seat rows toward the stage', 'from one side balcony across the auditorium'],\n",
+                "    aerialPositions: ['from an upper balcony, looking down over the seat rows and aisles'],\n",
+                "    realismGuards: ['keep the carved decoration and seat rows at believable scale'],\n",
+                "    generic: true,\n",
+                "    imageSourceId: 'locations:生活感室內-indoor-lifestyle:室內-宮廷音樂廳-歌劇院:37',\n",
+                "    framing: {\n",
+                "      indoors: true,\n",
+                "      capture: { 'through-window': 'shot through a glass box-door panel into the auditorium' },\n",
+                "      focus: {\n",
+                "        'free-framing': 'Frame the curve of a velvet seat row',\n",
+                "        'signs-storefronts': 'Frame a carved doorway at the side aisle',\n",
+                "        'windows-reflections': 'Catch the chandelier reflected in a polished surface',\n",
+                "        'alley-corner-depth': 'Follow the side aisle toward the stage',\n",
+                "        'ground-rain-texture': 'Pick out the aisle carpet beside the seats',\n",
+                "        'sky-building-slice': 'Crop the ornate ceiling around the chandelier',\n",
+                "        'landmark-fragment': 'Isolate a section of the balcony rail',\n",
+                "      },\n",
+                "    },\n",
+                "  }),\n",
+                "  makeLocation({\n",
+                "    id: 'special-live-house-backstage',\n",
+                "    city: 'Special Location',\n",
+                "    country: '',\n",
+                "    district: 'Underground live house backstage',\n",
+                "    locationName: 'underground live house backstage',\n",
+                "    labelZh: '特殊地點｜Live House 後台',\n",
+                "    landmarkCues: ['stacked road cases and a guitar amp', 'black curtain and worn posters', 'cables and taped floor marks'],\n",
+                "    streetPositions: ['beside the road cases facing the black curtain', 'next to the poster wall looking across the cables'],\n",
+                "    cityscapePositions: ['from the back wall across the equipment toward the stage curtain', 'along the narrow backstage passage'],\n",
+                "    aerialPositions: ['from a raised camera inside the backstage area, looking down over the cases and cables'],\n",
+                "    realismGuards: ['keep the working clutter of a small music venue'],\n",
+                "    generic: true,\n",
+                "    imageSourceId: 'locations:生活感室內-indoor-lifestyle:室內-地下-live-house-後台:23',\n",
+                "    framing: {\n",
+                "      indoors: true,\n",
+                "      capture: { 'through-window': 'shot through a small door window into the backstage area' },\n",
+                "      focus: {\n",
+                "        'free-framing': 'Frame the metal corner of a road case',\n",
+                "        'signs-storefronts': 'Frame the layered posters on the wall',\n",
+                "        'windows-reflections': 'Catch a work light reflected in a guitar amp panel',\n",
+                "        'alley-corner-depth': 'Follow the passage beside the black curtain',\n",
+                "        'ground-rain-texture': 'Pick out the taped marks and cables on the floor',\n",
+                "        'sky-building-slice': 'Crop the lighting pipe where it meets the ceiling',\n",
+                "        'landmark-fragment': 'Isolate the guitar amp against the curtain',\n",
+                "      },\n",
+                "    },\n",
+                "  }),\n"
+              ]
+            }
+          ]
+        },
+        {
+          "path": "webapp/src/lib/page3WorldScene.js",
+          "beforeHash": "bc346f12e82adba29ab9e4a92f314f057054ab743a96480d4504b690084ffeb0",
+          "afterHash": "4163f87e6da51c061ec0c9d968575e3d218a0989fdc3d10284166269a57af727",
+          "afterBytes": 29175,
+          "edits": [
+            {
+              "line": 3,
+              "before": [],
+              "after": [
+                "import { SCENE_POSITION_LABELS } from '../data/page3ScenePositions.js';\n"
+              ]
+            },
+            {
+              "line": 119,
+              "before": [],
+              "after": [
+                "const WEATHER_OPTIONS = [\n",
+                "  UNSPECIFIED_OPTION,\n",
+                "  { id: 'drizzle', zh: '小雨', en: 'light drizzle with fine rain in the air and damp surfaces' },\n",
+                "  { id: 'heavy-rain', zh: '大雨', en: 'heavy rain with visible rain streaks and water running over the ground' },\n",
+                "  { id: 'after-rain', zh: '雨後', en: 'just after rain, with wet ground and scattered puddles' },\n",
+                "  { id: 'mist', zh: '薄霧', en: 'thin mist softening the distant layers' },\n",
+                "  { id: 'snow', zh: '下雪', en: 'falling snow with a light layer settled on the ground' },\n",
+                "  { id: 'wind', zh: '強風', en: 'strong wind visible in leaves, branches, and loose fabric' },\n",
+                "];\n",
+                "\n",
+                "const SEASON_OPTIONS = [\n",
+                "  UNSPECIFIED_OPTION,\n",
+                "  { id: 'spring', zh: '春櫻', en: 'spring with cherry blossoms in bloom' },\n",
+                "  { id: 'summer', zh: '盛夏', en: 'high summer with full green foliage' },\n",
+                "  { id: 'autumn', zh: '秋楓', en: 'autumn with red and golden leaves' },\n",
+                "  { id: 'winter', zh: '寒冬', en: 'midwinter with bare branches and cold air' },\n",
+                "];\n",
+                "\n",
+                "const CROWD_OPTIONS = [\n",
+                "  UNSPECIFIED_OPTION,\n",
+                "  { id: 'empty', zh: '空無一人', en: 'no people in view', withPerson: 'no other people in view' },\n",
+                "  { id: 'few', zh: '零星路人', en: 'a few passersby in the distance' },\n",
+                "  { id: 'everyday', zh: '日常人流', en: 'an everyday flow of people through the space' },\n",
+                "  { id: 'packed', zh: '擁擠人潮', en: 'a dense crowd filling the space' },\n",
+                "];\n",
+                "\n"
+              ]
+            },
+            {
+              "line": 203,
+              "before": [],
+              "after": [
+                "// 選填，不在原本的欄位設定裡，舊的批次操作與收藏不受影響。\n",
+                "export const PAGE3_SCENE_CONDITION_FIELDS = [\n",
+                "  { key: 'position', label: '拍攝位置' },\n",
+                "  { key: 'weather', label: '天氣' },\n",
+                "  { key: 'season', label: '季節' },\n",
+                "  { key: 'crowd', label: '人潮' },\n",
+                "];\n",
+                "\n"
+              ]
+            },
+            {
+              "line": 239,
+              "before": [],
+              "after": [
+                "\n",
+                "export const PAGE3_SCENE_CONDITION_OPTIONS = { weather: WEATHER_OPTIONS, season: SEASON_OPTIONS, crowd: CROWD_OPTIONS };\n"
+              ]
+            },
+            {
+              "line": 351,
+              "before": [],
+              "after": [
+                "const POSITION_KEYS = { 'street-only': 'streetPositions', cityscape: 'cityscapePositions' };\n",
+                "// 早期的室內廢墟沒有 framing，另外列出。\n",
+                "const INDOOR_RUINS = ['special-ruins-school', 'special-ruins-hospital', 'special-ruins-hotel'];\n",
+                "\n",
+                "// 可選的拍攝位置。只有一個位置時不用選，回空陣列。\n",
+                "export function getPage3PositionOptions(profile = {}) {\n",
+                "  const location = getSelectedLocation(profile);\n",
+                "  const mode = POSITION_KEYS[profile.sceneMode] ? profile.sceneMode : profile.sceneMode ? '' : 'street-only';\n",
+                "  const labels = SCENE_POSITION_LABELS[location?.id]?.[mode];\n",
+                "  if (!labels) return [];\n",
+                "  return labels.map((zh, index) => ({\n",
+                "    id: String(index), zh, en: compactRuinPhrase(location[POSITION_KEYS[mode]][index]),\n",
+                "  }));\n",
+                "}\n",
+                "\n",
+                "// 選了、但目前地點或拍法用不到的項目。選值保留，只是不寫進 Prompt。\n",
+                "export function getPage3PausedReason(profile, key) {\n",
+                "  const location = getSelectedLocation(profile);\n",
+                "  if (!location || !profile[key]) return '';\n",
+                "  if (key === 'weather' || key === 'season') {\n",
+                "    return location.framing?.indoors || INDOOR_RUINS.includes(location.id) ? '室內地點不寫入' : '';\n",
+                "  }\n",
+                "  if (key === 'crowd') return location.id.startsWith('special-ruins-') ? '廢墟固定沒有人' : '';\n",
+                "  if (key === 'position') {\n",
+                "    return getProfileParts(profile).mode?.positionKey === POSITION_KEYS[profile.sceneMode] ? '' : '目前由上往下拍，不寫入';\n",
+                "  }\n",
+                "  return '';\n",
+                "}\n",
+                "\n",
+                "function getSceneConditions(profile) {\n",
+                "  const pick = (options, key) => (profile[key] && !getPage3PausedReason(profile, key)\n",
+                "    ? options.find(option => option.id === profile[key]) : null);\n",
+                "  return {\n",
+                "    weather: pick(WEATHER_OPTIONS, 'weather'),\n",
+                "    season: pick(SEASON_OPTIONS, 'season'),\n",
+                "    crowd: pick(CROWD_OPTIONS, 'crowd'),\n",
+                "  };\n",
+                "}\n",
+                "\n"
+              ]
+            },
+            {
+              "line": 422,
+              "before": [
+                "function pickPosition(location, mode, sceneFocus) {\n"
+              ],
+              "after": [
+                "function pickPosition(location, mode, sceneFocus, position) {\n"
+              ]
+            },
+            {
+              "line": 430,
+              "before": [
+                "  return location[mode.positionKey]?.[0] || '';\n"
+              ],
+              "after": [
+                "  return location[mode.positionKey]?.[Number(position) || 0] || location[mode.positionKey]?.[0] || '';\n"
+              ]
+            },
+            {
+              "line": 474,
+              "before": [],
+              "after": [
+                "  const { weather, season, crowd } = getSceneConditions(profile);\n",
+                "  const position = getPage3PausedReason(profile, 'position') ? null\n",
+                "    : getPage3PositionOptions(profile).find(option => option.id === profile.position);\n"
+              ]
+            },
+            {
+              "line": 478,
+              "before": [
+                "    mode?.zh,\n",
+                "    photographerStyle?.zh,\n",
+                "    cameraSystem?.zh,\n",
+                "    shootingMethod?.zh,\n",
+                "    focalViewpoint?.zh,\n",
+                "    location?.labelZh,\n",
+                "    sceneFocus?.zh,\n",
+                "    imagingStyle?.zh,\n",
+                "    ambientLight?.zh,\n",
+                "  ].filter(Boolean).join(' / ');\n"
+              ],
+              "after": [
+                "    mode,\n",
+                "    photographerStyle,\n",
+                "    cameraSystem,\n",
+                "    shootingMethod,\n",
+                "    focalViewpoint,\n",
+                "    location && { id: location.id, zh: location.labelZh },\n",
+                "    position,\n",
+                "    sceneFocus,\n",
+                "    imagingStyle,\n",
+                "    ambientLight,\n",
+                "    weather,\n",
+                "    season,\n",
+                "    crowd,\n",
+                "  ].filter(option => option?.id && !['none', 'style-none'].includes(option.id)).map(option => option.zh).join(' / ');\n"
+              ]
+            },
+            {
+              "line": 510,
+              "before": [
+                "  const position = pickPosition(location, mode, sceneFocus)\n"
+              ],
+              "after": [
+                "  const { weather, season, crowd } = getSceneConditions(profile);\n",
+                "  const position = pickPosition(location, mode, sceneFocus, profile.position)\n"
+              ]
+            },
+            {
+              "line": 521,
+              "before": [],
+              "after": [
+                "    season?.en,\n",
+                "    weather?.en,\n",
+                "    crowd?.withPerson || crowd?.en,\n"
+              ]
+            },
+            {
+              "line": 561,
+              "before": [
+                "  const style = buildPhotographyStylePrompt(photographerStyle);\n"
+              ],
+              "after": [
+                "  const { weather, season, crowd } = getSceneConditions(profile);\n",
+                "  // 沒選風格時不寫任何風格句。\n",
+                "  const style = photographerStyle?.id ? buildPhotographyStylePrompt(photographerStyle) : '';\n"
+              ]
+            },
+            {
+              "line": 574,
+              "before": [
+                "  const position = pickPosition(location, mode, sceneFocus);\n"
+              ],
+              "after": [
+                "  const position = pickPosition(location, mode, sceneFocus, profile.position);\n"
+              ]
+            },
+            {
+              "line": 579,
+              "before": [
+                "  const rendering = cleanJoin([imagingStyle?.en, ambientLight?.en]);\n"
+              ],
+              "after": [
+                "  const rendering = cleanJoin([imagingStyle?.en, ambientLight?.en, season?.en, weather?.en]);\n"
+              ]
+            },
+            {
+              "line": 581,
+              "before": [
+                "    if (ruin && note.startsWith('incidental pedestrians')) return [];\n"
+              ],
+              "after": [
+                "    if ((ruin || crowd) && note.startsWith('incidental pedestrians')) return [];\n"
+              ]
+            },
+            {
+              "line": 597,
+              "before": [
+                "  if (location?.framing) {\n"
+              ],
+              "after": [
+                "  if (crowd) {\n",
+                "    notes.push((person && crowd.withPerson) || crowd.en);\n",
+                "  } else if (location?.framing) {\n"
+              ]
+            }
+          ]
+        },
+        {
+          "path": "webapp/src/lib/page3WorldScene.test.js",
+          "beforeHash": "f389e265c0da14547d320efc078743448380e16ac2eb9357f680c5657dd29f63",
+          "afterHash": "0d030281d4637eea9fa51b3c7e7adbf5eaaf9c90b9a49d73a6117b1c9c51e4a6",
+          "afterBytes": 26993,
+          "edits": [
+            {
+              "line": 305,
+              "before": [
+                "      /color negative film grain/i, /overcast daylight/i, /editorial photography mood/i,\n"
+              ],
+              "after": [
+                "      /color negative film grain/i, /overcast daylight/i,\n"
+              ]
+            },
+            {
+              "line": 371,
+              "before": [
+                "  assert.equal(SPECIAL_SCENE_LOCATIONS.length, 19);\n"
+              ],
+              "after": [
+                "  assert.equal(SPECIAL_SCENE_LOCATIONS.length, 27);\n"
+              ]
+            },
+            {
+              "line": 387,
+              "before": [],
+              "after": [
+                "    'special-subway-platform', 'special-commuter-train', 'special-wooden-library', 'special-american-diner',\n",
+                "    'special-rooftop-skyline', 'special-resort-pool', 'special-opera-house', 'special-live-house-backstage',\n"
+              ]
+            },
+            {
+              "line": 478,
+              "before": [
+                "  assert.match(summary, /全無/);\n"
+              ],
+              "after": [
+                "  assert.match(summary, /街拍/);\n",
+                "  assert.doesNotMatch(summary, /全無/);\n"
+              ]
+            },
+            {
+              "line": 544,
+              "before": [
+                "  assert.equal(PAGE3_WORLD_SCENE_FIELD_OPTIONS.specialLocation.length, 21);\n"
+              ],
+              "after": [
+                "  assert.equal(PAGE3_WORLD_SCENE_FIELD_OPTIONS.specialLocation.length, 29);\n"
+              ]
+            }
+          ]
+        },
+        {
+          "path": "webapp/src/lib/page3Person.js",
+          "beforeHash": "085e76199784697c72b9e1ff61e00d7ec8c0ac6431f82f60163b792c9990314e",
+          "afterHash": "ba2cc62bc07d182b7ff9a90156446107261b0cf05288e30ce4e6269dffa86540",
+          "afterBytes": 5296,
+          "edits": [
+            {
+              "line": 63,
+              "before": [],
+              "after": [
+                "  'special-subway-platform': ['seat', 'floor'],\n",
+                "  'special-commuter-train': ['seat', 'floor'],\n",
+                "  'special-wooden-library': ['chair', 'seat', 'bookcase', 'reading-table', 'floor'],\n",
+                "  'special-american-diner': ['seat', 'counter', 'floor'],\n",
+                "  'special-rooftop-skyline': ['railing', 'ground'],\n",
+                "  'special-resort-pool': ['chair', 'seat', 'ground'],\n",
+                "  'special-opera-house': ['seat', 'railing', 'floor'],\n",
+                "  'special-live-house-backstage': ['wall', 'floor'],\n"
+              ]
+            }
+          ]
+        },
+        {
+          "path": "webapp/src/features/page3/page3FieldActions.test.js",
+          "beforeHash": "619861a1f43d0f7a4c9a475582580197d349b57155fb17de8c6557ebc95e1eca",
+          "afterHash": "23e87b28feaed2b8093829b9922a300d83d2fb0a1d872a67e542793a6ee03d38",
+          "afterBytes": 4671,
+          "edits": [
+            {
+              "line": 82,
+              "before": [
+                "    assert.match(previous, /Editorial photography mood/);\n"
+              ],
+              "after": [
+                "    assert.doesNotMatch(previous, /editorial photography mood/i);\n"
+              ]
+            }
+          ]
+        }
+      ]
     }
   ]
 }

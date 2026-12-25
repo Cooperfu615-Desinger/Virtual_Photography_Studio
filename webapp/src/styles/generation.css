@@ -537,8 +537,7 @@
   resize: vertical;
 }
 
-.page2-output-panel .page2-prompt-textarea,
-.page3-output-panel .page2-prompt-textarea {
+.page2-output-panel .page2-prompt-textarea {
   min-height: 136px;
   max-height: 196px;
   font-size: 0.78rem;

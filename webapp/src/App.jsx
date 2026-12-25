@@ -12,8 +12,6 @@ import {
   normalizeMidjourneyParameterSettings,
 } from './lib/engine/midjourneyParameterContract.js';
 import {
-  PAGE3_WORLD_SCENE_FIELD_CONFIG,
-  PAGE3_WORLD_SCENE_FIELD_OPTIONS,
   buildPage3WorldSceneAnchor,
   buildPage3WorldSceneCinematicPrompt,
   buildPage1WorldSceneArchitecture,
@@ -198,15 +196,10 @@ function Studio({ useLibrary, storageBlocked }) {
     signInFavorites,
     signOutFavorites,
   } = useLibrary({ showToast, storageBlocked });
-  const [openScene, setOpenScene] = useState(false);
-  const [pageMode, changePage] = useState(() => {
+  const [pageMode, setPageMode] = useState(() => {
     const stored = loadStringStorage(PAGE_MODE_KEY, 'page1');
     return ['page5', 'actionPose', 'observationCapture'].includes(stored) ? 'page1' : stored;
   });
-  function setPageMode(destination) {
-    setOpenScene(false);
-    changePage(destination);
-  }
   useLayoutEffect(() => {
     window.scrollTo({ top: 0, behavior: 'instant' });
   }, [pageMode]);
@@ -234,7 +227,6 @@ function Studio({ useLibrary, storageBlocked }) {
 
 
   const displayPrompts = favoritePrompts;
-  const page3FieldOptions = PAGE3_WORLD_SCENE_FIELD_OPTIONS;
   const page3Summary = useMemo(() => buildPage3WorldSceneSummary(page3Profile), [page3Profile]);
   const page3Anchor = useMemo(() => buildPage3WorldSceneAnchor(page3Profile), [page3Profile]);
   const page3Prompt = useMemo(() => buildPage3WorldScenePrompt(page3Profile), [page3Profile]);
@@ -272,7 +264,7 @@ function Studio({ useLibrary, storageBlocked }) {
       importedWorldSceneLabel: architecture.label,
       importedWorldSceneArchitectureText: architecture.text,
     }));
-    showToast(`已套用 PAGE3 空景架構：${architecture.label}`);
+    showToast(`已套用到 Prompt 工作台：${architecture.label}`);
   }, [page3Profile, showToast, updateLocks]);
 
   const handleApplyActionPoseCardToPage1 = useCallback((cardId, successLabel = '') => {
@@ -441,7 +433,7 @@ function Studio({ useLibrary, storageBlocked }) {
   }, [addFavoritePrompt, characterCards, normalizedPage2Profile, page2PromptBundle, showToast]);
 
 
-  const handlePage3PersonChange = useCallback((source) => {
+  const readPage3Person = useCallback((source) => {
     let person;
     if (source === 'default') {
       person = { source };
@@ -449,22 +441,17 @@ function Studio({ useLibrary, storageBlocked }) {
       person = readScenePersonSnapshot(previewPrompt);
       if (!person) {
         showToast('請先在 Prompt 工作台準備可匯入的單人預覽');
-        return;
+        return null;
       }
     } else if (source === 'character-lab') {
       person = buildCharacterCardScenePerson(page2PromptBundle, characterSceneExpressions);
       if (!person) {
         showToast('請先在角色建模選擇角色');
-        return;
+        return null;
       }
     }
-    setPage3Profile((profile) => {
-      const next = { ...profile };
-      if (person) next.person = person;
-      else delete next.person;
-      return next;
-    });
     if (person?.text) showToast(`已匯入人物：${person.label}`);
+    return person;
   }, [characterSceneExpressions, page2PromptBundle, previewPrompt, showToast]);
 
   const handleSavePage3Card = useCallback(async () => {
@@ -482,7 +469,6 @@ function Studio({ useLibrary, storageBlocked }) {
       page3WorldPrompt
     );
     if (!await addFavoritePrompt(nextCard)) return;
-    setPageMode('page4');
     showToast('場景建模 Prompt 已加入 Saved Cards');
   }, [addFavoritePrompt, page3Anchor, page3CinematicPrompt, page3Profile, page3Prompt, page3Summary, page3WorldPrompt, showToast]);
 
@@ -653,7 +639,7 @@ function Studio({ useLibrary, storageBlocked }) {
       <Suspense fallback={<WorkspaceFallback />}>
         {pageMode === 'video' ? null : pageMode === 'dll' ? <DllPicWorkspace onReturnVideo={() => setPageMode('video')} workbenchSources={fullWorkspacePromptSources} rawWorkbenchSources={dllPromptSources} incoming={dllIncoming}
           writingVersions={writingVersions} onWritingChange={changeWritingVersion} /> : pageMode === 'page1' ? (
-          <Page1Workspace worldProfile={page3Profile} openScene={openScene} previewArchitecture={buildPage1WorldSceneArchitecture(page3Profile)}
+          <Page1Workspace worldProfile={page3Profile} previewArchitecture={buildPage1WorldSceneArchitecture(page3Profile)}
             workspace={{
               coreLockControls,
               characterLockControls,
@@ -700,9 +686,7 @@ function Studio({ useLibrary, storageBlocked }) {
         />
       ) : pageMode === 'page3' ? (
         <Page3Workspace workbenchLocks={locks} workbenchControls={lockControls}
-          onPreviewInWorkbench={() => { setOpenScene(true); changePage('page1'); }}
-          fieldConfig={PAGE3_WORLD_SCENE_FIELD_CONFIG}
-          fieldOptions={page3FieldOptions}
+          onApplyToWorkbench={handleApplyPage3WorldSceneArchitecture}
           profile={page3Profile}
           setProfile={setPage3Profile}
           summary={page3Summary}
@@ -712,8 +696,8 @@ function Studio({ useLibrary, storageBlocked }) {
           worldPrompt={page3WorldPrompt}
           onCopyText={handleCopyText}
           onSaveCard={handleSavePage3Card}
-          onPersonChange={handlePage3PersonChange}
-          createEmptyProfile={createEmptyPage3Profile}
+          onReadPerson={readPage3Person}
+          onNotify={showToast}
         />
       ) : (
         <SavedCardsWorkspace

@@ -72,6 +72,62 @@ async function mainScreen(page, width) {
   assert.equal(await text(), before, width + ' undo');
 }
 
+// Scene builder: pick, pin, draw, undo, read each prompt, and hand the scene to the workbench once.
+async function sceneScreen(page, width) {
+  const phone = width < 960;
+  const shell = page.locator('.scene-shell');
+  await shell.waitFor();
+  const view = async name => { if (phone) await shell.locator('.scene-views').getByRole('button', { name, exact: true }).click(); };
+  const prompt = () => shell.locator('.scene-output > .scene-text').textContent();
+  const label = text => shell.locator('.scene-item').filter({ has: page.locator('small', { hasText: text }) });
+  assert.ok(await shell.getByRole('button', { name: '帶回工作台', includeHidden: true }).isDisabled(), width + ' nothing to hand over yet');
+  const tiles = shell.locator('.scene-tile');
+  assert.equal(await tiles.count(), 81, width + ' every place in one gallery');
+  await tiles.nth(1).click();
+  const place = await label('地點').locator('b').innerText();
+  await tiles.nth(1).click();
+  assert.equal(await label('地點').count(), 1, width + ' choosing again keeps the place');
+  await shell.getByRole('button', { name: '固定地點' }).click();
+  assert.ok(await shell.getByRole('button', { name: '換地點' }).isDisabled(), width + ' a pinned place cannot be drawn');
+  const before = await prompt();
+  await shell.getByRole('button', { name: '換拍法' }).click();
+  assert.equal(await label('地點').locator('b').innerText(), place, width + ' the place stays');
+  assert.notEqual(await prompt(), before, width + ' a new way of shooting');
+  await inspect(page, width + ' scene set');
+  await shell.getByRole('button', { name: '復原', exact: true }).click();
+  assert.equal(await prompt(), before, width + ' scene undo');
+  await shell.locator('.scene-add').getByRole('button', { name: '＋ 天氣' }).click();
+  await tiles.filter({ hasText: '下雪' }).click();
+  assert.match(await prompt(), /falling snow/i, width + ' weather reaches the prompt');
+  await shell.locator('.scene-add').getByRole('button', { name: '＋ 季節' }).click();
+  await tiles.filter({ hasText: '盛夏' }).click();
+  assert.equal(await shell.locator('.scene-warning').count(), 1, width + ' one contradiction');
+  await shell.locator('.scene-warning button').click();
+  assert.equal(await shell.locator('.scene-warning').count(), 0, width + ' contradiction removed');
+  await view('Prompt');
+  const texts = [];
+  for (const tab of await shell.locator('.scene-output > .scene-seg button').all()) { await tab.click(); texts.push(await prompt()); }
+  assert.equal(new Set(texts).size, 3, width + ' three prompts');
+  assert.match(await shell.locator('.dll-pic-brief > .dll-pic-model-note').textContent(), /World Prompt/, width + ' generation follows the prompt on screen');
+  await inspect(page, width + ' scene prompt');
+  await view('生成');
+  await inspect(page, width + ' scene generate');
+  await view('Prompt');
+  await shell.getByRole('button', { name: '帶回工作台' }).click();
+  const dialog = page.locator('dialog.scene-handoff');
+  assert.ok((await dialog.innerText()).includes(place), width + ' hand-over names the place');
+  await inspect(page, width + ' scene hand-over');
+  await dialog.getByRole('button', { name: '套用' }).click();
+  await dialog.waitFor({ state: 'detached' });
+  await page.locator('.page-mode-button', { hasText: 'Prompt 工作台' }).click();
+  await page.locator('.output-sheet textarea').waitFor();
+  assert.match(await page.locator('.output-sheet textarea').inputValue(), /Taipei 101/, width + ' the workbench uses the scene');
+  await page.locator('.page-mode-button', { hasText: '場景建模' }).click();
+  await shell.waitFor();
+  assert.equal(await label('地點').locator('b').innerText(), place, width + ' the scene is still here');
+  assert.ok(await shell.getByRole('button', { name: '復原', exact: true, includeHidden: true }).isEnabled(), width + ' undo survives a visit elsewhere');
+}
+
 async function check(width, height) {
   const page = await open(width, height);
   const dialog = page.locator('dialog.v5-modal');
@@ -115,6 +171,7 @@ async function check(width, height) {
     await link.click();
     await page.waitForTimeout(400);
     await inspect(page, label);
+    if (label.includes('場景建模')) await sceneScreen(page, width);
   }
   await page.close();
   console.log(`${width}x${height} interface OK`);

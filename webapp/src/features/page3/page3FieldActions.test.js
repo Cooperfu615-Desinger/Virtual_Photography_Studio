@@ -80,7 +80,7 @@ test('explicit none removes field wording from all three prompts and preserves m
   for (const build of [buildPage3WorldScenePrompt, buildPage3WorldSceneCinematicPrompt, buildPage3WorldSceneWorldPrompt]) {
     const previous = build(profile);
     assert.match(previous, /Frame a local detail/);
-    assert.match(previous, /Editorial photography mood/);
+    assert.doesNotMatch(previous, /editorial photography mood/i);
     const cleared = build({ ...profile, sceneFocus: 'none', ambientLight: 'none', photographerStyle: 'style-none' });
     assert.doesNotMatch(cleared, /Frame a local detail|blue hour city glow|editorial photography mood/i);
     assert.match(cleared, /Taipei 101/);

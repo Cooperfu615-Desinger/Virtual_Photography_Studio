@@ -233,13 +233,13 @@ function getSingleColorBackground(option, swatches) {
   return colors[0] || 'transparent';
 }
 
-export default function Page1Workspace({ workspace, actions, importDialog, openScene = false, previewArchitecture }) {
+export default function Page1Workspace({ workspace, actions, importDialog, previewArchitecture }) {
   const editor = useRef(null);
   const output = useRef(null);
   const quick = useRef(null);
   const [reading,setReading]=useState('gpt');
   const sections = useRef(null);
-  const [editing,setEditing] = useState(openScene);
+  const [editing,setEditing] = useState(false);
   function jumpTo(node) {
     node?.focus({preventScroll:true});
     node?.scrollIntoView({block:'start',behavior:'instant'});
@@ -284,7 +284,7 @@ export default function Page1Workspace({ workspace, actions, importDialog, openS
   const displayPrompt = useMemo(() => referencePrompt
     ? applyWritingVersions(referencePrompt, writingVersions) : versionedPreview, [referencePrompt, versionedPreview, writingVersions]);
   const [randomPool, setRandomPool] = useState('expanded');
-  const [activeSection, setActiveSection] = useState(openScene ? 'scene' : locks.captureMode === 'observation' ? 'capture' : 'character');
+  const [activeSection, setActiveSection] = useState(locks.captureMode === 'observation' ? 'capture' : 'character');
   const captureActive = locks.captureMode === 'observation';
   const importedCaptureActive = captureActive && locks.observationCapture?.personSource === 'full-body';
   const captureResult = useMemo(() => resolveCapture(locks.observationCapture), [locks.observationCapture]);
@@ -296,7 +296,7 @@ export default function Page1Workspace({ workspace, actions, importDialog, openS
     character: 'identity',
     pose: 'single',
     wardrobe: 'overall',
-    scene: openScene ? 'imported' : getSceneEditorSource(locks, lockControls).id,
+    scene: getSceneEditorSource(locks, lockControls).id,
     photography: 'composition',
     midjourney: 'generation',
   });
@@ -852,7 +852,7 @@ export default function Page1Workspace({ workspace, actions, importDialog, openS
     });
   };
 
-  const [initialKey,targetField]=useState(openScene?'importedScene':'');
+  const [initialKey,targetField]=useState('');
   const sectionTabs=useRef(null);
   useEffect(()=>{
     // Phones show three of the six sections; bring the current one into view.

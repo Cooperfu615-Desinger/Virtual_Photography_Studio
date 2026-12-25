@@ -1,5 +1,7 @@
 # Virtual Photography Studio Current Project State
 
+**2026-12-25**　場景建模改為[目前場景、參考圖與 Prompt、圖庫三欄](specs/scene-builder-v1.md)。新增拍攝位置、天氣、季節、人潮與 8 個特殊地點，可固定、分開隨機與復原，並在同一頁帶回工作台。沒選攝影師風格時不再寫入 `Editorial photography mood.`，其餘既有選擇的 Prompt 逐字不變。
+
 **2026-12-25**　DLL_PIC Pro 的「任務與歷史」改為[圖庫](specs/dll-gallery-v1.md)、最近 12 張成果與生成按鈕下方的任務清單。可加星號，刪除以單張為單位並可復原。資料庫名稱與版本未變，舊紀錄不需轉換。
 
 **2026-12-24**　主畫面左欄改為[抽到的結果](specs/workbench-results-ui-v1.md)，可逐項或整組固定、回到最近 10 組、復原大動作。組別只存在記憶體。引擎修正固定光線後的場景相容與 6 款髮型的整理狀態。沒有固定光線時的抽選與儲存格式未變。
@@ -1649,7 +1651,7 @@ Character-card authoring locations:
 
 ### PAGE3 World Scene
 
-PAGE3 is separate from PAGE1 and PAGE2. It builds scene / world / environment prompts and has its own prompt preview and DLL PIC Pro panel.
+PAGE3 is separate from PAGE1 and PAGE2. It builds scene / world / environment prompts and has its own prompt preview and a compact DLL PIC Pro row. See [scene builder v1](specs/scene-builder-v1.md) for the layout, the four optional profile fields and which choices are not written.
 
 ### SUNO
 
@@ -1679,7 +1681,7 @@ Generation panel behavior:
   - `全身角色照` from `previewPrompt.extraPrompts` id `full-body-character`, fixed to `9:16`
 - PAGE1 default source is `Gpt`.
 - PAGE2 prompt sources are the six Character Card Lab outputs.
-- PAGE3 default source is `Scene Prompt`.
+- PAGE3 generates from the prompt currently on screen (`brief` arrangement); it opens on `Scene Prompt`.
 - Supported aspect ratios:
   - `16:9`, `9:16`, `1:1`, `4:3`, `3:4`
 - Generation count can be 1 to 4 images.

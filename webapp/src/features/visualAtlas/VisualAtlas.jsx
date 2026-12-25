@@ -60,6 +60,17 @@ export function StyleZoom({item,items}) {
   </>;
 }
 
+// Look at one place at full size without changing the selection.
+export function SourceZoom({source,item}) {
+  const index = useIndex();
+  const [open,setOpen] = useState(false);
+  return <>
+    <button type="button" className="va-source-zoom" aria-label={'放大' + item.zh} aria-haspopup="dialog"
+      onClick={() => setOpen(true)}><ZoomIn size={15} aria-hidden="true"/>放大</button>
+    {open && createPortal(<Gallery source={source} index={index} zoom={item} close={() => setOpen(false)}/>,document.body)}
+  </>;
+}
+
 function Gallery({source,index,close,zoom}) {
   const {items,kind,value,none,random,reason,disabled,apply} = source;
   const [query,search] = useState('');

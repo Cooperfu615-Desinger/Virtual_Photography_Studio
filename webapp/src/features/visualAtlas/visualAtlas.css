@@ -119,10 +119,6 @@ body:has(.va-dialog[open]) { overflow:hidden; }
 .photography-editor .photography-editor-field-slot:has(.va-field) { grid-column:1/-1; }
 :is(.va-lens,.va-aperture,.va-shutter,.va-opticalEffect,.va-film) .va-card .va-photo { aspect-ratio:3/4; }
 
-.location-mode-panel > .va-field { grid-column:1/-1; min-width:0; }
-.location-mode-panel .va-photo { aspect-ratio:16/9; }
-.location-mode-panel .va-pick strong { display:block; margin-bottom:6px; }
-
 .wardrobe-editor-card .garment-disclosure > summary {
   display:grid;
   grid-template-columns:auto auto minmax(0,1fr);

@@ -63,7 +63,8 @@ export function worldSource(value) {
 export function locationPreview(mode,profile) {
   if (mode === 'special') return {
     kind:'special',value:profile.specialLocation,
-    items:SPECIAL_SCENE_LOCATIONS.map(o => ({id:o.id,zh:o.labelZh,en:[o.district,o.locationName].join(' ')})),
+    items:SPECIAL_SCENE_LOCATIONS.map(o => ({id:o.id,zh:o.labelZh,en:[o.district,o.locationName].join(' '),
+      ...(o.imageSourceId && {sourceLocationId:o.imageSourceId})})),
   };
   const source = worldSource(profile.worldLocation);
   if (Object.hasOwn(variants.world,profile.sceneMode)) source.variant = profile.sceneMode;

@@ -164,6 +164,10 @@ export default function DllPicProPanel({
   onShowTasks,
   taskList,
   apiKeysButtonRef,
+  brief = false,
+  resultRegion,
+  onGenerate,
+  onResultCount,
 }) {
   const availableSources = promptSources.filter((source) => source?.value?.trim());
   const initialSourceId = defaultSourceId || availableSources[0]?.id || promptSources[0]?.id || '';
@@ -392,12 +396,15 @@ export default function DllPicProPanel({
     if (!canGenerate) return;
     setSubmitting(true);
     setMessage('');
+    onGenerate?.();
     try {
       saveStoredGenerationSettings(modelKey, activeResolution);
       await dllWorkspace.enqueue(snapshot(), true);
     } catch (error) { setMessage(getGenerationErrorMessage(error)); }
     finally { setSubmitting(false); }
   };
+  const resultCount = images.length;
+  useEffect(() => { onResultCount?.(resultCount); }, [onResultCount, resultCount]);
   const handleResumeComfy = async () => {
     try { await dllWorkspace.recoverLegacy(comfyPending); }
     catch (error) { setMessage(getGenerationErrorMessage(error)); }
@@ -598,13 +605,329 @@ export default function DllPicProPanel({
     </section>
   );
 
+  const modelField = (
+    <label className="field dll-pic-field">
+      {full && <span>模型</span>}
+      <select
+        aria-label="模型"
+        value={loraSelection.modelKey}
+        disabled={!full && isGenerating}
+        onChange={(event) => {
+          const nextModelKey = event.target.value;
+          if (!isOpenAI26(nextModelKey) && !['low', 'medium', 'high'].includes(quality)) setQuality('medium');
+          const nextResolution = ['comfySeedream55', 'comfyMinimaxH3Image'].includes(nextModelKey) ? '2k' : getDllPicResolutionOption(nextModelKey, resolution).value;
+          setModelKey(nextModelKey);
+          if (nextModelKey === 'comfyMinimaxH3Image' && !isAspectRatioLocked) setAspectRatio('1:1');
+          setLoraStrength(loadStoredLoraStrength(nextModelKey));
+          setCount(1);
+          setSeed('');
+          setResolution(nextResolution);
+          saveStoredGenerationSettings(nextModelKey, nextResolution);
+        }}
+      >
+        {getDllPicSelectableModelEntries().map(([key, model]) => (
+          <option key={key} value={key}>
+            {model.label}
+          </option>
+        ))}
+      </select>
+    </label>
+  );
+  const ratioField = (
+    <label className="field dll-pic-field">
+      {full && <span>比例</span>}
+      <select
+        aria-label="比例"
+        value={aspectRatio}
+        onChange={(event) => setAspectRatio(event.target.value)}
+        disabled={isAspectRatioLocked || (is55 && activeResolution === 'custom') || (is26 && (openaiSettings.outputFormat === 'gif' || ['auto', 'custom'].includes(activeResolution))) || (!full && isGenerating)}
+      >
+        {ratioOptions.map((option) => (
+          <option key={option.value} value={option.value} disabled={!isDllPicAspectRatioSupported(modelKey, option.value)}>
+            {option.label}
+          </option>
+        ))}
+      </select>
+    </label>
+  );
+  const countField = (
+    <label className="field dll-pic-field">
+      {full && <span>張數</span>}
+      <select aria-label="張數" value={count} disabled={!full && isGenerating} onChange={(event) => setCount(Number(event.target.value))}>
+        {countOptions.map((amount) => (
+          <option key={amount} value={amount}>
+            {amount} 張
+          </option>
+        ))}
+      </select>
+    </label>
+  );
+  const detailFields = <>
+    {activeModel.supportsResolution ? (
+      <label className="field dll-pic-field">
+        <span>解析度</span>
+        <select
+          value={activeResolution}
+          disabled={(!full && isGenerating) || (is26 && openaiSettings.outputFormat === 'gif')}
+          onChange={(event) => {
+            const nextResolution = event.target.value;
+            setResolution(nextResolution);
+            saveStoredGenerationSettings(modelKey, nextResolution);
+          }}
+        >
+          {activeResolutionOptions.map((option) => (
+            <option key={option.value} value={option.value} disabled={(is26 || is55) && isAspectRatioLocked && ['auto', 'custom'].includes(option.value)}>
+              {option.label}
+            </option>
+          ))}
+        </select>
+      </label>
+    ) : null}
+
+    {activeModel.comfyModel === 'krea3' && <label className="field dll-pic-field">
+      <span>思考模式</span><select aria-label="思考模式" value={thinkingMode} disabled={!full && isGenerating} onChange={event => setThinkingMode(event.target.value)}>
+        <option value="fast">Fast</option><option value="high">High</option>
+      </select>
+    </label>}
+
+    {isFlux31 && <label className="field dll-pic-field">
+      <span>生成模式</span><select aria-label="生成模式" value={flux31Mode} disabled={!full && isGenerating} onChange={event => setFlux31Mode(event.target.value)}>
+        <option value="quality">Quality</option><option value="fast">Fast</option>
+      </select>
+    </label>}
+
+    {activeModel.provider === 'openai' && <label className="field dll-pic-field">
+      <span>畫質</span><select aria-label="畫質" value={quality} disabled={!full && isGenerating} onChange={event => setQuality(event.target.value)}>
+        {is26 && <option value="auto">自動</option>}<option value="low">低</option><option value="medium">中</option><option value="high">高</option>{is26 && <><option value="xhigh">超高</option><option value="max">最高</option></>}
+      </select>
+    </label>}
+  </>;
+  const headerActions = <>
+      {!full && <button type="button" className="secondary" onClick={() => openDllWorkspace({ sources: fullWorkspacePromptSources ?? promptSources, settings: { modelKey, loraStrength, selectedSourceId:activeId, aspectRatio, resolution: activeResolution, count, thinkingMode, ...(isFlux31 ? { flux31Mode } : {}), ...openaiSettings, ...(is55 ? seedreamSettings : isFlux31 ? fluxRefs : {}), seed: isFlux31 ? '' : seed, quality }, workspaceId, taskId: sharedTask?.id })}>開啟完整版</button>}
+      <button ref={apiKeysButtonRef} className="secondary dll-pic-api-settings-btn" type="button" onClick={openApiKeyModal}>API Keys</button>
+  </>;
+  const modelControls = <>
+    {isFlux31 && <Seedream55Controls fluxMode={flux31Mode} collapsible={full} settings={fluxRefs} onChange={setFluxRefs}
+      resolution={activeResolution} count={count} disabled={referenceBusy || (!full && isGenerating)} onBusy={setReferenceBusy} />}
+    {is55 && <Seedream55Controls collapsible={full} settings={seedreamSettings} onChange={setSeedreamSettings} resolution={activeResolution} aspectRatio={aspectRatio} count={count} disabled={referenceBusy || (!full && isGenerating)} onBusy={setReferenceBusy} />}
+    {is55 && seedreamError && <p role="status" className="dll-pic-message">{seedreamError}</p>}
+    {is26 && <OpenAI26Controls resolution={activeResolution} settings={{ ...openaiSettings, quality }} setSettings={setOpenaiSettings} disabled={!full && isGenerating} />}
+    {is26 && (openaiError || invalidLockedSize) && <p role="status" className="dll-pic-message">{openaiError || '來源已固定比例，請選擇 1K 或 2K 靜態圖片。'}</p>}
+  </>;
+  const providerNotes = <>
+    {(full || is55) && activeModel.provider === 'comfyCloud' && !isFlux31 && <div className="dll-seed-settings">
+      <label className="field"><span>Seed</span><input aria-label="Seed" type="number" min="0" step="1" value={seed} onChange={event => setSeed(event.target.value)} placeholder="隨機（留空）" /></label>
+      <button type="button" className="secondary" disabled={seed === ''} onClick={() => setSeed('')}>改用隨機</button>
+      <small>留空為隨機；2 張時第二張使用 Seed + 1。</small>
+    </div>}
+
+    {activeModel.provider === 'openai' && <div className="dll-pic-model-note">使用 OpenAI API 額度。<a href="https://platform.openai.com/settings/organization/billing/credit-grants" target="_blank" rel="noreferrer">查看額度</a></div>}
+    {activeModel.provider === 'comfyCloud' ? <div className="dll-pic-model-note">{full ? `依序取得每張圖片後才送下一張。成果保存於此瀏覽器，請下載重要圖片。${activeModel.comfyModel === 'krea3' ? ' Krea 3 可能改寫 Prompt，同一 Seed 不保證重現相同圖像。' : ''}${isFlux31 ? ' FLUX 3.1 無法使用 Seed 重現圖片，聯網參考為自動；合作夥伴節點另計耗額。' : ''}` : getComfyGenerationNote(activeModel, loraStrength)}</div> : null}
+    {comfyPending ? <div className="dll-pic-actions">
+      <button type="button" className="secondary" disabled={isGenerating || otherOwner} onClick={handleResumeComfy}>查詢上次任務</button>
+      <button type="button" className="secondary" disabled={isGenerating || otherOwner} onClick={async () => {
+        if (!window.confirm('結束追蹤不會取消雲端任務，也不會退還額度。請先確認 Comfy Cloud 作業佇列，避免重複生成。確定結束追蹤？')) return;
+        try {
+          await clearComfyPending(undefined, { expectedRequestId: comfyPending?.requestId || null });
+          setMessage('已結束追蹤；雲端任務可能仍在執行');
+        } catch (error) {
+          setMessage(getGenerationErrorMessage(error));
+        }
+      }}>結束追蹤</button>
+    </div> : null}
+  </>;
+  const apiKeyDialog = <>
+    {isApiKeyModalOpen ? (
+      <div className="modal-backdrop dll-pic-api-modal-backdrop" onClick={closeApiKeyModal}>
+        <div
+          className="modal-panel dll-pic-api-modal"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="dll-pic-api-modal-title"
+          onClick={(event) => event.stopPropagation()}
+        >
+          <div className="modal-header dll-pic-api-modal-header">
+            <div>
+              <div className="control-section-title" id="dll-pic-api-modal-title">DLL_PIC Pro API Keys</div>
+            </div>
+            <button type="button" className="secondary dll-pic-lightbox-close" onClick={closeApiKeyModal}>
+              關閉
+            </button>
+          </div>
+
+          {keyError && <p role="alert">{keyError}</p>}
+          <div className="dll-pic-api-key-list">
+            {DLL_PIC_API_KEY_FIELDS.map((field) => (
+              <label className="field dll-pic-api-key-field" key={field.provider}>
+                <span className="dll-pic-api-key-label">
+                  <span>{field.label}</span>
+                  <span className="dll-pic-provider-pill">
+                    {apiKeys[field.provider] ? '已設定' : '未設定'}
+                  </span>
+                </span>
+                <input
+                  className="text-input dll-pic-key-input"
+                  type="password"
+                  value={apiKeyDrafts[field.provider] || ''}
+                  onChange={(event) => {
+                    const nextValue = event.target.value;
+                    setApiKeyDrafts((currentDrafts) => ({
+                      ...currentDrafts,
+                      [field.provider]: nextValue,
+                    }));
+                  }}
+                  placeholder={field.placeholder}
+                />
+              </label>
+            ))}
+            {DLL_PIC_PROXY_FIELDS.map((field) => (
+              <div className="field dll-pic-api-key-field" key={field.provider}>
+                <span className="dll-pic-api-key-label">
+                  <span>{field.label}</span>
+                  <span className="dll-pic-provider-pill">{field.status}</span>
+                </span>
+                <p className="dll-pic-proxy-note">{field.description}</p>
+              </div>
+            ))}
+          </div>
+
+          <div className="modal-actions dll-pic-api-modal-actions">
+            <button type="button" className="secondary dll-pic-lightbox-close" onClick={closeApiKeyModal}>
+              取消
+            </button>
+            <button type="button" className="primary-copy-btn dll-pic-save-key-btn" onClick={saveApiKeys}>
+              更新並儲存
+            </button>
+          </div>
+        </div>
+      </div>
+    ) : null}
+  </>;
+  const resultZone = (
+    <div className="dll-pic-preview-zone" style={{ '--dll-pic-preview-ratio': aspectRatio === 'auto' ? '1 / 1' : aspectRatio.replace(':', ' / ') }}>
+      {images.length === 0 ? (
+        <div className="dll-pic-empty-preview">
+          <span>{isGenerating ? '正在等待模型回圖' : '尚未生成預覽圖'}</span>
+        </div>
+      ) : (
+        <div className="dll-pic-image-grid">
+          {images.map((image, index) => (
+            <figure
+              key={`${image.src.slice(0, 48)}-${index}`}
+              className={`dll-pic-image-card ${selectedImageIndex === index ? 'dll-pic-image-card-active' : ''}`}
+            >
+              <button
+                type="button"
+                className="dll-pic-image-select"
+                onClick={() => openImagePreview(index)}
+                aria-label={`開啟 DLL_PIC Pro 圖像 ${index + 1} 原尺寸預覽`}
+              >
+                <img src={image.src} alt={`DLL_PIC Pro generated ${index + 1}`} />
+              </button>
+              <figcaption>
+                <span>#{index + 1}</span>
+                <button type="button" className="secondary dll-pic-download-btn" disabled={DLL_LOCAL_ACCEPTANCE || ['image/gif', 'image/svg+xml'].includes(image.mimeType)} onClick={() => openVideoWorkspace({ ...image, owner: shared.owner }, index)}>製作影片</button>
+                <button
+                  type="button"
+                  className="secondary dll-pic-download-btn"
+                  onClick={() => handleDownloadImage(image.src, index)}
+                  disabled={downloadingImageIndex === index}
+                >
+                  {downloadingImageIndex === index ? '下載中...' : '下載'}
+                </button>
+              </figcaption>
+            </figure>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+  const resultDialog = <>
+    {previewImage ? (
+      <div className="modal-backdrop dll-pic-lightbox-backdrop" onClick={closeImagePreview}>
+        <div
+          className="modal-panel dll-pic-lightbox"
+          role="dialog"
+          aria-modal="true"
+          aria-label={`DLL_PIC Pro 圖像 ${previewImageIndex + 1} 原尺寸預覽`}
+          style={previewDisplaySize ? {
+            '--dll-pic-lightbox-width': `${previewDisplaySize.width}px`,
+            '--dll-pic-lightbox-height': `${previewDisplaySize.height}px`,
+          } : undefined}
+          onClick={(event) => event.stopPropagation()}
+        >
+          <div className="modal-header dll-pic-lightbox-header">
+            <div>
+              <div className="control-section-title">DLL_PIC Pro 預覽圖 #{previewImageIndex + 1}</div>
+            </div>
+            <div className="dll-pic-lightbox-actions">
+              <button type="button" className="secondary dll-pic-download-btn" onClick={() => {
+                const image = previewImage; const index = previewImageIndex;
+                closeImagePreview();
+                openVideoWorkspace(image, index);
+              }}>製作影片</button>
+              <button
+                type="button"
+                className="secondary dll-pic-download-btn"
+                onClick={() => handleDownloadImage(previewImage.src, previewImageIndex)}
+                disabled={downloadingImageIndex === previewImageIndex}
+              >
+                {downloadingImageIndex === previewImageIndex ? '下載中...' : '下載'}
+              </button>
+              <button type="button" className="secondary dll-pic-lightbox-close" onClick={closeImagePreview}>
+                關閉
+              </button>
+            </div>
+          </div>
+          <div className="dll-pic-lightbox-image-frame">
+            <img
+              src={previewImage.src}
+              alt={`DLL_PIC Pro generated half size ${previewImageIndex + 1}`}
+              onLoad={(event) => {
+                setPreviewImageSize({
+                  width: event.currentTarget.naturalWidth,
+                  height: event.currentTarget.naturalHeight,
+                });
+              }}
+            />
+          </div>
+        </div>
+      </div>
+    ) : null}
+  </>;
+
+  // Compact row for a workspace that shows the picture itself; the same controls and checks, arranged differently.
+  if (brief) return (
+    <section className="dll-pic-panel dll-pic-brief" aria-label={title} aria-description={description}>
+      <p className="dll-pic-model-note">用 {selectedSource?.label} 生成</p>
+      <div className="dll-brief-row">
+        {modelField}
+        {ratioField}
+        {countField}
+        <button className="primary-copy-btn dll-pic-generate-btn" type="button" onClick={handleGenerate} disabled={!canGenerate}>{generateLabel}</button>
+      </div>
+      {readiness}
+      {feedback}
+      <details className="dll-brief-more">
+        <summary>更多設定 · {activeModelNote}</summary>
+        <div className="dll-pic-settings-grid">{detailFields}{loraControls}</div>
+        {modelControls}
+        {providerNotes}
+        {quota}
+        <div className="dll-pic-header-actions">{headerActions}</div>
+      </details>
+      {apiKeyDialog}
+      {resultRegion && createPortal(resultZone, resultRegion)}
+      {resultDialog}
+    </section>
+  );
+
   const settingsPanel = (
     <section className={`dll-pic-panel ${full ? 'dll-full-settings' : ''} ${compact ? 'dll-pic-panel-compact' : ''}`} aria-label={title} aria-description={description}>
       <div className="dll-pic-header">
         <div className="control-section-title">{title}</div>
         <div className="dll-pic-header-actions">
-          {!full && <button type="button" className="secondary" onClick={() => openDllWorkspace({ sources: fullWorkspacePromptSources ?? promptSources, settings: { modelKey, loraStrength, selectedSourceId:activeId, aspectRatio, resolution: activeResolution, count, thinkingMode, ...(isFlux31 ? { flux31Mode } : {}), ...openaiSettings, ...(is55 ? seedreamSettings : isFlux31 ? fluxRefs : {}), seed: isFlux31 ? '' : seed, quality }, workspaceId, taskId: sharedTask?.id })}>開啟完整版</button>}
-          <button ref={apiKeysButtonRef} className="secondary dll-pic-api-settings-btn" type="button" onClick={openApiKeyModal}>API Keys</button>
+          {headerActions}
         </div>
       </div>
       <div className="dll-pic-settings-grid">
@@ -630,101 +953,16 @@ export default function DllPicProPanel({
           </small>}
         </div>}
 
-        <label className="field dll-pic-field">
-          {full && <span>模型</span>}
-          <select
-            aria-label="模型"
-            value={loraSelection.modelKey}
-            disabled={!full && isGenerating}
-            onChange={(event) => {
-              const nextModelKey = event.target.value;
-              if (!isOpenAI26(nextModelKey) && !['low', 'medium', 'high'].includes(quality)) setQuality('medium');
-              const nextResolution = ['comfySeedream55', 'comfyMinimaxH3Image'].includes(nextModelKey) ? '2k' : getDllPicResolutionOption(nextModelKey, resolution).value;
-              setModelKey(nextModelKey);
-              if (nextModelKey === 'comfyMinimaxH3Image' && !isAspectRatioLocked) setAspectRatio('1:1');
-              setLoraStrength(loadStoredLoraStrength(nextModelKey));
-              setCount(1);
-              setSeed('');
-              setResolution(nextResolution);
-              saveStoredGenerationSettings(nextModelKey, nextResolution);
-            }}
-          >
-            {getDllPicSelectableModelEntries().map(([key, model]) => (
-              <option key={key} value={key}>
-                {model.label}
-              </option>
-            ))}
-          </select>
-        </label>
+        {modelField}
 
         {!full && loraControls}
         {activeModel.comfyModel === 'minimaxH3Image' && h3Sizes[activeResolution]?.[aspectRatio] && <p className="dll-pic-model-note">輸出尺寸：{h3Sizes[activeResolution][aspectRatio].join(' × ')} px</p>}
 
-        <label className="field dll-pic-field">
-          {full && <span>比例</span>}
-          <select
-            aria-label="比例"
-            value={aspectRatio}
-            onChange={(event) => setAspectRatio(event.target.value)}
-            disabled={isAspectRatioLocked || (is55 && activeResolution === 'custom') || (is26 && (openaiSettings.outputFormat === 'gif' || ['auto', 'custom'].includes(activeResolution))) || (!full && isGenerating)}
-          >
-            {ratioOptions.map((option) => (
-              <option key={option.value} value={option.value} disabled={!isDllPicAspectRatioSupported(modelKey, option.value)}>
-                {option.label}
-              </option>
-            ))}
-          </select>
-        </label>
+        {ratioField}
 
-        {activeModel.supportsResolution ? (
-          <label className="field dll-pic-field">
-            <span>解析度</span>
-            <select
-              value={activeResolution}
-              disabled={(!full && isGenerating) || (is26 && openaiSettings.outputFormat === 'gif')}
-              onChange={(event) => {
-                const nextResolution = event.target.value;
-                setResolution(nextResolution);
-                saveStoredGenerationSettings(modelKey, nextResolution);
-              }}
-            >
-              {activeResolutionOptions.map((option) => (
-                <option key={option.value} value={option.value} disabled={(is26 || is55) && isAspectRatioLocked && ['auto', 'custom'].includes(option.value)}>
-                  {option.label}
-                </option>
-              ))}
-            </select>
-          </label>
-        ) : null}
+        {detailFields}
 
-        {activeModel.comfyModel === 'krea3' && <label className="field dll-pic-field">
-          <span>思考模式</span><select aria-label="思考模式" value={thinkingMode} disabled={!full && isGenerating} onChange={event => setThinkingMode(event.target.value)}>
-            <option value="fast">Fast</option><option value="high">High</option>
-          </select>
-        </label>}
-
-        {isFlux31 && <label className="field dll-pic-field">
-          <span>生成模式</span><select aria-label="生成模式" value={flux31Mode} disabled={!full && isGenerating} onChange={event => setFlux31Mode(event.target.value)}>
-            <option value="quality">Quality</option><option value="fast">Fast</option>
-          </select>
-        </label>}
-
-        {activeModel.provider === 'openai' && <label className="field dll-pic-field">
-          <span>畫質</span><select aria-label="畫質" value={quality} disabled={!full && isGenerating} onChange={event => setQuality(event.target.value)}>
-            {is26 && <option value="auto">自動</option>}<option value="low">低</option><option value="medium">中</option><option value="high">高</option>{is26 && <><option value="xhigh">超高</option><option value="max">最高</option></>}
-          </select>
-        </label>}
-
-        <label className="field dll-pic-field">
-          {full && <span>張數</span>}
-          <select aria-label="張數" value={count} disabled={!full && isGenerating} onChange={(event) => setCount(Number(event.target.value))}>
-            {countOptions.map((amount) => (
-              <option key={amount} value={amount}>
-                {amount} 張
-              </option>
-            ))}
-          </select>
-        </label>
+        {countField}
       </div>
 
       {hasFaceSupport && <div className="dll-face-field">
@@ -752,38 +990,14 @@ export default function DllPicProPanel({
         </div>
         {faceError && <p role="alert">{faceError}</p>}
       </div>}
-      {isFlux31 && <Seedream55Controls fluxMode={flux31Mode} collapsible={full} settings={fluxRefs} onChange={setFluxRefs}
-        resolution={activeResolution} count={count} disabled={referenceBusy || (!full && isGenerating)} onBusy={setReferenceBusy} />}
-      {is55 && <Seedream55Controls collapsible={full} settings={seedreamSettings} onChange={setSeedreamSettings} resolution={activeResolution} aspectRatio={aspectRatio} count={count} disabled={referenceBusy || (!full && isGenerating)} onBusy={setReferenceBusy} />}
-      {is55 && seedreamError && <p role="status" className="dll-pic-message">{seedreamError}</p>}
-      {is26 && <OpenAI26Controls resolution={activeResolution} settings={{ ...openaiSettings, quality }} setSettings={setOpenaiSettings} disabled={!full && isGenerating} />}
-      {is26 && (openaiError || invalidLockedSize) && <p role="status" className="dll-pic-message">{openaiError || '來源已固定比例，請選擇 1K 或 2K 靜態圖片。'}</p>}
+      {modelControls}
 
       {full && loraSelection.supported && <details className="dll-advanced-settings">
         <summary>進階設定 · {loraVariants && !loraSelection.enabled ? 'LoRA' : loraLabel}{loraSelection.enabled ? ` 已套用（${loraSelection.adjustable ? loraStrength : loraSelection.strength}）` : ' 未套用'}</summary>
         <div>{loraControls}</div>
       </details>}
 
-      {(full || is55) && activeModel.provider === 'comfyCloud' && !isFlux31 && <div className="dll-seed-settings">
-        <label className="field"><span>Seed</span><input aria-label="Seed" type="number" min="0" step="1" value={seed} onChange={event => setSeed(event.target.value)} placeholder="隨機（留空）" /></label>
-        <button type="button" className="secondary" disabled={seed === ''} onClick={() => setSeed('')}>改用隨機</button>
-        <small>留空為隨機；2 張時第二張使用 Seed + 1。</small>
-      </div>}
-
-      {activeModel.provider === 'openai' && <div className="dll-pic-model-note">使用 OpenAI API 額度。<a href="https://platform.openai.com/settings/organization/billing/credit-grants" target="_blank" rel="noreferrer">查看額度</a></div>}
-      {activeModel.provider === 'comfyCloud' ? <div className="dll-pic-model-note">{full ? `依序取得每張圖片後才送下一張。成果保存於此瀏覽器，請下載重要圖片。${activeModel.comfyModel === 'krea3' ? ' Krea 3 可能改寫 Prompt，同一 Seed 不保證重現相同圖像。' : ''}${isFlux31 ? ' FLUX 3.1 無法使用 Seed 重現圖片，聯網參考為自動；合作夥伴節點另計耗額。' : ''}` : getComfyGenerationNote(activeModel, loraStrength)}</div> : null}
-      {comfyPending ? <div className="dll-pic-actions">
-        <button type="button" className="secondary" disabled={isGenerating || otherOwner} onClick={handleResumeComfy}>查詢上次任務</button>
-        <button type="button" className="secondary" disabled={isGenerating || otherOwner} onClick={async () => {
-          if (!window.confirm('結束追蹤不會取消雲端任務，也不會退還額度。請先確認 Comfy Cloud 作業佇列，避免重複生成。確定結束追蹤？')) return;
-          try {
-            await clearComfyPending(undefined, { expectedRequestId: comfyPending?.requestId || null });
-            setMessage('已結束追蹤；雲端任務可能仍在執行');
-          } catch (error) {
-            setMessage(getGenerationErrorMessage(error));
-          }
-        }}>結束追蹤</button>
-      </div> : null}
+      {providerNotes}
 
       {!full && <div className="dll-pic-actions dll-pic-generate-actions">
         <span className="dll-pic-model-note">
@@ -798,161 +1012,11 @@ export default function DllPicProPanel({
       </div>}
       {!full && feedback}
 
-      {isApiKeyModalOpen ? (
-        <div className="modal-backdrop dll-pic-api-modal-backdrop" onClick={closeApiKeyModal}>
-          <div
-            className="modal-panel dll-pic-api-modal"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="dll-pic-api-modal-title"
-            onClick={(event) => event.stopPropagation()}
-          >
-            <div className="modal-header dll-pic-api-modal-header">
-              <div>
-                <div className="control-section-title" id="dll-pic-api-modal-title">DLL_PIC Pro API Keys</div>
-              </div>
-              <button type="button" className="secondary dll-pic-lightbox-close" onClick={closeApiKeyModal}>
-                關閉
-              </button>
-            </div>
+      {apiKeyDialog}
 
-            {keyError && <p role="alert">{keyError}</p>}
-            <div className="dll-pic-api-key-list">
-              {DLL_PIC_API_KEY_FIELDS.map((field) => (
-                <label className="field dll-pic-api-key-field" key={field.provider}>
-                  <span className="dll-pic-api-key-label">
-                    <span>{field.label}</span>
-                    <span className="dll-pic-provider-pill">
-                      {apiKeys[field.provider] ? '已設定' : '未設定'}
-                    </span>
-                  </span>
-                  <input
-                    className="text-input dll-pic-key-input"
-                    type="password"
-                    value={apiKeyDrafts[field.provider] || ''}
-                    onChange={(event) => {
-                      const nextValue = event.target.value;
-                      setApiKeyDrafts((currentDrafts) => ({
-                        ...currentDrafts,
-                        [field.provider]: nextValue,
-                      }));
-                    }}
-                    placeholder={field.placeholder}
-                  />
-                </label>
-              ))}
-              {DLL_PIC_PROXY_FIELDS.map((field) => (
-                <div className="field dll-pic-api-key-field" key={field.provider}>
-                  <span className="dll-pic-api-key-label">
-                    <span>{field.label}</span>
-                    <span className="dll-pic-provider-pill">{field.status}</span>
-                  </span>
-                  <p className="dll-pic-proxy-note">{field.description}</p>
-                </div>
-              ))}
-            </div>
+      {!full && resultZone}
 
-            <div className="modal-actions dll-pic-api-modal-actions">
-              <button type="button" className="secondary dll-pic-lightbox-close" onClick={closeApiKeyModal}>
-                取消
-              </button>
-              <button type="button" className="primary-copy-btn dll-pic-save-key-btn" onClick={saveApiKeys}>
-                更新並儲存
-              </button>
-            </div>
-          </div>
-        </div>
-      ) : null}
-
-      {!full && <div className="dll-pic-preview-zone" style={{ '--dll-pic-preview-ratio': aspectRatio === 'auto' ? '1 / 1' : aspectRatio.replace(':', ' / ') }}>
-        {images.length === 0 ? (
-          <div className="dll-pic-empty-preview">
-            <span>{isGenerating ? '正在等待模型回圖' : '尚未生成預覽圖'}</span>
-          </div>
-        ) : (
-          <div className="dll-pic-image-grid">
-            {images.map((image, index) => (
-              <figure
-                key={`${image.src.slice(0, 48)}-${index}`}
-                className={`dll-pic-image-card ${selectedImageIndex === index ? 'dll-pic-image-card-active' : ''}`}
-              >
-                <button
-                  type="button"
-                  className="dll-pic-image-select"
-                  onClick={() => openImagePreview(index)}
-                  aria-label={`開啟 DLL_PIC Pro 圖像 ${index + 1} 原尺寸預覽`}
-                >
-                  <img src={image.src} alt={`DLL_PIC Pro generated ${index + 1}`} />
-                </button>
-                <figcaption>
-                  <span>#{index + 1}</span>
-                  <button type="button" className="secondary dll-pic-download-btn" disabled={DLL_LOCAL_ACCEPTANCE || ['image/gif', 'image/svg+xml'].includes(image.mimeType)} onClick={() => openVideoWorkspace({ ...image, owner: shared.owner }, index)}>製作影片</button>
-                  <button
-                    type="button"
-                    className="secondary dll-pic-download-btn"
-                    onClick={() => handleDownloadImage(image.src, index)}
-                    disabled={downloadingImageIndex === index}
-                  >
-                    {downloadingImageIndex === index ? '下載中...' : '下載'}
-                  </button>
-                </figcaption>
-              </figure>
-            ))}
-          </div>
-        )}
-      </div>}
-
-      {previewImage ? (
-        <div className="modal-backdrop dll-pic-lightbox-backdrop" onClick={closeImagePreview}>
-          <div
-            className="modal-panel dll-pic-lightbox"
-            role="dialog"
-            aria-modal="true"
-            aria-label={`DLL_PIC Pro 圖像 ${previewImageIndex + 1} 原尺寸預覽`}
-            style={previewDisplaySize ? {
-              '--dll-pic-lightbox-width': `${previewDisplaySize.width}px`,
-              '--dll-pic-lightbox-height': `${previewDisplaySize.height}px`,
-            } : undefined}
-            onClick={(event) => event.stopPropagation()}
-          >
-            <div className="modal-header dll-pic-lightbox-header">
-              <div>
-                <div className="control-section-title">DLL_PIC Pro 預覽圖 #{previewImageIndex + 1}</div>
-              </div>
-              <div className="dll-pic-lightbox-actions">
-                <button type="button" className="secondary dll-pic-download-btn" onClick={() => {
-                  const image = previewImage; const index = previewImageIndex;
-                  closeImagePreview();
-                  openVideoWorkspace(image, index);
-                }}>製作影片</button>
-                <button
-                  type="button"
-                  className="secondary dll-pic-download-btn"
-                  onClick={() => handleDownloadImage(previewImage.src, previewImageIndex)}
-                  disabled={downloadingImageIndex === previewImageIndex}
-                >
-                  {downloadingImageIndex === previewImageIndex ? '下載中...' : '下載'}
-                </button>
-                <button type="button" className="secondary dll-pic-lightbox-close" onClick={closeImagePreview}>
-                  關閉
-                </button>
-              </div>
-            </div>
-            <div className="dll-pic-lightbox-image-frame">
-              <img
-                src={previewImage.src}
-                alt={`DLL_PIC Pro generated half size ${previewImageIndex + 1}`}
-                onLoad={(event) => {
-                  setPreviewImageSize({
-                    width: event.currentTarget.naturalWidth,
-                    height: event.currentTarget.naturalHeight,
-                  });
-                }}
-              />
-            </div>
-          </div>
-        </div>
-      ) : null}
+      {resultDialog}
     </section>
   );
   return <>{promptPanel}{settingsPanel}{generationBar}</>;

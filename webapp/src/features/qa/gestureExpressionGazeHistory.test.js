@@ -110,7 +110,7 @@ test('scene-person performance can restore each previous runtime source byte for
 test('the twelve-location expansion restores the accepted four-location pilot exactly', () => {
   assert.ok(page3LocationExpansion.files.some(file => file.path === 'webapp/src/data/page3WorldScenes.js'));
   for (const file of page3LocationExpansion.files) {
-    const source = readSource(file.path);
+    const source = prePage3PersonPerformanceSource(file.path, readSource(file.path));
     assert.equal(hash(source), file.afterHash, file.path);
     const pilot = page3LocationPilot.files.find(item => item.path === file.path);
     assert.equal(file.beforeHash, pilot.afterHash, file.path);

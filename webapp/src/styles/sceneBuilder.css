@@ -1,0 +1,162 @@
+/* 場景建模：目前場景、參考圖與 Prompt、圖庫。手機改成三頁。 */
+#root .container:has(>.scene-shell){max-width:1680px}
+#root .scene-shell{display:grid;grid-template-columns:240px minmax(340px,1fr) minmax(400px,1.25fr);gap:0;min-height:0;background:var(--bg-panel);border:1px solid var(--border);border-radius:16px;overflow:hidden;font-size:14px;line-height:1.5;color:var(--text-primary)}
+.scene-shell [hidden]{display:none!important}
+.scene-shell :is(h2,p,dl,dd){margin:0}
+.scene-shell h2{font-size:15px;font-weight:700}
+.scene-muted{font-size:12px;color:var(--text-secondary)}
+#root .scene-shell :is(.scene-rail,.scene-center,.scene-gallery) button{transform:none}
+#root :is(.scene-rail,.scene-picture,.scene-views,.scene-output,.scene-gallery) button{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:36px;padding:5px 12px;font-size:13px;font-weight:600;white-space:nowrap;color:var(--text-primary);background:var(--surface-control);border:1px solid var(--border);border-radius:10px;box-shadow:none}
+#root :is(.scene-rail,.scene-picture,.scene-views,.scene-output,.scene-gallery) button:hover:enabled{background:var(--surface-hover)}
+#root :is(.scene-rail,.scene-picture,.scene-views,.scene-output,.scene-gallery) button[aria-pressed=true]{color:var(--accent-text);background:var(--surface-selected);border-color:var(--accent)}
+.scene-shell :is(button,summary,select):focus-visible{outline:2px solid var(--accent-text);outline-offset:2px}
+.scene-shell svg{flex:none}
+
+.scene-rail{display:flex;flex-direction:column;gap:10px;min-height:0;padding:12px 10px;overflow-y:auto;scrollbar-width:thin;background:var(--surface-subtle);border-right:1px solid var(--border)}
+.scene-head{display:flex;align-items:center;gap:6px}
+.scene-head h2{flex:1}
+#root .scene-shell .scene-icon{min-width:32px;padding:0;color:var(--text-secondary);background:none;border-color:transparent}
+.scene-items{display:grid;gap:5px}
+.scene-item{display:flex;align-items:center;min-width:0;background:var(--bg-panel);border:1px solid var(--border);border-radius:10px}
+.scene-item[data-current]{border-color:var(--accent);background:var(--surface-selected)}
+#root .scene-rail .scene-item .scene-icon{min-width:28px}
+#root .scene-rail .scene-pin[aria-pressed=true]{color:var(--accent-text);background:none;border-color:transparent}
+.scene-pin[aria-pressed=true] svg{fill:currentColor}
+#root .scene-rail .scene-go{flex:1;min-width:0;justify-content:flex-start;gap:8px;padding:5px;text-align:left;white-space:normal;background:none;border:0}
+.scene-go .va-photo{flex:none;width:44px;height:36px;overflow:hidden;border-radius:6px;font-size:0}
+.scene-shell .va-photo{display:grid;place-items:center;margin:0;padding:0;background:var(--atlas-tile)}
+.scene-shell .va-photo img{width:100%;height:100%;margin:0;object-fit:cover}
+.scene-go>span:last-child{display:grid;min-width:0;line-height:1.3}
+.scene-go b{display:-webkit-box;overflow:hidden;-webkit-line-clamp:2;-webkit-box-orient:vertical;font-weight:600;overflow-wrap:anywhere}
+.scene-go small{font-size:11px;font-weight:400;color:var(--text-secondary)}
+.scene-go[data-paused]{opacity:.62}
+.scene-adds{display:grid;gap:10px}
+.scene-add{display:grid;gap:4px}
+.scene-add>div{display:flex;flex-wrap:wrap;gap:5px}
+#root .scene-rail .scene-add button{min-height:32px;padding:3px 9px;font-size:12px;font-weight:500;background:var(--bg-panel)}
+#root .scene-rail .scene-add button[data-current]{color:var(--accent-text);border-color:var(--accent)}
+.scene-random{display:grid;grid-template-columns:1fr 1fr;gap:6px;position:sticky;bottom:-12px;margin-top:auto;padding:10px 0 12px;margin-bottom:-12px;background:var(--surface-subtle);border-top:1px solid var(--border)}
+.scene-random :is(.scene-muted,.scene-link){grid-column:1/-1}
+#root .scene-rail .scene-link{color:var(--accent-text);background:none;border-color:transparent;font-weight:500}
+
+.scene-center{display:flex;flex-direction:column;min-width:0;min-height:0;border-right:1px solid var(--border)}
+.scene-scroll{flex:1;min-height:0;overflow-y:auto;scrollbar-width:thin}
+.scene-picture{padding:12px 14px 0}
+.scene-frame{position:relative;display:grid;place-items:center;width:100%;aspect-ratio:3/2;max-height:36vh;overflow:hidden;border-radius:12px;background:var(--surface-control);color:var(--text-secondary);text-align:center}
+.scene-frame>.va-photo{position:absolute;inset:0}
+#root .scene-frame .va-source-zoom{position:absolute;right:8px;bottom:8px;min-height:32px;padding:3px 10px;font-size:12px;background:var(--surface-translucent)}
+.scene-frame-tabs{position:absolute;left:8px;top:8px;z-index:1;display:flex;gap:4px}
+#root .scene-frame-tabs button{min-height:32px;padding:3px 10px;font-size:12px;background:var(--surface-translucent)}
+#root .scene-frame-tabs button[aria-pressed=true]{background:var(--surface-selected)}
+.scene-result{container-type:size;position:absolute;inset:0;overflow-x:auto;overflow-y:hidden;background:var(--surface-control)}
+.scene-result :is(.dll-pic-preview-zone,.dll-pic-empty-preview){height:100%;min-height:0;margin:0;padding:0;border:0}
+.scene-result .dll-pic-empty-preview{display:grid;place-items:center}
+.scene-result .dll-pic-image-grid{display:flex;justify-content:safe center;gap:8px;height:100%;padding:6px}
+.scene-result .dll-pic-image-card{display:flex;flex-direction:column;flex:none;height:100%;min-width:170px;margin:0;padding:4px}
+#root .scene-result .dll-pic-image-select{flex:none;align-self:center;min-height:0;width:min(calc((100cqh - 58px) * var(--dll-pic-preview-ratio)),calc(100cqw - 24px));height:calc(100cqh - 58px);padding:0;aspect-ratio:auto;background:none;border:0}
+.scene-result .dll-pic-image-select img{width:100%;height:100%;object-fit:contain}
+.scene-result figcaption{flex:none;gap:4px;padding:4px 0 0}
+#root .scene-result figcaption button{min-height:30px;padding:2px 8px;font-size:12px}
+.scene-caption{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:9px 0 4px}
+.scene-caption h2{flex:1 1 160px}
+.scene-seg{display:flex}
+#root .scene-seg button{margin-left:-1px;padding:4px 10px;border-radius:0}
+#root .scene-seg button:first-child{margin:0;border-radius:10px 0 0 10px}
+#root .scene-seg button:last-child{border-radius:0 10px 10px 0}
+.scene-seg button[aria-pressed=true]{z-index:1}
+.scene-warning{display:flex;align-items:center;gap:8px;margin-top:8px;padding:6px 10px;font-size:12px;color:var(--warning);background:var(--warning-soft);border-radius:10px}
+.scene-warning span{flex:1}
+#root .scene-picture .scene-warning button{min-height:30px;padding:2px 9px;font-size:12px}
+.scene-views{display:none}
+.scene-output{display:grid;gap:8px;padding:12px 14px}
+#root .scene-output .scene-seg button{flex:1;min-width:0;padding:4px 6px}
+.scene-actions{display:flex;flex-wrap:wrap;gap:6px}
+#root .scene-output .scene-text{max-height:190px;overflow-y:auto;padding:9px 11px;font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere;background:var(--surface-subtle);border:1px solid var(--border);border-radius:10px;scrollbar-width:thin}
+.scene-more summary,.dll-brief-more summary{min-height:28px;font-size:13px;color:var(--accent-text);cursor:pointer}
+.scene-more>div{display:flex;align-items:center;justify-content:space-between;margin:8px 0 4px}
+
+.scene-generate{flex:none;max-height:56%;overflow-y:auto;padding:9px 14px;border-top:1px solid var(--border);scrollbar-width:thin}
+#root .dll-pic-brief{display:grid;gap:6px;margin:0;padding:0;background:none;border:0;border-radius:0;box-shadow:none}
+.dll-brief-row{display:grid;grid-template-columns:minmax(0,1fr) 92px 78px auto;gap:6px}
+#root .dll-brief-row .dll-pic-field{min-width:0}
+#root .dll-pic-brief select{width:100%;min-width:0;min-height:38px;padding:5px 8px;font-size:13px;border-radius:10px}
+#root .dll-brief-row .dll-pic-generate-btn{width:auto;min-height:38px;margin:0;padding:5px 16px;font-size:14px;border-radius:10px}
+#root .dll-pic-brief :is(.dll-request-review,.dll-request-review>*,.generation-access-notice,.dll-generation-notice,.dll-pic-message){margin:0}
+.dll-pic-brief .dll-request-review{font-size:12px}
+.dll-brief-more>:not(summary){margin-top:8px}
+.dll-brief-more .dll-pic-header-actions{display:flex;gap:8px}
+#root .dll-brief-more .dll-pic-header-actions button{min-height:36px;padding:5px 12px;font-size:13px}
+
+.scene-gallery{display:flex;flex-direction:column;gap:8px;min-width:0;min-height:0;padding:12px 14px 0}
+.scene-filters{display:flex;flex-wrap:wrap;gap:5px}
+#root .scene-gallery .scene-filters button{min-height:32px;padding:3px 9px;font-size:12px}
+.scene-person{display:grid;gap:4px;justify-items:start;font-size:13px}
+.scene-tiles{flex:1;min-height:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));grid-auto-rows:max-content;align-content:start;gap:9px;overflow-y:auto;padding:3px 3px 16px;scrollbar-width:thin}
+#root .scene-gallery .scene-tile{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:0;min-height:0;padding:0;overflow:hidden;text-align:left;white-space:normal;line-height:1.35;background:var(--bg-panel)}
+#root .scene-gallery .scene-tile[aria-pressed=true]{outline:2px solid var(--accent);background:var(--surface-selected)}
+.scene-tile .va-photo{width:100%;aspect-ratio:3/2;border-radius:0;overflow:hidden}
+.scene-tile>span:last-child{display:block;padding:6px 8px}
+.scene-tiles[data-text]{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}
+.scene-tile small{display:-webkit-box;margin-top:2px;overflow:hidden;-webkit-line-clamp:2;-webkit-box-orient:vertical;font-size:12px;font-weight:400;color:var(--text-secondary)}
+.scene-tile .scene-conflict{color:var(--warning);-webkit-line-clamp:3}
+
+dialog.scene-handoff[open]{display:grid;gap:12px;width:min(480px,calc(100vw - 28px));margin:auto;padding:18px;font-size:13px;line-height:1.5;color:var(--text-primary);background:var(--bg-panel);border-radius:16px}
+.scene-handoff dl{display:grid;grid-template-columns:80px minmax(0,1fr);gap:7px 10px}
+.scene-handoff dt{color:var(--text-secondary)}
+.scene-dialog-actions{display:flex;justify-content:flex-end;gap:8px}
+.scene-dialog-actions button:not(.secondary){color:var(--on-accent)}
+
+@media(min-width:960px){
+  #root .container:has(>.scene-shell){display:flex;flex-direction:column;gap:8px;height:100dvh;padding-block:8px;overflow:hidden}
+  #root .container:has(>.scene-shell)>:not(.scene-shell){flex-shrink:0}
+  #root .container:has(>.scene-shell)>.page-header{position:relative;top:auto;margin-bottom:0}
+  #root .container:has(>.scene-shell)>.page-header::before{display:none}
+  #root .scene-shell{flex:1;grid-template-rows:minmax(0,1fr)}
+}
+@media(min-width:960px) and (max-height:600px){
+  #root .container:has(>.scene-shell){height:auto;min-height:100dvh;overflow:visible}
+  #root .scene-shell{flex:none;height:90dvh}
+}
+@media(min-width:960px) and (max-height:820px){
+  .scene-center{display:block;overflow-y:auto;scrollbar-width:thin}
+  .scene-scroll{overflow:visible}
+  .scene-generate{max-height:none}
+}
+@media(min-width:960px) and (max-width:1199px){
+  #root .scene-shell{grid-template-columns:212px minmax(300px,1fr) minmax(300px,1fr)}
+  .scene-caption .scene-seg,.scene-caption .scene-seg button{flex:1}
+  .dll-brief-row{grid-template-columns:1fr 1fr}
+  .dll-brief-row>:is(:first-child,:last-child){grid-column:1/-1}
+}
+@media(max-width:959px){
+  #root .scene-shell{display:flex;flex-direction:column;overflow:visible}
+  .scene-center,.scene-scroll{display:contents}
+  .scene-picture{order:1;padding:8px 12px 0}
+  .scene-frame{aspect-ratio:auto;height:190px;max-height:none}
+  .scene-shell[data-view=gen] .scene-frame[data-result]{height:min(60vh,420px)}
+  .scene-views{order:2;position:sticky;top:0;z-index:5;display:flex;padding:10px 12px 8px;background:var(--bg-panel)}
+  #root .scene-views button{flex:1;min-height:42px}
+  .scene-rail{order:3;flex:none;margin:0 12px;overflow:visible;border:0;border-radius:12px}
+  .scene-items{grid-auto-flow:column;grid-auto-columns:216px;overflow-x:auto;padding-bottom:4px}
+  #root .scene-rail .scene-item .scene-icon{min-width:36px;min-height:42px}
+  .scene-adds{display:flex;gap:5px;overflow-x:auto;scrollbar-width:none}
+  .scene-add,.scene-add>div{display:contents}
+  .scene-add .scene-muted,.scene-random .scene-muted{display:none}
+  #root .scene-rail .scene-add button{flex:none;min-height:40px}
+  .scene-random{position:static;grid-template-columns:1fr 1fr auto;margin:0;padding:8px 0 0}
+  .scene-random .scene-link{grid-column:auto}
+  #root :is(.scene-rail,.scene-output,.scene-caption) button{min-height:42px}
+  .scene-gallery{order:4;flex:none;padding:12px;scroll-margin-top:60px}
+  .scene-filters{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+  #root .scene-gallery .scene-filters button{flex:none;min-height:40px}
+  .scene-tiles{flex:none;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));overflow:visible}
+  .scene-output{order:3}
+  #root .scene-output .scene-text{max-height:none}
+  .scene-generate{order:3;max-height:none;border:0}
+  .dll-brief-row{grid-template-columns:1fr 1fr}
+  .dll-brief-row>:is(:first-child,:last-child){grid-column:1/-1}
+  #root .dll-pic-brief :is(select,.dll-pic-generate-btn){min-height:44px}
+  .scene-shell[data-view=set] :is(.scene-output,.scene-generate),
+  .scene-shell[data-view=out] :is(.scene-rail,.scene-gallery,.scene-generate),
+  .scene-shell[data-view=gen] :is(.scene-rail,.scene-gallery,.scene-output){display:none}
+}

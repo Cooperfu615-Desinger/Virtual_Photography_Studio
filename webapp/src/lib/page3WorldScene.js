@@ -1,6 +1,7 @@
 import { getPage3Person, projectPage3ScenePerson } from './page3Person.js';
 import { projectPublicSourceLanguage } from './engine/publicSourceLanguage.js';
 import { SPECIAL_SCENE_LOCATIONS, WORLD_SCENE_LOCATIONS } from '../data/page3WorldScenes.js';
+import { SCENE_POSITION_LABELS } from '../data/page3ScenePositions.js';
 import { buildPhotographyStylePrompt, getPhotographyStyleOptions } from './engine.js';
 
 const UNSPECIFIED_OPTION = { id: '', zh: '未指定', en: '' };
@@ -116,6 +117,32 @@ const AMBIENT_LIGHT_OPTIONS = [
   { id: 'hazy-summer-heat', zh: '夏季霧熱空氣', en: 'hazy summer heat' },
 ];
 
+const WEATHER_OPTIONS = [
+  UNSPECIFIED_OPTION,
+  { id: 'drizzle', zh: '小雨', en: 'light drizzle with fine rain in the air and damp surfaces' },
+  { id: 'heavy-rain', zh: '大雨', en: 'heavy rain with visible rain streaks and water running over the ground' },
+  { id: 'after-rain', zh: '雨後', en: 'just after rain, with wet ground and scattered puddles' },
+  { id: 'mist', zh: '薄霧', en: 'thin mist softening the distant layers' },
+  { id: 'snow', zh: '下雪', en: 'falling snow with a light layer settled on the ground' },
+  { id: 'wind', zh: '強風', en: 'strong wind visible in leaves, branches, and loose fabric' },
+];
+
+const SEASON_OPTIONS = [
+  UNSPECIFIED_OPTION,
+  { id: 'spring', zh: '春櫻', en: 'spring with cherry blossoms in bloom' },
+  { id: 'summer', zh: '盛夏', en: 'high summer with full green foliage' },
+  { id: 'autumn', zh: '秋楓', en: 'autumn with red and golden leaves' },
+  { id: 'winter', zh: '寒冬', en: 'midwinter with bare branches and cold air' },
+];
+
+const CROWD_OPTIONS = [
+  UNSPECIFIED_OPTION,
+  { id: 'empty', zh: '空無一人', en: 'no people in view', withPerson: 'no other people in view' },
+  { id: 'few', zh: '零星路人', en: 'a few passersby in the distance' },
+  { id: 'everyday', zh: '日常人流', en: 'an everyday flow of people through the space' },
+  { id: 'packed', zh: '擁擠人潮', en: 'a dense crowd filling the space' },
+];
+
 const SCENE_FOCUS_OPTIONS = [
   UNSPECIFIED_OPTION,
   NONE_OPTION,
@@ -174,6 +201,14 @@ export const PAGE3_WORLD_SCENE_FIELD_CONFIG = [
   { key: 'ambientLight', label: '環境光條件' },
 ];
 
+// 選填，不在原本的欄位設定裡，舊的批次操作與收藏不受影響。
+export const PAGE3_SCENE_CONDITION_FIELDS = [
+  { key: 'position', label: '拍攝位置' },
+  { key: 'weather', label: '天氣' },
+  { key: 'season', label: '季節' },
+  { key: 'crowd', label: '人潮' },
+];
+
 export const PAGE3_WORLD_SCENE_FIELD_OPTIONS = {
   sceneMode: SCENE_MODE_OPTIONS,
   photographerStyle: PHOTOGRAPHER_STYLE_OPTIONS,
@@ -202,6 +237,8 @@ export const PAGE3_WORLD_SCENE_FIELD_OPTIONS = {
   imagingStyle: IMAGING_STYLE_OPTIONS,
   ambientLight: AMBIENT_LIGHT_OPTIONS,
 };
+
+export const PAGE3_SCENE_CONDITION_OPTIONS = { weather: WEATHER_OPTIONS, season: SEASON_OPTIONS, crowd: CROWD_OPTIONS };
 
 export { SPECIAL_SCENE_LOCATIONS, WORLD_SCENE_LOCATIONS };
 
@@ -312,6 +349,45 @@ function projectLocationFraming(parts) {
   };
 }
 
+const POSITION_KEYS = { 'street-only': 'streetPositions', cityscape: 'cityscapePositions' };
+// 早期的室內廢墟沒有 framing，另外列出。
+const INDOOR_RUINS = ['special-ruins-school', 'special-ruins-hospital', 'special-ruins-hotel'];
+
+// 可選的拍攝位置。只有一個位置時不用選，回空陣列。
+export function getPage3PositionOptions(profile = {}) {
+  const location = getSelectedLocation(profile);
+  const mode = POSITION_KEYS[profile.sceneMode] ? profile.sceneMode : profile.sceneMode ? '' : 'street-only';
+  const labels = SCENE_POSITION_LABELS[location?.id]?.[mode];
+  if (!labels) return [];
+  return labels.map((zh, index) => ({
+    id: String(index), zh, en: compactRuinPhrase(location[POSITION_KEYS[mode]][index]),
+  }));
+}
+
+// 選了、但目前地點或拍法用不到的項目。選值保留，只是不寫進 Prompt。
+export function getPage3PausedReason(profile, key) {
+  const location = getSelectedLocation(profile);
+  if (!location || !profile[key]) return '';
+  if (key === 'weather' || key === 'season') {
+    return location.framing?.indoors || INDOOR_RUINS.includes(location.id) ? '室內地點不寫入' : '';
+  }
+  if (key === 'crowd') return location.id.startsWith('special-ruins-') ? '廢墟固定沒有人' : '';
+  if (key === 'position') {
+    return getProfileParts(profile).mode?.positionKey === POSITION_KEYS[profile.sceneMode] ? '' : '目前由上往下拍，不寫入';
+  }
+  return '';
+}
+
+function getSceneConditions(profile) {
+  const pick = (options, key) => (profile[key] && !getPage3PausedReason(profile, key)
+    ? options.find(option => option.id === profile[key]) : null);
+  return {
+    weather: pick(WEATHER_OPTIONS, 'weather'),
+    season: pick(SEASON_OPTIONS, 'season'),
+    crowd: pick(CROWD_OPTIONS, 'crowd'),
+  };
+}
+
 function getProfileParts(profile = {}) {
   const mode = findOption(SCENE_MODE_OPTIONS, profile.sceneMode);
   const photographerStyle = findOption(PHOTOGRAPHER_STYLE_OPTIONS, profile.photographerStyle);
@@ -344,7 +420,7 @@ function cleanJoin(parts) {
     .join(', ');
 }
 
-function pickPosition(location, mode, sceneFocus) {
+function pickPosition(location, mode, sceneFocus, position) {
   if (!location || !mode?.positionKey) return '';
   const standpoint = location.framing?.focusPositions?.[sceneFocus?.id];
   if (standpoint) {
@@ -352,7 +428,7 @@ function pickPosition(location, mode, sceneFocus) {
     if (mode.positionKey === 'cityscapePositions') return `wide view from ${standpoint}`;
     return `at eye level ${standpoint}`;
   }
-  return location[mode.positionKey]?.[0] || '';
+  return location[mode.positionKey]?.[Number(position) || 0] || location[mode.positionKey]?.[0] || '';
 }
 
 function resolveScenePerson(profile, { location, mode, cameraSystem, shootingMethod, focalViewpoint }) {
@@ -396,17 +472,24 @@ function sentenceJoin(parts) {
 
 export function buildPage3WorldSceneSummary(profile = {}) {
   const { mode, photographerStyle, location, cameraSystem, shootingMethod, focalViewpoint, sceneFocus, imagingStyle, ambientLight } = getProfileParts(profile);
+  const { weather, season, crowd } = getSceneConditions(profile);
+  const position = getPage3PausedReason(profile, 'position') ? null
+    : getPage3PositionOptions(profile).find(option => option.id === profile.position);
   return [
-    mode?.zh,
-    photographerStyle?.zh,
-    cameraSystem?.zh,
-    shootingMethod?.zh,
-    focalViewpoint?.zh,
-    location?.labelZh,
-    sceneFocus?.zh,
-    imagingStyle?.zh,
-    ambientLight?.zh,
-  ].filter(Boolean).join(' / ');
+    mode,
+    photographerStyle,
+    cameraSystem,
+    shootingMethod,
+    focalViewpoint,
+    location && { id: location.id, zh: location.labelZh },
+    position,
+    sceneFocus,
+    imagingStyle,
+    ambientLight,
+    weather,
+    season,
+    crowd,
+  ].filter(option => option?.id && !['none', 'style-none'].includes(option.id)).map(option => option.zh).join(' / ');
 }
 
 export function buildPage3WorldSceneAnchor(profile = {}) {
@@ -425,7 +508,8 @@ export function buildPage1WorldSceneArchitecture(profile = {}) {
   const { mode, location, cameraSystem, shootingMethod, focalViewpoint, sceneFocus, imagingStyle, ambientLight } = getProfileParts(profile);
   if (!location) return { label: '', text: '' };
 
-  const position = pickPosition(location, mode, sceneFocus)
+  const { weather, season, crowd } = getSceneConditions(profile);
+  const position = pickPosition(location, mode, sceneFocus, profile.position)
     || location.streetPositions?.[0]
     || location.cityscapePositions?.[0]
     || '';
@@ -435,6 +519,9 @@ export function buildPage1WorldSceneArchitecture(profile = {}) {
     focalViewpoint?.en,
     imagingStyle?.en,
     ambientLight?.en,
+    season?.en,
+    weather?.en,
+    crowd?.withPerson || crowd?.en,
   ]);
 
   const text = [
@@ -472,7 +559,9 @@ function buildWorldScenePrompt(profile = {}, { variant = 'scene' } = {}) {
   const parts = getProfileParts(profile);
   const { mode, photographerStyle, location, cameraSystem, shootingMethod, focalViewpoint, sceneFocus, imagingStyle, ambientLight } = parts;
   const hasMode = Boolean(mode?.id && !isNoneOption(mode));
-  const style = buildPhotographyStylePrompt(photographerStyle);
+  const { weather, season, crowd } = getSceneConditions(profile);
+  // 沒選風格時不寫任何風格句。
+  const style = photographerStyle?.id ? buildPhotographyStylePrompt(photographerStyle) : '';
   const { person, appearance, text: performance } = resolveScenePerson(profile, parts);
   if (!hasMode && !location && !style && !person) return '';
 
@@ -483,14 +572,14 @@ function buildWorldScenePrompt(profile = {}, { variant = 'scene' } = {}) {
     ? RUIN_STREET_LEADS[variant]
     : mode?.leads?.[variant] || 'Realistic location photograph';
 
-  const position = pickPosition(location, mode, sceneFocus);
+  const position = pickPosition(location, mode, sceneFocus, profile.position);
   const placeDetails = [...new Set([position, ...(location?.landmarkCues || [])]
     .map(text => ruin ? compactRuinPhrase(text) : text)
     .filter(Boolean))];
   const capture = cleanJoin([cameraSystem?.en, focalViewpoint?.en, shootingMethod?.en]);
-  const rendering = cleanJoin([imagingStyle?.en, ambientLight?.en]);
+  const rendering = cleanJoin([imagingStyle?.en, ambientLight?.en, season?.en, weather?.en]);
   const notes = (mode?.modeNotes || []).flatMap(note => {
-    if (ruin && note.startsWith('incidental pedestrians')) return [];
+    if ((ruin || crowd) && note.startsWith('incidental pedestrians')) return [];
     if ((ruin || person) && /^no deliberate (?:portrait|human) subject/i.test(note)) return [];
     if (person && note === 'city, architecture, street, or landmark is the subject') {
       return ['keep the city, architecture, street, or landmark visible around the person'];
@@ -506,7 +595,9 @@ function buildWorldScenePrompt(profile = {}, { variant = 'scene' } = {}) {
     if (person) return noTrafficCrowds ? 'no other people or traffic crowds' : 'no other people';
     return noTrafficCrowds ? 'no visible people or traffic crowds' : 'no visible people';
   });
-  if (location?.framing) {
+  if (crowd) {
+    notes.push((person && crowd.withPerson) || crowd.en);
+  } else if (location?.framing) {
     if (location.framing.incidentalWalkers && mode.id === 'street-only') {
       guards.push(person ? 'other walkers may appear in passing' : 'incidental walkers only, no deliberate portrait subject');
     } else {

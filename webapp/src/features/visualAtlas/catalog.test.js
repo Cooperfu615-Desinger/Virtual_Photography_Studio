@@ -89,12 +89,13 @@ test('PAGE3 previews have no setter, random draw or import action', () => {
   const profile = Object.freeze({sceneMode:'cityscape',worldLocation:'none',specialLocation:''});
   for (const mode of ['world','special']) {
     const source = locationPreview(mode,profile);
-    assert.equal(source.items.length,mode==='world' ? 54 : 19);
+    assert.equal(source.items.length,mode==='world' ? 54 : 27);
     assert.equal(source.apply,undefined);
     assert.equal(source.variant,mode==='world' ? 'cityscape' : undefined);
     for (const item of source.items) {
       for (const v of mode==='world' ? Object.keys(variants.world) : ['']) {
-        assert.equal(index[assetKey(item.id,v)].id,item.id);
+        const image = item.sourceLocationId || item.id;
+        assert.equal(index[assetKey(image,v)].id,image);
       }
     }
   }

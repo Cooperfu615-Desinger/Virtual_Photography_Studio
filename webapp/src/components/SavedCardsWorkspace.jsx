@@ -3,6 +3,7 @@ import StudioDialog from './StudioDialog';
 import { useMemo, useState } from 'react';
 import PromptCard from './PromptCard';
 import { clearScope, confirmedTargets } from '../features/saved-cards/confirmedClear.js';
+import '../styles/workspaceLabs.css';
 import '../features/saved-cards/savedCards.css';
 
 const SOURCE_FILTERS = [

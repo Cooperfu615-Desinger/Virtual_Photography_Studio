@@ -61,6 +61,14 @@ const LOCATION_SUPPORTS = {
   'special-clear-bay-rocky-shore': ['rock', 'rock-face'],
   'special-wind-rippled-dunes': ['sand'],
   'special-dry-salt-lake': ['ground'],
+  'special-subway-platform': ['seat', 'floor'],
+  'special-commuter-train': ['seat', 'floor'],
+  'special-wooden-library': ['chair', 'seat', 'bookcase', 'reading-table', 'floor'],
+  'special-american-diner': ['seat', 'counter', 'floor'],
+  'special-rooftop-skyline': ['railing', 'ground'],
+  'special-resort-pool': ['chair', 'seat', 'ground'],
+  'special-opera-house': ['seat', 'railing', 'floor'],
+  'special-live-house-backstage': ['wall', 'floor'],
 };
 
 const SUPPORT_LABELS = {

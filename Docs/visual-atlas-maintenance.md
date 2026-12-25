@@ -11,7 +11,7 @@
 | 場景預覽或匯入 | [場景規則](../webapp/src/features/page1/sectionEditor.js)、[編輯版面](../webapp/src/components/SectionEditor.jsx)、[PAGE3](../webapp/src/components/Page3Workspace.jsx)、[地點資料](../webapp/src/data/page3WorldScenes.js) |
 | 圖片與文字不符 | 先核對選項 ID、角色及變體。若正式文字本身有誤，另依[目錄流程](../knowledge_base/catalog/README.md)處理 |
 
-僅更換圖片時保留 ID、別名順序、隨機池、配色、鎖定及收藏格式。不得讓瀏覽行為取用亂數或寫入選值。PAGE3 用下拉選單指定地點，再由使用者預覽和確認匯入。圖鑑切換視角只改預覽。
+僅更換圖片時保留 ID、別名順序、隨機池、配色、鎖定及收藏格式。不得讓瀏覽行為取用亂數或寫入選值。PAGE3 在自己的圖庫點圖即套用地點，帶回工作台前仍須確認一次。放大檢視時切換視角只改預覽。特殊地點可用 `imageSourceId` 借用工作台場景的圖，不必新增圖檔。
 
 ## 查圖與建置
 
