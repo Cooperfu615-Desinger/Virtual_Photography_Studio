@@ -34,10 +34,10 @@ export function workbenchContext(locks, controls) {
 
 // Project the existing import and workbench transitions without updating locks
 // or drawing a new random prompt. Compare only fields with visible selections.
-export function characterHandoff(locks, controls, profile, cards) {
+export function characterHandoff(locks, controls, profile, cards, dress = buildPage1LocksFromCharacterCardVariant) {
   const before = workbenchContext(locks, controls);
   if (!before) return null;
-  const candidateLocks = normalizeLocks(buildPage1LocksFromCharacterCardVariant(locks, profile, cards), controls);
+  const candidateLocks = normalizeLocks(dress(locks, profile, cards), controls);
   const next = retirePage1PoseComposerLocks(transitionPage1Locks({ previousLocks: locks, candidateLocks, lockControls: controls }));
   const after = workbenchContext(next, controls);
   const cleared = [];

@@ -1,0 +1,62 @@
+/* 角色建模：左欄設定、中欄圖庫、右欄參考圖與 Prompt。外框沿用場景建模。 */
+#root .character-shell{grid-template-columns:262px minmax(380px,1.35fr) minmax(330px,1fr)}
+.character-shell .scene-gallery{border-right:1px solid var(--border)}
+#root .character-shell .scene-go>span{display:grid;min-width:0}
+.character-shell .scene-go :is(b,small){overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.character-shell .scene-go small{color:var(--text-secondary);font-weight:400}
+
+.character-pieces{display:grid;gap:4px;padding:2px 6px}
+.character-piece{display:flex;gap:7px;align-items:center;margin:0;min-height:26px;font-size:12px}
+.character-piece input{width:auto;margin:0}
+.character-piece small{color:var(--text-secondary)}
+.character-piece i{color:var(--accent-text);font-style:normal;font-weight:700}
+#root .character-shell .scene-random .character-apply{color:var(--on-accent);background:var(--action-fill);border-color:var(--action-fill)}
+
+#root .character-shell .scene-filters button[data-marked]::after{content:"";width:6px;height:6px;border-radius:50%;background:var(--accent)}
+.character-shell .scene-gallery .scene-filters{flex:none}
+.character-people{grid-template-columns:repeat(auto-fill,minmax(128px,1fr))}
+.character-person{position:relative;display:grid}
+.character-person img{display:block;width:100%;height:auto;aspect-ratio:640/954;object-fit:cover}
+#root .character-shell .scene-gallery .character-star{position:absolute;top:6px;right:6px;min-width:30px;min-height:30px;padding:0;background:var(--bg-panel);border-radius:50%}
+.character-star[aria-pressed=true] svg{fill:currentColor}
+.character-clothes{grid-template-columns:repeat(auto-fill,minmax(112px,1fr))}
+.character-clothes .va-photo{aspect-ratio:3/4;width:100%}
+.character-shell .character-clothes .va-photo img{object-fit:contain}
+.character-lookbar,.character-now{display:flex;gap:8px;align-items:center}
+.character-lookbar input{flex:1;min-width:0;margin:0}
+.character-now{justify-content:space-between;padding:5px 6px 5px 11px;background:var(--surface-subtle);border-radius:10px}
+.character-details{display:flex;flex-wrap:wrap;gap:6px 12px}
+.character-details label{display:flex;gap:6px;align-items:center;margin:0;font-size:12px;color:var(--text-secondary)}
+.character-details select{width:auto;max-width:180px;margin:0;font-size:13px}
+.character-original{display:grid;gap:8px;overflow-y:auto;padding-bottom:16px}
+.character-original p{margin:2px 0 0;color:var(--text-secondary)}
+.character-note{width:100%;resize:vertical}
+
+.character-summary{display:flex;gap:12px;min-height:0}
+.character-summary[data-result]{display:block;height:min(42dvh,360px)}
+.character-summary .scene-result{width:100%;height:100%}
+#root .character-shell .character-face{flex:none;width:122px;padding:0;overflow:hidden}
+.character-face img{display:block;width:100%;height:auto;aspect-ratio:640/954;object-fit:cover}
+.character-summary dl{display:grid;grid-template-columns:36px minmax(0,1fr);gap:4px 8px;align-content:start;font-size:13px}
+.character-summary dt{color:var(--text-secondary)}
+#root .character-shell .character-outputs{display:grid;grid-template-columns:repeat(3,1fr)}
+
+dialog.character-zoom[open]{display:grid;gap:10px;justify-items:center;margin:auto;padding:12px;background:var(--bg-panel);border-radius:16px}
+.character-zoom img{max-width:min(640px,calc(100vw - 52px));max-height:80dvh}
+
+@media(min-width:960px) and (max-width:1199px){
+  #root .character-shell{grid-template-columns:212px minmax(300px,1fr) minmax(290px,1fr)}
+}
+@media(max-width:959px){
+  #root .character-shell .scene-picture{order:1}
+  .character-shell .scene-rail{order:3}
+  .character-shell .scene-gallery{order:4;border:0}
+  .character-shell .scene-rail .scene-items{grid-auto-flow:row;grid-auto-columns:auto;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .character-pieces{grid-column:1/-1;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .character-piece{min-height:36px}
+  .character-shell[data-view=out] :is(.scene-rail,.scene-gallery){display:none}
+  .character-shell[data-view=out] .scene-generate{display:block}
+  .character-shell[data-view=set] :is(.scene-output,.scene-generate){display:none}
+  .character-original{overflow:visible}
+  .character-people,.character-clothes{grid-template-columns:repeat(3,minmax(0,1fr))}
+}

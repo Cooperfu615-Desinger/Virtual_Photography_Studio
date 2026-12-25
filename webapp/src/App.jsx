@@ -21,15 +21,13 @@ import {
   createEmptyPage3WorldSceneProfile,
 } from './lib/page3WorldScene';
 import {
-  buildCharacterCardPromptBundle,
-  buildCharacterCardSavedCard,
   buildCharacterCardScenePerson,
-  buildPage1LocksFromCharacterCardVariant,
   createEmptyCharacterCardVariant,
   getCharacterCardOptions,
   getCharacterCardSceneExpressions,
   normalizeCharacterCardVariant,
 } from './lib/characterCardLab';
+import { buildCharacterSavedCard, characterWorkbenchLocks, composeCharacter, lookOf, normalizeStudio } from './features/page2/characterStudio.js';
 import {
   buildPage1LocksFromActionPoseCard,
   getActionPoseCardById,
@@ -62,6 +60,7 @@ const SavedCardsWorkspace = lazy(() => import('./components/SavedCardsWorkspace.
 const WRITING_VERSIONS_KEY = 'vps.page1.writingVersions';
 const PAGE_MODE_KEY = 'vps.pageMode';
 const PAGE2_PROFILE_KEY = 'vps.page2Profile';
+const CHARACTER_STUDIO_KEY = 'vps_character_studio_v1';
 const PAGE3_PROFILE_KEY = 'vps.page3Profile';
 const APPEARANCE_STORAGE_KEY = 'vps.appearance';
 function createEmptyPage3Profile() {
@@ -210,7 +209,11 @@ function Studio({ useLibrary, storageBlocked }) {
     normalizeCharacterCardVariant(loadJsonStorage(PAGE2_PROFILE_KEY, createEmptyCharacterCardVariant(characterCards)), characterCards)
   ));
   const normalizedPage2Profile = useMemo(() => normalizeCharacterCardVariant(page2Profile, characterCards), [page2Profile, characterCards]);
-  const page2PromptBundle = useMemo(() => buildCharacterCardPromptBundle(characterCards, normalizedPage2Profile), [characterCards, normalizedPage2Profile]);
+  const [characterStudio, setCharacterStudio] = useState(() => normalizeStudio(loadJsonStorage(CHARACTER_STUDIO_KEY, null)));
+  const characterLook = lookOf(characterStudio, normalizedPage2Profile.characterProfileId);
+  const composedCharacter = useMemo(() => composeCharacter(characterCards, normalizedPage2Profile, characterLook),
+    [characterCards, normalizedPage2Profile, characterLook]);
+  const page2PromptBundle = composedCharacter.bundle;
   const [page3Profile, setPage3Profile] = useState(() => loadJsonStorage(PAGE3_PROFILE_KEY, createEmptyPage3Profile()));
 
   useEffect(() => {
@@ -221,6 +224,10 @@ function Studio({ useLibrary, storageBlocked }) {
   useEffect(() => {
     saveJsonStorage(PAGE2_PROFILE_KEY, page2Profile);
   }, [page2Profile]);
+
+  useEffect(() => {
+    saveJsonStorage(CHARACTER_STUDIO_KEY, characterStudio);
+  }, [characterStudio]);
 
   useEffect(() => {
     saveJsonStorage(PAGE3_PROFILE_KEY, page3Profile);
@@ -415,11 +422,11 @@ function Studio({ useLibrary, storageBlocked }) {
 
   const handleApplyPage2CharacterCard = useCallback(() => {
     updateLocks((prevLocks) => normalizeLocks(
-      buildPage1LocksFromCharacterCardVariant(prevLocks, normalizedPage2Profile, characterCards)
+      characterWorkbenchLocks(prevLocks, normalizedPage2Profile, characterLook, characterCards)
     ));
     setPageMode('page1');
     showToast('角色卡設定已匯回 PAGE1');
-  }, [characterCards, normalizedPage2Profile, showToast, updateLocks]);
+  }, [characterCards, characterLook, normalizedPage2Profile, showToast, updateLocks]);
 
   const handleSavePage2Card = useCallback(async () => {
     if (!page2PromptBundle.outputs.length) {
@@ -427,11 +434,11 @@ function Studio({ useLibrary, storageBlocked }) {
       return;
     }
 
-    const nextCard = buildCharacterCardSavedCard(characterCards, normalizedPage2Profile, page2PromptBundle);
+    const nextCard = buildCharacterSavedCard(characterCards, normalizedPage2Profile, characterLook);
     if (!await addFavoritePrompt(nextCard)) return;
     setPageMode('page4');
     showToast('角色卡 Prompt 已加入 Saved Cards');
-  }, [addFavoritePrompt, characterCards, normalizedPage2Profile, page2PromptBundle, showToast]);
+  }, [addFavoritePrompt, characterCards, characterLook, normalizedPage2Profile, page2PromptBundle, showToast]);
 
 
   const readPage3Person = useCallback((source) => {
@@ -680,7 +687,9 @@ function Studio({ useLibrary, storageBlocked }) {
           sceneExpressions={characterSceneExpressions}
           profile={normalizedPage2Profile}
           setProfile={setPage2Profile}
-          promptBundle={page2PromptBundle}
+          studio={characterStudio}
+          setStudio={setCharacterStudio}
+          composed={composedCharacter}
           onCopyText={handleCopyText}
           onSaveCard={handleSavePage2Card}
           onApplyToPage1={handleApplyPage2CharacterCard}

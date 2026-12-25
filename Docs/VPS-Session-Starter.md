@@ -40,7 +40,7 @@
 
 ### 03　辨認工作區與歷史名稱
 
-六區包含 Prompt 工作台、角色建模、場景建模、DLL_PIC Pro、DLL_VIDEO Pro 和 Saved Cards。Gpt 對應 grokPrompt，Grok/Z-Image 對應 zImagePrompt，AI 對應 midjourneyPrompt。欄位名稱不能用來判斷最終送出的模型。[Prompt 工作台 V5](specs/prompt-workbench-v5.md) 桌機自 1280px 起採三欄獨立捲動，801–1279px 為兩欄，800px 以下為單欄。選擇單人，開啟拍攝設定編輯。切換分類時，確認細節只顯示所選項目與相關設定，並檢查縮圖直達。雙人與觀察式抓拍有自己的三欄畫面，直接在圖庫點選，並檢查固定、分項抽選、復原與連拍三張。依模式檢查 GPT Image、Z-Image、Midjourney、Grok Imagine、NanoBanana 及適用的胸上特寫照與全身照。複製含生效附加。快速生成預設跟隨閱讀版本的原稿，可手動指定。切換不送出任務。收藏沿用原稿。V5.5 在設定提供淺色、深色與跟隨系統。介面使用共用顏色變數。從根目錄執行 node scripts/workbench-v5/browser.mjs，確認六區明暗外觀、三模式按鈕位置及閱讀對比。驗收使用隔離資料，不啟動付費生成。
+六區包含 Prompt 工作台、角色建模、場景建模、DLL_PIC Pro、DLL_VIDEO Pro 和 Saved Cards。Gpt 對應 grokPrompt，Grok/Z-Image 對應 zImagePrompt，AI 對應 midjourneyPrompt。欄位名稱不能用來判斷最終送出的模型。[Prompt 工作台 V5](specs/prompt-workbench-v5.md) 桌機自 1280px 起採三欄獨立捲動，801–1279px 為兩欄，800px 以下為單欄。選擇單人，開啟拍攝設定編輯。切換分類時，確認細節只顯示所選項目與相關設定，並檢查縮圖直達。雙人與觀察式抓拍有自己的三欄畫面，直接在圖庫點選，並檢查固定、分項抽選、復原與連拍三張。角色建模也是三欄畫面，先在角色圖庫挑人，衣櫃用造型換裝，檢查各角色分開記、復原、六種輸出與帶回工作台。依模式檢查 GPT Image、Z-Image、Midjourney、Grok Imagine、NanoBanana 及適用的胸上特寫照與全身照。複製含生效附加。快速生成預設跟隨閱讀版本的原稿，可手動指定。切換不送出任務。收藏沿用原稿。V5.5 在設定提供淺色、深色與跟隨系統。介面使用共用顏色變數。從根目錄執行 node scripts/workbench-v5/browser.mjs，確認六區明暗外觀、三模式按鈕位置及閱讀對比。驗收使用隔離資料，不啟動付費生成。
 
 ### 04　如何讀驗收結果
 
