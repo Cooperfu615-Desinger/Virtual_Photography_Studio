@@ -272,6 +272,8 @@ async function burstGeneration(mode, start) {
   assert.equal(await shell.getByLabel('張數').inputValue(), '3');
   await button.click();
   await shell.getByText('3 張都完成了').waitFor({ timeout: 30000 });
+  // The finished message can appear before the stored pictures have been read back.
+  await shell.locator('.scene-result img').nth(2).waitFor({ timeout: 30000 });
   assert.equal(await shell.locator('.scene-result img').count(), 3, 'three pictures together');
   await inspect(page, 'three pictures');
   await page.close();
