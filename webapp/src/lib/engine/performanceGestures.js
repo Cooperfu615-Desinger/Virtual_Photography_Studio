@@ -1,3 +1,4 @@
+import { gesturePhrase } from './gesturePhrases.js';
 import {choice,hand,strength,words,usedHand,present} from './performanceFields.js';
 import {gestureFitsAction} from './gazeGesture.js';
 
@@ -50,6 +51,7 @@ export function gestureFields(o,s) {
   defs.strength=strength;
   if(/^(B0[124]|G0[15])/.test(c)) defs.touch=choice('接觸','靠近/輕觸/貼合','hovering close/light contact/firm contact');
   if(['A02','A03'].includes(c)) defs.place=choice('位置','腰/髖','waist/hip');
+  if(c==='B05') defs.cheekSide=choice('貼臉方式','手背/掌心','back/palm');
   if(c==='A05') defs.wrist=choice('握腕位置','身前/身後','in front/behind her back');
   if(['A07','A08'].includes(c)) defs.pocket=choice('口袋','褲袋/外套','trouser pocket/jacket pocket');
   if(/^C0[1367]/.test(c)) {
@@ -116,13 +118,23 @@ export function gestureRule(o,s,locks,role,context,rule){
     }),pattern);
   }
 }
-export function gestureText(o,s,rule){
-  const defs=gestureFields(o,s); for(const k of ["layer","count","place","touch"]) delete defs[k];
-  let en=jointHand[o.id]||o.en;
-  if(s.place==='hip') en=en.replace('waist','hip');
-  if(s.touch==='hovering close') en=en.replace(/lightly touching|touching| at /,' near ');
-  const extra=words(defs,s);
-  if(rule.side && ['G01','G02'].includes(o.code))en+=' on her '+rule.side+' ear';
-  if(rule.layer) extra.push('on the '+({neck1:'first',neck2:'second',neck3:'third'}[rule.layer])+' necklace');
-  return [usedHand(s)+' '+en,...extra].join(', ');
+export function selectedGesturePhrase(o, s, rule) {
+  const defs = gestureFields(o, s);
+  // A saved selection can outlive its field options. Only interpolate known choices.
+  const details = {};
+  for (const [key, [, options]] of Object.entries(defs)) {
+    if (options.some(([, value]) => s[key] === value)) details[key] = s[key];
+  }
+  return gesturePhrase(o.code, details, s.used, rule);
+}
+
+export function gestureText(o, s, rule) {
+  const phrase = selectedGesturePhrase(o, s, rule);
+  if (phrase) return phrase;
+
+  const defs = gestureFields(o, s);
+  let en = jointHand[o.id] || o.en;
+  if (s.place === 'hip') en = en.replace('waist', 'hip');
+  delete defs.place;
+  return [usedHand(s) + ' ' + en, ...words(defs, s)].join(', ');
 }

@@ -45,9 +45,9 @@ const waistband = {
   hostKey: 'pantsId', paletteKey: 'bottomColorId', ids: [...waistbandBottoms.keys()],
 };
 const adjustableTops = new Map([
-  ['wardrobe:上身-tops:比基尼上身:30', { zh: '比基尼', name: 'triangle bikini top', action: 'She uses one hand to reposition a triangle cup of her' }],
-  ['wardrobe:上身-tops:運動型內衣:32', { zh: '內衣', name: 'sports bra', action: 'She uses one hand to adjust the fit over the cup area of her' }],
-  ['wardrobe:上身-tops:蕾絲胸罩:31', { zh: '胸罩', name: 'lace bra', action: 'She slips one shoulder strap down with one hand while adjusting her' }],
+  ['wardrobe:上身-tops:比基尼上身:30', { zh: '比基尼', name: 'triangle bikini top', action: 'With one hand she pinches the edge of one triangular cup and shifts it into place on her' }],
+  ['wardrobe:上身-tops:運動型內衣:32', { zh: '內衣', name: 'sports bra', action: 'With one hand she gently smooths the fabric over one cup of her' }],
+  ['wardrobe:上身-tops:蕾絲胸罩:31', { zh: '胸罩', name: 'lace bra', action: 'With one hand she draws a single strap down from her shoulder while adjusting her' }],
 ]);
 const adjustTop = {
   itemKey: 'adjustTopId', colorKey: 'adjustTopColorId',

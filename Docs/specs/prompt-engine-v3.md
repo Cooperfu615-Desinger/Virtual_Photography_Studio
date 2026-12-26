@@ -24,6 +24,15 @@
 
 [寫作版本](../../webapp/src/lib/promptWritingVersions.js) 和實際推論模型分開。保留選值、ID、歷史文字、收藏快照、儲存鍵、DLL 自訂文字與模型設定。未變更嘴型接觸政策、手勢英文字庫、資料庫、UI 或同步機制。
 
+## Visual Atlas Phase 2A-1.4 手勢文案
+
+三批審閱稿共 12、12、43 組，另含與 B05 一起確認的 B09。F01 單手、雙手共用一個 ID，因此 119 列對照表中有 68 列更新，涉及 67 個既有 ID。維持原有選項次序、手的占用、道具與穿搭條件、裁切及隨機規則。圖文有差異時依正式用手規則處理，不以素模覆寫動作。
+
+- [performanceGestures.js](../../webapp/src/lib/engine/performanceGestures.js) 只傳入可用的細項，由 [gesturePhrases.js](../../webapp/src/lib/engine/gesturePhrases.js) 依已解析的手別、接觸面、方向和飾品層次組句。編輯器的有效手勢原文與複製共用同一份文案。拍攝試驗用的人物、服裝及光線不寫進手勢。
+- B05 仍以手背貼臉頰為原款，未提供 `cheekSide` 的舊設定沿用手背。切換「貼臉方式」可選手背或掌心。B09 維持獨立的單手托腮，以掌根承托下顎。保留原收藏的輸出快照。
+- 經典手勢沿用 [gazeGesture.js](../../webapp/src/lib/engine/gazeGesture.js)，L09 和 L30 依 [上身](../../webapp/src/lib/engine/manualUnderlayers.js) 及 [裙型](../../webapp/src/lib/engine/skirtUnderlayers.js) 描述接觸位置。L39、H01～H04 在本輪 57 款指定動作下仍暫停，僅更新文案，未放寬姿態條件。
+- [歷史回放差異](../../scripts/lib/gesturePhrasesHistory.json) 以 `46b46448f391105e64ca19ec9bd188768a09d830` 為基準，只反向還原本輪涉及的既有封存來源，保留歷史驗證資料。
+
 ## 回歸
 
 執行 node scripts/prompt_v3_matrix.mjs 及 node scripts/validate_performance_v2.mjs。前者亦由 npm test 載入。檢查有無差異之外，逐一驗證代表文字、相對次序、角色、次數與裁切。版本數變動需檢視適用性及更新契約。瀏覽器以 scripts/prompt_v3_browser.mjs 驗證合成選值及複製，配合六工作區、穿搭、收藏和模型預檢。詳見[驗收紀錄](../prompt-engine-v3-validation.md)。

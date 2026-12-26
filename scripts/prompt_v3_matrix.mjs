@@ -21,7 +21,7 @@ assert.equal(Object.keys(t).length,13)
 const missing=[],misplaced=[]
 for(const [key,text] of Object.entries(t)){
   assert.ok(text,key)
-  const indices=['cheeks puffed','chin lowered','eyes looking','magnetic','left hand making a v sign','skull'].map(token=>text.toLowerCase().indexOf(token))
+  const indices=['cheeks puffed','chin lowered','eyes looking','magnetic','left hand forming a v','skull'].map(token=>text.toLowerCase().indexOf(token))
   if(text===b[key])missing.push(key)
   if(indices.some((pos,i)=>pos<0||i&&pos<=indices[i-1]))misplaced.push(key)
 }
@@ -45,16 +45,16 @@ function checkVersions(prompt,count,check){
 }
 const [, ,original]=run({gesture:{id:'gesture-v2-d01',placeSign:'by her face'}},j)
 checkVersions(getReferencePersonPreview(original),13,(text,key)=>{
-  assert.equal(text.match(/left hand making a V sign/gi)?.length,1,key)
+  assert.equal(text.match(/left hand forming a V/gi)?.length,1,key)
   assert.doesNotMatch(text,/skull pendant/i)
 })
 for(const position of ['left','right']){
   const duo=changeModel(changeModel({subjectCount:'2',duoStudio:{position}},'A',{gesture:{id:'gesture-v2-d01',placeSign:'by her face'}},c),'B',{head:{id:'head-v2-7'}},c)
   const {prompt}=renderWardrobe(duo,'v3-duo',{writingVersions:true})
   checkVersions(prompt,11,(text,key)=>{
-    assert.match(text,/Woman 1: her left hand making a V sign/i,key)
+    assert.match(text,/Woman 1: her left hand forming a V/i,key)
     assert.match(text,/Woman 2: head turned 35/i,key)
-    assert.equal(text.match(/making a V sign/gi)?.length,1,key)
+    assert.equal(text.match(/forming a V/gi)?.length,1,key)
   })
 }
 
@@ -62,10 +62,10 @@ import {serializeFavoritePrompt,deserializeFavoritePrompt} from '../webapp/src/f
 import {buildLocksFromPrompt} from '../webapp/src/lib/engine.js'
 const [,coffee,source]=run({...patch,gesture:{id:'gesture-v2-g01'},prop:{id:'hand-hold-iced-coffee',use:'at her hip'}},{jewelry:{single:{...j.jewelry.single,left:{id:'wardrobe:耳環-earrings:butterfly-stud'},right:{id:'none'}}}})
 for(const [key,text] of Object.entries(coffee)){
-  assert.equal(text.match(/left hand lightly touching/gi)?.length,1,key)
+  assert.equal(text.match(/tip of her left index finger lightly touching/gi)?.length,1,key)
   if(key==='chest-up-portrait')assert.doesNotMatch(text,/iced coffee/i)
   else assert.equal(text.match(/right hand holding a clear cup of iced coffee/gi)?.length,1,key)
-  assert.ok(text.toLowerCase().indexOf('left hand')<text.toLowerCase().indexOf('skull'),key)
+  assert.ok(text.toLowerCase().indexOf('tip of her left index finger')<text.toLowerCase().indexOf('skull'),key)
 }
 const restored=deserializeFavoritePrompt(serializeFavoritePrompt(source))
 assert.equal(restored.grokPrompt,source.grokPrompt)

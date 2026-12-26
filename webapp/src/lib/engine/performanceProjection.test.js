@@ -15,7 +15,7 @@ test('one hand per side, six public projections and cropped cup',()=>{
   assert.equal(outputs.length,6);
   for(const [i,t] of outputs.entries()){
     assert.match(t,/confident expression/i);
-    assert.match(t,/left hand lightly touching/i);
+    assert.match(t,/tip of her left index finger lightly touching/i);
     assert.match(t,/35 degrees to her left/);
     assert.match(t,/into the camera/);
     if(i===4)assert.doesNotMatch(t,/iced coffee/);

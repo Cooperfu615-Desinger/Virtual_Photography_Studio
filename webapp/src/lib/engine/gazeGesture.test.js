@@ -75,8 +75,8 @@ test('gestures: only free-hand library actions, scoped by orientation; inserted 
   assert.equal(GESTURE_OPTIONS.filter(o => o.scope).length, 52);
   const chin = GESTURE_OPTIONS.find(o => o.id === 'gesture-prone-chin-hands');
   const text = actionTextWithGesture(action(PRONE), chin);
-  assert.match(text.en, /propped on her forearms resting flat in front of her, her chin resting on her stacked hands\. Her hips rest/);
-  assert.equal(text.upperBodyEn, 'She lies on her stomach with her chest lifted and her back gently arched, propped on her forearms resting flat in front of her, her chin resting on her stacked hands.');
+  assert.match(text.en, /propped on her forearms resting flat in front of her, her hands laid flat one over the other, her chin resting on the back of the upper hand\. Her hips rest/);
+  assert.equal(text.upperBodyEn, 'She lies on her stomach with her chest lifted and her back gently arched, propped on her forearms resting flat in front of her, her hands laid flat one over the other, her chin resting on the back of the upper hand.');
   assert.deepEqual(actionTextWithGesture(action(PRONE), null), { en: action(PRONE).en, upperBodyEn: action(PRONE).upperBodyEn });
   const pockets = { ...action(PRONE), orientationId: 'none', family: 'standing' };
   for (let index = 0; index < 20; index += 1) {
@@ -86,9 +86,9 @@ test('gestures: only free-hand library actions, scoped by orientation; inserted 
 
 test('a gesture reaches every main output and the chest crop, and is recorded', () => {
   const prompt = generate({ specifiedActionId: PRONE, gestureId: 'gesture-prone-cheeks-cupped' });
-  for (const text of [...main(prompt), chest(prompt)]) assert.match(text, /her cheeks cupped in both hands/);
+  for (const text of [...main(prompt), chest(prompt)]) assert.match(text, /each palm cupping one cheek, fingers curving along her jaw on either side/);
   assert.equal(prompt.selection.gestureId, 'gesture-prone-cheeks-cupped');
-  assert.doesNotMatch(generate({ specifiedActionId: HUG_KNEES, gestureId: 'gesture-prone-cheeks-cupped' }).grokPrompt, /cheeks cupped/);
+  assert.doesNotMatch(generate({ specifiedActionId: HUG_KNEES, gestureId: 'gesture-prone-cheeks-cupped' }).grokPrompt, /each palm cupping one cheek/);
 });
 
 test('left forearm and right palm cover is a manual variant with a chest-only visible fragment', () => {

@@ -24,6 +24,9 @@ const base = { topId: option('topId', '落肩 T 恤'), bottomColorId: 'white' };
 const run = (values, framing = frame) => seatFixture('室內：日本學校教室', '自然坐姿', framing, { ...base, ...values });
 const grokImagine = result => result.cards.find(card => card.id === 'grok-imagine').value;
 const occurrences = (text, fragment) => text.split(fragment).length - 1;
+const liftHands = name => name === '蘿莉塔鐘形澎裙'
+  ? /each hand gathering both layers at the front of her skirt, lifting the outer skirt and petticoat together above her hips/i
+  : /both hands/i;
 
 // The catalog is the independent inventory. Ordinary legacy skirt selections are
 // protected elsewhere, while these cases exercise newly effective manual layers.
@@ -68,7 +71,7 @@ for (const [mode, items, values, expectedCases] of [
         assert.equal(empty.prompt.selection.skirtId, skirt.id);
         if (mode === 'lifted hem') {
           assert.equal(empty.prompt.selection.gestureId, liftGesture, skirt.zh + '/' + framing);
-          assert.match(grokImagine(empty), /both hands/i);
+          assert.match(grokImagine(empty), liftHands(skirt.zh));
         }
         cases++;
         for (const inner of layers) {
@@ -123,7 +126,7 @@ test('Lolita lifting moves the existing petticoat with the outer skirt; tight an
       bottomUnderlayerId: layers[2].id, bottomUnderlayerColorId: 'black' });
     const text = grokImagine(result);
     assert.ok(text.includes(skirt.en.split(',')[0]), name);
-    assert.match(text, /both hands/i);
+    assert.match(text, liftHands(name));
     if (name === '蘿莉塔鐘形澎裙') {
       assert.match(text, /petticoat underneath/i);
       assert.match(text, /(?:petticoat[\s\S]{0,120}(?:lift|rais|gather|together)|(?:lift|rais|gather)[\s\S]{0,120}petticoat)/i);
@@ -157,7 +160,7 @@ test('normal waist and ineffective skirt gestures retain dormant inner choices w
     assert.deepEqual(after.cards, before.cards, JSON.stringify(patch));
     assert.equal(after.prompt.selection.bottomUnderlayerId, undefined);
     assert.equal(underlayerField(after.locks, controls, 'gestureId'), null, JSON.stringify(patch));
-    assert.doesNotMatch(grokImagine(after), /both hands[^.]*skirt/i, JSON.stringify(patch));
+    assert.doesNotMatch(grokImagine(after), /(?:both hands|each hand gathering both layers)[^.]*skirt/i, JSON.stringify(patch));
   }
 });
 
@@ -185,7 +188,7 @@ test('phone hand takeover pauses lifting while ultra-low-rise can still expose t
       bottomUnderlayerColorId: 'black' });
     assert.deepEqual(paused.cards, before.cards, propId);
     assert.equal(paused.prompt.selection.bottomUnderlayerId, undefined);
-    assert.doesNotMatch(grokImagine(paused), /both hands[^.]*skirt/i);
+    assert.doesNotMatch(grokImagine(paused), /(?:both hands|each hand gathering both layers)[^.]*skirt/i);
     const low = run({ ...settings, bottomRiseId: 'ultra-low-rise', bottomUnderlayerId: layers[0].id,
       bottomUnderlayerColorId: 'black' });
     assert.equal(low.prompt.selection.bottomUnderlayerId, layers[0].id, propId);

@@ -176,10 +176,10 @@ export const GESTURE_OPTIONS = freeze([
   gesture('gesture-tuck-hair', '撥頭髮到耳後', 'one hand lightly tucking a strand of hair behind her ear', 'general'),
   gesture('gesture-front-pockets', '雙手插前口袋', 'both hands slipped into her front pockets', 'general', { requiresWardrobeRole: 'pants' }),
   // Standing library v1 §7 (Cooper 2026-10-20): selectable now, out of 隨機 until the image round.
-  gesture('gesture-hand-on-head', '一手扶頭', 'one hand resting on top of her head', 'general', { randomEligible: false }),
+  gesture('gesture-hand-on-head', '一手扶頭', 'one palm resting on the crown of her head, fingers following the curve of her scalp, elbow angled outward', 'general', { randomEligible: false }),
   gesture('gesture-hands-behind-head', '雙手抱頭後', 'both hands raised to the back of her head, elbows spread out', 'general', { randomEligible: false }),
   gesture('gesture-hands-behind-back', '雙手背後', 'both hands clasped behind her back', 'general', { randomEligible: false }),
-  gesture('gesture-arms-overhead', '雙臂上舉', 'both arms raised overhead', 'general', { randomEligible: false }),
+  gesture('gesture-arms-overhead', '雙臂上舉', 'both arms stretched overhead, elbows nearly straight and hands close together', 'general', { randomEligible: false }),
   // Legacy hand gestures restored (Cooper 2026-10-22, stage 1; wording rewrite is stage 2): the
   // reviewed English of the old free-composer hands, with the camera wording removed from the
   // two camera-facing ones. Wardrobe roles gate 隨機 (needs 'present') and skip a manual pick
@@ -214,7 +214,7 @@ export const GESTURE_OPTIONS = freeze([
       { randomEligible: false }],
     ['support-chin', '單手托下巴', 'one hand lightly supporting the chin with the fingertips under the jaw, the other hand relaxed',
       { requiresFaceVisibility: true }],
-    ['bite-finger', '單手輕咬食指', 'one hand lightly biting the index finger at the first knuckle, the other fingers softly curled and the hand not covering the face',
+    ['bite-finger', '單手輕咬食指', 'gently biting the first knuckle of one index finger, the other fingers of that hand loosely curled below her mouth, leaving her face visible',
       { requiresFaceVisibility: true }],
     ['sweep-bangs', '單手把頭髮往後撥', 'one hand brushing her hair back from the forehead, fingers combing through',
       {}],
@@ -225,7 +225,7 @@ export const GESTURE_OPTIONS = freeze([
   // 單手拿著眼鏡 moved to the 道具 control.
   ...[
     ['pull-down-glasses', '單手把眼鏡拉下', 'one hand pushing the glasses slightly down the nose, the eyes visible above the frames'],
-    ['bite-glasses-temple', '咬著眼鏡腳', 'the glasses taken off and one temple held lightly between her teeth, the frames hanging beside the cheek'],
+    ['bite-glasses-temple', '咬著眼鏡腳', 'her glasses removed, the tip of one temple arm held lightly between her teeth, the frame hanging beside her cheek'],
   ].map(([key, zh, en]) => gesture(`gesture-legacy-${key}`, zh, en, 'general',
     { requiresWardrobeRole: 'eyewear', randomEligible: false, requiresFaceVisibility: true, alsoScopes: freeze(['squatting', 'lying-supine', 'lying-side', 'lying-prone']) })),
   gesture('gesture-legacy-supine-palms-cheek', '仰躺雙手合掌靠在臉側', 'both palms together beside one cheek with relaxed elbows', 'lying-supine',
@@ -236,15 +236,15 @@ export const GESTURE_OPTIONS = freeze([
     { randomEligible: false }),
   gesture('gesture-lift-skirt-both', '雙手提起裙擺', 'both hands lifting the front of her skirt above her hips', 'general',
     { randomEligible: false }),
-  gesture('gesture-prone-chin-hands', '下巴靠在交疊的雙手上', 'her chin resting on her stacked hands', 'lying-prone'),
-  gesture('gesture-prone-cheeks-cupped', '雙手托腮', 'her cheeks cupped in both hands', 'lying-prone'),
+  gesture('gesture-prone-chin-hands', '下巴靠在交疊的雙手上', 'her hands laid flat one over the other, her chin resting on the back of the upper hand', 'lying-prone'),
+  gesture('gesture-prone-cheeks-cupped', '雙手托腮', 'each palm cupping one cheek, fingers curving along her jaw on either side', 'lying-prone'),
   gesture('gesture-prone-tuck-hair', '一手撥頭髮', 'one hand lightly tucking her hair behind her ear', 'lying-prone'),
-  gesture('gesture-prone-hands-front', '雙手輕放在前方', 'her hands resting loosely in front of her', 'lying-prone'),
+  gesture('gesture-prone-hands-front', '雙手輕放在前方', 'both hands resting palm down on the surface in front of her, fingers relaxed and hands slightly apart', 'lying-prone'),
   gesture('gesture-supine-arms-overhead', '雙臂舉過頭頂', 'both arms stretched loosely above her head', 'lying-supine'),
   gesture('gesture-supine-hand-stomach', '一手放腹部、一手在身側', 'one hand resting on her stomach and the other at her side', 'lying-supine'),
   gesture('gesture-supine-forearm-forehead', '一手放在額頭', 'one forearm resting across her forehead', 'lying-supine'),
   gesture('gesture-side-head-on-arm', '頭枕在彎曲的手臂上', 'her head resting on her bent lower arm', 'lying-side'),
-  gesture('gesture-side-hand-hip', '上手放在腰側', 'her upper hand resting on her hip', 'lying-side'),
+  gesture('gesture-side-hand-hip', '上手放在腰側', 'her upper hand resting at the side of her waist along the top of her hip, elbow bent', 'lying-side'),
   gesture('gesture-middle-finger-single', '單手比中指',
     'one hand raised beside her shoulder, back of the hand facing outward, middle finger extended upward, remaining fingers curled beneath the thumb, other arm relaxed',
     'general', { randomEligible: false }),

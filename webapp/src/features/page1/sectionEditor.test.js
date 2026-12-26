@@ -209,3 +209,16 @@ test('old field keys still find their entry', () => {
   assert.equal(rowForKey(build('pose', start()), 'gaze'), 'gaze');
   assert.equal(rowForKey(wardrobe, 'framingId'), '');
 });
+
+test('gesture detail copies the selected hand surface, not the generic gesture description', () => {
+  const locks = start({ specifiedActionId: STANDING, performance: { version: 2, single: {
+    gesture: { id: 'gesture-v2-b05', hand: 'right', cheekSide: 'palm' },
+  } } });
+  const detail = value => build('pose', value).rows.find(r => r.id === 'gesture');
+  assert.match(detail(locks).item.en, /right palm resting flat/);
+  assert.equal(detail(locks).name, '掌心貼臉頰');
+  const old = structuredClone(locks);
+  delete old.performance.single.gesture.cheekSide;
+  assert.match(detail(old).item.en, /back of her right hand/);
+  assert.equal(detail(old).name, '手背貼臉頰');
+});

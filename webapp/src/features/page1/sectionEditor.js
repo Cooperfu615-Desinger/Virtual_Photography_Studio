@@ -10,6 +10,10 @@ import { headReferences, performanceImage } from '../visualAtlas/performance.js'
 import { randomizeLockKeys, setLockKeysToNone } from '../../lib/page1SectionRandom.js';
 import { getCameraControlDisplayLabel } from '../../lib/page1CameraLabels.js';
 import { catalogFor, changeModel, modelFor, mutualGaze } from '../../lib/engine/performanceCatalog.js';
+import { selectedGesturePhrase } from '../../lib/engine/performanceGestures.js';
+import { ADJUST_TOP_GESTURE_ID, withAdjustedTop } from '../../lib/engine/gazeGesture.js';
+import { adjustTopField, underlayerField, describeRevealGesture } from '../../lib/engine/manualUnderlayers.js';
+import { isSkirtLiftGesture } from '../../lib/engine/skirtUnderlayers.js';
 import { randomPerformance } from '../../lib/engine/performanceProjection.js';
 import { keys as PARTS } from '../../lib/engine/performanceState.js';
 import { directions, extras, moodFor, moods } from '../../lib/engine/headGaze.js';
@@ -374,6 +378,28 @@ export function performanceOf(ctx) {
   const role = ctx.role || 'single', catalog = catalogFor(ctx.controls);
   return { role, catalog, model: modelFor(ctx.locks, role, catalog, { action: ctx.action, fixed: ctx.fixed }) };
 }
+// The detail panel copies source text. Resolve the selected variant before
+// displaying it, without drawing a new outfit, color or free hand.
+function gestureDetail(ctx, model) {
+  const option = model.item.gesture;
+  const selected = model.active.gesture;
+  if (!selected || !option?.code) return option;
+  if (!option.original) {
+    const en = selectedGesturePhrase(option, selected, model.rules.gesture);
+    const zh = option.code === 'B05' && selected.cheekSide === 'palm' ? '掌心貼臉頰' : option.zh;
+    return en ? { ...option, zh, en } : option;
+  }
+  if (!ctx.duo && option.id === ADJUST_TOP_GESTURE_ID) {
+    const field = adjustTopField(ctx.locks, ctx.controls, ctx.action);
+    if (field) return withAdjustedTop(option, field.profile.action, field.item.en);
+  }
+  if (!ctx.duo && isSkirtLiftGesture(option.id)) {
+    const field = underlayerField(ctx.locks, ctx.controls, 'gestureId');
+    if (field) return describeRevealGesture(option, field.item, field.host);
+  }
+  return option;
+}
+
 function pose(ctx) {
   const { controls, locks, duo } = ctx;
   const { role, catalog, model } = performanceOf(ctx);
@@ -411,7 +437,7 @@ function pose(ctx) {
   const heads = headReferences(locks, context, model);
   for (const part of PARTS) {
     const own = state[part], locked = Boolean(own.locked);
-    let picture = item[part], name = picture?.zh;
+    let picture = part === 'gesture' ? gestureDetail(ctx, model) : item[part], name = picture?.zh;
     if (part === 'gaze') { picture = mood; name = [mood?.zh, direction?.zh || !['none', 'random', ''].includes(own.id) && item.gaze?.zh].filter(Boolean).join('・'); }
     if (part === 'head') picture = heads.items.find(entry => entry.id === heads.value) || picture;
     if (['gesture', 'prop'].includes(part) && picture) picture = { ...picture, image: performanceImage(part, { ...picture, count: own.count }) };

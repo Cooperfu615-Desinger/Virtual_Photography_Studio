@@ -36,7 +36,7 @@ try {
     page.on('console', message => { if (message.type() === 'error') errors.push(message.text()); });
     const button = name => page.getByRole('button', { name, exact: typeof name === 'string' });
     const current = () => page.evaluate(() => JSON.parse(localStorage.getItem('vps.locks')));
-    const preview = button('複製 Prompt').locator('xpath=ancestor::article').locator('textarea');
+    const preview = page.locator('.page1-output-panel .output-sheet textarea');
     async function inspect(label) {
       await page.evaluate(async () => {
         await document.fonts.ready;
@@ -51,12 +51,58 @@ try {
     await preview.waitFor();
     assert.equal((await current()).performance.single.gesture.id, 'gesture-v2-d01');
     const value = await preview.inputValue();
-    assert.match(value,/Subject:[^]*cheeks puffed[^]*chin lowered[^]*left hand making a V sign[^]*skull pendant[^]*Wardrobe:/i);
-    if (width <= 1100) await button('看預覽').click();
+    assert.match(value,/Subject:[^]*cheeks puffed[^]*chin lowered[^]*left hand forming a V[^]*skull pendant[^]*Wardrobe:/i);
+    if (width <= 1100) await button('Prompt 輸出').click();
     else await page.locator('.page1-output-panel').scrollIntoViewIfNeeded();
     await button('複製 Prompt').click();
     assert.equal(await page.evaluate(() => navigator.clipboard.readText()), value);
     await inspect('performance');
+
+    // Use the real picker and persisted hand details, without dispatching a generation.
+    const dialog = page.locator('dialog.v5-modal');
+    const editGesture = async () => {
+      await button(/^編輯設定/).click();
+      await dialog.locator('.v5-tabs button').nth(1).click();
+      await dialog.locator('[data-row="gesture"] .acc-go').click();
+    };
+    const pick = async name => {
+      const change = dialog.locator('.acc-detail .acc-phone');
+      if (await change.isVisible()) await change.click();
+      await dialog.getByRole('searchbox').fill(name);
+      await dialog.locator('.acc-gallery .acc-tile').filter({ hasText: name }).first().click();
+    };
+    const finish = async pattern => {
+      await button('完成').click();
+      await dialog.waitFor({ state: 'detached' });
+      assert.match(await preview.inputValue(), pattern);
+    };
+    await editGesture();
+    await pick('手背貼臉頰');
+    const surface = dialog.getByRole('group', { name: '貼臉方式' });
+    await surface.getByRole('button', { name: '掌心' }).click();
+    await dialog.locator('.acc-detail').getByRole('button', { name: '右手', exact: true }).click();
+    const source = dialog.locator('.acc-detail details').filter({ hasText: '這款的 Prompt 原文' });
+    await source.locator('summary').click();
+    const phrase = await source.locator('p').innerText();
+    assert.match(phrase, /right palm resting flat/);
+    await source.getByRole('button', { name: '複製' }).click();
+    assert.equal(await page.evaluate(() => navigator.clipboard.readText()), phrase);
+    await inspect('cheek');
+    await finish(/right palm resting flat against the side of her cheek/i);
+    assert.equal((await current()).performance.single.gesture.cheekSide, 'palm');
+    await page.reload();
+    await preview.waitFor();
+    assert.match(await preview.inputValue(), /right palm resting flat/i);
+    await editGesture();
+    await surface.getByRole('button', { name: '手背' }).click();
+    await finish(/back of her right hand resting lightly against her outer cheekbone/i);
+    await editGesture();
+    await pick('單手托腮');
+    await finish(/heel of her left palm beneath the corner of her jaw/i);
+    await editGesture();
+    await pick('雙手框景');
+    await finish(/upper left.*lower right.*opposite index fingertip/i);
+    await inspect('frame');
     await context.close();
     console.log(width, 'performance preview and clipboard passed');
   }

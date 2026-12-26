@@ -40,9 +40,9 @@ const adjustRun = (overrides = {}, frame = fullBody) =>
 
 test('adjust top binds each garment and its color to one dress-adjustment sentence', () => {
   for (const [label, name, action] of [
-    ['比基尼上身', 'red triangle bikini top', 'She uses one hand to reposition a triangle cup of her'],
-    ['運動型內衣', 'red sports bra', 'She uses one hand to adjust the fit over the cup area of her'],
-    ['蕾絲胸罩', 'red lace bra', 'She slips one shoulder strap down with one hand while adjusting her'],
+    ['比基尼上身', 'red triangle bikini top', 'With one hand she pinches the edge of one triangular cup and shifts it into place on her'],
+    ['運動型內衣', 'red sports bra', 'With one hand she gently smooths the fabric over one cup of her'],
+    ['蕾絲胸罩', 'red lace bra', 'With one hand she draws a single strap down from her shoulder while adjusting her'],
   ]) {
     const adjustTopId = option('topId', label);
     const { prompt, cards } = adjustRun({ adjustTopId });
@@ -67,7 +67,7 @@ test('adjust top keeps its colored garment in the tight portrait but leaves the 
   for (const { id, value } of cards) {
     if (id === 'full-body-character') continue;
     assert.match(value, /red triangle bikini top/i, id);
-    assert.equal(value.includes('reposition a triangle cup'), ['grok-imagine', 'chest-up-portrait'].includes(id), id);
+    assert.equal(value.includes('shifts it into place'), ['grok-imagine', 'chest-up-portrait'].includes(id), id);
     assert.doesNotMatch(value, /off-shoulder top/i, id);
   }
 });
@@ -84,10 +84,10 @@ test('adjust top stores the paused C-section settings and restores them when can
 
 test('adjust top is independent of C-section tops but yields to selfies and opaque closed outerwear', () => {
   const empty = adjustRun({ topId: option('topId', '全無') });
-  assert.match(empty.prompt.grokPrompt, /reposition a triangle cup of her red triangle bikini top/i);
+  assert.match(empty.prompt.grokPrompt, /shifts it into place on her red triangle bikini top/i);
   const reference = buildPage1GenerationPromptCards(getReferencePersonPreview(adjustRun().prompt));
   assert.ok(reference.length);
-  for (const { id, value } of reference) assert.doesNotMatch(value, /red triangle bikini top|reposition a triangle cup/i, id);
+  for (const { id, value } of reference) assert.doesNotMatch(value, /red triangle bikini top|shifts it into place/i, id);
   const closed = { outerwearId: option('outerwearId', '飛行夾克'), outerwearOpeningId: option('outerwearOpeningId', '全扣上／全拉上') };
   for (const overrides of [{ propId: 'selfie-natural-right-arm' }, closed]) {
     assert.deepEqual(adjustRun(overrides).cards, adjustRun({ ...overrides, gestureId: 'none' }).cards);

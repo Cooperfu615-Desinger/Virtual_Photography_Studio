@@ -1,0 +1,181 @@
+{
+  "baseCommit": "46b46448f391105e64ca19ec9bd188768a09d830",
+  "decisionRef": "Docs/specs/prompt-engine-v3.md",
+  "files": [
+    {
+      "path": "webapp/src/lib/engine/gazeGesture.js",
+      "beforeHash": "3bc14489572e20e645405854859dcde657ffc4aec8517238faaf58aead86ae1d",
+      "afterHash": "82129fd72c5cf0f6dc704b4470c16e53d4ab19edc328fcee9166e7e770f90f47",
+      "edits": [
+        {
+          "line": 178,
+          "before": [
+            "  gesture('gesture-hand-on-head', '一手扶頭', 'one hand resting on top of her head', 'general', { randomEligible: false }),\n"
+          ],
+          "after": [
+            "  gesture('gesture-hand-on-head', '一手扶頭', 'one palm resting on the crown of her head, fingers following the curve of her scalp, elbow angled outward', 'general', { randomEligible: false }),\n"
+          ]
+        },
+        {
+          "line": 181,
+          "before": [
+            "  gesture('gesture-arms-overhead', '雙臂上舉', 'both arms raised overhead', 'general', { randomEligible: false }),\n"
+          ],
+          "after": [
+            "  gesture('gesture-arms-overhead', '雙臂上舉', 'both arms stretched overhead, elbows nearly straight and hands close together', 'general', { randomEligible: false }),\n"
+          ]
+        },
+        {
+          "line": 216,
+          "before": [
+            "    ['bite-finger', '單手輕咬食指', 'one hand lightly biting the index finger at the first knuckle, the other fingers softly curled and the hand not covering the face',\n"
+          ],
+          "after": [
+            "    ['bite-finger', '單手輕咬食指', 'gently biting the first knuckle of one index finger, the other fingers of that hand loosely curled below her mouth, leaving her face visible',\n"
+          ]
+        },
+        {
+          "line": 227,
+          "before": [
+            "    ['bite-glasses-temple', '咬著眼鏡腳', 'the glasses taken off and one temple held lightly between her teeth, the frames hanging beside the cheek'],\n"
+          ],
+          "after": [
+            "    ['bite-glasses-temple', '咬著眼鏡腳', 'her glasses removed, the tip of one temple arm held lightly between her teeth, the frame hanging beside her cheek'],\n"
+          ]
+        },
+        {
+          "line": 238,
+          "before": [
+            "  gesture('gesture-prone-chin-hands', '下巴靠在交疊的雙手上', 'her chin resting on her stacked hands', 'lying-prone'),\n",
+            "  gesture('gesture-prone-cheeks-cupped', '雙手托腮', 'her cheeks cupped in both hands', 'lying-prone'),\n"
+          ],
+          "after": [
+            "  gesture('gesture-prone-chin-hands', '下巴靠在交疊的雙手上', 'her hands laid flat one over the other, her chin resting on the back of the upper hand', 'lying-prone'),\n",
+            "  gesture('gesture-prone-cheeks-cupped', '雙手托腮', 'each palm cupping one cheek, fingers curving along her jaw on either side', 'lying-prone'),\n"
+          ]
+        },
+        {
+          "line": 241,
+          "before": [
+            "  gesture('gesture-prone-hands-front', '雙手輕放在前方', 'her hands resting loosely in front of her', 'lying-prone'),\n"
+          ],
+          "after": [
+            "  gesture('gesture-prone-hands-front', '雙手輕放在前方', 'both hands resting palm down on the surface in front of her, fingers relaxed and hands slightly apart', 'lying-prone'),\n"
+          ]
+        },
+        {
+          "line": 246,
+          "before": [
+            "  gesture('gesture-side-hand-hip', '上手放在腰側', 'her upper hand resting on her hip', 'lying-side'),\n"
+          ],
+          "after": [
+            "  gesture('gesture-side-hand-hip', '上手放在腰側', 'her upper hand resting at the side of her waist along the top of her hip, elbow bent', 'lying-side'),\n"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "webapp/src/lib/engine/gazeGesture.test.js",
+      "beforeHash": "5e090f1edf10fb65374b91e9687b47780ff37d37f0e0f34f64186ddff59f7e49",
+      "afterHash": "aaf639aa7ec0bf8831fcafe254e35cbcff528f862a236778a088c6e5cddf03aa",
+      "edits": [
+        {
+          "line": 77,
+          "before": [
+            "  assert.match(text.en, /propped on her forearms resting flat in front of her, her chin resting on her stacked hands\\. Her hips rest/);\n",
+            "  assert.equal(text.upperBodyEn, 'She lies on her stomach with her chest lifted and her back gently arched, propped on her forearms resting flat in front of her, her chin resting on her stacked hands.');\n"
+          ],
+          "after": [
+            "  assert.match(text.en, /propped on her forearms resting flat in front of her, her hands laid flat one over the other, her chin resting on the back of the upper hand\\. Her hips rest/);\n",
+            "  assert.equal(text.upperBodyEn, 'She lies on her stomach with her chest lifted and her back gently arched, propped on her forearms resting flat in front of her, her hands laid flat one over the other, her chin resting on the back of the upper hand.');\n"
+          ]
+        },
+        {
+          "line": 88,
+          "before": [
+            "  for (const text of [...main(prompt), chest(prompt)]) assert.match(text, /her cheeks cupped in both hands/);\n"
+          ],
+          "after": [
+            "  for (const text of [...main(prompt), chest(prompt)]) assert.match(text, /each palm cupping one cheek, fingers curving along her jaw on either side/);\n"
+          ]
+        },
+        {
+          "line": 90,
+          "before": [
+            "  assert.doesNotMatch(generate({ specifiedActionId: HUG_KNEES, gestureId: 'gesture-prone-cheeks-cupped' }).grokPrompt, /cheeks cupped/);\n"
+          ],
+          "after": [
+            "  assert.doesNotMatch(generate({ specifiedActionId: HUG_KNEES, gestureId: 'gesture-prone-cheeks-cupped' }).grokPrompt, /each palm cupping one cheek/);\n"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "webapp/src/lib/engine/manualUnderlayers.js",
+      "beforeHash": "dea548488e11f20935aaea6a34fdf7a855fe9e705103f90053892f044252fa23",
+      "afterHash": "e750dc0969389e0a83ba3fa948f57cb58d78fceaf4cec1761b91ea147f475ee7",
+      "edits": [
+        {
+          "line": 47,
+          "before": [
+            "  ['wardrobe:上身-tops:比基尼上身:30', { zh: '比基尼', name: 'triangle bikini top', action: 'She uses one hand to reposition a triangle cup of her' }],\n",
+            "  ['wardrobe:上身-tops:運動型內衣:32', { zh: '內衣', name: 'sports bra', action: 'She uses one hand to adjust the fit over the cup area of her' }],\n",
+            "  ['wardrobe:上身-tops:蕾絲胸罩:31', { zh: '胸罩', name: 'lace bra', action: 'She slips one shoulder strap down with one hand while adjusting her' }],\n"
+          ],
+          "after": [
+            "  ['wardrobe:上身-tops:比基尼上身:30', { zh: '比基尼', name: 'triangle bikini top', action: 'With one hand she pinches the edge of one triangular cup and shifts it into place on her' }],\n",
+            "  ['wardrobe:上身-tops:運動型內衣:32', { zh: '內衣', name: 'sports bra', action: 'With one hand she gently smooths the fabric over one cup of her' }],\n",
+            "  ['wardrobe:上身-tops:蕾絲胸罩:31', { zh: '胸罩', name: 'lace bra', action: 'With one hand she draws a single strap down from her shoulder while adjusting her' }],\n"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "webapp/src/lib/engine/manualUnderlayers.test.js",
+      "beforeHash": "7577807b7fe235404f932a06dfa082b922e8e5919e8181b2883abcd11684a162",
+      "afterHash": "11bfd861c96d8df628602cb42be505f36f1ec03787b4358a65141873ff26081b",
+      "edits": [
+        {
+          "line": 42,
+          "before": [
+            "    ['比基尼上身', 'red triangle bikini top', 'She uses one hand to reposition a triangle cup of her'],\n",
+            "    ['運動型內衣', 'red sports bra', 'She uses one hand to adjust the fit over the cup area of her'],\n",
+            "    ['蕾絲胸罩', 'red lace bra', 'She slips one shoulder strap down with one hand while adjusting her'],\n"
+          ],
+          "after": [
+            "    ['比基尼上身', 'red triangle bikini top', 'With one hand she pinches the edge of one triangular cup and shifts it into place on her'],\n",
+            "    ['運動型內衣', 'red sports bra', 'With one hand she gently smooths the fabric over one cup of her'],\n",
+            "    ['蕾絲胸罩', 'red lace bra', 'With one hand she draws a single strap down from her shoulder while adjusting her'],\n"
+          ]
+        },
+        {
+          "line": 69,
+          "before": [
+            "    assert.equal(value.includes('reposition a triangle cup'), ['grok-imagine', 'chest-up-portrait'].includes(id), id);\n"
+          ],
+          "after": [
+            "    assert.equal(value.includes('shifts it into place'), ['grok-imagine', 'chest-up-portrait'].includes(id), id);\n"
+          ]
+        },
+        {
+          "line": 86,
+          "before": [
+            "  assert.match(empty.prompt.grokPrompt, /reposition a triangle cup of her red triangle bikini top/i);\n"
+          ],
+          "after": [
+            "  assert.match(empty.prompt.grokPrompt, /shifts it into place on her red triangle bikini top/i);\n"
+          ]
+        },
+        {
+          "line": 89,
+          "before": [
+            "  for (const { id, value } of reference) assert.doesNotMatch(value, /red triangle bikini top|reposition a triangle cup/i, id);\n"
+          ],
+          "after": [
+            "  for (const { id, value } of reference) assert.doesNotMatch(value, /red triangle bikini top|shifts it into place/i, id);\n"
+          ]
+        }
+      ]
+    }
+  ]
+}
