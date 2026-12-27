@@ -9,17 +9,19 @@ import { sceneHandoff } from './modelNavigation.js';
 import { PAGE3_PERSON_OPTIONS } from '../lib/page3Person.js';
 import { buildPage1WorldSceneArchitecture, getPage3PausedReason, resolvePage3ScenePerson } from '../lib/page3WorldScene.js';
 import {
-  EMPTY_SCENE_HISTORY, SCENE_GROUPS, SCENE_LABELS, SCENE_MODES, SCENE_PLACES, canRandomizeLocation, chosenSceneKeys,
-  clearScene, normalizeSceneProfile, randomizeLocation, randomizeShot, recordScene, sceneCarryOver, sceneChoice,
+  EMPTY_SCENE_HISTORY, SCENE_GROUPS, SCENE_LABELS, SCENE_MODES, SCENE_PERSON_KEYS, SCENE_PLACES, canRandomizeLocation, chosenSceneKeys,
+  clearScene, normalizeSceneProfile, randomizeLocation, randomizeMoment, randomizeShot, recordScene, sceneCarryOver, sceneChoice,
   sceneConflict, sceneOptions, sceneWarnings, setSceneChoice, setScenePerson, stepScene, toggleScenePin,
 } from '../features/page3/sceneEditor.js';
 
 const COUNTRIES = [...new Set(SCENE_PLACES.map(place => place.group))];
 const PERSON_NOTES = {
   default: ['預設人物', '20 歲成年日本女性'],
-  'prompt-workbench': ['Prompt 工作台的人物', '匯入目前的單人預覽'],
-  'character-lab': ['角色建模的人物', '匯入目前選擇的角色'],
+  'prompt-workbench': ['Prompt 工作台的人物', '帶入目前單人預覽的人物與穿搭'],
+  'character-lab': ['角色建模的人物', '直接選一張角色卡'],
+  none: ['不放人物', '只拍場景'],
 };
+const cardPicture = card => card.primaryReferenceImage && `${import.meta.env.BASE_URL}${card.primaryReferenceImage}`;
 const PEOPLE = PAGE3_PERSON_OPTIONS.filter(option => PERSON_NOTES[option.id])
   .map(({ id }) => ({ id, zh: PERSON_NOTES[id][0], note: PERSON_NOTES[id][1] }));
 const VIEWS = [['set', '選場景'], ['out', 'Prompt'], ['gen', '生成']];
@@ -44,6 +46,7 @@ export default function Page3Workspace({
   onCopyText,
   onSaveCard,
   onReadPerson,
+  characterCards = [],
   onApplyToWorkbench,
   onNotify,
   workbenchLocks,
@@ -62,6 +65,8 @@ export default function Page3Workspace({
   const [resultRegion, setResultRegion] = useState(null);
   const [openGroup, setOpenGroup] = useState('');
   const [copied, setCopied] = useState('');
+  const [pickCard, setPickCard] = useState(false);
+  const [outdoorLights, setOutdoorLights] = useState(false);
   const gallery = useRef(null);
   const tiles = useRef(null);
   const scrolls = useRef({});
@@ -103,8 +108,12 @@ export default function Page3Workspace({
     setShowResult(false);
   }
   const choose = (key, id) => commit(setSceneChoice(scene, key, id));
-  function pickPerson(source) {
-    const next = onReadPerson(source);
+  function pickPerson(source, cardId) {
+    // 角色建模先展開角色卡，點卡片才帶入。
+    setPickCard(source === 'character-lab');
+    if (source === 'character-lab' && !cardId) return;
+    if (source === 'none') { if (person) commit(setScenePerson(scene, null)); return; }
+    const next = onReadPerson(source, cardId);
     if (next) commit(setScenePerson(scene, next));
   }
   function openField(key) {
@@ -115,9 +124,13 @@ export default function Page3Workspace({
   }
 
   const galleryKey = field + (field === 'location' ? country : '');
-  const options = field === 'person' ? PEOPLE : sceneOptions(profile, field)
+  const choices = field === 'person' ? PEOPLE : sceneOptions(profile, field)
     .filter(option => field !== 'location' || !country || option.group === country);
-  const selectedId = field === 'person' ? person?.source : sceneChoice(profile, field)?.id;
+  const selectedId = field === 'person' ? (pickCard ? 'character-lab' : person?.source || 'none') : sceneChoice(profile, field)?.id;
+  // 有室內光可選的地點，戶外光先收起來。
+  const indoorLights = field === 'ambientLight' && choices.some(option => option.at);
+  const options = indoorLights && !outdoorLights ? choices.filter(option => option.at || option.id === selectedId) : choices;
+  const showCards = field === 'person' && (pickCard || person?.source === 'character-lab');
   const paused = field === 'person' ? '' : getPage3PausedReason(profile, field);
   useLayoutEffect(() => {
     const list = tiles.current;
@@ -128,7 +141,7 @@ export default function Page3Workspace({
   const architecture = useMemo(() => buildPage1WorldSceneArchitecture(profile), [profile]);
   const workbench = handoffOpen ? sceneHandoff(workbenchLocks, workbenchControls, architecture) : null;
   const carry = sceneCarryOver(profile);
-  const left = [...carry.left.map(name => `攝影師風格「${name}」`), ...(person ? [`人物「${personName}」`] : [])];
+  const left = [...carry.left.map(name => `「${name}」`), ...(person ? [`人物「${personName}」`] : [])];
 
   return (
     <section className="page3-shell scene-shell" data-view={view}>
@@ -156,7 +169,7 @@ export default function Page3Workspace({
           })}
         </div>}
         <div className="scene-adds">
-          {[...(place ? [] : [{ label: '地點', keys: ['location'] }]), ...SCENE_GROUPS, ...(person ? [] : [{ label: '人物', keys: ['person'] }])].map(group => {
+          {[...(place ? [] : [{ label: '地點', keys: ['location'] }]), ...SCENE_GROUPS, { label: '人物', keys: person ? SCENE_PERSON_KEYS : ['person'] }].map(group => {
             const rest = group.keys.filter(key => !chosen.includes(key));
             if (!rest.length) return null;
             // 地點與人物只有一項，直接開圖庫；其他組在電腦版先收合。
@@ -177,6 +190,7 @@ export default function Page3Workspace({
           <span className="scene-muted">隨機（固定的不會換）</span>
           <button type="button" disabled={!canRandomizeLocation(scene)} onClick={() => commit(randomizeLocation(scene))}><Dices size={16} />換地點</button>
           <button type="button" onClick={() => commit(randomizeShot(scene))}><Dices size={16} />換拍法</button>
+          {person && <button type="button" onClick={() => commit(randomizeMoment(scene))}><Dices size={16} />換瞬間</button>}
           <button type="button" className="scene-link" disabled={empty} onClick={() => { commit(clearScene(scene)); onNotify('已全部拿掉，可按復原找回'); }}>全部拿掉</button>
         </div>
       </aside>
@@ -201,7 +215,7 @@ export default function Page3Workspace({
               </div>
             </div>
             {place?.special ? <p className="scene-muted">特殊地點只有一張參考圖，切換視角會改變 Prompt，圖片不變。</p>
-              : ['position', 'weather', 'season', 'crowd'].some(key => profile[key]) && <p className="scene-muted">位置、天氣、季節與人潮只改變 Prompt，參考圖不變。</p>}
+              : ['position', 'weather', 'season', 'crowd', ...SCENE_PERSON_KEYS].some(key => profile[key]) && <p className="scene-muted">位置、天氣、季節、人潮與人物設定只改變 Prompt，參考圖不變。</p>}
             {warnings.map(({ key, text }) => <div key={key} className="scene-warning" role="status">
               <span>{text}</span><button type="button" onClick={() => choose(key, '')}>拿掉</button>
             </div>)}
@@ -250,14 +264,15 @@ export default function Page3Workspace({
       </section>
 
       <section className="scene-gallery" ref={gallery} aria-label={`${SCENE_LABELS[field]}圖庫`}>
-        <div className="scene-head"><h2>{SCENE_LABELS[field]}</h2><span className="scene-muted">{options.length} 款</span></div>
+        <div className="scene-head"><h2>{SCENE_LABELS[field]}</h2><span className="scene-muted">{choices.length} 款</span></div>
         {paused && <p className="scene-muted">{paused}。選擇會保留，換地點或視角後恢復。</p>}
         {field === 'position' && !options.length && !paused && <p className="scene-muted">這個地點或視角只有一個位置，不用選。換成街拍或城市看看。</p>}
         {field === 'person' && person && person.source !== 'default' && <div className="scene-person" role="status">
           <p>已匯入：{[person.label, ...performance].join('・')}</p>
           {notices.map(notice => <p key={notice}>{notice}</p>)}
-          <button type="button" onClick={() => pickPerson(person.source)}>重新匯入</button>
+          <button type="button" onClick={() => (person.source === 'character-lab' && !person.cardId ? setPickCard(true) : pickPerson(person.source, person.cardId))}>重新匯入</button>
         </div>}
+        {indoorLights && <div className="scene-filters"><button type="button" aria-pressed={outdoorLights} onClick={() => setOutdoorLights(!outdoorLights)}>顯示戶外光</button></div>}
         {field === 'location' && <div className="scene-filters" role="group" aria-label="地點分類">
           {['', ...COUNTRIES].map(name => <button type="button" key={name} aria-pressed={country === name} onClick={() => setCountry(name)}>{name || '全部'}</button>)}
         </div>}
@@ -276,6 +291,13 @@ export default function Page3Workspace({
               </span>
             </button>;
           })}
+          {showCards && <div className="scene-cards" role="group" aria-label="角色卡">
+            {characterCards.map(card => <button type="button" key={card.id} aria-pressed={person?.cardId === card.id}
+              onClick={() => pickPerson('character-lab', card.id)}>
+              {cardPicture(card) && <img src={cardPicture(card)} alt="" width="640" height="954" loading="lazy" decoding="async" />}
+              {card.label}
+            </button>)}
+          </div>}
         </div>
       </section>
 

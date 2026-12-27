@@ -19256,6 +19256,167 @@
           ]
         }
       ]
+    },
+    {
+      "base": "9e43d5e72251e4e2b53662777eced38f2627360a",
+      "files": [
+        {
+          "path": "webapp/src/lib/page3WorldScene.js",
+          "beforeHash": "4163f87e6da51c061ec0c9d968575e3d218a0989fdc3d10284166269a57af727",
+          "afterHash": "54f4b7c70ca4a5343dc72543fbc835c5ee88b36088bca17aadc65b73d80071c3",
+          "afterBytes": 31385,
+          "edits": [
+            {
+              "line": 4,
+              "before": [],
+              "after": [
+                "import { SCENE_ACTIONS, SCENE_DISTANCES, SCENE_GAZES, SCENE_INDOOR_LIGHTS } from '../data/page3SceneMoments.js';\n"
+              ]
+            },
+            {
+              "line": 118,
+              "before": [],
+              "after": [
+                "  ...SCENE_INDOOR_LIGHTS,\n"
+              ]
+            },
+            {
+              "line": 146,
+              "before": [],
+              "after": [
+                "\n",
+                "const PERSON_DETAIL_OPTIONS = {\n",
+                "  personAction: [UNSPECIFIED_OPTION, ...SCENE_ACTIONS],\n",
+                "  personGaze: [UNSPECIFIED_OPTION, ...SCENE_GAZES],\n",
+                "  personDistance: [UNSPECIFIED_OPTION, ...SCENE_DISTANCES],\n",
+                "};\n"
+              ]
+            },
+            {
+              "line": 249,
+              "before": [],
+              "after": [
+                "\n",
+                "// 人物的動作、視線與遠近。同樣選填，沒有人物時不寫入。\n",
+                "export const PAGE3_SCENE_PERSON_FIELDS = [\n",
+                "  { key: 'personAction', label: '人物動作' },\n",
+                "  { key: 'personGaze', label: '視線與表情' },\n",
+                "  { key: 'personDistance', label: '人物遠近' },\n",
+                "];\n",
+                "\n",
+                "export const PAGE3_SCENE_PERSON_OPTIONS = PERSON_DETAIL_OPTIONS;\n"
+              ]
+            },
+            {
+              "line": 383,
+              "before": [],
+              "after": [
+                "const isIndoorPlace = location => Boolean(location?.framing?.indoors) || INDOOR_RUINS.includes(location?.id);\n",
+                "\n",
+                "// 依地點限定的選項（人物動作、室內光與新時段）是否能用在目前地點。其他選項一律可用。\n",
+                "export function page3OptionFits(profile = {}, key, option) {\n",
+                "  if (!['personAction', 'ambientLight'].includes(key)) return true;\n",
+                "  const location = getSelectedLocation(profile);\n",
+                "  if (option.at) return option.at.includes(location?.id);\n",
+                "  return !(option.where === 'outdoor' || option.outdoor) || !isIndoorPlace(location);\n",
+                "}\n",
+                "\n"
+              ]
+            },
+            {
+              "line": 396,
+              "before": [
+                "  if (!location || !profile[key]) return '';\n"
+              ],
+              "after": [
+                "  if (!profile[key]) return '';\n",
+                "  if (PERSON_DETAIL_OPTIONS[key] && !getPage3Person(profile)) return '沒有人物，不寫入';\n",
+                "  if (key === 'personAction' || key === 'ambientLight') {\n",
+                "    const option = (key === 'ambientLight' ? AMBIENT_LIGHT_OPTIONS : PERSON_DETAIL_OPTIONS[key]).find(item => item.id === profile[key]);\n",
+                "    if (option && !page3OptionFits(profile, key, option)) return '目前地點不適用';\n",
+                "  }\n",
+                "  if (!location) return '';\n"
+              ]
+            },
+            {
+              "line": 404,
+              "before": [
+                "    return location.framing?.indoors || INDOOR_RUINS.includes(location.id) ? '室內地點不寫入' : '';\n"
+              ],
+              "after": [
+                "    return isIndoorPlace(location) ? '室內地點不寫入' : '';\n"
+              ]
+            },
+            {
+              "line": 432,
+              "before": [
+                "  const ambientLight = findOption(AMBIENT_LIGHT_OPTIONS, profile.ambientLight);\n"
+              ],
+              "after": [
+                "  const light = findOption(AMBIENT_LIGHT_OPTIONS, profile.ambientLight);\n",
+                "  const ambientLight = light && page3OptionFits(profile, 'ambientLight', light) ? light : UNSPECIFIED_OPTION;\n"
+              ]
+            },
+            {
+              "line": 471,
+              "before": [
+                "  return projectPage3ScenePerson(getPage3Person(profile), {\n"
+              ],
+              "after": [
+                "  const person = getPage3Person(profile);\n",
+                "  const detail = key => (person && profile[key] && !getPage3PausedReason(profile, key)\n",
+                "    ? PERSON_DETAIL_OPTIONS[key].find(option => option.id === profile[key]) : null);\n",
+                "  return projectPage3ScenePerson(person, {\n",
+                "    action: detail('personAction'),\n",
+                "    gaze: detail('personGaze'),\n",
+                "    distance: detail('personDistance'),\n"
+              ]
+            },
+            {
+              "line": 531,
+              "before": [],
+              "after": [
+                "    ...Object.entries(PERSON_DETAIL_OPTIONS).map(([key, options]) => (getPage3PausedReason(profile, key)\n",
+                "      ? null : options.find(option => option.id && option.id === profile[key]))),\n"
+              ]
+            }
+          ]
+        },
+        {
+          "path": "webapp/src/lib/page3Person.js",
+          "beforeHash": "ba2cc62bc07d182b7ff9a90156446107261b0cf05288e30ce4e6269dffa86540",
+          "afterHash": "b6547693bd7605027cfaffe78505e05b532838a2b68602979f53d3facac2f9ac",
+          "afterBytes": 5755,
+          "edits": [
+            {
+              "line": 86,
+              "before": [
+                "export function projectPage3ScenePerson(person, { locationId, distantView } = {}) {\n",
+                "  const { pose, expression, head, capture } = person?.performance || {};\n"
+              ],
+              "after": [
+                "// action / gaze / distance 是場景頁自己選的；有選時蓋過帶入人物原本的動作或表情。\n",
+                "export function projectPage3ScenePerson(person, { locationId, distantView, action, gaze, distance } = {}) {\n",
+                "  const imported = person?.performance || {};\n",
+                "  const { capture } = imported;\n",
+                "  const pose = action ? { label: action.zh, text: `${action.en}.` } : imported.pose;\n",
+                "  const expression = gaze ? { label: gaze.zh, text: `${gaze.en}.` } : imported.expression;\n",
+                "  const head = gaze ? undefined : imported.head;\n"
+              ]
+            },
+            {
+              "line": 119,
+              "before": [],
+              "after": [
+                "    if (distance) {\n",
+                "      text.push(`${distance.en}.`);\n",
+                "      summary.push(distance.zh);\n",
+                "    }\n"
+              ]
+            }
+          ]
+        }
+      ]
     }
   ]
 }

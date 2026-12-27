@@ -1,6 +1,6 @@
 // 場景建模的選擇、隨機、復原與矛盾提醒。畫面只負責顯示，規則都在這裡。
 import {
-  PAGE3_SCENE_CONDITION_FIELDS, PAGE3_SCENE_CONDITION_OPTIONS, PAGE3_WORLD_SCENE_FIELD_CONFIG, PAGE3_WORLD_SCENE_FIELD_OPTIONS,
+  PAGE3_SCENE_CONDITION_FIELDS, PAGE3_SCENE_CONDITION_OPTIONS, PAGE3_SCENE_PERSON_FIELDS, PAGE3_SCENE_PERSON_OPTIONS, page3OptionFits, PAGE3_WORLD_SCENE_FIELD_CONFIG, PAGE3_WORLD_SCENE_FIELD_OPTIONS,
   SPECIAL_SCENE_LOCATIONS, WORLD_SCENE_LOCATIONS, getPage3PausedReason, getPage3PositionOptions,
 } from '../../lib/page3WorldScene.js';
 import { locationPreview, variants, worldSource } from '../visualAtlas/catalog.js';
@@ -10,12 +10,15 @@ export const SCENE_GROUPS = [
   { label: '環境', keys: ['ambientLight', 'weather', 'season', 'crowd'] },
   { label: '拍法與風格', keys: ['cameraSystem', 'shootingMethod', 'imagingStyle', 'photographerStyle'] },
 ];
-const PARAMETERS = SCENE_GROUPS.flatMap(group => group.keys);
+export const SCENE_PERSON_KEYS = PAGE3_SCENE_PERSON_FIELDS.map(field => field.key);
+// 「換拍法」只換這些；人物的三項另外用「換瞬間」。
+const SHOT_KEYS = SCENE_GROUPS.flatMap(group => group.keys);
+const PARAMETERS = [...SHOT_KEYS, ...SCENE_PERSON_KEYS];
 const CONDITIONS = ['weather', 'season', 'crowd'];
 export const SCENE_MODES = Object.entries(variants.world).map(([id, label]) => ({ id, label }));
 export const SCENE_LABELS = {
   location: '地點', person: '人物',
-  ...Object.fromEntries([...PAGE3_WORLD_SCENE_FIELD_CONFIG, ...PAGE3_SCENE_CONDITION_FIELDS].map(({ key, label }) => [key, label])),
+  ...Object.fromEntries([...PAGE3_WORLD_SCENE_FIELD_CONFIG, ...PAGE3_SCENE_CONDITION_FIELDS, ...PAGE3_SCENE_PERSON_FIELDS].map(({ key, label }) => [key, label])),
 };
 
 const PLACE_DATA = new Map([...WORLD_SCENE_LOCATIONS, ...SPECIAL_SCENE_LOCATIONS].map(place => [place.id, place]));
@@ -25,7 +28,7 @@ export const SCENE_PLACES = [
 ];
 
 const isNone = option => option.id === 'none' || option.id === 'style-none';
-const CHOICES = Object.fromEntries(Object.entries({ ...PAGE3_WORLD_SCENE_FIELD_OPTIONS, ...PAGE3_SCENE_CONDITION_OPTIONS })
+const CHOICES = Object.fromEntries(Object.entries({ ...PAGE3_WORLD_SCENE_FIELD_OPTIONS, ...PAGE3_SCENE_CONDITION_OPTIONS, ...PAGE3_SCENE_PERSON_OPTIONS })
   .map(([key, options]) => [key, options.filter(option => option.id && !isNone(option))]));
 
 export function sceneLocationId(profile) {
@@ -34,7 +37,10 @@ export function sceneLocationId(profile) {
 
 export function sceneOptions(profile, key) {
   if (key === 'location') return SCENE_PLACES;
-  return key === 'position' ? getPage3PositionOptions(profile) : CHOICES[key];
+  if (key === 'position') return getPage3PositionOptions(profile);
+  const fitting = CHOICES[key].filter(option => page3OptionFits(profile, key, option));
+  // 地點專屬的排前面。
+  return ['personAction', 'ambientLight'].includes(key) ? [...fitting].sort((a, b) => Boolean(b.at) - Boolean(a.at)) : fitting;
 }
 
 const valueOf = (profile, key) => (key === 'location' ? sceneLocationId(profile) : profile[key] || '');
@@ -44,7 +50,8 @@ export function sceneChoice(profile, key) {
   if (!id) return null;
   // 只有取景方式的「全無」會改變輸出，所以照樣列出來。
   if (key === 'sceneFocus' && id === 'none') return { id, zh: '全無' };
-  return sceneOptions(profile, key).find(option => option.id === id) || null;
+  // 換地點後不適用的選擇仍要列出來。
+  return (key === 'position' ? sceneOptions(profile, key) : CHOICES[key] || SCENE_PLACES).find(option => option.id === id) || null;
 }
 
 export const chosenSceneKeys = profile => ['location', ...PARAMETERS].filter(key => sceneChoice(profile, key));
@@ -58,7 +65,7 @@ export function normalizeSceneProfile(stored) {
     next[key] = CHOICES[key].find(option => option.id === id || (id && option.legacyIds?.includes(id)))?.id || '';
   }
   if (next.specialLocation) next.worldLocation = '';
-  for (const key of CONDITIONS) if (!CHOICES[key].some(option => option.id === next[key])) delete next[key];
+  for (const key of [...CONDITIONS, ...SCENE_PERSON_KEYS]) if (!CHOICES[key].some(option => option.id === next[key])) delete next[key];
   if (!getPage3PositionOptions(next).some(option => option.id === next.position)) delete next.position;
   return next;
 }
@@ -69,7 +76,7 @@ function write(profile, key, id) {
     return { ...profile, worldLocation: special ? '' : id, specialLocation: special ? id : '' };
   }
   const next = { ...profile, [key]: id };
-  if (!id && (key === 'position' || CONDITIONS.includes(key))) delete next[key];
+  if (!id && (key === 'position' || CONDITIONS.includes(key) || SCENE_PERSON_KEYS.includes(key))) delete next[key];
   return next;
 }
 
@@ -109,6 +116,9 @@ const CONTRADICTIONS = [
   ['location', ['tokyo-meguro-river-cherry-tunnel'], 'season', ['summer', 'autumn', 'winter']],
   ['location', ['taipei-xiangshan-city-night-overlook'], 'ambientLight',
     ['overcast-daylight', 'clear-morning', 'harsh-midday', 'golden-hour', 'soft-winter-daylight']],
+  ['personAction', ['check-phone'], 'personGaze', ['camera']],
+  ['personGaze', ['from-behind'], 'personDistance', ['close']],
+  ['personGaze', ['camera', 'down', 'laugh'], 'personDistance', ['small']],
 ].flatMap(([a, aIds, b, bIds]) => [[a, aIds, b, bIds], [b, bIds, a, aIds]]);
 const HIGH = { focalViewpoint: ['elevated-wide', 'drone-overhead'], cameraSystem: ['drone-camera'], shootingMethod: ['drone-survey'] };
 const LOW = { focalViewpoint: ['24mm-wide', '28mm-documentary', '35mm-classic'], shootingMethod: ['walk-by-snapshot'] };
@@ -165,7 +175,7 @@ export function randomizeLocation(scene, random = Math.random) {
 
 // 換掉沒固定的拍法。天氣、季節、人潮只在已經選了，而且這個地點用得到時才一起換。
 export function randomizeShot({ profile, pins }, random = Math.random) {
-  const keys = PARAMETERS.filter(key => !pins.includes(key)
+  const keys = SHOT_KEYS.filter(key => !pins.includes(key)
     && (!CONDITIONS.includes(key) || (profile[key] && !getPage3PausedReason(profile, key)))
     && !(key === 'sceneMode' && pins.includes('position')));
   let next = keys.reduce((result, key) => write(result, key, ''), profile);
@@ -177,6 +187,19 @@ export function randomizeShot({ profile, pins }, random = Math.random) {
     if (choice) next = write(next, key, choice.id);
   }
   if (!pins.includes('position') && getPage3PausedReason(next, 'position')) next = write(next, 'position', '');
+  return { profile: next, pins };
+}
+
+// 換掉沒固定的動作、視線與遠近，避開互相矛盾的組合。
+export function randomizeMoment({ profile, pins }, random = Math.random) {
+  const keys = SCENE_PERSON_KEYS.filter(key => !pins.includes(key));
+  let next = keys.reduce((result, key) => write(result, key, ''), profile);
+  for (const key of keys) {
+    const options = sceneOptions(next, key).filter(option => !sceneConflict(next, key, option.id));
+    const others = options.filter(option => option.id !== profile[key]);
+    const choice = draw(others.length ? others : options, random);
+    if (choice) next = write(next, key, choice.id);
+  }
   return { profile: next, pins };
 }
 
@@ -194,7 +217,7 @@ export function stepScene(history, scene, direction) {
   return { scene: target, history: { [from]: history[from].slice(0, -1), [to]: [...history[to], scene] } };
 }
 
-const NOT_CARRIED = ['photographerStyle'];
+const NOT_CARRIED = ['photographerStyle', ...SCENE_PERSON_KEYS];
 export function sceneCarryOver(profile) {
   const keys = chosenSceneKeys(profile).filter(key => !getPage3PausedReason(profile, key));
   const names = list => list.map(key => sceneChoice(profile, key).zh);

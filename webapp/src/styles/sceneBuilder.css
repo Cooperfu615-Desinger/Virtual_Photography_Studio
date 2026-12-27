@@ -173,3 +173,9 @@ dialog.scene-handoff[open]{display:grid;gap:12px;width:min(480px,calc(100vw - 28
   .scene-shell[data-view=out] :is(.scene-rail,.scene-gallery,.scene-generate),
   .scene-shell[data-view=gen] :is(.scene-rail,.scene-gallery,.scene-output){display:none}
 }
+
+/* 人物圖庫裡直接選角色卡 */
+.page3-shell .scene-cards { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 6px; }
+.page3-shell .scene-cards button { display: flex; flex-direction: column; align-items: stretch; gap: 4px; min-width: 0; min-height: 0; padding: 4px; font-size: 12px; line-height: 1.4; text-align: center; overflow: hidden; }
+.page3-shell .scene-cards button[aria-pressed=true] { outline: 2px solid currentColor; }
+.page3-shell .scene-cards img { display: block; width: 100%; height: auto; aspect-ratio: 2 / 3; object-fit: cover; border-radius: 4px; }

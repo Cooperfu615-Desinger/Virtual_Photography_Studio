@@ -84,8 +84,13 @@ export function getScenePersonActionSupport(action) {
   return '';
 }
 
-export function projectPage3ScenePerson(person, { locationId, distantView } = {}) {
-  const { pose, expression, head, capture } = person?.performance || {};
+// action / gaze / distance 是場景頁自己選的；有選時蓋過帶入人物原本的動作或表情。
+export function projectPage3ScenePerson(person, { locationId, distantView, action, gaze, distance } = {}) {
+  const imported = person?.performance || {};
+  const { capture } = imported;
+  const pose = action ? { label: action.zh, text: `${action.en}.` } : imported.pose;
+  const expression = gaze ? { label: gaze.zh, text: `${gaze.en}.` } : imported.expression;
+  const head = gaze ? undefined : imported.head;
   const notices = [];
   const summary = [];
   const text = [];
@@ -111,6 +116,10 @@ export function projectPage3ScenePerson(person, { locationId, distantView } = {}
       if (!detail?.text || (detail.withPose && hidePose)) continue;
       text.push(detail.text);
       summary.push(detail.label);
+    }
+    if (distance) {
+      text.push(`${distance.en}.`);
+      summary.push(distance.zh);
     }
   }
   return { person, appearance, text, summary: summary.filter(Boolean), notices };

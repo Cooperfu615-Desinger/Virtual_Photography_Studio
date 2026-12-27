@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>場景建模草圖：人物動作與室內光</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f4f2ee;color:#1f1d1a;font:14px/1.6 system-ui,-apple-system,"PingFang TC",sans-serif}
+header{padding:10px 16px;background:#fff7df;border-bottom:1px solid #e8dcae}
+main{display:grid;grid-template-columns:400px 1fr;gap:16px;padding:16px;max-width:1240px;margin:auto}
+section{background:#fff;border:1px solid #e3ded5;border-radius:12px;padding:14px;min-width:0}
+h2{font-size:13px;margin:14px 0 6px;color:#6b655b;display:flex;gap:6px;align-items:center}
+h2:first-child{margin-top:0}
+.new{background:#1f6f54;color:#fff;border-radius:4px;font-size:11px;padding:0 5px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+button{font:inherit;border:1px solid #d8d2c7;background:#fff;border-radius:999px;padding:3px 11px;cursor:pointer;color:inherit}
+button[aria-pressed=true]{background:#1f1d1a;border-color:#1f1d1a;color:#fff}
+button:disabled{opacity:.4;cursor:default}
+select{font:inherit;width:100%;padding:6px;border:1px solid #d8d2c7;border-radius:8px;background:#fff;color:inherit}
+.hint{font-size:12px;color:#8a8377;margin:4px 0}
+.tabs{display:flex;gap:6px;margin-bottom:8px}
+#copy{display:block;width:100%;padding:10px;border-radius:8px;background:#1f1d1a;color:#fff;border:0;font-weight:600}
+#prompt{margin:12px 0;white-space:pre-wrap;overflow-wrap:anywhere}
+mark{background:#d6f0e4;border-radius:3px}
+#warn{color:#9a5b00;font-size:13px}
+.shuffle{margin-top:12px}
+#cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:6px;max-height:250px;overflow:auto;margin-top:8px}
+#cards button{border-radius:8px;padding:4px;font-size:11px;line-height:1.4}
+#cards img{display:block;width:100%;aspect-ratio:2/3;object-fit:cover;border-radius:5px}
+#source{margin-top:6px}#source p{margin:4px 0;font-size:12px;overflow-wrap:anywhere}
+@media(max-width:860px){main{grid-template-columns:1fr;padding:10px}}
+</style></head><body>
+<header><b>草圖</b>：標「新」的是這次提議的選項；Prompt 裡<mark>綠底</mark>是新選項寫入的句子。其他內容用現行程式產生。</header>
+<main>
+<section>
+  <h2>地點</h2><select id="place" aria-label="地點"></select>
+  <h2>人物</h2><div class="chips" id="person"></div>
+  <p class="hint" id="personHint"></p>
+  <div id="source"></div>
+  <div id="cards" role="group" aria-label="角色卡"></div>
+  <h2>人物動作 <span class="new">新</span></h2><div class="chips" id="action"></div>
+  <h2>視線與表情 <span class="new">新</span></h2><div class="chips" id="gaze"></div>
+  <h2>人物遠近 <span class="new">新</span></h2><div class="chips" id="distance"></div>
+  <button class="shuffle" id="shuffle">換一個瞬間</button>
+  <h2 id="lightTitle">光線</h2><div id="light"></div>
+</section>
+<section>
+  <div class="tabs" id="tabs"></div>
+  <button id="copy">複製</button>
+  <p id="prompt"></p>
+  <div id="warn"></div>
+</section>
+</main>
+<script>/*ENGINE*/</script>
+<script>
+const P=Engine, $=id=>document.getElementById(id);
+const BUILD=[['寫實','buildPage3WorldScenePrompt'],['電影','buildPage3WorldSceneCinematicPrompt'],['世界','buildPage3WorldSceneWorldPrompt']];
+const state={place:'special-secondhand-bookshop',person:'character-lab',card:CARDS[0].id,action:'browse-book',gaze:'away',distance:'knees',light:'window-daylight',tab:0};
+const places=[...P.WORLD_SCENE_LOCATIONS,...P.SPECIAL_SCENE_LOCATIONS];
+const isSpecial=id=>id.startsWith('special-'), indoor=()=>C.INDOOR_IDS.includes(state.place);
+for(const [label,list] of [['特殊地點',P.SPECIAL_SCENE_LOCATIONS],['世界地點',P.WORLD_SCENE_LOCATIONS]]){
+  const g=document.createElement('optgroup');g.label=label;
+  for(const l of list)g.append(new Option(l.labelZh.replace('特殊地點｜',''),l.id));$('place').append(g);
+}
+const fits=o=>o.at?o.at.includes(state.place):o.where!=='outdoor'||!indoor();
+const actions=()=>C.ACTIONS.filter(fits).sort((a,b)=>!!b.at-!!a.at);
+const lights=()=>C.LIGHTS.filter(l=>l.outdoor?!indoor():l.at.includes(state.place));
+const oldLights=P.PAGE3_WORLD_SCENE_FIELD_OPTIONS.ambientLight.filter(o=>o.id&&o.id!=='none'&&!C.LIGHTS.some(l=>l.id===o.id));
+function profile(withNew){
+  const p={...P.createEmptyPage3WorldSceneProfile(),[isSpecial(state.place)?'specialLocation':'worldLocation']:state.place};
+  const isNewLight=C.LIGHTS.some(l=>l.id===state.light);
+  if(state.light&&(withNew||!isNewLight))p.ambientLight=state.light;
+  if(state.person!=='none'){
+    const performance={};
+    if(withNew){
+      const pick=(list,id)=>list.find(o=>o.id===id);
+      const a=pick(C.ACTIONS,state.action),g=pick(C.GAZES,state.gaze),d=pick(C.DISTANCES,state.distance);
+      if(a)performance.pose={label:a.zh,text:a.en+'.'};
+      if(g)performance.head={label:g.zh,text:g.en+'.'};
+      if(d)performance.expression={label:d.zh,text:d.en+'.'};
+    }
+    const has=Object.keys(performance).length&&{performance};
+    p.person=state.person==='default'&&!has?{source:'default'}
+      :state.person==='prompt-workbench'?{source:'prompt-workbench',label:'Prompt 工作台預覽',text:WORKBENCH,...has}
+      :{source:'character-lab',...(state.person==='default'?{text:'A 20-year-old seductive stunning adult Japanese woman.'}:CARDS.find(c=>c.id===state.card)),...has};
+  }
+  return p;
+}
+function chips(box,list,key,disabled){
+  box.replaceChildren(...list.map(o=>{const b=document.createElement('button');b.textContent=o.zh;b.disabled=!!disabled;
+    b.setAttribute('aria-pressed',!disabled&&state[key]===o.id);b.onclick=()=>{state[key]=state[key]===o.id?'':o.id;render()};return b}));
+}
+const sentences=t=>t.split(/(?<=[.!?])\s+/);
+function warnings(){
+  const w=[];if(state.person==='none')return w;
+  if(state.action==='check-phone'&&state.gaze==='camera')w.push('「低頭看手機」和「看向鏡頭」互相矛盾');
+  if(state.gaze==='from-behind'&&state.distance==='close')w.push('「背影」配「胸上近身」幾乎看不到臉');
+  if(state.distance==='small'&&['camera','down','laugh'].includes(state.gaze))w.push('遠景小人時，視線和表情很難辨識');
+  return w;
+}
+function render(){
+  if(!actions().some(a=>a.id===state.action))state.action='';
+  if(![...lights(),...oldLights].some(l=>l.id===state.light))state.light='';
+  $('place').value=state.place;
+  const off=state.person==='none';
+  chips($('person'),[{id:'default',zh:'預設人物'},{id:'prompt-workbench',zh:'Prompt 工作台'},{id:'character-lab',zh:'角色建模'},{id:'none',zh:'不放人物'}],'person');
+  for(const b of $('person').children){const act=b.onclick,pressed=b.getAttribute('aria-pressed')==='true';b.onclick=()=>{if(!pressed)act()}}
+  $('personHint').textContent=off?'沒有人物時，動作、視線、遠近保留選擇但不寫入。':'';
+  $('source').replaceChildren();
+  if(state.person==='prompt-workbench'){
+    const d=document.createElement('details'),sum=document.createElement('summary'),body=document.createElement('p'),note=document.createElement('p');
+    sum.className='hint';sum.textContent='帶入內容：人物設定＋穿搭（不帶表情與動作）';body.textContent=WORKBENCH;
+    note.className='hint';note.textContent='草圖用範例；做進產品時讀你工作台當下的預覽。';d.append(sum,body);$('source').append(d,note);
+  }
+  $('cards').hidden=state.person!=='character-lab';
+  if(!$('cards').children.length)$('cards').append(...CARDS.map(c=>{const b=document.createElement('button'),img=document.createElement('img');
+    img.alt='';img.src=FACES[c.id]||'';b.dataset.id=c.id;b.append(img,c.label);b.onclick=()=>{state.card=c.id;render()};return b}));
+  for(const b of $('cards').children)b.setAttribute('aria-pressed',b.dataset.id===state.card);
+  chips($('action'),actions(),'action',off);chips($('gaze'),C.GAZES,'gaze',off);chips($('distance'),C.DISTANCES,'distance',off);
+  $('shuffle').disabled=off;
+  const group=(title,list,isNew)=>{const h=document.createElement('p');h.className='hint';h.textContent=title+' ';if(isNew){const s=document.createElement('span');s.className='new';s.textContent='新';h.append(s)}
+    const c=document.createElement('div');c.className='chips';chips(c,list,'light');return[h,c]};
+  const fresh=lights();
+  const old=document.createElement('details');const sum=document.createElement('summary');sum.className='hint';sum.textContent='現有的戶外光（室內較少用）';old.append(sum,group('',oldLights,false)[1]);
+  old.open=oldLights.some(l=>l.id===state.light);
+  $('light').replaceChildren(...(indoor()?[...group('室內光',fresh,true),old]:[...group('時段',fresh,true),...group('現有',oldLights,false)]));
+  $('tabs').replaceChildren(...BUILD.map(([t],i)=>{const b=document.createElement('button');b.textContent=t;b.setAttribute('aria-pressed',state.tab===i);b.onclick=()=>{state.tab=i;render()};return b}));
+  const build=P[BUILD[state.tab][1]],text=build(profile(true)),base=new Set(sentences(build(profile(false))));
+  $('prompt').replaceChildren(...sentences(text).flatMap(s=>{const el=document.createElement(base.has(s)?'span':'mark');el.textContent=s;return[el,' ']}));
+  $('warn').replaceChildren(...warnings().map(t=>{const p=document.createElement('p');p.textContent=t;return p}));
+  $('copy').textContent='複製 '+BUILD[state.tab][0];$('copy').dataset.text=text;
+}
+$('place').onchange=e=>{state.place=e.target.value;render()};
+$('copy').onclick=async e=>{const b=e.currentTarget;try{await navigator.clipboard.writeText(b.dataset.text);b.textContent='已複製'}catch{b.textContent='無法複製，請手動選取'}setTimeout(render,1600)};
+$('shuffle').onclick=()=>{const draw=(list,key)=>{const o=list.filter(x=>x.id!==state[key]);return o[Math.floor(Math.random()*o.length)].id};
+  for(let i=0;i<20;i++){state.action=draw(actions(),'action');state.gaze=draw(C.GAZES,'gaze');state.distance=draw(C.DISTANCES,'distance');if(!warnings().length)break}render()};
+render();
+</script></body></html>

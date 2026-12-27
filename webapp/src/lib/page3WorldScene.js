@@ -2,6 +2,7 @@ import { getPage3Person, projectPage3ScenePerson } from './page3Person.js';
 import { projectPublicSourceLanguage } from './engine/publicSourceLanguage.js';
 import { SPECIAL_SCENE_LOCATIONS, WORLD_SCENE_LOCATIONS } from '../data/page3WorldScenes.js';
 import { SCENE_POSITION_LABELS } from '../data/page3ScenePositions.js';
+import { SCENE_ACTIONS, SCENE_DISTANCES, SCENE_GAZES, SCENE_INDOOR_LIGHTS } from '../data/page3SceneMoments.js';
 import { buildPhotographyStylePrompt, getPhotographyStyleOptions } from './engine.js';
 
 const UNSPECIFIED_OPTION = { id: '', zh: '未指定', en: '' };
@@ -115,6 +116,7 @@ const AMBIENT_LIGHT_OPTIONS = [
   { id: 'rainy-reflections', zh: '雨中街面反光', en: 'rainy street reflections' },
   { id: 'soft-winter-daylight', zh: '冬季柔和日光', en: 'soft winter daylight' },
   { id: 'hazy-summer-heat', zh: '夏季霧熱空氣', en: 'hazy summer heat' },
+  ...SCENE_INDOOR_LIGHTS,
 ];
 
 const WEATHER_OPTIONS = [
@@ -142,6 +144,12 @@ const CROWD_OPTIONS = [
   { id: 'everyday', zh: '日常人流', en: 'an everyday flow of people through the space' },
   { id: 'packed', zh: '擁擠人潮', en: 'a dense crowd filling the space' },
 ];
+
+const PERSON_DETAIL_OPTIONS = {
+  personAction: [UNSPECIFIED_OPTION, ...SCENE_ACTIONS],
+  personGaze: [UNSPECIFIED_OPTION, ...SCENE_GAZES],
+  personDistance: [UNSPECIFIED_OPTION, ...SCENE_DISTANCES],
+};
 
 const SCENE_FOCUS_OPTIONS = [
   UNSPECIFIED_OPTION,
@@ -239,6 +247,15 @@ export const PAGE3_WORLD_SCENE_FIELD_OPTIONS = {
 };
 
 export const PAGE3_SCENE_CONDITION_OPTIONS = { weather: WEATHER_OPTIONS, season: SEASON_OPTIONS, crowd: CROWD_OPTIONS };
+
+// 人物的動作、視線與遠近。同樣選填，沒有人物時不寫入。
+export const PAGE3_SCENE_PERSON_FIELDS = [
+  { key: 'personAction', label: '人物動作' },
+  { key: 'personGaze', label: '視線與表情' },
+  { key: 'personDistance', label: '人物遠近' },
+];
+
+export const PAGE3_SCENE_PERSON_OPTIONS = PERSON_DETAIL_OPTIONS;
 
 export { SPECIAL_SCENE_LOCATIONS, WORLD_SCENE_LOCATIONS };
 
@@ -364,12 +381,28 @@ export function getPage3PositionOptions(profile = {}) {
   }));
 }
 
+const isIndoorPlace = location => Boolean(location?.framing?.indoors) || INDOOR_RUINS.includes(location?.id);
+
+// 依地點限定的選項（人物動作、室內光與新時段）是否能用在目前地點。其他選項一律可用。
+export function page3OptionFits(profile = {}, key, option) {
+  if (!['personAction', 'ambientLight'].includes(key)) return true;
+  const location = getSelectedLocation(profile);
+  if (option.at) return option.at.includes(location?.id);
+  return !(option.where === 'outdoor' || option.outdoor) || !isIndoorPlace(location);
+}
+
 // 選了、但目前地點或拍法用不到的項目。選值保留，只是不寫進 Prompt。
 export function getPage3PausedReason(profile, key) {
   const location = getSelectedLocation(profile);
-  if (!location || !profile[key]) return '';
+  if (!profile[key]) return '';
+  if (PERSON_DETAIL_OPTIONS[key] && !getPage3Person(profile)) return '沒有人物，不寫入';
+  if (key === 'personAction' || key === 'ambientLight') {
+    const option = (key === 'ambientLight' ? AMBIENT_LIGHT_OPTIONS : PERSON_DETAIL_OPTIONS[key]).find(item => item.id === profile[key]);
+    if (option && !page3OptionFits(profile, key, option)) return '目前地點不適用';
+  }
+  if (!location) return '';
   if (key === 'weather' || key === 'season') {
-    return location.framing?.indoors || INDOOR_RUINS.includes(location.id) ? '室內地點不寫入' : '';
+    return isIndoorPlace(location) ? '室內地點不寫入' : '';
   }
   if (key === 'crowd') return location.id.startsWith('special-ruins-') ? '廢墟固定沒有人' : '';
   if (key === 'position') {
@@ -397,7 +430,8 @@ function getProfileParts(profile = {}) {
   const focalViewpoint = findOption(FOCAL_VIEWPOINT_OPTIONS, profile.focalViewpoint);
   const sceneFocus = findOption(SCENE_FOCUS_OPTIONS, profile.sceneFocus);
   const imagingStyle = findOption(IMAGING_STYLE_OPTIONS, profile.imagingStyle);
-  const ambientLight = findOption(AMBIENT_LIGHT_OPTIONS, profile.ambientLight);
+  const light = findOption(AMBIENT_LIGHT_OPTIONS, profile.ambientLight);
+  const ambientLight = light && page3OptionFits(profile, 'ambientLight', light) ? light : UNSPECIFIED_OPTION;
 
   return projectLocationFraming({
     mode,
@@ -435,7 +469,13 @@ function resolveScenePerson(profile, { location, mode, cameraSystem, shootingMet
   const aerialCamera = cameraSystem?.id === 'drone-camera' || shootingMethod?.id === 'drone-survey'
     || focalViewpoint?.id === 'drone-overhead';
   // Locations with their own framing use authored bridge, platform or room positions.
-  return projectPage3ScenePerson(getPage3Person(profile), {
+  const person = getPage3Person(profile);
+  const detail = key => (person && profile[key] && !getPage3PausedReason(profile, key)
+    ? PERSON_DETAIL_OPTIONS[key].find(option => option.id === profile[key]) : null);
+  return projectPage3ScenePerson(person, {
+    action: detail('personAction'),
+    gaze: detail('personGaze'),
+    distance: detail('personDistance'),
     locationId: location?.id,
     distantView: mode?.id === 'aerial-high-view' && aerialCamera && !location?.framing
       && !location?.id?.startsWith('special-') && location?.id !== 'taipei-xiangshan-city-night-overlook',
@@ -489,6 +529,8 @@ export function buildPage3WorldSceneSummary(profile = {}) {
     weather,
     season,
     crowd,
+    ...Object.entries(PERSON_DETAIL_OPTIONS).map(([key, options]) => (getPage3PausedReason(profile, key)
+      ? null : options.find(option => option.id && option.id === profile[key]))),
   ].filter(option => option?.id && !['none', 'style-none'].includes(option.id)).map(option => option.zh).join(' / ');
 }
 

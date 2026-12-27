@@ -21,7 +21,6 @@ import {
   createEmptyPage3WorldSceneProfile,
 } from './lib/page3WorldScene';
 import {
-  buildCharacterCardScenePerson,
   createEmptyCharacterCardVariant,
   getCharacterCardOptions,
   getCharacterCardSceneExpressions,
@@ -45,7 +44,7 @@ import { usePromptWorkspace } from './features/page1/usePromptWorkspace.js';
 import {
   readPromptAppendixPreferences, subscribePromptAppendixPreferences, writePromptAppendixPreferences,
 } from './features/page1/promptAppendixPreferences.js';
-import { readScenePersonSnapshot } from './lib/page3Person.js';
+import { sceneCardPerson, sceneWorkbenchPerson } from './features/page3/scenePeople.js';
 import { buildPage3SavedCard } from './features/page3/page3SavedCard.js';
 import { loadJsonStorage, loadStringStorage, saveJsonStorage } from './features/storage/browserStorage.js';
 import './index.css';
@@ -441,18 +440,20 @@ function Studio({ useLibrary, storageBlocked }) {
   }, [addFavoritePrompt, characterCards, characterLook, normalizedPage2Profile, page2PromptBundle, showToast]);
 
 
-  const readPage3Person = useCallback((source) => {
+  const readPage3Person = useCallback((source, cardId) => {
     let person;
     if (source === 'default') {
       person = { source };
     } else if (source === 'prompt-workbench') {
-      person = readScenePersonSnapshot(previewPrompt);
+      person = sceneWorkbenchPerson(previewPrompt);
       if (!person) {
         showToast('請先在 Prompt 工作台準備可匯入的單人預覽');
         return null;
       }
     } else if (source === 'character-lab') {
-      person = buildCharacterCardScenePerson(page2PromptBundle, characterSceneExpressions);
+      person = sceneCardPerson({
+        cards: characterCards, studio: characterStudio, profile: normalizedPage2Profile, expressions: characterSceneExpressions,
+      }, cardId);
       if (!person) {
         showToast('請先在角色建模選擇角色');
         return null;
@@ -460,7 +461,7 @@ function Studio({ useLibrary, storageBlocked }) {
     }
     if (person?.text) showToast(`已匯入人物：${person.label}`);
     return person;
-  }, [characterSceneExpressions, page2PromptBundle, previewPrompt, showToast]);
+  }, [characterCards, characterStudio, normalizedPage2Profile, characterSceneExpressions, previewPrompt, showToast]);
 
   const handleSavePage3Card = useCallback(async () => {
     if (!page3Prompt) {
@@ -707,6 +708,7 @@ function Studio({ useLibrary, storageBlocked }) {
           onCopyText={handleCopyText}
           onSaveCard={handleSavePage3Card}
           onReadPerson={readPage3Person}
+          characterCards={characterCards}
           onNotify={showToast}
         />
       ) : (
