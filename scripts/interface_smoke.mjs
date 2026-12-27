@@ -96,6 +96,9 @@ async function sceneScreen(page, width) {
   await inspect(page, width + ' scene set');
   await shell.getByRole('button', { name: '復原', exact: true }).click();
   assert.equal(await prompt(), before, width + ' scene undo');
+  const openGroup = async name => { if (!phone) await shell.locator('.scene-add').getByRole('button', { name, exact: true }).click(); };
+  if (!phone) assert.ok(!await shell.locator('.scene-add').getByRole('button', { name: '＋ 天氣' }).isVisible(), width + ' groups start folded');
+  await openGroup('＋ 環境');
   await shell.locator('.scene-add').getByRole('button', { name: '＋ 天氣' }).click();
   await tiles.filter({ hasText: '下雪' }).click();
   assert.match(await prompt(), /falling snow/i, width + ' weather reaches the prompt');
@@ -111,6 +114,12 @@ async function sceneScreen(page, width) {
   assert.match(await shell.locator('.dll-pic-brief > .dll-pic-model-note').textContent(), /World Prompt/, width + ' generation follows the prompt on screen');
   await inspect(page, width + ' scene prompt');
   await view('生成');
+  const generate = shell.locator('.dll-pic-brief').getByRole('button', { name: /^生成圖像$/ });
+  if (!phone) {
+    assert.ok(!await generate.isVisible(), width + ' generation starts folded');
+    await shell.locator('.dll-brief-toggle').click();
+  }
+  assert.ok(await generate.isVisible(), width + ' generation can be opened');
   await inspect(page, width + ' scene generate');
   await view('Prompt');
   await shell.getByRole('button', { name: '帶回工作台' }).click();
@@ -298,6 +307,7 @@ async function dialogButtons(width, height) {
     assert.deepEqual([text, fill], ['rgb(255, 255, 255)', blue], width + ' ' + name + ' is readable');
   };
   if (width < 960) await shell.locator('.scene-views').getByRole('button', { name: '生成', exact: true }).click();
+  if (width >= 960) await shell.locator('.dll-brief-toggle').click();
   await shell.locator('.dll-brief-more summary').click();
   await shell.getByRole('button', { name: 'API Keys', exact: true }).click();
   const keys = page.locator('.dll-pic-api-modal');

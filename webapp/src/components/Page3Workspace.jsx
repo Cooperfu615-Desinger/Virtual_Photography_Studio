@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { Copy, Dices, Pin, Redo2, Undo2, X } from 'lucide-react';
+import { Check, ChevronDown, ChevronRight, Copy, Dices, Pin, Redo2, Undo2, X } from 'lucide-react';
 import DllPicProPanel from './DllPicProPanel';
 import StudioDialog from './StudioDialog.jsx';
 import { PerformancePhoto, SourceZoom, StyleCaption } from '../features/visualAtlas/VisualAtlas.jsx';
@@ -60,10 +60,17 @@ export default function Page3Workspace({
   const [showResult, setShowResult] = useState(false);
   const [resultCount, setResultCount] = useState(0);
   const [resultRegion, setResultRegion] = useState(null);
+  const [openGroup, setOpenGroup] = useState('');
+  const [copied, setCopied] = useState('');
   const gallery = useRef(null);
   const tiles = useRef(null);
   const scrolls = useRef({});
   useEffect(() => { Object.assign(session, { history, pins }); }, [history, pins]);
+  useEffect(() => {
+    if (!copied) return undefined;
+    const timer = setTimeout(() => setCopied(''), 1600);
+    return () => clearTimeout(timer);
+  }, [copied]);
 
   const scene = { profile, pins };
   const { person, summary: performance, notices } = resolvePage3ScenePerson(profile);
@@ -78,6 +85,7 @@ export default function Page3Workspace({
     { title: 'World Prompt', note: '著重地理與街區特色', copy: 'World prompt copied', value: empty ? '' : worldPrompt },
   ];
   const current = outputs[output];
+  const justCopied = Boolean(copied) && copied === current.value;
 
   function commit(next) {
     if (next === scene) return;
@@ -150,8 +158,13 @@ export default function Page3Workspace({
         <div className="scene-adds">
           {[...(place ? [] : [{ label: '地點', keys: ['location'] }]), ...SCENE_GROUPS, ...(person ? [] : [{ label: '人物', keys: ['person'] }])].map(group => {
             const rest = group.keys.filter(key => !chosen.includes(key));
-            return rest.length > 0 && <div key={group.label} className="scene-add">
-              <span className="scene-muted">{group.label}</span>
+            if (!rest.length) return null;
+            // 地點與人物只有一項，直接開圖庫；其他組在電腦版先收合。
+            const folds = group.keys.length > 1;
+            const open = openGroup === group.label;
+            return <div key={group.label} className="scene-add" data-folds={folds || undefined} data-open={open || undefined}>
+              {folds && <button type="button" className="scene-add-toggle" aria-expanded={open}
+                onClick={() => setOpenGroup(open ? '' : group.label)}>＋ {group.label}{open ? <ChevronDown size={14} /> : <ChevronRight size={14} />}</button>}
               <div>{rest.map(key => {
                 const none = key === 'position' && !sceneOptions(profile, key).length;
                 return <button type="button" key={key} data-current={field === key || undefined} disabled={none}
@@ -200,13 +213,16 @@ export default function Page3Workspace({
             <div className="scene-seg" role="group" aria-label="Prompt 版本">
               {outputs.map(({ title }, index) => <button type="button" key={title} aria-pressed={output === index} onClick={() => setOutput(index)}>{title}</button>)}
             </div>
+            <button type="button" className="scene-copy" disabled={!current.value}
+              onClick={() => { onCopyText(current.copy, current.value); setCopied(current.value); }}>
+              {justCopied ? <><Check size={17} />已複製</> : <><Copy size={17} />複製 {current.title}</>}
+            </button>
+            <p className="scene-text" aria-label={current.title}>{current.value || <span className="scene-muted">選擇場景後，這裡會產生 Prompt。</span>}</p>
+            <p className="scene-muted">{current.note}</p>
             <div className="scene-actions">
-              <button type="button" disabled={!current.value} onClick={() => onCopyText(current.copy, current.value)}><Copy size={15} />複製</button>
               <button type="button" disabled={empty} onClick={onSaveCard}>加入 Saved Cards</button>
               <button type="button" disabled={!architecture.text} title={architecture.text ? undefined : '先選一個地點'} onClick={() => setHandoffOpen(true)}>帶回工作台</button>
             </div>
-            <p className="scene-muted">{current.note}</p>
-            <p className="scene-text" aria-label={current.title}>{current.value || <span className="scene-muted">選擇場景後，這裡會產生 Prompt。</span>}</p>
             {!empty && <details className="scene-more">
               <summary>更多：場景摘要、Scene Anchor</summary>
               <div><span className="scene-muted">場景摘要</span><button type="button" disabled={!summary} onClick={() => onCopyText('Scene summary copied', summary)}><Copy size={15} />複製</button></div>
@@ -219,6 +235,7 @@ export default function Page3Workspace({
         <div className="scene-generate">
           <DllPicProPanel
             brief
+            foldable
             handoff
             reading={current.title}
             workspaceId="場景建模"

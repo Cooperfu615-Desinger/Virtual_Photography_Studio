@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>場景建模草圖：複製與生成</title>
+<style>
+:root{--bg:#f5f5f7;--panel:#fff;--soft:#f2f2f7;--sel:#eaf3ff;--ink:#1d1d1f;--sub:#586379;--line:#d2d2d7;--act:#075bd7;--txt:#0753bc;--acc:#007aff;color-scheme:light}
+[data-theme=dark]{--bg:#1c1c1e;--panel:#2c2c2e;--soft:#3a3a3c;--sel:#15375e;--ink:#f5f5f7;--sub:#bec4ce;--line:#48484a;--act:#1060ce;--txt:#8dc6ff;--acc:#0a84ff;color-scheme:dark}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html,body{height:100%}body{margin:0;display:flex;flex-direction:column;background:var(--bg);color:var(--ink);font:14px/1.5 -apple-system,"PingFang TC","Noto Sans TC",sans-serif}
+button,select{font:inherit;color:inherit}
+button{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:36px;padding:5px 12px;background:var(--soft);border:1px solid var(--line);border-radius:10px;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap}
+button:disabled{opacity:.42;cursor:default}button:focus-visible,select:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+button[aria-pressed=true]{background:var(--sel);border-color:var(--acc);color:var(--txt)}
+.pri{background:var(--act);border-color:var(--act);color:#fff}
+.link{background:none;border:0;color:var(--txt);font-weight:500}
+select{min-height:38px;min-width:0;width:100%;padding:5px 8px;background:var(--soft);border:1px solid var(--line);border-radius:10px;font-size:13px}
+h2{margin:0;font-size:15px}p{margin:0}.muted{color:var(--sub);font-size:12px}
+.note{flex:none;display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;padding:7px 14px;background:#1d1d1f;color:#fff;font-size:12px}
+.note p{flex:1 1 260px}.note span{display:flex;gap:4px}.note button{min-height:30px;padding:3px 10px;background:#3a3a3c;border-color:#666;color:#fff}.note button[aria-pressed=true]{background:#fff;color:#000}
+.stage{flex:1;min-height:0;width:100%;max-width:1680px;margin:0 auto;display:flex;flex-direction:column;container:stage/inline-size}
+.stage.phone{width:390px;max-width:100%;max-height:844px;border-inline:1px solid var(--line)}
+.brand{flex:none;padding:14px 14px 0;color:var(--txt);font-weight:800;font-size:19px;letter-spacing:.06em}.nav span{min-height:42px}
+.nav{flex:none;display:flex;gap:6px;padding:8px 14px;overflow-x:auto;scrollbar-width:none}.nav span{flex:none;padding:8px 14px;border:1px solid var(--line);border-radius:10px;background:var(--soft);font-weight:600;font-size:13px}.nav .on{background:var(--act);border-color:var(--act);color:#fff}
+.work{flex:1;min-height:0;display:grid;grid-template-columns:240px minmax(340px,1fr) minmax(400px,1.25fr);margin:0 14px 10px;background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.rail{display:flex;flex-direction:column;gap:10px;min-height:0;padding:12px 10px;overflow-y:auto;background:var(--bg);border-right:1px solid var(--line)}
+.item{display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:10px;background:var(--panel);min-width:0}
+.item .go{flex:1;min-width:0;justify-content:flex-start;text-align:left;white-space:normal;background:none;border:0;padding:5px;line-height:1.3}
+.item img{width:44px;height:36px;object-fit:cover;border-radius:6px}.item small{display:block;font-weight:400;font-size:11px;color:var(--sub)}
+.item .x{min-width:28px;padding:0;background:none;border:0;color:var(--sub)}
+.items,.groups{display:grid;gap:5px}
+.group>button{width:100%;justify-content:space-between;background:var(--panel)}
+.chips{display:flex;flex-wrap:wrap;gap:5px}.chips button{min-height:32px;padding:3px 9px;font-size:12px;font-weight:500;background:var(--panel)}
+.group .chips{padding:5px 0 3px 2px}
+.random{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:auto;padding-top:10px;border-top:1px solid var(--line)}.random>:is(.muted,.link){grid-column:1/-1}
+.center{display:flex;flex-direction:column;min-width:0;min-height:0;border-right:1px solid var(--line)}
+.scroll{flex:1;min-height:0;overflow-y:auto}
+.picture{padding:12px 14px 0}
+.frame{position:relative;width:100%;aspect-ratio:3/2;max-height:36vh;overflow:hidden;border-radius:12px;background:var(--soft);display:grid;place-items:center}
+.frame img{width:100%;height:100%;object-fit:cover;position:absolute;inset:0}
+.frame .fake{position:absolute;inset:0;display:grid;place-items:center;text-align:center;background:var(--soft);color:var(--sub)}
+.caption{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;justify-content:space-between;margin-top:9px}
+.seg{display:flex}.seg button{margin-left:-1px;border-radius:0}.seg button:first-child{margin:0;border-radius:10px 0 0 10px}.seg button:last-child{border-radius:0 10px 10px 0}
+.output{display:grid;gap:8px;padding:10px 14px 14px}.output>.seg button{flex:1;min-width:0;padding:4px 6px}
+.copy{width:100%;min-height:46px;font-size:15px}
+.actions{display:flex;flex-wrap:wrap;gap:6px}
+.small{min-height:32px;padding:3px 10px;font-size:12px;font-weight:500;background:transparent}
+.text{padding:9px 11px;font-size:13px;background:var(--bg);border:1px solid var(--line);border-radius:10px;overflow-wrap:anywhere;overflow-y:auto}
+.old .text{max-height:190px}
+.gen{flex:none;max-height:56%;overflow-y:auto;border-top:1px solid var(--line);padding:9px 14px;display:grid;gap:7px}
+.fold{justify-content:flex-start;width:100%;background:none;border-color:transparent;padding:4px 2px;min-height:38px}.fold .muted{overflow:hidden;text-overflow:ellipsis;min-width:0}
+.genrow{display:grid;grid-template-columns:minmax(0,1fr) 84px 78px auto;gap:6px}
+.outline{background:transparent;border-color:var(--act);color:var(--txt)}
+.gallery{display:flex;flex-direction:column;gap:8px;min-width:0;min-height:0;padding:12px 14px 0}
+.ghead{display:flex;justify-content:space-between}
+.tiles{flex:1;min-height:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));grid-auto-rows:max-content;gap:9px;overflow-y:auto;padding:3px 3px 16px}
+.tile{flex-direction:column;align-items:stretch;justify-content:flex-start;padding:0;overflow:hidden;gap:0;white-space:normal;text-align:left;background:var(--panel)}
+.tile img{width:100%;aspect-ratio:3/2;object-fit:cover}.tile span{padding:6px 8px}
+.views{display:none}
+.toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:9;background:#1d1d1f;color:#fff;border-radius:10px;padding:8px 16px;font-size:13px;box-shadow:0 4px 16px #0006}
+@container stage (max-width:959px){
+ .work{display:block;overflow-y:auto}
+ .center,.scroll{display:contents}
+ .work{display:flex;flex-direction:column}
+ .work>*{flex:none}
+ .picture{order:1}.frame{aspect-ratio:auto;height:180px;max-height:none}
+ .views{order:2;display:flex;position:sticky;top:0;z-index:3;background:var(--panel);padding:10px 12px 8px}.views button{flex:1;min-height:42px}
+ .rail,.output,.gen{order:3}.rail{overflow:visible;border:0;margin:0 12px;border-radius:12px}.random{margin-top:0}.gallery{order:4;padding:12px}.tiles{overflow:visible;flex:none}
+ .gen{max-height:none;border:0}.genrow{grid-template-columns:1fr 1fr}.genrow>:first-child,.genrow>:last-child{grid-column:1/-1}.genrow button{min-height:44px}
+ .old .text{max-height:none}
+ .work[data-view=set] :is(.output,.gen),.work[data-view=out] :is(.rail,.gallery,.gen),.work[data-view=gen] :is(.rail,.gallery,.output){display:none}
+ .work[data-view=gen] .fold{display:none}
+}
+</style></head><body>
+<div class="note">
+ <p id="hint"></p>
+ <span><button data-plan="old">目前</button><button data-plan="a">方案 A</button></span>
+ <span><button data-dev="desk">電腦</button><button data-dev="phone">手機</button></span>
+ <span><button id="theme">深淺色</button></span>
+</div>
+<div class="stage" id="stage">
+ <div class="brand">VIRTUAL PHOTOGRAPHY STUDIO</div>
+ <div class="nav"><span>Prompt 工作台</span><span>角色建模</span><span class="on">場景建模</span><span>DLL_PIC Pro</span><span>DLL_VIDEO Pro</span><span>Saved Cards</span></div>
+ <div class="work" id="work"></div>
+</div>
+<div class="toast" id="toast" role="status" hidden></div>
+<script>
+const DATA=/*DATA*/null;
+const VERSIONS=['Scene Prompt','Cinematic Prompt','World Prompt'];
+const GROUPS=[['畫面',['場景模式','拍攝位置','場景取景方式','焦段 / 視角']],['環境',['環境光條件','天氣','季節','人潮']],['拍法與風格',['相機系統','拍攝手法','成像風格','攝影師風格']],['人物',['人物']]];
+const s={plan:'a',dev:'desk',view:'set',place:0,ver:0,picks:{},field:'地點',open:'',gen:false,done:false,result:false,mode:0};
+const $=id=>document.getElementById(id);
+const btn=(act,label,attr='')=>`<button type="button" data-act="${act}" ${attr}>${label}</button>`;
+const on=v=>`aria-pressed="${v}"`;
+function rail(){
+ const p=DATA.places[s.place], a=s.plan==='a';
+ const item=(img,name,label,key)=>`<div class="item"><button class="go" data-act="field" data-v="${label}">${img?`<img src="${img}" alt="">`:''}<span>${name}<small>${label}</small></span></button>${key?btn('drop','✕',`class="x" data-v="${key}" aria-label="拿掉${key}"`):''}</div>`;
+ const chips=keys=>`<div class="chips">${keys.filter(k=>!s.picks[k]).map(k=>btn('field','＋ '+k,`data-v="${k}" ${on(s.field===k)}`)).join('')}</div>`;
+ const groups=GROUPS.map(([name,keys])=>{
+  const rest=keys.filter(k=>!s.picks[k]); if(!rest.length)return '';
+  if(!a||s.dev==='phone')return `<div class="group"><span class="muted">${name}</span>${chips(keys)}</div>`;
+  return `<div class="group">${btn('group',`<span>＋ ${name}</span><span class="muted">${s.open===name?'▾':'▸'}</span>`,`data-v="${name}" aria-expanded="${s.open===name}"`)}${s.open===name?chips(keys):''}</div>`;
+ }).join('');
+ return `<aside class="rail"><h2>目前場景</h2><div class="items">${item(p.img,p.zh,'地點')}${Object.entries(s.picks).map(([k,v])=>item('',v,k,k)).join('')}</div>
+  <div class="groups">${groups}</div>
+  <div class="random"><span class="muted">隨機（固定的不會換）</span>${btn('random','換地點')}${btn('shot','換拍法')}${btn('clear','全部拿掉','class="link"')}</div></aside>`;
+}
+function output(){
+ const p=DATA.places[s.place], a=s.plan==='a';
+ const tabs=`<div class="seg">${VERSIONS.map((v,i)=>btn('ver',v,`data-v="${i}" ${on(s.ver===i)}`)).join('')}</div>`;
+ const text=`<p class="text">${p.p[s.ver]}</p>`;
+ const note=`<p class="muted">${['自然的街頭紀實感','加強前中後景層次','著重地理與街區特色'][s.ver]}</p>`;
+ const more=`<p class="muted">▸ 更多：場景摘要、Scene Anchor</p>`;
+ if(!a)return `<div class="output old">${tabs}<div class="actions">${btn('copy','⧉ 複製')}${btn('save','加入 Saved Cards')}${btn('back','帶回工作台')}</div>${note}${text}${more}</div>`;
+ return `<div class="output">${tabs}${btn('copy',s.done?'✓ 已複製':`⧉ 複製 ${VERSIONS[s.ver]}`,'class="pri copy"')}${text}${note}<div class="actions">${btn('save','加入 Saved Cards','class="small"')}${btn('back','帶回工作台','class="small"')}</div>${more}</div>`;
+}
+function gen(){
+ const a=s.plan==='a', phone=s.dev==='phone', open=!a||phone||s.gen;
+ const fold=a?btn('fold',`${open?'▾':'▸'} 生成圖像 <span class="muted">Gemini Nano Banana · 9:16 · 1 張</span>`,`class="fold" aria-expanded="${open}"`):'';
+ const body=open?`${a?'':`<p class="muted">用 ${VERSIONS[s.ver]} 生成</p>`}<div class="genrow"><select aria-label="模型"><option>Google Gemini Nano Banana</option></select><select aria-label="比例"><option>9:16</option><option>3:2</option></select><select aria-label="張數"><option>1 張</option><option>2 張</option></select>${btn('generate',a?'生成圖像':'生成圖像',`class="${a?'outline':'pri'}"`)}</div>${a?`<p class="muted">用 ${VERSIONS[s.ver]} 生成，按下就送出。</p>`:''}<p class="muted">▸ 送出前核對 · 純文字</p><p class="muted">▸ 更多設定 · gemini-3.1-flash-lite-image / 1K</p>`:'';
+ return `<div class="gen">${fold}${body}</div>`;
+}
+function render(){
+ const p=DATA.places[s.place];
+ const list=s.field==='地點'?null:(DATA.options[s.field]||[]);
+ $('work').dataset.view=s.view;
+ $('work').innerHTML=rail()+`<section class="center"><div class="scroll"><div class="picture"><div class="frame">${s.result?`<div class="fake">生成結果會顯示在這裡<br>（草圖不會真的生成）<br>${btn('ref','回參考圖')}</div>`:`<img src="${p.img}" alt="${p.zh}">`}</div>
+  <div class="caption"><h2>${p.zh}</h2><div class="seg">${['街拍','城市','高視角'].map((m,i)=>btn('mode',m,`data-v="${i}" ${on(s.mode===i)}`)).join('')}</div></div></div>
+  <div class="views seg">${[['set','選場景'],['out','Prompt'],['gen','生成']].map(([k,n])=>btn('view',n,`data-v="${k}" ${on(s.view===k)}`)).join('')}</div>${output()}</div>${gen()}</section>
+  <section class="gallery"><div class="ghead"><h2>${s.field}</h2>${s.field==='地點'?'':btn('field','回地點','data-v="地點" class="small"')}</div><div class="tiles">${list?(list.length?list.map(o=>btn('pick',`<span>${o}</span>`,`class="tile" data-v="${o}" ${on(s.picks[s.field]===o)}`)).join(''):'<p class="muted">這個地點沒有可選的項目。</p>'):DATA.places.map((x,i)=>btn('place',`<img src="${x.img}" alt=""><span>${x.zh}</span>`,`class="tile" data-v="${i}" ${on(s.place===i)}`)).join('')}</div></section>`;
+ $('stage').classList.toggle('phone',s.dev==='phone');
+ $('hint').textContent=s.plan==='a'?'方案 A：「複製」是唯一的藍色大按鈕；生成區預設收合；左欄的＋收成四列。圖庫只放 9 個地點，選拍法不會改 Prompt。':'目前的版面（示意重畫）。切到「方案 A」比較。';
+ document.querySelectorAll('[data-plan]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.plan===s.plan));
+ document.querySelectorAll('[data-dev]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.dev===s.dev));
+}
+let timer;
+function toast(t){$('toast').textContent=t;$('toast').hidden=false;clearTimeout(timer);timer=setTimeout(()=>{$('toast').hidden=true;if(s.done){s.done=false;render()}},1600)}
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button'); if(!b)return;
+ if(b.id==='theme'){const d=document.documentElement;d.dataset.theme=d.dataset.theme==='dark'?'':'dark';return}
+ if(b.dataset.plan){s.plan=b.dataset.plan;s.gen=false;return render()}
+ if(b.dataset.dev){s.dev=b.dataset.dev;return render()}
+ const {act,v}=b.dataset; const keep=[...document.querySelectorAll('.tiles,.rail,.scroll,.work')].map(x=>x.scrollTop);
+ if(act==='place'){s.place=+v;s.result=false}
+ if(act==='random'){s.place=(s.place+1+Math.floor(Math.random()*(DATA.places.length-1)))%DATA.places.length;s.result=false}
+ if(act==='field'){s.field=v}
+ if(act==='group'){s.open=s.open===v?'':v}
+ if(act==='pick'){s.picks[s.field]=b.dataset.v}
+ if(act==='drop'){delete s.picks[v]}
+ if(act==='clear'){s.picks={}}
+ if(act==='shot'){for(const k of ['焦段 / 視角','環境光條件','拍攝手法']){const l=DATA.options[k];s.picks[k]=l[Math.floor(Math.random()*l.length)]}}
+ if(act==='ver'){s.ver=+v;s.done=false}
+ if(act==='mode'){s.mode=+v}
+ if(act==='view'){s.view=v}
+ if(act==='fold'){s.gen=!s.gen}
+ if(act==='ref'){s.result=false}
+ if(act==='generate'){s.result=true;toast('草圖：這裡會送出生成')}
+ if(act==='copy'){navigator.clipboard?.writeText(DATA.places[s.place].p[s.ver]).catch(()=>{});s.done=true;toast(`已複製 ${VERSIONS[s.ver]}`)}
+ if(act==='save'||act==='back')toast('草圖：行為與現在相同');
+ render();
+ document.querySelectorAll('.tiles,.rail,.scroll,.work').forEach((x,i)=>x.scrollTop=keep[i]||0);
+});
+if(innerWidth<700)s.dev='phone';
+render();
+</script></body></html>
