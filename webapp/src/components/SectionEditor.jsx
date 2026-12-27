@@ -1,7 +1,7 @@
 import { memo, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Copy, Dices, Lock, LockOpen, Plus, Trash2 } from 'lucide-react';
 import { PerformancePhoto, StyleCaption, StyleZoom } from '../features/visualAtlas/VisualAtlas.jsx';
-import { squarePhotoKind, hasLookImage, hasStyleImage } from '../features/visualAtlas/imageSources.js';
+import { hasActionImage, squarePhotoKind, hasLookImage, hasStyleImage } from '../features/visualAtlas/imageSources.js';
 import { recallPlace, rememberPlace } from '../features/page1/atlasContext.js';
 import { readChoice, rowForKey } from '../features/page1/sectionEditor.js';
 import atlas from '../features/page1/photographyAtlas.json';
@@ -15,8 +15,7 @@ const SHOWN = 9, SHOWN_WIDE = 7;
 const LONG = 14;
 
 export function Picture({ item, large, glyph, text }) {
-  const url = item?.id?.startsWith('specified-') ? import.meta.env.BASE_URL + 'reference/specified-actions/' + item.id + '.webp'
-    : atlas[item?.id] && thumbnails['../features/page1/photographyAtlas/' + atlas[item.id]];
+  const url = atlas[item?.id] && thumbnails['../features/page1/photographyAtlas/' + atlas[item.id]];
   if (squarePhotoKind(item)) return <PerformancePhoto item={item} legacy={url} level={large ? 'preview' : 'thumb'}/>;
   if (url) return <span className="va-photo"><img src={url} alt="" loading="lazy" decoding="async"/></span>;
   if (!item || text) return <span className="va-photo acc-dice">{glyph || (item ? item.zh.slice(0, 1) : <Dices aria-hidden="true"/>)}</span>;
@@ -145,7 +144,7 @@ function Gallery({ model, view, setView, act, title, person, close, panel }) {
       const styleCard = (entry.id === 'styleId' && hasStyleImage(item.id)) || squarePhotoKind(item);
       const button = <Tile key={item.id} item={item} text={entry.text || entry.id === 'styleId' && !styleCard} styleCard={styleCard} on={item.id === value}
         disabled={!!reason || item.disabled || !!item.reason && item.id !== value} pick={['pick', entry.id, item.id].join('|')}/>;
-      return styleCard || look ? <div key={item.id} className="sec-style-card">
+      return styleCard || look || hasActionImage(item.id) ? <div key={item.id} className="sec-style-card">
         {button}<StyleZoom item={item} items={wanted}/>
       </div> : button;
     };
@@ -275,7 +274,7 @@ export default function SectionEditor({ place, initialKey, people, models, locks
         </section>;
       })}{foot}</div>
       <Detail row={chosen} person={person && person + ' '} edit={edit} field={fieldOf} applyControl={applyControl} swatch={swatch} copy={onCopy}
-        styles={(hasLookImage(chosen?.item?.id) || squarePhotoKind(chosen?.item) || hasStyleImage(chosen?.item?.id)) && model.cats.find(cat => cat.id === chosen.id)?.items}
+        styles={(hasActionImage(chosen?.item?.id) || hasLookImage(chosen?.item?.id) || squarePhotoKind(chosen?.item) || hasStyleImage(chosen?.item?.id)) && model.cats.find(cat => cat.id === chosen.id)?.items}
         change={() => { setView({ cat: catOf(model, chosen.id), sub: '', query: '' }); showSheet(true); }} more={chosen && detail?.(chosen, role, model)}
         empty="點一項看它的設定，或直接點圖挑選。"/>
       <Gallery model={model} view={{ ...view, cat: shownCat }} setView={setView} act={act} person={person} close={() => showSheet(false)} panel={panel}

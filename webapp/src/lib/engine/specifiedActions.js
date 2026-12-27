@@ -289,9 +289,10 @@ export const SPECIFIED_ACTION_CONCRETE_OPTIONS = Object.freeze([
       clause('lower', '. ', 'Her other leg kicks out to the side with the knee bent and the foot raised well off the ground')], '', {
         '中景鏡頭 (Medium Shot)': 'She balances on one leg, her weight shifted over the supporting hip. Her free thigh angles slightly out to the side, with the knee bent and the heel drawn back behind her. Both hands form loose fists in front of her chest.',
       }],
-    ['front-kick-hand-up', '單腳站・前踢抬腿・一手舉高', '活潑的單腳站姿，一手舉在頭側、食指朝上，另一手往後擺；另一腳往前上方踢到約髖部高度。', 'c4ca80214af80abd58b0ad30bb543f0a.jpg', [
-      clause('core', '', 'She stands on one leg in a playful pose'), clause('upper', ', ', 'one hand raised beside her head with the index finger pointing up and the other arm swinging back'),
-      clause('lower', '. ', 'Her other leg kicks forward and up, the foot raised to hip height')]],
+    ['front-kick-hand-up', '回眸看鏡頭', '身體斜背向鏡頭，從左肩上方回頭直視鏡頭，雙臂自然垂放。重心落在單腿，另一腳退半步、腳尖點地。', 'c4ca80214af80abd58b0ad30bb543f0a.jpg', [
+      clause('core', '', 'She stands with her back turned at a three-quarter angle and turns her head back over her left shoulder to face the viewer'),
+      clause('upper', ', ', 'both arms hanging naturally at her sides'),
+      clause('lower', '. ', 'Her weight rests on one leg, the other foot half a step behind with its toes on the ground')]],
     ['hands-behind-head-knees-in', '雙手抱頭後・併腿內扣', '雙腳靠攏，雙手舉到後腦、手肘向兩側張開；膝蓋微微內扣。', 'cd7fb25489834cf7b3d8a957aef72f28.jpg', [
       clause('core', '', 'She stands with her feet close together'), clause('upper', ', ', 'both hands raised to the back of her head, her elbows spread out to the sides'),
       clause('lower', '. ', 'Her knees turn slightly inward')]],

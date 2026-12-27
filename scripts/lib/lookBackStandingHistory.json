@@ -1,0 +1,75 @@
+{
+  "base": "e0bbc29eb5b68c069042e901f4560ab919503458",
+  "files": [
+    {
+      "path": "webapp/src/lib/engine/specifiedActions.js",
+      "beforeHash": "a5b31981819adcc65dbee2ff1215405a2ecc466cd0e0edd7a33d9441f5401c5f",
+      "afterHash": "d584cd91309779d6d9cc8461ba97888f0297ee00a604a756a63502f19a26d98a",
+      "edits": [
+        {
+          "line": 291,
+          "before": [
+            "    ['front-kick-hand-up', '單腳站・前踢抬腿・一手舉高', '活潑的單腳站姿，一手舉在頭側、食指朝上，另一手往後擺；另一腳往前上方踢到約髖部高度。', 'c4ca80214af80abd58b0ad30bb543f0a.jpg', [\n",
+            "      clause('core', '', 'She stands on one leg in a playful pose'), clause('upper', ', ', 'one hand raised beside her head with the index finger pointing up and the other arm swinging back'),\n",
+            "      clause('lower', '. ', 'Her other leg kicks forward and up, the foot raised to hip height')]],\n"
+          ],
+          "after": [
+            "    ['front-kick-hand-up', '回眸看鏡頭', '身體斜背向鏡頭，從左肩上方回頭直視鏡頭，雙臂自然垂放。重心落在單腿，另一腳退半步、腳尖點地。', 'c4ca80214af80abd58b0ad30bb543f0a.jpg', [\n",
+            "      clause('core', '', 'She stands with her back turned at a three-quarter angle and turns her head back over her left shoulder to face the viewer'),\n",
+            "      clause('upper', ', ', 'both arms hanging naturally at her sides'),\n",
+            "      clause('lower', '. ', 'Her weight rests on one leg, the other foot half a step behind with its toes on the ground')]],\n"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "webapp/src/lib/engine/specifiedActionUpperBodyStateBatch3.test.js",
+      "beforeHash": "d0e988ceef070755f3583a9ad014813e87a9aa23bcafe7a506b7392d3113302a",
+      "afterHash": "e1115e54b17843b832754af60da70838cbc347e5ef370247f370ec6bcaccbce6",
+      "edits": [
+        {
+          "line": 26,
+          "before": [],
+          "after": [
+            "// The 21 look-back revision keeps the lock. Invert only its approved copy\n",
+            "// when checking the original batch 3 snapshots, including the action summary.\n",
+            "const lookBackId = 'specified-standing-front-kick-hand-up';\n",
+            "const lookBack = SPECIFIED_ACTION_CONCRETE_OPTIONS.find(action => action.id === lookBackId);\n",
+            "const kick = before.actions.find(action => action.id === lookBackId).source;\n",
+            "function beforeLookBack(value) {\n",
+            "  const keys = ['zh', 'descriptionZh', 'en', 'upperBodyEn'];\n",
+            "  let text = JSON.stringify(value);\n",
+            "  for (const key of keys) text = text.replaceAll(lookBack[key], kick[key]);\n",
+            "  for (const [index, clause] of lookBack.clauses.entries()) {\n",
+            "    text = text.replaceAll(clause.en, kick.clauses[index].en);\n",
+            "  }\n",
+            "  return JSON.parse(text);\n",
+            "}\n"
+          ]
+        },
+        {
+          "line": 65,
+          "before": [],
+          "after": [
+            "    if (id === lookBackId) {\n",
+            "      assert.equal(upperBodyStateHash(source), 'a45bfdc77bc33bd0b35e07da925d5fd9dcd109a1799786cb5c76e76e3464f334');\n",
+            "      assert.deepEqual(beforeLookBack(source), original);\n",
+            "      continue;\n",
+            "    }\n"
+          ]
+        },
+        {
+          "line": 100,
+          "before": [
+            "    const result=previousIdentityFixture(runUpperBodyStateCase(fixture)),row=upperBodyStateRow(result),original=before.rows[fixture.key];\n"
+          ],
+          "after": [
+            "    const current = previousIdentityFixture(runUpperBodyStateCase(fixture));\n",
+            "    const result = fixture.locks.specifiedActionId === lookBackId ? beforeLookBack(current) : current;\n",
+            "    const row=upperBodyStateRow(result),original=before.rows[fixture.key];\n"
+          ]
+        }
+      ]
+    }
+  ]
+}

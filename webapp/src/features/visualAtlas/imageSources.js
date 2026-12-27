@@ -1,3 +1,4 @@
+import actions from './actionImages.json' with { type: 'json' };
 import appearance from './appearance.json' with { type: 'json' };
 import looks from './lookImages.json' with { type: 'json' };
 import gestures from './gestureImages.json' with { type: 'json' };
@@ -19,6 +20,8 @@ export const orbitRoot = 'visual-atlas/orbit-v1/';
 export const lookRoot = 'visual-atlas/looks-v1/';
 export const hasLookImage = id => Object.hasOwn(looks, id);
 export const angleRoot = 'visual-atlas/angle-v1/';
+export const actionRoot = 'visual-atlas/action-v1/';
+export const hasActionImage = id => Object.hasOwn(actions, id);
 export const gestureRoot = 'visual-atlas/gesture-v1/';
 export const headRoot = 'visual-atlas/head-v1/';
 const squareSources = {
@@ -79,6 +82,14 @@ export function hairPaths(file, detail, base, legacy) {
 }
 
 export function imagePlan(item, index, variant, level, config = {}) {
+  if (hasActionImage(item?.id)) {
+    const row = actions[item.id];
+    const small = levels(row, 'thumb', config, actionRoot);
+    // The previous mannequin for the look-back pose depicts a kick.
+    if (item.id !== 'specified-standing-front-kick-hand-up')
+      small.push((config.base || '') + 'reference/specified-actions/' + item.id + '.webp');
+    return {small, upgrades: levels(row, level, config, actionRoot).filter(url => !small.includes(url))};
+  }
   const kind = squarePhotoKind(item);
   if (kind || hasLookImage(item?.id)) {
     const {root, images} = kind ? squareSources[kind] : {root: lookRoot, images: looks};

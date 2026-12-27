@@ -198,3 +198,6 @@ dialog.studio-dialog.va-dialog:has(:is(.va-framing,.va-orbit,.va-angle,.va-head,
 dialog.studio-dialog.va-dialog:has(.va-look) { width:min(96vw,clamp(320px,69dvh - 105px,660px)); }
 .va-look .va-zoom[aria-pressed=false] :is(.va-photo,img) { max-height:calc(94dvh - 200px); }
 .va-look .va-zoom .va-photo[data-look] { aspect-ratio:auto; background:transparent; }
+
+.va-action .va-zoom[aria-pressed=false] :is(.va-photo,img) { max-height:calc(94dvh - 200px); }
+.va-action .va-zoom img { height:auto; object-fit:contain; }

@@ -24,6 +24,20 @@ const sideKickId = 'specified-standing-side-kick-fists';
 const mediumFrame = '中景鏡頭 (Medium Shot)';
 const sideKick = SPECIFIED_ACTION_CONCRETE_OPTIONS.find(action => action.id === sideKickId);
 const sideKickWaist = sideKick.meta.upperBodyEnByFraming[mediumFrame];
+// The 21 look-back revision keeps the lock. Invert only its approved copy
+// when checking the original batch 3 snapshots, including the action summary.
+const lookBackId = 'specified-standing-front-kick-hand-up';
+const lookBack = SPECIFIED_ACTION_CONCRETE_OPTIONS.find(action => action.id === lookBackId);
+const kick = before.actions.find(action => action.id === lookBackId).source;
+function beforeLookBack(value) {
+  const keys = ['zh', 'descriptionZh', 'en', 'upperBodyEn'];
+  let text = JSON.stringify(value);
+  for (const key of keys) text = text.replaceAll(lookBack[key], kick[key]);
+  for (const [index, clause] of lookBack.clauses.entries()) {
+    text = text.replaceAll(clause.en, kick.clauses[index].en);
+  }
+  return JSON.parse(text);
+}
 const mainOutputs = new Set(['gpt','grok','ai','nano-banana-2.1']);
 const outputValues = card=>buildPage1DisplayOutputs(card).cards.map(output=>[output.id,output.value]);
 const isUpperCrop = result=>['中景鏡頭 (Medium Shot)','胸上特寫'].includes(controls.find(control=>control.key==='framingId').options.find(frame=>frame.id===result.prompt.selection.framingId)?.zh);
@@ -49,6 +63,11 @@ test('batch 3 changes only six reviewed kneeling projections, retaining original
   assert.deepEqual(sources.map(row=>row.id),before.actions.map(row=>row.id));
   for(const [index,{id,source}] of sources.entries()){
     const original=before.actions[index].source,target=targets.get(id);
+    if (id === lookBackId) {
+      assert.equal(upperBodyStateHash(source), 'a45bfdc77bc33bd0b35e07da925d5fd9dcd109a1799786cb5c76e76e3464f334');
+      assert.deepEqual(beforeLookBack(source), original);
+      continue;
+    }
     if (id === sideKickId) {
       assert.deepEqual(source.meta.upperBodyEnByFraming, { [mediumFrame]: sideKickWaist });
       delete source.meta.upperBodyEnByFraming;
@@ -79,7 +98,9 @@ test('same-seed seven-output scenarios preserve all words outside approved postu
   const captureOpening='Photorealistic editorial portrait of one young adult woman.';
   let compared=0,zOpeningChanges=0;
   for(const fixture of cases){
-    const result=previousIdentityFixture(runUpperBodyStateCase(fixture)),row=upperBodyStateRow(result),original=before.rows[fixture.key];
+    const current = previousIdentityFixture(runUpperBodyStateCase(fixture));
+    const result = fixture.locks.specifiedActionId === lookBackId ? beforeLookBack(current) : current;
+    const row=upperBodyStateRow(result),original=before.rows[fixture.key];
     assert.equal(row.resolved,original.resolved,fixture.key+'/resolved');
     for(const card of result.cards){
       compared++;

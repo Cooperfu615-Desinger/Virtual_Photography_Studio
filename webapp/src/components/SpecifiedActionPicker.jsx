@@ -1,6 +1,7 @@
 import {useContext,useId} from 'react';
 import {AtlasContext} from '../features/page1/atlasContext.js';
 import InlineGallery from '../features/visualAtlas/InlineGallery.jsx';
+import {PerformancePhoto} from '../features/visualAtlas/VisualAtlas.jsx';
 import {Images} from 'lucide-react';
 import './specifiedActionPicker.css';
 const CATEGORIES = [
@@ -15,8 +16,7 @@ const NONE_CARD = { id: 'none', zh: '全無', descriptionZh: '不寫任何姿勢
 
 function ActionImageSlot({ option, large = false }) {
   const image = option?.id.startsWith('specified-') ? (
-    <img className="specified-action-image" alt="" decoding="async" loading="lazy"
-      src={`${import.meta.env.BASE_URL}reference/specified-actions/${option.id}.webp`} />
+    <PerformancePhoto item={option} level={large ? 'preview' : 'thumb'}/>
   ) : null;
   return (
     <span className={`specified-action-slot${large ? ' specified-action-slot-large' : ''}${image ? '' : ' specified-action-slot-empty'}`} aria-hidden="true">

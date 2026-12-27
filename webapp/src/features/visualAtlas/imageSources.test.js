@@ -1,3 +1,4 @@
+import actions from './actionImages.json' with {type:'json'};
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {imagePlan, levels, hairPaths, bundle, localPath} from './imageSources.js';
@@ -68,6 +69,8 @@ test('inventory checks all published mappings, allowing planned unillustrated op
   assert.equal(report.styles,26);
   assert.equal(report.frames,8);
   assert.equal(report.orbits,9);
+  assert.equal(report.specifiedActions,57);
+  assert.ok(!report.unlinkedFiles.some(path => path.includes('/action-v1/')));
   assert.equal(report.gestures,110);
   assert.ok(!report.unlinkedFiles.some(path => path.includes('/gesture-v1/')));
   assert.equal(report.heads,27);
@@ -78,7 +81,7 @@ test('inventory checks all published mappings, allowing planned unillustrated op
   assert.ok(!report.unlinkedFiles.some(path => path.includes('/angle-v1/')));
   assert.ok(!report.unlinkedFiles.some(path => path.includes('/orbit-v1/')));
   assert.ok(!report.unlinkedFiles.some(path => path.includes('/framing-v1/')));
-  assert.equal(report.totals.preview.count,report.indexed+report.styles+report.frames+report.orbits+report.angles+report.heads+report.gestures+report.looks);
+  assert.equal(report.totals.preview.count,report.indexed+report.styles+report.frames+report.orbits+report.angles+report.heads+report.gestures+report.specifiedActions+report.looks);
   assert.ok(!report.unlinkedFiles.some(path => path.includes('/photography-v1/')));
   assert.ok(report.indexed>0);
   console.log('Image inventory',report.images,'missing artwork',report.missing.length,
@@ -133,5 +136,16 @@ test('head references resolve all three tiers by sheet and code, with mannequin 
     assert.deepEqual(plan('preview').upgrades, [url('preview')]);
     assert.deepEqual(plan('hd').upgrades, [url('hd'),url('preview')]);
     assert.deepEqual(imagePlan({id,image:'other.webp'}, {}, undefined, 'hd').small, ['other.webp']);
+  }
+});
+
+test('指定動作按需載入高清，回眸不回退至舊前踢圖', () => {
+  for (const [id, files] of Object.entries(actions)) {
+    const url = tier => '/studio/visual-atlas/action-v1/' + files[tier];
+    const small = [url('thumb')];
+    if (id !== 'specified-standing-front-kick-hand-up') small.push('/studio/reference/specified-actions/' + id + '.webp');
+    for (const [level, tiers] of [['thumb', []], ['preview', ['preview']], ['hd', ['hd', 'preview']]]) {
+      assert.deepEqual(imagePlan({id}, {}, undefined, level, {base:'/studio/'}), {small, upgrades:tiers.map(url)}, id);
+    }
   }
 });
