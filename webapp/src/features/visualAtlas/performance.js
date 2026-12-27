@@ -11,6 +11,19 @@ export function performanceImage(part,option) {
   return photos.get(id === 'gesture-v2-f01' ? id+'/'+(option.count || 'one') : id);
 }
 
+// Only the selected option inherits the role's hand settings. Keep the old
+// sheet URL for fallback, including the two separate collar illustrations.
+export function performancePicture(part, option, state) {
+  const selected = option.id === state?.id;
+  const variant = {};
+  if (selected && option.id === 'gesture-v2-f01') variant.count = state.count;
+  if (selected && option.id === 'gesture-v2-b05') {
+    variant.cheekSide = state.cheekSide;
+    if (state.cheekSide === 'palm') variant.zh = '掌心貼臉頰';
+  }
+  return { ...variant, image: performanceImage(part, { ...option, ...variant }) };
+}
+
 // These portraits are references. Only HeadStudio owns conversion and paired gaze changes.
 export function headReferences(locks,context,model) {
   const sign = frameSign(locks,context?.action);
@@ -31,7 +44,7 @@ export function partSource(part,model,catalog,apply) {
     ['由動作決定','雙人互動已指定此部位'].includes(managed) ? managed : '';
   return {kind:part, value:state.id, none:'none', random:'random', reason,
     items:catalog[part].filter(o => performanceImage(part,o)).map(o => ({
-      ...o,image:performanceImage(part,o.id===state.id ? {...o,count:state.count} : o)
+      ...o, ...performancePicture(part, o, state)
     })),
     apply:id => apply({[part]:{id}})
   };

@@ -6,7 +6,7 @@ import { getCompleteLookOwner } from './wardrobeEditor.js';
 import { visibleWardrobeKeys } from '../visualAtlas/wardrobe.js';
 import { getSceneEditorSource, getFixedSceneDetailKeys } from './sceneEditor.js';
 import { locationSource, selectSource } from '../visualAtlas/catalog.js';
-import { headReferences, performanceImage } from '../visualAtlas/performance.js';
+import { headReferences, performancePicture } from '../visualAtlas/performance.js';
 import { randomizeLockKeys, setLockKeysToNone } from '../../lib/page1SectionRandom.js';
 import { getCameraControlDisplayLabel } from '../../lib/page1CameraLabels.js';
 import { catalogFor, changeModel, modelFor, mutualGaze } from '../../lib/engine/performanceCatalog.js';
@@ -440,7 +440,7 @@ function pose(ctx) {
     let picture = part === 'gesture' ? gestureDetail(ctx, model) : item[part], name = picture?.zh;
     if (part === 'gaze') { picture = mood; name = [mood?.zh, direction?.zh || !['none', 'random', ''].includes(own.id) && item.gaze?.zh].filter(Boolean).join('・'); }
     if (part === 'head') picture = heads.items.find(entry => entry.id === heads.value) || picture;
-    if (['gesture', 'prop'].includes(part) && picture) picture = { ...picture, image: performanceImage(part, { ...picture, count: own.count }) };
+    if (['gesture', 'prop'].includes(part) && picture) picture = { ...picture, ...performancePicture(part, picture, own) };
     if (part === 'expression' && picture?.code) picture = { ...picture, image: undefined, atlasVariant: own.strength || 'natural' };
     const drawn = own.id === 'random' && !(part === 'gaze' && mood), empty = part === 'gaze' ? own.id === 'none' && !mood : !own.id || own.id === 'none';
     const blocked = paused[part];
@@ -455,7 +455,7 @@ function pose(ctx) {
     else if (part === 'gaze') Object.assign(base, { items: moods, value: own.moodId || '', gaze: true });
     else Object.assign(base, { value: own.id, items: catalog[part].filter(option => !['none', 'random'].includes(option.id)).map(option => {
       const reason = managed ? '' : reasonFor(part, option.id);
-      return { ...option, ...(part === 'expression' && option.code ? { image: undefined, atlasVariant: option.id === own.id && own.strength || 'natural' } : { image: performanceImage(part, option) }), reason };
+      return { ...option, ...(part === 'expression' && option.code ? { image: undefined, atlasVariant: option.id === own.id && own.strength || 'natural' } : performancePicture(part, option, own)), reason };
     }) });
     base.reason = managed;
     base.pick = id => {

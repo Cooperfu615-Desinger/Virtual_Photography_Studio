@@ -1,7 +1,7 @@
 import { catalogFor, modelFor } from '../../lib/engine/performanceCatalog.js';
 import { keys, sections } from '../../lib/engine/performanceState.js';
 import { directions, moodFor } from '../../lib/engine/headGaze.js';
-import { headReferences, performanceImage } from '../visualAtlas/performance.js';
+import { headReferences, performancePicture } from '../visualAtlas/performance.js';
 import { actions } from '../../lib/engine/duoActions.js';
 
 // Display the requested choices, including suspended parts. A random draw
@@ -26,7 +26,7 @@ export function performanceCards(locks, controls, context, duo) {
       // A direct mannequin URL would override the atlas portrait and its fallback chain.
       const photo = part === 'expression' && item.code
         ? { atlasVariant: state.strength || 'natural', image: undefined }
-        : { image: item.image || performanceImage(part, { ...item, ...state }) };
+        : item.image ? { image: item.image } : performancePicture(part, item, state);
       cards.push({
         panel, role, field: part, item: { ...item, ...photo },
         control: { key: role + '-' + part, label: sections[part] },

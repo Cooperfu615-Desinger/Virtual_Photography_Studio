@@ -35,7 +35,8 @@ function Photo({legacy,index,item,variant,level='thumb',fallback}) {
   const file = appearanceFile(item?.id);
   const plan = imagePlan(item, index, variant, level, delivery);
   if (legacy) plan.small.push(legacy);
-  return <span className="va-photo" data-head={squarePhotoKind(item) === 'head' || undefined} data-look={hasLookImage(item?.id) || undefined} data-appearance={file?.split('-')[0]}><TieredImage {...plan} alt="" fallback={fallback || item?.zh}/></span>;
+  const kind = squarePhotoKind(item);
+  return <span className="va-photo" data-head={kind === 'head' || undefined} data-gesture={kind === 'gesture' || undefined} data-look={hasLookImage(item?.id) || undefined} data-appearance={file?.split('-')[0]}><TieredImage {...plan} alt="" fallback={fallback || item?.zh}/></span>;
 }
 export function PerformancePhoto({legacy,item,variant,level='thumb'}) {
   const index = useIndex();
@@ -83,7 +84,7 @@ function Gallery({source,index,close,zoom}) {
   const choices = Object.entries(variants[kind] || {});
   const filtered = items.filter(o => matches(o,group,query,index?.[assetKey(o.id,variant)]?.code || hair[o.id]));
   const selected = items.find(o => o.id === value);
-  const photography = kind==='style' || kind==='framing' || kind==='orbit' || kind==='angle' || kind==='head';
+  const photography = kind==='style' || kind==='framing' || kind==='orbit' || kind==='angle' || kind==='head' || kind==='gesture';
   const readonly = disabled || !!reason || !apply;
   const blocked = item => readonly || item.disabled;
   const show = (opener,item,compare=false) => {

@@ -1,5 +1,6 @@
 import appearance from './appearance.json' with { type: 'json' };
 import looks from './lookImages.json' with { type: 'json' };
+import gestures from './gestureImages.json' with { type: 'json' };
 import heads from './headImages.json' with { type: 'json' };
 import angles from './angleImages.json' with { type: 'json' };
 import orbits from './orbitImages.json' with { type: 'json' };
@@ -18,15 +19,24 @@ export const orbitRoot = 'visual-atlas/orbit-v1/';
 export const lookRoot = 'visual-atlas/looks-v1/';
 export const hasLookImage = id => Object.hasOwn(looks, id);
 export const angleRoot = 'visual-atlas/angle-v1/';
+export const gestureRoot = 'visual-atlas/gesture-v1/';
 export const headRoot = 'visual-atlas/head-v1/';
 const squareSources = {
+  gesture: {root: gestureRoot, images: gestures},
   head: {root: headRoot, images: heads},
   framing: {root: framingRoot, images: frames},
   orbit: {root: orbitRoot, images: orbits},
   angle: {root: angleRoot, images: angles},
 };
-export function squarePhotoKind(item) {
+// The editor owns the hand choices. A missing choice uses the catalog default.
+function squareKey(item) {
   const id = item?.id;
+  if (id === 'gesture-v2-b05') return id + (item.cheekSide === 'palm' ? '/palm' : '/back');
+  if (id === 'gesture-v2-f01') return id + (item.count === 'both' ? '/both' : '/one');
+  return id;
+}
+export function squarePhotoKind(item) {
+  const id = squareKey(item);
   // Head codes are local to the reference sheet, not global catalog IDs.
   if (Object.hasOwn(heads, id)) return item.image === 'head-gaze/head-'+id+'.webp' ? 'head' : undefined;
   return Object.keys(squareSources).find(kind => Object.hasOwn(squareSources[kind].images, id));
@@ -72,9 +82,9 @@ export function imagePlan(item, index, variant, level, config = {}) {
   const kind = squarePhotoKind(item);
   if (kind || hasLookImage(item?.id)) {
     const {root, images} = kind ? squareSources[kind] : {root: lookRoot, images: looks};
-    const row = images[item.id];
+    const row = images[squareKey(item)];
     const small = levels(row, 'thumb', config, root);
-    if ((!kind || kind === 'head') && localPath(item.image)) small.push((config.base || '') + item.image);
+    if ((!kind || kind === 'head' || kind === 'gesture') && localPath(item.image)) small.push((config.base || '') + item.image);
     return {small, upgrades: levels(row, level, config, root).filter(url => !small.includes(url))};
   }
   const file = appearanceFile(item?.id);

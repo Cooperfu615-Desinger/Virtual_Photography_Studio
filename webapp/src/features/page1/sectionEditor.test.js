@@ -222,3 +222,24 @@ test('gesture detail copies the selected hand surface, not the generic gesture d
   assert.match(detail(old).item.en, /back of her right hand/);
   assert.equal(detail(old).name, '手背貼臉頰');
 });
+
+test('gesture detail and gallery agree on the current picture without leaking variants to other options', () => {
+  for (const [id, variant, expected] of [
+    ['gesture-v2-b05', {cheekSide:'palm'}, '掌心貼臉頰'],
+    ['gesture-v2-b05', {cheekSide:'back'}, '手背貼臉頰'],
+    ['gesture-v2-f01', {count:'both'}],
+    ['gesture-v2-f01', {count:'one'}],
+  ]) {
+    const locks = start({specifiedActionId:STANDING, performance:{version:2, single:{gesture:{id, ...variant}}}});
+    const pose = build('pose',locks);
+    const detail = pose.rows.find(row=>row.id==='gesture').item;
+    const items = pose.cats.find(cat=>cat.id==='gesture').items;
+    const selected = items.find(item=>item.id===id);
+    const field = Object.keys(variant)[0];
+    assert.equal(detail[field],variant[field]);
+    assert.equal(selected[field],variant[field]);
+    assert.equal(detail.image,selected.image);
+    if (expected) assert.equal(selected.zh,expected);
+    assert.ok(items.filter(item=>item.id!==id).every(item=>item[field]===undefined));
+  }
+});

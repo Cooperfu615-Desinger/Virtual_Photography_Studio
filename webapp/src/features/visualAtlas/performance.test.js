@@ -1,3 +1,4 @@
+import gestures from './gestureImages.json' with {type:'json'};
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
@@ -58,4 +59,47 @@ test('summary uses the gallery portrait and its legacy fallback for all strength
   }
   const [legacy] = performanceCards({expressionId:items[0].id},controls,{},false);
   assert.equal(legacy.item.atlasVariant,'natural');
+});
+
+test('gesture tiers cover 108 IDs, B05 and F01 variants, preserving the ten deferred mannequins', () => {
+  const deferred = new Set(['L27','L35','L36','L37','L38','L39','H01','H02','H03','H04']);
+  const keys = new Set();
+  for (const option of catalog.gesture.filter(o => o.code)) {
+    const { id, code } = option;
+    const variants = code === 'B05' ? [{cheekSide:'back'}, {cheekSide:'palm'}]
+      : code === 'F01' ? [{count:'one'}, {count:'both'}] : [{}];
+    for (const variant of variants) {
+      const image = performanceImage('gesture', {id,...variant});
+      const plan = level => imagePlan({id, image, ...variant}, {}, undefined, level, {base:'/studio/'});
+      if (deferred.has(code)) {
+        assert.deepEqual(plan('hd'), { small:['/studio/'+image], upgrades:[] });
+        continue;
+      }
+      const key = id + (variant.count || variant.cheekSide ? '/' + (variant.count || variant.cheekSide) : '');
+      keys.add(key);
+      const url = tier => '/studio/visual-atlas/gesture-v1/' + gestures[key][tier];
+      assert.deepEqual(plan('thumb'), {small:[url('thumb'),'/studio/'+image],upgrades:[]});
+      assert.deepEqual(plan('preview').upgrades, [url('preview')]);
+      assert.deepEqual(plan('hd').upgrades, [url('hd'),url('preview')]);
+    }
+  }
+  assert.equal(keys.size,110);
+  assert.deepEqual(new Set(Object.keys(gestures)),keys);
+});
+
+test('gesture cards use the current role and selected variant without changing selection', () => {
+  for (const [id,field,values] of [['gesture-v2-b05','cheekSide',['back','palm']],['gesture-v2-f01','count',['one','both']]]) {
+    const locks = {performance:{version:2,A:{gesture:{id}},B:{gesture:{id,[field]:values[1]}}}};
+    const before = structuredClone(locks);
+    const cards = performanceCards(locks,controls,{},true).filter(c=>c.field==='gesture');
+    for (const [i,role] of ['A','B'].entries()) {
+      const model = modelFor(locks,role,catalog,{});
+      const source = partSource('gesture',model,catalog,assert.fail);
+      const expected = gestures[id+'/'+values[i]].thumb;
+      for (const item of [cards.find(c=>c.role===role).item,source.items.find(o=>o.id===id)]) {
+        assert.equal(imagePlan(item,{},undefined,'thumb').small[0],'visual-atlas/gesture-v1/'+expected);
+      }
+    }
+    assert.deepEqual(locks,before);
+  }
 });

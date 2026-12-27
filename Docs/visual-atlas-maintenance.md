@@ -13,6 +13,14 @@
 
 僅更換圖片時保留 ID、別名順序、隨機池、配色、鎖定及收藏格式。不得讓瀏覽行為取用亂數或寫入選值。PAGE3 在自己的圖庫點圖即套用地點，帶回工作台前仍須確認一次。放大檢視時切換視角只改預覽。特殊地點可用 `imageSourceId` 借用工作台場景的圖，不必新增圖檔。
 
+## 手勢滿版圖
+
+B 區有 118 個手勢 ID。[手勢索引](../webapp/src/features/visualAtlas/gestureImages.json) 收錄其中 108 個，B05 依 `cheekSide` 分為 `/back`、`/palm`，F01 依 `count` 分為 `/one`、`/both`，共 110 張。只有目前選取的手勢沿用該角色的變體。未指定時顯示手背或單手。H01～H04、L27、L35～L39 仍沿用素模。
+
+`webapp/public/visual-atlas/gesture-v1/` 含 256 px WebP 縮圖、512 px AVIF 預覽與原尺寸 AVIF 高清圖。D03 是 704 px，其餘是 1024 px。方形畫面滿版顯示。高清失敗時保留可用的預覽、縮圖、舊素模或文字。B05 兩個變體共用舊素模，F01 各有舊圖。
+
+換圖時依[選版紀錄](decisions/2026-12-27-gesture-atlas-110.md)核對原圖與三層衍生檔，執行 `node scripts/atlas_inventory.mjs` 和 `node --test webapp/src/features/visualAtlas/{imageSources,performance}.test.js webapp/src/features/page1/sectionEditor.test.js`。在桌機和手機切換兩組變體，核對列表、已選項目、工作台與放大圖。停用新圖來源再驗一次舊圖，確認瀏覽返回不改選值。
+
 ## 頭部姿態滿版圖
 
 B 區的 27 款依 [headCards.js](../webapp/src/lib/engine/headCards.js) 的 A01～A09、B01～B09、D01～D09 排序。以代碼及 `head-gaze/head-代碼.webp` 共同識別，避免其他圖鑑同碼誤用。沿用人物與畫面左右的既有轉換，不因標籤方向變更而翻轉素材。
