@@ -585,7 +585,7 @@ export default function DllPicProPanel({
     <section className="dll-prompt-panel" aria-labelledby="dll-full-prompt-label">
       <div className="dll-pic-header">
         <label id="dll-full-prompt-label" className="control-section-title" htmlFor="dll-full-prompt">自訂本次 Prompt</label>
-        <button type="button" className="dll-text-button" disabled={!selectedPrompt} onClick={clearPrompt}>清除</button>
+        {onBringSources && <button type="button" className="secondary dll-bring-button" onClick={onBringSources}>帶入{sourceWorkspace || 'Prompt 工作台'}來源</button>}
       </div>
 
       <div className={`dll-prompt-editor ${promptExpanded ? 'expanded' : ''}`}>
@@ -615,11 +615,11 @@ export default function DllPicProPanel({
                 </label>
                 {writingField}
               </div>
-              {onBringSources && <button type="button" className="dll-text-button" onClick={onBringSources}>帶入{sourceWorkspace || 'Prompt 工作台'}來源</button>}
               {onBringSources && (!sourceWorkspace || sourceWorkspace === 'Prompt 工作台') && <p className="dll-pic-model-note">重新帶入會使用工作台當前預覽，包含生效中的附加。</p>}
               {promptMode === 'edited' && selectedSource?.value && <button type="button" className="dll-text-button" onClick={() => { setDraftAppendix(undefined); setPromptMode('source'); }}>還原來源文字</button>}
             </div>
           </details>
+          <button type="button" className="dll-text-button" disabled={!selectedPrompt} onClick={clearPrompt}>清除</button>
           <button type="button" className="dll-text-button" aria-expanded={promptExpanded} aria-controls="dll-full-prompt" onClick={() => setPromptExpanded(value => !value)}>
             {promptExpanded ? '收合全文' : '展開全文'}
           </button>
@@ -1049,5 +1049,5 @@ export default function DllPicProPanel({
       {resultDialog}
     </section>
   );
-  return <>{promptPanel}{settingsPanel}{generationBar}</>;
+  return <>{settingsPanel}{promptPanel}{generationBar}</>;
 }

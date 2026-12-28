@@ -1,5 +1,9 @@
 # Virtual Photography Studio Current Project State
 
+**2026-12-28**　DLL_PIC Pro 完整版把生成設定移到自訂本次 Prompt 上方；「帶入Prompt 工作台來源」改為標題列按鈕，「清除」移到輸入框下方。手機順序為設定、Prompt、生成鈕。[決策紀錄](decisions/2026-12-28-dll-pic-panel-order.md)。
+
+**2026-12-28**　修正部署更新後切換工作區出現[白畫面](decisions/2026-12-28-workspace-white-screen.md)：載入失敗時自動重載一次，仍失敗則顯示「重新載入」。Prompt、選值與儲存格式未變。
+
 **2026-12-27**　場景建模加入[人物動作、視線、遠近與室內光](specs/scene-builder-v1.md)，Prompt 工作台只帶人物與穿搭，角色建模可在場景頁直接點角色卡。完整前端測試 2978 項、lint、建置與介面檢查通過；Session Starter 手冊不涉及，未改。實際出圖效果未驗證。
 
 **2026-12-27**　場景建模的[複製與生成](specs/scene-builder-v1.md)調整：複製改為唯一主按鈕，電腦版生成區與左欄分組預設收合。Prompt、選值與儲存格式未變，角色建模未套用。
