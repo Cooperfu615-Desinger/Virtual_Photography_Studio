@@ -2354,3 +2354,8 @@ dialog.studio-dialog::backdrop { background: rgb(0 0 0 / 55%); }
   outline: 2px solid var(--accent-text);
   outline-offset: 2px;
 }
+
+.workspace-error {
+  text-align: center;
+  padding: 24px;
+}

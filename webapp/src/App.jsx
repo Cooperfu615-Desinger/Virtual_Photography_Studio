@@ -50,6 +50,7 @@ import { loadJsonStorage, loadStringStorage, saveJsonStorage } from './features/
 import './index.css';
 import VideoWorkspace from './components/VideoWorkspace.jsx';
 
+import WorkspaceErrorBoundary from './components/WorkspaceErrorBoundary.jsx';
 const DllPicWorkspace = lazy(() => import('./components/DllPicWorkspace.jsx'));
 const Page1Workspace = lazy(() => import('./components/Page1Workspace.jsx'));
 const Page2Workspace = lazy(() => import('./components/Page2Workspace.jsx'));
@@ -99,7 +100,7 @@ export default function App() {
     void loadLibrary().then(value => { if (active) setLibrary(value); });
     return () => { active = false; };
   }, []);
-  return library ? <Studio {...library} /> : <WorkspaceFallback />;
+  return <WorkspaceErrorBoundary>{library ? <Studio {...library} /> : <WorkspaceFallback />}</WorkspaceErrorBoundary>;
 }
 
 function Studio({ useLibrary, storageBlocked }) {
@@ -645,6 +646,7 @@ function Studio({ useLibrary, storageBlocked }) {
         </div>
       </header>
 
+      <WorkspaceErrorBoundary key={pageMode}>
       <Suspense fallback={<WorkspaceFallback />}>
         {pageMode === 'video' ? null : pageMode === 'dll' ? <DllPicWorkspace onReturnVideo={() => setPageMode('video')} workbenchSources={fullWorkspacePromptSources} rawWorkbenchSources={dllPromptSources} incoming={dllIncoming}
           writingVersions={writingVersions} onWritingChange={changeWritingVersion} /> : pageMode === 'page1' ? (
@@ -729,7 +731,10 @@ function Studio({ useLibrary, storageBlocked }) {
         />
         )}
       </Suspense>
+      </WorkspaceErrorBoundary>
+      <WorkspaceErrorBoundary hidden={pageMode !== 'video'}>
       <VideoWorkspace active={pageMode === 'video'} onChooseImage={() => { setDllIncoming({ fromVideo: true }); setPageMode('dll'); }} onNavigate={() => setPageMode('video')} />
+      </WorkspaceErrorBoundary>
 
       {(libraryState.warning || libraryState.conflicts?.length > 0 || favoriteCloudSyncStatus === 'error') && pageMode !== 'page4' && (
         <button className="studio-storage-warning" onClick={() => setPageMode('page4')}>
