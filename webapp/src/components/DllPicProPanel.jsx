@@ -827,7 +827,8 @@ export default function DllPicProPanel({
       </div>
     ) : null}
   </>;
-  const resultZone = (
+  // 完整版自己畫成果區。這裡的任務只有摘要（沒有圖片網址），照畫會讓整頁出錯。
+  const resultZone = (!full || resultRegion) && (
     <div className="dll-pic-preview-zone" style={{ '--dll-pic-preview-ratio': aspectRatio === 'auto' ? '1 / 1' : aspectRatio.replace(':', ' / ') }}>
       {images.length === 0 ? (
         <div className="dll-pic-empty-preview">

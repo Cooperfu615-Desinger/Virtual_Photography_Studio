@@ -21,3 +21,10 @@
 ## 之後新增延遲載入時
 1. 確認它位於 `WorkspaceErrorBoundary` 內。
 2. 驗證方式：`npx vite build` 後移走該區塊的檔案，確認畫面顯示說明而不是白畫面。
+
+## 2026-12-29 補充：DLL_PIC Pro 生成完成即當機
+前述部署更新只是白畫面的一種原因。完整版另有渲染錯誤：任務清單只存摘要（圖片沒有 `src`），`DllPicProPanel` 即使不顯示快速版成果區仍會建立它，讀 `image.src.slice` 時出錯。線上版主控台與本機驗收模式都重現過。
+
+修法：完整版不建立該區塊（`const resultZone = (!full || resultRegion) && (…)`）。防再犯：`webapp/src/lib/dllFullResultZone.test.js`。
+
+重現方式（不扣額度）：開發伺服器網址加 `?dllAcceptance=1`，在 DLL_PIC Pro 按「生成圖像」。這類任務畫面的改動要用此模式實際生成一次再驗收。
