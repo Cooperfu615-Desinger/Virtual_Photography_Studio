@@ -1,7 +1,10 @@
 import actions from './actionImages.json' with {type:'json'};
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {imagePlan, levels, hairPaths, bundle, localPath} from './imageSources.js';
+import props from './propImages.json' with {type:'json'};
+import {catalogFor, modelFor} from '../../lib/engine/performanceCatalog.js';
+import {partSource} from './performance.js';
+import {imagePlan, squarePhotoKind, levels, hairPaths, bundle, localPath} from './imageSources.js';
 import {inventory} from '../../../../scripts/atlas_inventory.mjs';
 import heads from './headImages.json' with {type:'json'};
 import {headCards} from '../../lib/engine/headCards.js';
@@ -71,6 +74,8 @@ test('inventory checks all published mappings, allowing planned unillustrated op
   assert.equal(report.orbits,9);
   assert.equal(report.specifiedActions,57);
   assert.ok(!report.unlinkedFiles.some(path => path.includes('/action-v1/')));
+  assert.equal(report.props,59);
+  assert.ok(!report.unlinkedFiles.some(path => path.includes('/prop-v1/')));
   assert.equal(report.gestures,110);
   assert.ok(!report.unlinkedFiles.some(path => path.includes('/gesture-v1/')));
   assert.equal(report.heads,27);
@@ -81,7 +86,7 @@ test('inventory checks all published mappings, allowing planned unillustrated op
   assert.ok(!report.unlinkedFiles.some(path => path.includes('/angle-v1/')));
   assert.ok(!report.unlinkedFiles.some(path => path.includes('/orbit-v1/')));
   assert.ok(!report.unlinkedFiles.some(path => path.includes('/framing-v1/')));
-  assert.equal(report.totals.preview.count,report.indexed+report.styles+report.frames+report.orbits+report.angles+report.heads+report.gestures+report.specifiedActions+report.looks);
+  assert.equal(report.totals.preview.count,report.indexed+report.styles+report.frames+report.orbits+report.angles+report.heads+report.gestures+report.props+report.specifiedActions+report.looks);
   assert.ok(!report.unlinkedFiles.some(path => path.includes('/photography-v1/')));
   assert.ok(report.indexed>0);
   console.log('Image inventory',report.images,'missing artwork',report.missing.length,
@@ -148,4 +153,23 @@ test('指定動作按需載入高清，回眸不回退至舊前踢圖', () => {
       assert.deepEqual(imagePlan({id}, {}, undefined, level, {base:'/studio/'}), {small, upgrades:tiers.map(url)}, id);
     }
   }
+});
+
+test('59 款道具依正式 ID 分級載圖並保留原圖回退，全無與隨機不配圖', () => {
+  const catalog = catalogFor(getLockControls());
+  const model = modelFor({subjectCount:'1'}, 'single', catalog);
+  const source = partSource('prop', model, catalog, assert.fail);
+  assert.equal(source.items.length, 59);
+  assert.deepEqual(new Set(Object.keys(props)), new Set(source.items.map(o => o.id)));
+  for (const item of source.items) {
+    assert.equal(squarePhotoKind(item), 'prop');
+    assert.match(item.image, /^performance-atlas\/.+\.webp$/);
+    const url = tier => base + 'visual-atlas/prop-v1/' + props[item.id][tier];
+    const small = [url('thumb'), base + item.image];
+    for (const [level, tiers] of [['thumb', []], ['preview', ['preview']], ['hd', ['hd', 'preview']]]) {
+      assert.deepEqual(imagePlan(item, {}, undefined, level, {base}), {small, upgrades:tiers.map(url)}, item.id);
+    }
+  }
+  for (const id of [source.none, source.random, 'C04', 'L11'])
+    assert.deepEqual(imagePlan({id}, {}, undefined, 'hd'), {small:[], upgrades:[]});
 });

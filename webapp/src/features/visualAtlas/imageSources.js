@@ -1,6 +1,7 @@
 import actions from './actionImages.json' with { type: 'json' };
 import appearance from './appearance.json' with { type: 'json' };
 import looks from './lookImages.json' with { type: 'json' };
+import props from './propImages.json' with { type: 'json' };
 import gestures from './gestureImages.json' with { type: 'json' };
 import heads from './headImages.json' with { type: 'json' };
 import angles from './angleImages.json' with { type: 'json' };
@@ -22,9 +23,11 @@ export const hasLookImage = id => Object.hasOwn(looks, id);
 export const angleRoot = 'visual-atlas/angle-v1/';
 export const actionRoot = 'visual-atlas/action-v1/';
 export const hasActionImage = id => Object.hasOwn(actions, id);
+export const propRoot = 'visual-atlas/prop-v1/';
 export const gestureRoot = 'visual-atlas/gesture-v1/';
 export const headRoot = 'visual-atlas/head-v1/';
 const squareSources = {
+  prop: {root: propRoot, images: props},
   gesture: {root: gestureRoot, images: gestures},
   head: {root: headRoot, images: heads},
   framing: {root: framingRoot, images: frames},
@@ -95,7 +98,7 @@ export function imagePlan(item, index, variant, level, config = {}) {
     const {root, images} = kind ? squareSources[kind] : {root: lookRoot, images: looks};
     const row = images[squareKey(item)];
     const small = levels(row, 'thumb', config, root);
-    if ((!kind || kind === 'head' || kind === 'gesture') && localPath(item.image)) small.push((config.base || '') + item.image);
+    if ((!kind || kind === 'head' || kind === 'gesture' || kind === 'prop') && localPath(item.image)) small.push((config.base || '') + item.image);
     return {small, upgrades: levels(row, level, config, root).filter(url => !small.includes(url))};
   }
   const file = appearanceFile(item?.id);

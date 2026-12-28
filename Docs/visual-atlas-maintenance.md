@@ -13,6 +13,14 @@
 
 僅更換圖片時保留 ID、別名順序、隨機池、配色、鎖定及收藏格式。不得讓瀏覽行為取用亂數或寫入選值。PAGE3 在自己的圖庫點圖即套用地點，帶回工作台前仍須確認一次。放大檢視時切換視角只改預覽。特殊地點可用 `imageSourceId` 借用工作台場景的圖，不必新增圖檔。
 
+## 道具示意圖
+
+B 區 59 款道具依 `catalogFor(getLockControls()).prop` 的正式 ID 查找[道具索引](../webapp/src/features/visualAtlas/propImages.json)。編號只供核對選片。全無與隨機不配圖。單人與雙人共用示意圖，圖中的拿法不會變更角色的道具設定。
+
+`webapp/public/visual-atlas/prop-v1/` 收錄 256 px WebP 縮圖、512 px AVIF 預覽和 1024 px AVIF 高清圖。沿用 [performanceAtlas.json](../webapp/src/components/performanceAtlas.json) 的舊圖對應，載圖失敗時仍可退回舊圖或文字。
+
+重建方式與核准版本見[道具選版紀錄](decisions/2026-12-28-prop-atlas-59.md)。換圖時執行 `node scripts/atlas_inventory.mjs`、`node --test webapp/src/features/visualAtlas/imageSources.test.js` 與 `python3 scripts/check_public_assets.py`。在桌機和手機核對道具圖庫、工作台、放大、失敗回退及雙人分別套用，特別確認 L11 單手握鏡腳與 C04 手機靠耳通話。
+
 ## 手勢滿版圖
 
 B 區有 118 個手勢 ID。[手勢索引](../webapp/src/features/visualAtlas/gestureImages.json) 收錄其中 108 個，B05 依 `cheekSide` 分為 `/back`、`/palm`，F01 依 `count` 分為 `/one`、`/both`，共 110 張。只有目前選取的手勢沿用該角色的變體。未指定時顯示手背或單手。H01～H04、L27、L35～L39 仍沿用素模。
