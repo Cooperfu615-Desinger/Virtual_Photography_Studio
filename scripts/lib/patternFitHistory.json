@@ -108,10 +108,24 @@
   {
    "path": "knowledge_base/catalog/field_mapping.json",
    "beforeHash": "904b8bf5dea12d5daf4a0d79529ab85b3349738e05843c3b2d158f456c482c86",
-   "afterHash": "7acb8bacc1a22cc39c469b75fdc94b0ae7b7dd83efbea7b3c2ec11d14ff72e59",
+   "afterHash": "071a3c6de8a79703e5fe3ad2696d3a76a859e355c8e2361e2e038d05c0c97e86",
    "edits": [
     {
      "line": 349,
+     "before": [],
+     "after": [
+      "        \"Wardrobe/上身圖案 (Top Surface Design)\",\n"
+     ]
+    },
+    {
+     "line": 1186,
+     "before": [],
+     "after": [
+      "        \"Wardrobe/上身圖案 (Top Surface Design)\",\n"
+     ]
+    },
+    {
+     "line": 1211,
      "before": [],
      "after": [
       "        \"Wardrobe/上身圖案 (Top Surface Design)\",\n"
@@ -238,7 +252,7 @@
   {
    "path": "scripts/lib/wardrobeVisibilityHistory.json",
    "beforeHash": "1769d077357d3865dcc42ca1578a66c862d72940e449dc1dfee317374986bdab",
-   "afterHash": "9ef3e2966d90424faf897bb8ab25e67dcce3ecbba04c846837c9fc52a5b80cc6",
+   "afterHash": "7f53cdbe6ab8191cdabcc3fa1f96f7b93b6e9af318c69383be752bfb144d1b17",
    "edits": [
     {
      "line": 20936,
@@ -595,6 +609,33 @@
       "              ],\n",
       "              \"after\": [\n",
       "                \"  assertNoPrimaryOutput(prompt, /crisp cotton poplin|clean placket|tight body-skimming upper-body fit|front hem tied|bold horizontal stripe pattern|red fitted cropped white/i, 'PAGE1 top details should not alter the card top');\\n\"\n",
+      "              ]\n",
+      "            }\n",
+      "          ]\n",
+      "        }\n",
+      "      ]\n",
+      "    },\n",
+      "    {\n",
+      "      \"base\": \"9f553136a1f27e6191348589b5e83f98fb8da85d\",\n",
+      "      \"files\": [\n",
+      "        {\n",
+      "          \"path\": \"knowledge_base/catalog/field_mapping.json\",\n",
+      "          \"beforeHash\": \"7acb8bacc1a22cc39c469b75fdc94b0ae7b7dd83efbea7b3c2ec11d14ff72e59\",\n",
+      "          \"afterHash\": \"071a3c6de8a79703e5fe3ad2696d3a76a859e355c8e2361e2e038d05c0c97e86\",\n",
+      "          \"afterBytes\": 108543,\n",
+      "          \"edits\": [\n",
+      "            {\n",
+      "              \"line\": 1186,\n",
+      "              \"before\": [],\n",
+      "              \"after\": [\n",
+      "                \"        \\\"Wardrobe/上身圖案 (Top Surface Design)\\\",\\n\"\n",
+      "              ]\n",
+      "            },\n",
+      "            {\n",
+      "              \"line\": 1211,\n",
+      "              \"before\": [],\n",
+      "              \"after\": [\n",
+      "                \"        \\\"Wardrobe/上身圖案 (Top Surface Design)\\\",\\n\"\n",
       "              ]\n",
       "            }\n",
       "          ]\n",

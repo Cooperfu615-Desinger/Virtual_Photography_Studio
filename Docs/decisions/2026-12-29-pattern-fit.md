@@ -28,7 +28,7 @@
 
 改這類字句或規則的步驟：
 1. 改分類 JSON（舊英文追加到 `legacyPromptAliases`），分類首次用到別名時在 `schema.json`、`field_mapping.json` 宣告。
-2. `sync_to_json.py`、測試。
+2. `sync_to_json.py`、測試。`field_mapping.json` 的欄位區與 `paths`（`legacyPromptAliases` 和 `legacyPromptAliases[]`）都要登記。推送前照 `.github/workflows/deploy.yml` 的 webapp-quality 步驟逐項跑，含 `check_catalog_integrity.mjs --strict`（要帶 `REGISTRY_BASE_COMMIT`）。
 3. `wardrobeVisibilityHistory.json` 追加修訂版（涵蓋歷次出現過的路徑，含 Python 測試檔，所以要在所有程式改完後做）。
 4. 最後產生本次回放層（含自己改到的回放腳本與測試），並在 `preDllWritingVersionsSource` 最前面串接。
 
@@ -39,3 +39,6 @@
 - 本機瀏覽器：胸貼 29 款圖案全部停用；蕾絲胸罩停用胸前大圖與袖子刺繡；牛仔短褲停用兩款側邊刺繡；已選圖案換到放不下的衣服會顯示提示。手機 375 寬與桌面 1024 寬六個工作區無橫向溢出、無 console 錯誤。
 - 未出圖。狐面改色效果、條紋改字句後是否不再多畫衣服，都沒有驗證。
 - Session Starter 手冊：流程、架構、指令沒變，不改。
+
+## 推送後修正
+首次推送（9f553136）CI 在嚴格完整性失敗：`paths` 漏登記上身圖案的別名欄位。上面的本機驗證漏跑這一項。已補登記並照 CI 步驟全部重跑通過。

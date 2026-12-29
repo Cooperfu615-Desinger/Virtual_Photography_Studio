@@ -21290,6 +21290,33 @@
           ]
         }
       ]
+    },
+    {
+      "base": "9f553136a1f27e6191348589b5e83f98fb8da85d",
+      "files": [
+        {
+          "path": "knowledge_base/catalog/field_mapping.json",
+          "beforeHash": "7acb8bacc1a22cc39c469b75fdc94b0ae7b7dd83efbea7b3c2ec11d14ff72e59",
+          "afterHash": "071a3c6de8a79703e5fe3ad2696d3a76a859e355c8e2361e2e038d05c0c97e86",
+          "afterBytes": 108543,
+          "edits": [
+            {
+              "line": 1186,
+              "before": [],
+              "after": [
+                "        \"Wardrobe/上身圖案 (Top Surface Design)\",\n"
+              ]
+            },
+            {
+              "line": 1211,
+              "before": [],
+              "after": [
+                "        \"Wardrobe/上身圖案 (Top Surface Design)\",\n"
+              ]
+            }
+          ]
+        }
+      ]
     }
   ]
 }
