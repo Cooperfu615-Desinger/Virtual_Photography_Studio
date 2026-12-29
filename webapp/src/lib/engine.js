@@ -187,6 +187,7 @@ import { projectZImageDirectionalSource } from './engine/zImageSceneDirection.js
 import { appendZImageUpperScene } from './engine/zImageUpperScene.js';
 import { selectZImageSceneDetails } from './engine/zImageSceneDetailPriority.js';
 import { resolveAmbientLightDescription, renderAmbientLightDescription } from './engine/ambientLightDescriptions.js';
+import { buildWeatherAmbientText, resolveWeatherStateId } from './engine/weatherState.js';
 import { projectGptSceneLightingModel } from './engine/gptSceneVisibility.js';
 import { buildZImageFullBodyCamera } from './engine/zImageFullBodyCamera.js';
 import { buildCloseWormEyeText } from './engine/closeWormEye.js';
@@ -3608,6 +3609,7 @@ export function normalizeLocks(rawLocks = {}, controls = getLockControls()) {
   Object.assign(normalizedWithLegacyColors, normalizeSubjectFraming(rawLocks));
   const studio = readStudio(rawLocks.duoStudio);
   if (studio) normalizedWithLegacyColors.duoStudio = studio;
+  if (rawLocks.weatherStateId) normalizedWithLegacyColors.weatherStateId = resolveWeatherStateId(rawLocks.weatherStateId);
   const duoMoment = readMoment(rawLocks.duoMoment);
   if (duoMoment) normalizedWithLegacyColors.duoMoment = duoMoment;
   return normalizeAccessoryConflicts(normalizedWithLegacyColors, controls);
@@ -13940,7 +13942,8 @@ function renderZImagePrompt(promptModel, { sceneMirrorReflectionText = '', subje
     ].filter(Boolean).join(' ');
   };
   const buildLightingText = () => joinSentenceParts([
-    context.lighting && !isNoneLikeItem(context.lighting)
+    context.weatherText ? context.weatherText
+    : context.lighting && !isNoneLikeItem(context.lighting)
       ? (sceneIntegrated
         ? (promptModel.ambientLightDescription
           ? renderAmbientLightDescription(promptModel.ambientLightDescription, 'z', context.angle)
@@ -16033,8 +16036,8 @@ function buildAiFreedomSceneSentence(valuesByLabel, context, { maxClauses = 3, p
   return sceneText ? ensureTerminalPeriod(capitalizePromptLead(sceneText)) : '';
 }
 
-function buildAiFreedomLightingText(valuesByLabel, { compact = false } = {}) {
-  const ambient = compactAiSourceText(compactPromptClauses(
+function buildAiFreedomLightingText(valuesByLabel, { compact = false, weatherText = '' } = {}) {
+  const ambient = weatherText || compactAiSourceText(compactPromptClauses(
     firstStructuredValue(valuesByLabel, ['Ambient Light Conditions']),
     compact ? 1 : 2
   ));
@@ -16051,7 +16054,7 @@ function buildAiFreedomSceneWithLightingSentence(
   { maxSceneClauses = 4, compactLighting = false, part = 'all' } = {}
 ) {
   const scene = buildAiFreedomSceneSentence(valuesByLabel, context, { maxClauses: maxSceneClauses, part });
-  const lighting = buildAiFreedomLightingText(valuesByLabel, { compact: compactLighting });
+  const lighting = buildAiFreedomLightingText(valuesByLabel, { compact: compactLighting, weatherText: context.weatherText });
   const lightingSentence = lighting
     ? ensureTerminalPeriod(capitalizePromptLead(lighting))
     : '';
@@ -16888,9 +16891,27 @@ function buildPrompts(context, character, wardrobe, wardrobeColors, lightDirecti
   if (ambientLightDescription) ambientValues.set('Ambient Light Conditions', [`${renderAmbientLightDescription(ambientLightDescription)}.`]);
   const ambientPromptModel = ambientLightDescription
     ? { ...promptModel, valuesByLabel: ambientValues, ambientLightDescription } : promptModel;
+  // Outdoor rain and snow replace only the ambient passage, for one ordinary
+  // or character-card subject. The full-body reference keeps the authored source.
+  const weatherEligible = mainContext.subject.count === 1
+    && !isDedicatedSpecialSubject(mainContext.subject) && !isFixedCompositionSetActive(mainContext.fixedCompositionSet);
+  const weatherText = ground => (weatherEligible ? buildWeatherAmbientText({
+    lighting: mainContext.lighting, location: mainContext.location, stateId: mainContext.locks?.weatherStateId, ground,
+  }) : '');
+  const withWeather = (model, text) => (!text ? model : {
+    ...model,
+    context: { ...model.context, lighting: { ...model.context.lighting, en: text }, weatherText: text },
+    ambientLightDescription: { core: text, details: [] },
+    valuesByLabel: new Map(model.valuesByLabel).set('Ambient Light Conditions', [`${text}.`]),
+  });
+  const mainWeatherText = weatherText(![
+    COMPOSITION_VISIBILITY_BUCKETS.FACE_DETAIL, COMPOSITION_VISIBILITY_BUCKETS.HEAD_SHOULDERS, COMPOSITION_VISIBILITY_BUCKETS.CHEST_UP,
+  ].includes(mainContext.compositionVisibility?.bucket));
+  const chestWeatherText = weatherText(false);
+  const mainAmbientModel = withWeather(ambientPromptModel, mainWeatherText);
   // GPT keeps full source and section order; only reviewed Scene/Lighting
   // visibility is projected. Never pass this renderer-local view to Z/MJ.
-  const gptPromptModel = ambientEligible || mainContext.duoStudio ? projectGptSceneLightingModel(ambientPromptModel) : ambientPromptModel;
+  const gptPromptModel = ambientEligible || mainContext.duoStudio ? projectGptSceneLightingModel(mainAmbientModel) : mainAmbientModel;
   const sceneMirrorReflectionText = ambientEligible
     ? buildBathroomVanityMirrorReflectionText(mainContext)
     : '';
@@ -16905,12 +16926,12 @@ function buildPrompts(context, character, wardrobe, wardrobeColors, lightDirecti
     sceneMirrorReflectionText,
     subjectFramingText: subjectFramingPrompt(cameraPriorityFraming),
   });
-  const zImagePrompt = renderZImagePrompt(ambientPromptModel, {
+  const zImagePrompt = renderZImagePrompt(mainAmbientModel, {
     sceneMirrorReflectionText,
     subjectFramingText: subjectFramingPrompt(cameraPriorityFraming, { compact: true }),
   });
   const midjourneyPrompt = appendMidjourneyParameterTail(
-    polishPublicPromptText(renderMainNaturalMidjourney(promptModel, sceneMirrorReflectionText, subjectFraming)),
+    polishPublicPromptText(renderMainNaturalMidjourney(withWeather(promptModel, mainWeatherText), sceneMirrorReflectionText, subjectFraming)),
     {
       ...context.locks,
       aspectRatio: context.aspectRatio.id,
@@ -16918,10 +16939,10 @@ function buildPrompts(context, character, wardrobe, wardrobeColors, lightDirecti
     },
   );
   const chestUpPortraitPrompt = renderFixedFramingDerivedPrompt(
-    ambientEligible ? projectGptSceneLightingModel({
+    ambientEligible ? projectGptSceneLightingModel(withWeather({
       ...chestUpPortraitPromptModel,
       ambientLightDescription,
-    }) : chestUpPortraitPromptModel,
+    }, chestWeatherText)) : withWeather(chestUpPortraitPromptModel, chestWeatherText),
     FIXED_FRAMING_DERIVED_PROMPT_PRESETS.chestUpPortrait,
     { cameraSpatial: ambientEligible, sceneMirrorReflectionText },
   );
@@ -17229,6 +17250,7 @@ function buildSelectionSnapshot(context, wardrobe, wardrobeColors, character, li
   if (context.rawLocks.jewelry) snapshot.jewelry = structuredClone(context.resolvedJewelry || context.rawLocks.jewelry);
   Object.assign(snapshot, normalizeMidjourneyParameterSettings(context.locks));
   Object.assign(snapshot, normalizeSubjectFraming(context.rawLocks));
+  if (context.rawLocks.weatherStateId) snapshot.weatherStateId = resolveWeatherStateId(context.rawLocks.weatherStateId);
   if (isOutdoorWall(context.location?.id) && context.location.id === context.locks?.locationId && resolveWallColor(context.locks)) snapshot.wallColorId = context.locks.wallColorId;
   if (isLawsonLocation(context.location?.zh)) snapshot.lawsonPositionMode = context.locks?.lawsonPositionMode === 'free' ? 'free' : 'auto';
   for (const host of wardrobe) {
@@ -17304,6 +17326,7 @@ export function buildLocksFromPrompt(prompt, keepKeys = []) {
   const base = createEmptyLocks();
   if (prompt.selection?.performance?.version===2) base.performance=structuredClone(prompt.selection.performance);
   if (prompt.selection?.jewelry) base.jewelry = structuredClone(prompt.selection.jewelry);
+  if (prompt.selection?.weatherStateId) base.weatherStateId = prompt.selection.weatherStateId;
   REQUIRED_LOCK_KEYS.forEach((key) => {
     base[key] = prompt.selection?.[key] || base[key];
   });

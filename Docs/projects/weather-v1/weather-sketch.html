@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>雨／雪天氣草圖</title>
+<style>
+:root{--bg:#111214;--panel:#1b1c1f;--control:#26282c;--line:#34363b;--text:#f2f2f4;--sub:#a9afbb;--accent:#2f7cf6;--new:#1f4d36;--warn:#4a3b17}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:14px/1.6 -apple-system,"PingFang TC",sans-serif;padding:20px}
+h1{font-size:18px;margin:0 0 4px}h2{font-size:14px;margin:0 0 10px}
+p{margin:4px 0;color:var(--sub)}
+main{display:grid;grid-template-columns:minmax(0,360px) minmax(0,1fr);gap:14px;margin-top:14px;align-items:start}
+section{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:14px}
+label{display:block;margin-bottom:12px;color:var(--sub)}
+select{display:block;width:100%;margin-top:4px;padding:9px;border-radius:8px;border:1px solid var(--line);background:var(--control);color:var(--text);font:inherit}
+.note{border-radius:8px;padding:8px 10px;background:var(--new);color:var(--text)}
+.note.warn{background:var(--warn)}
+.prompt{background:var(--control);border-radius:8px;padding:12px;white-space:pre-wrap;overflow-wrap:anywhere}
+.prompt span{color:var(--sub)}
+.prompt mark{background:var(--new);color:var(--text);padding:1px 2px;border-radius:3px}
+img{width:100%;border-radius:8px;display:block}
+figcaption{color:var(--sub);margin-top:6px}figure{margin:0}
+@media(max-width:760px){main{grid-template-columns:minmax(0,1fr)}body{padding:12px}}
+</style>
+</head>
+<body>
+<h1>雨／雪天氣草圖（Prompt 工作台 → 環境與光線）</h1>
+<p>草圖，不是產品畫面。選到雨或雪時，環境光下方多一個「人物狀態」三段選擇。</p>
+<main>
+<div>
+<section>
+<h2>場景基底</h2>
+<label>具體地點<select id="scene">
+<option value="out">戶外：新宿歌舞伎町濕地反光角落</option>
+<option value="out">戶外：蘇荷區濕地反光街角</option>
+<option value="in">室內場景（示意）</option>
+<option value="none">未指定地點</option>
+</select></label>
+</section>
+<section>
+<h2>環境與光線</h2>
+<label>環境光條件<select id="light">
+<option value="rain">雨天陰濕</option>
+<option value="after">雨後反光（不改）</option>
+<option value="snow">雪地冷光</option>
+<option value="winter">冬季灰冷（不改）</option>
+</select></label>
+<label id="levelBox">人物狀態<select id="level"></select></label>
+<div id="note" class="note" hidden></div>
+</section>
+</div>
+<div>
+<section>
+<h2>寫入 Prompt 的天氣段落（Z-Image）</h2>
+<div id="prompt" class="prompt"></div>
+<p id="status"></p>
+</section>
+<section id="shot">
+<h2>出圖參考</h2>
+<figure><img id="img" alt=""><figcaption id="cap"></figcaption></figure>
+</section>
+</div>
+</main>
+<script>
+const now={rain:'Rainy overcast ambience with damp air and cold muted daylight.',after:'Post-rain ambience with fresh humid air, freshly damp surfaces and reflective stone and wall textures where visible.',snow:'Cold winter ambience with cool ambient brightness from snow.',winter:'Cold grey winter ambience with subdued daylight and dry freezing air.'};
+const weather={rain:'Heavy steady rain pouring down, dense bright rain streaks clearly visible across the whole frame in front of and behind her, raindrops splashing on the wet street, puddle reflections, cold grey daylight.',snow:'Snow falling through cold winter air, visible snowflakes drifting in front of and behind her, fresh snow settled on the ground and nearby ledges.'};
+const person={rain:['','Her hair is damp with rain, with a few wet strands falling across her face, while her face and clothing are dry.','She is completely drenched by the rain: soaked hair plastered to her cheeks and neck, water running down her face, her outer clothing soaked through and turned a much darker wet shade than when dry, with large glossy water-stained patches across the shoulders, chest and sleeves, the fabric remaining fully opaque.'],snow:['','A few snowflakes are caught in her hair.','Snowflakes caught in her hair and on her shoulders, a faint cold flush on her cheeks and nose.']};
+const levels={rain:['只下雨','只濕頭髮','全身淋濕'],snow:['只下雪','髮上沾雪','頭髮和肩上沾雪']};
+const shot={rain:['compare-rain-levels.jpg','左：只下雨；中：只濕頭髮；右：全身淋濕。各 1 張。'],snow:['compare-snow.jpg','左：現行；中：只下雪；右：頭髮和肩上沾雪。「髮上沾雪」尚未出圖。']};
+const $=id=>document.getElementById(id);
+let shown='';
+
+function render(){
+  const s=$('scene').value,l=$('light').value,has=l in weather,on=has&&s==='out';
+  if(has&&shown!==l){$('level').innerHTML=levels[l].map((t,i)=>`<option value="${i}">${t}</option>`).join('');$('level').value='1';shown=l;}
+  $('levelBox').hidden=!on;
+  const who=has?person[l][+$('level').value]:'';
+  $('prompt').innerHTML='<span>…人物、穿搭、場景…</span>\n'+(on?`<mark>${weather[l]}</mark>`+(who?`\n<mark>${who}</mark>`:''):now[l])+'\n<span>…人物受光、攝影設定…</span>';
+  $('note').hidden=!has;
+  $('note').className='note'+(on?'':' warn');
+  $('note').textContent=on?`會寫入${l==='rain'?'下雨':'飄雪'}，人物狀態：${levels[l][+$('level').value]}。`:(s==='in'?'室內場景不寫入下雨、下雪與人物狀態。':'未指定戶外地點，不寫入下雨、下雪與人物狀態。');
+  $('status').textContent=on?'綠色底為新字句，取代原本的環境句。':'沿用現行字句。';
+  $('shot').hidden=!has;
+  if(has){$('img').src=shot[l][0];$('img').alt=shot[l][1];$('cap').textContent=shot[l][1];}
+}
+$('scene').onchange=$('light').onchange=$('level').onchange=render;render();
+</script>
+</body>
+</html>

@@ -1,0 +1,172 @@
+{
+ "base": "ec751a005b840e4b036bf75b29fe971afdf13f94",
+ "files": [
+  {
+   "path": "webapp/src/lib/engine.js",
+   "beforeHash": "bf8ba4f6284b8f2d582ff00c098b06176459ed8c2a331cd14173153dd4a486ec",
+   "afterHash": "097030a9d318a92f92e4489e2d803d297e4ca2ad4b87e94c7d5956de491349f7",
+   "edits": [
+    {
+     "line": 189,
+     "before": [],
+     "after": [
+      "import { buildWeatherAmbientText, resolveWeatherStateId } from './engine/weatherState.js';\n"
+     ]
+    },
+    {
+     "line": 3611,
+     "before": [],
+     "after": [
+      "  if (rawLocks.weatherStateId) normalizedWithLegacyColors.weatherStateId = resolveWeatherStateId(rawLocks.weatherStateId);\n"
+     ]
+    },
+    {
+     "line": 13944,
+     "before": [
+      "    context.lighting && !isNoneLikeItem(context.lighting)\n"
+     ],
+     "after": [
+      "    context.weatherText ? context.weatherText\n",
+      "    : context.lighting && !isNoneLikeItem(context.lighting)\n"
+     ]
+    },
+    {
+     "line": 16038,
+     "before": [
+      "function buildAiFreedomLightingText(valuesByLabel, { compact = false } = {}) {\n",
+      "  const ambient = compactAiSourceText(compactPromptClauses(\n"
+     ],
+     "after": [
+      "function buildAiFreedomLightingText(valuesByLabel, { compact = false, weatherText = '' } = {}) {\n",
+      "  const ambient = weatherText || compactAiSourceText(compactPromptClauses(\n"
+     ]
+    },
+    {
+     "line": 16056,
+     "before": [
+      "  const lighting = buildAiFreedomLightingText(valuesByLabel, { compact: compactLighting });\n"
+     ],
+     "after": [
+      "  const lighting = buildAiFreedomLightingText(valuesByLabel, { compact: compactLighting, weatherText: context.weatherText });\n"
+     ]
+    },
+    {
+     "line": 16893,
+     "before": [],
+     "after": [
+      "  // Outdoor rain and snow replace only the ambient passage, for one ordinary\n",
+      "  // or character-card subject. The full-body reference keeps the authored source.\n",
+      "  const weatherEligible = mainContext.subject.count === 1\n",
+      "    && !isDedicatedSpecialSubject(mainContext.subject) && !isFixedCompositionSetActive(mainContext.fixedCompositionSet);\n",
+      "  const weatherText = ground => (weatherEligible ? buildWeatherAmbientText({\n",
+      "    lighting: mainContext.lighting, location: mainContext.location, stateId: mainContext.locks?.weatherStateId, ground,\n",
+      "  }) : '');\n",
+      "  const withWeather = (model, text) => (!text ? model : {\n",
+      "    ...model,\n",
+      "    context: { ...model.context, lighting: { ...model.context.lighting, en: text }, weatherText: text },\n",
+      "    ambientLightDescription: { core: text, details: [] },\n",
+      "    valuesByLabel: new Map(model.valuesByLabel).set('Ambient Light Conditions', [`${text}.`]),\n",
+      "  });\n",
+      "  const mainWeatherText = weatherText(![\n",
+      "    COMPOSITION_VISIBILITY_BUCKETS.FACE_DETAIL, COMPOSITION_VISIBILITY_BUCKETS.HEAD_SHOULDERS, COMPOSITION_VISIBILITY_BUCKETS.CHEST_UP,\n",
+      "  ].includes(mainContext.compositionVisibility?.bucket));\n",
+      "  const chestWeatherText = weatherText(false);\n",
+      "  const mainAmbientModel = withWeather(ambientPromptModel, mainWeatherText);\n"
+     ]
+    },
+    {
+     "line": 16913,
+     "before": [
+      "  const gptPromptModel = ambientEligible || mainContext.duoStudio ? projectGptSceneLightingModel(ambientPromptModel) : ambientPromptModel;\n"
+     ],
+     "after": [
+      "  const gptPromptModel = ambientEligible || mainContext.duoStudio ? projectGptSceneLightingModel(mainAmbientModel) : mainAmbientModel;\n"
+     ]
+    },
+    {
+     "line": 16928,
+     "before": [
+      "  const zImagePrompt = renderZImagePrompt(ambientPromptModel, {\n"
+     ],
+     "after": [
+      "  const zImagePrompt = renderZImagePrompt(mainAmbientModel, {\n"
+     ]
+    },
+    {
+     "line": 16933,
+     "before": [
+      "    polishPublicPromptText(renderMainNaturalMidjourney(promptModel, sceneMirrorReflectionText, subjectFraming)),\n"
+     ],
+     "after": [
+      "    polishPublicPromptText(renderMainNaturalMidjourney(withWeather(promptModel, mainWeatherText), sceneMirrorReflectionText, subjectFraming)),\n"
+     ]
+    },
+    {
+     "line": 16941,
+     "before": [
+      "    ambientEligible ? projectGptSceneLightingModel({\n"
+     ],
+     "after": [
+      "    ambientEligible ? projectGptSceneLightingModel(withWeather({\n"
+     ]
+    },
+    {
+     "line": 16944,
+     "before": [
+      "    }) : chestUpPortraitPromptModel,\n"
+     ],
+     "after": [
+      "    }, chestWeatherText)) : withWeather(chestUpPortraitPromptModel, chestWeatherText),\n"
+     ]
+    },
+    {
+     "line": 17252,
+     "before": [],
+     "after": [
+      "  if (context.rawLocks.weatherStateId) snapshot.weatherStateId = resolveWeatherStateId(context.rawLocks.weatherStateId);\n"
+     ]
+    },
+    {
+     "line": 17328,
+     "before": [],
+     "after": [
+      "  if (prompt.selection?.weatherStateId) base.weatherStateId = prompt.selection.weatherStateId;\n"
+     ]
+    }
+   ]
+  },
+  {
+   "path": "webapp/src/features/saved-cards/page1MarkdownSnapshot.js",
+   "beforeHash": "5c2958edc699cb9678315f0d89e7fbba9ff9e6d5ced26640a191c6f02331c9d6",
+   "afterHash": "ba1c6bfc694a311586ffe2b516c62ffeaa0a67c8e657381de36ad5c3db04deb3",
+   "edits": [
+    {
+     "line": 3,
+     "before": [],
+     "after": [
+      "import { WEATHER_STATE_KEY, resolveWeatherStateId } from '../../lib/engine/weatherState.js';\n"
+     ]
+    },
+    {
+     "line": 50,
+     "before": [
+      "  keys(selection, [...Object.keys(defaults), 'duoStudio', ...OPTIONAL_MIDJOURNEY_KEYS, 'indoorSeatId', 'indoorLeanId', 'indoorKneelId', 'lawsonPositionMode', 'wallColorId', ...underlayerKeys,\n"
+     ],
+     "after": [
+      "  keys(selection, [...Object.keys(defaults), 'duoStudio', ...OPTIONAL_MIDJOURNEY_KEYS, 'indoorSeatId', 'indoorLeanId', 'indoorKneelId', 'lawsonPositionMode', 'wallColorId', WEATHER_STATE_KEY, ...underlayerKeys,\n"
+     ]
+    },
+    {
+     "line": 68,
+     "before": [],
+     "after": [
+      "      continue;\n",
+      "    }\n",
+      "    if (key === WEATHER_STATE_KEY) {\n",
+      "      if (resolveWeatherStateId(value) !== value) fail(key);\n"
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -3,6 +3,7 @@ import '../features/page1/workbenchV5.css';
 import { DrawDock, DrawHistory, DrawSection } from './DrawResults.jsx';
 import { allowAgain, drawHint, groupFace, planKeepAll, planPin, planRelease, readDraw, readSections } from '../features/page1/drawResults.js';
 import SectionEditor, { Chips, ControlChips } from './SectionEditor.jsx';
+import { WEATHER_STATE_HELP, WEATHER_STATE_OPTIONS, resolveWeatherStateId, weatherKindByName } from '../lib/engine/weatherState.js';
 import PoseDetail, { StudioChips } from './PoseDetail.jsx';
 import MidjourneySection from './MidjourneySection.jsx';
 import { buildSection, overallPalette } from '../features/page1/sectionEditor.js';
@@ -709,7 +710,14 @@ export default function Page1Workspace({ workspace, actions, importDialog, previ
 
   const renderSceneDetail = row => {
     if (row.id === 'text') return <ZImageVisibleTextControls settings={locks} onChange={updateLocks}/>;
-    if (['lightingId', 'lightDirectionId'].includes(row.id)) return <button type="button" className="acc-link" onClick={() => setIsLightingReferenceOpen(true)}>查看光線定位對照 ›</button>;
+    if (['lightingId', 'lightDirectionId'].includes(row.id)) {
+      const weather = row.id === 'lightingId' && locks.subjectCount === '1' && !fixedCompositionSetActive && weatherKindByName(row.name);
+      return <>
+        {weather && <><Chips label="人物狀態" value={resolveWeatherStateId(locks.weatherStateId)} options={WEATHER_STATE_OPTIONS[weather]}
+          onPick={weatherStateId => updateLocks({ weatherStateId })}/><p className="acc-muted">{WEATHER_STATE_HELP}</p></>}
+        <button type="button" className="acc-link" onClick={() => setIsLightingReferenceOpen(true)}>查看光線定位對照 ›</button>
+      </>;
+    }
     if (row.id !== 'scene') return null;
     const name = selectedLocationOption?.zh;
     const cameraStatus = getFixedSceneCameraStatus(selectedFixedCompositionSetOption);
