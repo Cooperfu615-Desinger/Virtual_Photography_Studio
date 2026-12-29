@@ -1,5 +1,7 @@
 # Virtual Photography Studio Current Project State
 
+**2026-12-29**　圖案加上[衣物搭配限制](decisions/2026-12-29-pattern-fit.md)：側邊刺繡限長褲，胸貼不寫任何上身圖案，胸罩與比基尼不寫胸前大圖，三角褲不寫下襬刺繡，高領連身上衣不寫袖子刺繡。復古標語、三款上身條紋與背面狐面字句修正，舊英文仍可還原。
+
 **2026-12-29**　外套、上身、下身圖案新增 16 款[日式刺繡](decisions/2026-12-29-embroidery-sketch.md)，C 穿搭的圖案改為右區整區切換選擇。刺繡不進隨機；無袖上衣不寫袖子刺繡，裙裝不寫側邊刺繡。MJ 輸出照舊不帶圖案。
 
 **2026-12-29**　修正 DLL_PIC Pro 完整版[生成完成後整頁出錯](decisions/2026-12-28-workspace-white-screen.md)。

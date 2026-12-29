@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Dices } from 'lucide-react';
-import { embroideryFits, embroideryPlacement } from '../lib/engine/embroidery.js';
+import { patternUnfitReason } from '../lib/engine/patternFit.js';
 import { readChoice } from '../features/page1/sectionEditor.js';
 import { PatternIcon } from './PatternIcon.jsx';
 import { patternFamily, patternPlace } from './patternInfo.js';
@@ -9,8 +9,11 @@ import './PatternPicker.css';
 const FAMILIES = { embroidery: '日式刺繡', stripe: '條紋', punk: '龐克塗鴉', toon: '卡通塗鴉', slogan: '復古標語' };
 const kindOf = key => /^outerwear/.test(key) ? 'outerwear' : /^bottom/.test(key) ? 'bottom' : 'top';
 
-const unfit = (option, garment) => embroideryFits(option, garment) ? ''
-  : embroideryPlacement(option) === 'side' ? '側邊刺繡只能用在褲裝' : '這件上衣沒有袖子';
+const REASONS = {
+  sleeveless: '這件上衣沒有袖子', 'micro-top': '這件布料太少，放不下圖案', 'chest-print': '這件放不下胸前大圖',
+  'no-trouser-leg': '側邊刺繡只能用在長褲', 'no-hem': '這件沒有下襬',
+};
+const unfit = (option, garment) => REASONS[patternUnfitReason(option, garment)] || '';
 
 function read(field) {
   const { source, none, state } = readChoice(field);

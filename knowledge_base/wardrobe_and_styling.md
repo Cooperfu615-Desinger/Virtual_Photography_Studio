@@ -207,10 +207,10 @@
 | **上身 (Tops)** | 開釦短袖襯衫 | `fitted short-sleeve button-up shirt, opaque stretch cotton, structured collar, upper buttons open, taut fastened placket, horizontal chest and waist creases` | 有挺立襯衫領與前排釦的貼身短袖襯衫，採不透明彈性棉布。上方幾顆釦子開著，其餘扣住；胸腰處可見門襟拉力與橫向布皺。 |
 | **上身 (Tops)** | 開釦長袖襯衫 | `fitted long-sleeve button-up shirt, opaque stretch cotton, structured collar, upper buttons open, taut fastened placket, horizontal chest and waist creases` | 有挺立襯衫領與前排釦的貼身長袖襯衫，採不透明彈性棉布。上方幾顆釦子開著，其餘扣住；胸腰處可見門襟拉力與橫向布皺。 |
 | **上身圖案 (Top Surface Design)** | 全無 | `no added top pattern, clean solid-color surface styling` | 不額外加入上身表面圖案，保留單色與乾淨版型表現。 |
-| **上身圖案 (Top Surface Design)** | 粗橫條紋 | `bold horizontal stripe top, clearly defined stripe bands across the torso, strong Breton-style graphic rhythm` | 以明顯橫向條帶貫穿整件上身，條紋方向清楚、辨識度高，整體更像經典橫條紋上衣而不是淡淡表面紋理。 |
-| **上身圖案 (Top Surface Design)** | 細橫條紋 | `fine horizontal stripe top, narrow repeated stripe bands across the torso, delicate Breton-inspired surface rhythm` | 以細緻而連續的橫向條帶覆蓋整件上身，保留清楚的橫條紋識別，同時比粗條紋更日常、更輕盈。 |
+| **上身圖案 (Top Surface Design)** | 粗橫條紋 | `bold horizontal stripe pattern, clearly defined stripe bands across the torso, strong Breton-style graphic rhythm` | 以明顯橫向條帶貫穿整件上身，條紋方向清楚、辨識度高，整體更像經典橫條紋上衣而不是淡淡表面紋理。 |
+| **上身圖案 (Top Surface Design)** | 細橫條紋 | `fine horizontal stripe pattern, narrow repeated stripe bands across the torso, delicate Breton-inspired surface rhythm` | 以細緻而連續的橫向條帶覆蓋整件上身，保留清楚的橫條紋識別，同時比粗條紋更日常、更輕盈。 |
 | **上身圖案 (Top Surface Design)** | 細直條紋 | `clear vertical stripe pattern from shoulder to hem, narrow repeated stripe lines, crisp linear surface rhythm` | 以肩線延伸到衣襬的清楚直條紋為重點，條紋方向明確，整體更俐落也更像真正的直條紋服裝。 |
-| **上身圖案 (Top Surface Design)** | 粗直條紋 | `bold vertical stripe top, wide repeated stripe columns from shoulder to hem, strong linear statement styling` | 以寬幅直條紋從肩線延伸到衣襬，方向更明確、存在感更強，整體更接近視覺鮮明的粗直條紋上衣。 |
+| **上身圖案 (Top Surface Design)** | 粗直條紋 | `bold vertical stripe pattern, wide repeated stripe columns from shoulder to hem, strong linear statement styling` | 以寬幅直條紋從肩線延伸到衣襬，方向更明確、存在感更強，整體更接近視覺鮮明的粗直條紋上衣。 |
 | **上身圖案 (Top Surface Design)** | 胸前龐克塗鴉印花 | `large punk graffiti chest graphic, single bold front print, rebellious hand-drawn artwork centered on the chest` | 以胸前大面積單張龐克塗鴉圖像為主，像樂團 T 或街頭圖像 Tee 的正面主視覺。 |
 | **上身圖案 (Top Surface Design)** | 胸前黑白龐克標語塗鴉 | `large black-and-white punk slogan chest graphic, rough marker strokes, chaotic handwritten symbols, zine-inspired front print` | 以黑白手寫標語、粗麥克筆痕與地下刊物感圖像作為胸前主視覺，龐克感更直接但配色不會過度混亂。 |
 | **上身圖案 (Top Surface Design)** | 胸前紅黑龐克海報塗鴉 | `large red-and-black punk band-poster chest graphic, distressed screenprint texture, torn flyer fragments, rebellious DIY music scene artwork` | 以紅黑樂團海報、撕裂傳單與復古網版印刷感做成胸前單張圖案，主題明確且帶刷舊印花質地。 |
@@ -231,7 +231,7 @@
 | **上身圖案 (Top Surface Design)** | 滿版漫畫符號塗鴉 | `all-over comic doodle print, bold speech bubbles, action marks, tiny illustrated symbols, playful pop-art casual garment graphic` | 以漫畫泡泡、速度線、驚嘆符與小圖示鋪滿上衣，畫面更有漫畫節奏。 |
 | **上身圖案 (Top Surface Design)** | 滿版粉彩手帳塗鴉 | `all-over pastel cartoon doodle print, diary-like hand-drawn icons, soft marker colors, cute casual illustrated surface` | 以粉彩手帳風小圖示、柔和麥克筆色與手繪感圖案為主，卡通感更輕盈可愛。 |
 | **上身圖案 (Top Surface Design)** | 滿版卡通貼紙拼貼印花 | `all-over cartoon sticker collage print, layered cute doodle decals, mismatched icons, playful colorful street-casual graphic surface` | 以卡通貼紙、不同大小圖示與拼貼式排列覆蓋上衣，形成隨機但清楚的滿版貼紙表面。 |
-| **上身圖案 (Top Surface Design)** | 胸前復古標語印花 | `large vintage slogan chest print, single centered typographic graphic, retro casual t-shirt styling` | 以胸前單張復古字樣或標語圖像為主，形成清楚置中的 graphic tee 主視覺。 |
+| **上身圖案 (Top Surface Design)** | 胸前復古標語印花 | `large vintage slogan chest print, single centered typographic graphic` | 以胸前單張復古字樣或標語圖像為主，形成清楚置中的 graphic tee 主視覺。 |
 | **上身圖案 (Top Surface Design)** | 左胸櫻花小繡 | `small pale pink cherry blossom embroidery on the left chest` | 左胸的淺粉櫻花小繡；固定線色的日式刺繡，只能手動選擇。 |
 | **上身圖案 (Top Surface Design)** | 左胸金魚小繡 | `small red and white goldfish embroidery on the left chest` | 左胸的紅白金魚小繡；固定線色的日式刺繡，只能手動選擇。 |
 | **上身圖案 (Top Surface Design)** | 雙袖櫻花刺繡 | `pale pink cherry blossom embroidery along both sleeves` | 沿兩袖的淺粉櫻花；固定線色的日式刺繡，只能手動選擇。 |
@@ -416,7 +416,7 @@
 | **外套圖案 (Outerwear Surface Design)** | 雙袖櫻花刺繡 | `continuous pale pink cherry blossom branch embroidery climbing both sleeves from cuff to shoulder` | 淺粉櫻花枝由袖口連續攀到肩部；固定線色的日式刺繡，只能手動選擇。 |
 | **外套圖案 (Outerwear Surface Design)** | 背面仙鶴刺繡 | `large white and red flying crane embroidery across the upper back` | 上背的白紅飛鶴；固定線色的日式刺繡，只能手動選擇。 |
 | **外套圖案 (Outerwear Surface Design)** | 背面昇龍刺繡 | `large gold and silver rising dragon embroidery covering the back` | 覆蓋背面的金銀昇龍；固定線色的日式刺繡，只能手動選擇。 |
-| **外套圖案 (Outerwear Surface Design)** | 背面狐面刺繡 | `a large white and vermilion kitsune fox face stitched directly into the wool of the upper back, flat satin-stitch embroidery with visible thread texture and gold thread outlines` | 上背的白與朱紅狐面；固定線色的日式刺繡，只能手動選擇。 |
+| **外套圖案 (Outerwear Surface Design)** | 背面狐面刺繡 | `a large white and crimson red kitsune fox face stitched directly into the fabric of the upper back, flat satin-stitch embroidery with visible thread texture and gold thread outlines` | 上背的白與朱紅狐面；固定線色的日式刺繡，只能手動選擇。 |
 | **外套圖案 (Outerwear Surface Design)** | 雙袖青海波刺繡 | `navy and silver seigaiha wave embroidery covering both sleeves from cuff to elbow, dense overlapping wave scales with visible thread texture` | 袖口到手肘的藏青銀線青海波；固定線色的日式刺繡，只能手動選擇。 |
 | **外套圖案 (Outerwear Surface Design)** | 雙袖金魚刺繡 | `several red and white goldfish with flowing tails embroidered along the full length of both sleeves, swimming from cuff up to shoulder` | 沿兩袖游動的紅白金魚；固定線色的日式刺繡，只能手動選擇。 |
 | **外套圖案 (Outerwear Surface Design)** | 左胸菊紋刺繡 | `small gold chrysanthemum crest embroidery on the left chest` | 左胸的金色菊紋；固定線色的日式刺繡，只能手動選擇。 |

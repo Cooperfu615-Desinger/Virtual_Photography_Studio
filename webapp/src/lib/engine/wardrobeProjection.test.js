@@ -241,7 +241,7 @@ test('duo projections retain the other wearer’s prints and belt on either side
         : /wide leather waist belt[\s\S]*wool coat/i);
       if (key === 'ai') continue;
       assert.match(text, /all-over punk graffiti print/i);
-      assert.match(text, /bold horizontal stripe top/i);
+      assert.match(text, /bold horizontal stripe pattern/i);
       assert.match(text, /vertical stripe pattern running through the lower garment/i);
     }
   }

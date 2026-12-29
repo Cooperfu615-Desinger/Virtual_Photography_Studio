@@ -8473,7 +8473,7 @@
       },
       {
         "zh": "粗橫條紋",
-        "en": "bold horizontal stripe top, clearly defined stripe bands across the torso, strong Breton-style graphic rhythm",
+        "en": "bold horizontal stripe pattern, clearly defined stripe bands across the torso, strong Breton-style graphic rhythm",
         "desc": "以明顯橫向條帶貫穿整件上身，條紋方向清楚、辨識度高，整體更像經典橫條紋上衣而不是淡淡表面紋理。",
         "meta": {
           "semantic": {
@@ -8481,6 +8481,9 @@
             "tags": []
           }
         },
+        "legacyPromptAliases": [
+          "bold horizontal stripe top, clearly defined stripe bands across the torso, strong Breton-style graphic rhythm"
+        ],
         "garmentStructure": {
           "region": "torso",
           "layer": "pattern",
@@ -8493,7 +8496,7 @@
       },
       {
         "zh": "細橫條紋",
-        "en": "fine horizontal stripe top, narrow repeated stripe bands across the torso, delicate Breton-inspired surface rhythm",
+        "en": "fine horizontal stripe pattern, narrow repeated stripe bands across the torso, delicate Breton-inspired surface rhythm",
         "desc": "以細緻而連續的橫向條帶覆蓋整件上身，保留清楚的橫條紋識別，同時比粗條紋更日常、更輕盈。",
         "meta": {
           "semantic": {
@@ -8501,6 +8504,9 @@
             "tags": []
           }
         },
+        "legacyPromptAliases": [
+          "fine horizontal stripe top, narrow repeated stripe bands across the torso, delicate Breton-inspired surface rhythm"
+        ],
         "garmentStructure": {
           "region": "torso",
           "layer": "pattern",
@@ -8533,7 +8539,7 @@
       },
       {
         "zh": "粗直條紋",
-        "en": "bold vertical stripe top, wide repeated stripe columns from shoulder to hem, strong linear statement styling",
+        "en": "bold vertical stripe pattern, wide repeated stripe columns from shoulder to hem, strong linear statement styling",
         "desc": "以寬幅直條紋從肩線延伸到衣襬，方向更明確、存在感更強，整體更接近視覺鮮明的粗直條紋上衣。",
         "meta": {
           "semantic": {
@@ -8541,6 +8547,9 @@
             "tags": []
           }
         },
+        "legacyPromptAliases": [
+          "bold vertical stripe top, wide repeated stripe columns from shoulder to hem, strong linear statement styling"
+        ],
         "garmentStructure": {
           "region": "torso",
           "layer": "pattern",
@@ -8975,7 +8984,7 @@
       },
       {
         "zh": "胸前復古標語印花",
-        "en": "large vintage slogan chest print, single centered typographic graphic, retro casual t-shirt styling",
+        "en": "large vintage slogan chest print, single centered typographic graphic",
         "desc": "以胸前單張復古字樣或標語圖像為主，形成清楚置中的 graphic tee 主視覺。",
         "meta": {
           "semantic": {
@@ -8985,6 +8994,9 @@
             ]
           }
         },
+        "legacyPromptAliases": [
+          "large vintage slogan chest print, single centered typographic graphic, retro casual t-shirt styling"
+        ],
         "garmentStructure": {
           "region": "torso",
           "layer": "pattern",
@@ -13573,7 +13585,7 @@
       },
       {
         "zh": "背面狐面刺繡",
-        "en": "a large white and vermilion kitsune fox face stitched directly into the wool of the upper back, flat satin-stitch embroidery with visible thread texture and gold thread outlines",
+        "en": "a large white and crimson red kitsune fox face stitched directly into the fabric of the upper back, flat satin-stitch embroidery with visible thread texture and gold thread outlines",
         "desc": "上背的白與朱紅狐面；固定線色的日式刺繡，只能手動選擇。",
         "meta": {
           "semantic": {
@@ -13582,6 +13594,9 @@
           }
         },
         "randomEligible": false,
+        "legacyPromptAliases": [
+          "a large white and vermilion kitsune fox face stitched directly into the wool of the upper back, flat satin-stitch embroidery with visible thread texture and gold thread outlines"
+        ],
         "garmentStructure": {
           "region": "torso",
           "layer": "pattern",

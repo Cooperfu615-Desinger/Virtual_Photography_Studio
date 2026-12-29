@@ -245,9 +245,12 @@
       "id": "wardrobe:外套圖案-outerwear-surface-design:embroidery-back-fox",
       "legacyIds": [],
       "zh": "背面狐面刺繡",
-      "en": "a large white and vermilion kitsune fox face stitched directly into the wool of the upper back, flat satin-stitch embroidery with visible thread texture and gold thread outlines",
+      "en": "a large white and crimson red kitsune fox face stitched directly into the fabric of the upper back, flat satin-stitch embroidery with visible thread texture and gold thread outlines",
       "desc": "上背的白與朱紅狐面；固定線色的日式刺繡，只能手動選擇。",
       "randomEligible": false,
+      "legacyPromptAliases": [
+        "a large white and vermilion kitsune fox face stitched directly into the wool of the upper back, flat satin-stitch embroidery with visible thread texture and gold thread outlines"
+      ],
       "meta": {
         "semantic": {
           "family": "neutral",

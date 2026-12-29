@@ -25,8 +25,11 @@
         "wardrobe:上身圖案-top-surface-design:粗橫條紋:1"
       ],
       "zh": "粗橫條紋",
-      "en": "bold horizontal stripe top, clearly defined stripe bands across the torso, strong Breton-style graphic rhythm",
+      "en": "bold horizontal stripe pattern, clearly defined stripe bands across the torso, strong Breton-style graphic rhythm",
       "desc": "以明顯橫向條帶貫穿整件上身，條紋方向清楚、辨識度高，整體更像經典橫條紋上衣而不是淡淡表面紋理。",
+      "legacyPromptAliases": [
+        "bold horizontal stripe top, clearly defined stripe bands across the torso, strong Breton-style graphic rhythm"
+      ],
       "meta": {
         "semantic": {
           "family": "neutral",
@@ -45,8 +48,11 @@
         "wardrobe:上身圖案-top-surface-design:細橫條紋:2"
       ],
       "zh": "細橫條紋",
-      "en": "fine horizontal stripe top, narrow repeated stripe bands across the torso, delicate Breton-inspired surface rhythm",
+      "en": "fine horizontal stripe pattern, narrow repeated stripe bands across the torso, delicate Breton-inspired surface rhythm",
       "desc": "以細緻而連續的橫向條帶覆蓋整件上身，保留清楚的橫條紋識別，同時比粗條紋更日常、更輕盈。",
+      "legacyPromptAliases": [
+        "fine horizontal stripe top, narrow repeated stripe bands across the torso, delicate Breton-inspired surface rhythm"
+      ],
       "meta": {
         "semantic": {
           "family": "neutral",
@@ -85,8 +91,11 @@
         "wardrobe:上身圖案-top-surface-design:粗直條紋:4"
       ],
       "zh": "粗直條紋",
-      "en": "bold vertical stripe top, wide repeated stripe columns from shoulder to hem, strong linear statement styling",
+      "en": "bold vertical stripe pattern, wide repeated stripe columns from shoulder to hem, strong linear statement styling",
       "desc": "以寬幅直條紋從肩線延伸到衣襬，方向更明確、存在感更強，整體更接近視覺鮮明的粗直條紋上衣。",
+      "legacyPromptAliases": [
+        "bold vertical stripe top, wide repeated stripe columns from shoulder to hem, strong linear statement styling"
+      ],
       "meta": {
         "semantic": {
           "family": "neutral",
@@ -527,8 +536,11 @@
         "wardrobe:上身圖案-top-surface-design:胸前復古標語印花:25"
       ],
       "zh": "胸前復古標語印花",
-      "en": "large vintage slogan chest print, single centered typographic graphic, retro casual t-shirt styling",
+      "en": "large vintage slogan chest print, single centered typographic graphic",
       "desc": "以胸前單張復古字樣或標語圖像為主，形成清楚置中的 graphic tee 主視覺。",
+      "legacyPromptAliases": [
+        "large vintage slogan chest print, single centered typographic graphic, retro casual t-shirt styling"
+      ],
       "meta": {
         "semantic": {
           "family": "retro",

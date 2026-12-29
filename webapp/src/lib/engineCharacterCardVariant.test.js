@@ -362,7 +362,7 @@ test('selected card top blocks PAGE1 top garment modifiers and color', () => {
   assert.equal(wardrobeIds.some((id) => id.includes('wardrobe:上身圖案-top-surface-design:')), false);
   assert.equal(prompt.selection.topColorId, '');
   assertEveryPrimaryOutput(prompt, /cropped white short-sleeve baby tee/i, 'selected card top should stay visible');
-  assertNoPrimaryOutput(prompt, /crisp cotton poplin|clean placket|tight body-skimming upper-body fit|front hem tied|bold horizontal stripe top|red fitted cropped white/i, 'PAGE1 top details should not alter the card top');
+  assertNoPrimaryOutput(prompt, /crisp cotton poplin|clean placket|tight body-skimming upper-body fit|front hem tied|bold horizontal stripe pattern|red fitted cropped white/i, 'PAGE1 top details should not alter the card top');
 });
 
 test('full-default character-card accessory sources are not repeated in Grok-Z-Image output', () => {

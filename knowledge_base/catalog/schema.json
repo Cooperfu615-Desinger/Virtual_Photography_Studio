@@ -605,6 +605,12 @@
         },
         "上身圖案 (Top Surface Design)": {
           "properties": {
+            "legacyPromptAliases": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
             "meta": {
               "type": "object",
               "properties": {

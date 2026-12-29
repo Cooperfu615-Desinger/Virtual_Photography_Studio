@@ -45,3 +45,7 @@
 - 1440×1000／390×900 檢查新選項、六輸出各保留完整來源一次、複製、五工作區載入與版面，無新增 console warning/error、破圖或 document 橫向溢出。獨立 5177 舊測試卡仍保存初版原文，桌面／手機還原及舊英文回填後六組採新版；沒有新增或刪除收藏。
 - 正常 5175 原設定／六預覽及 9 張收藏保留，5177 原六預覽亦還原；剪貼簿、viewport 還原，臨時分頁及兩個測試服務關閉。截圖 `/tmp/vps-bandage-small-desktop.png`、`/tmp/vps-bandage-small-mobile.png`。
 - 使用者已於 2026-10-06 授權本次修訂 commit／push，交付狀態以 Git 遠端核對為準；未手動部署。未呼叫外部圖像模型；英文尺寸錨點及數量描述不等同影像結果保證，需使用者實測。
+
+## 2026-12-29 修訂：胸貼不寫入圖案
+
+Cooper 核准：X 形胸貼、創可貼造型胸貼、小三角細繩比基尼上身布料太少，任何上身圖案都不寫入 Prompt；選擇保留，介面停用卡片。上身配色照舊。本節取代上文「沿用上身配色與圖案」的圖案部分。規則在 `webapp/src/lib/engine/patternFit.js`，測試為 `embroidery.test.js` 與 `bandagePasties.test.js`。

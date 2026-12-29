@@ -142,14 +142,14 @@ for (const [top, pants, topType, pantsType, topDetail] of pairs) {
       }
     }
   });
-  test(`${top}: existing colors, pattern and hem-overlap exclusion remain coherent`, () => {
+  test(`${top}: existing colors stay, prints need more fabric, and hem-overlap exclusion remain coherent`, () => {
     const p = generate({ topId: option('topId', top).id, pantsId: option('pantsId', pants).id,
       topColorId: option('topColorId', '白色').id, bottomColorId: option('bottomColorId', '黑色').id,
       topPatternId: option('topPatternId', '粗橫條紋').id, topStylingId: 'hem-overlap' });
     for (const text of main(p)) {
       assert.match(text, /white/i);
       assert.match(text, /black/i);
-      assert.match(text, /horizontal stripe/i);
+      assert.doesNotMatch(text, /horizontal stripe/i);
       assert.ok(text.includes(topDetail));
       assert.doesNotMatch(text, /partially concealing|top length meets/i);
     }

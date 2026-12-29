@@ -38,6 +38,15 @@ def before_new_outfit(result):
                 assert row['words'] == c.word_count(effective)
                 assert row['status'] == 'within'
                 row.update(words=c.word_count(historical), sourceSha256=c.digest(historical))
+    # 2026-12-29 print wording: the previous English is kept as an alias, so
+    # map exactly these four rows back before comparing with the frozen report.
+    prints = json.loads((c.ROOT/'knowledge_base/catalog/Wardrobe/上身圖案-top-surface-design.json').read_text())
+    rewritten = {item['id']: item for item in prints['entries'] if item.get('legacyPromptAliases')}
+    for row in result['rows']:
+        item = rewritten.get(row['id'])
+        if item and row['sourceSha256'] == c.digest(item['en']):
+            previous = item['legacyPromptAliases'][-1]
+            row.update(words=c.word_count(previous), sourceSha256=c.digest(previous))
     shirts = json.loads((c.ROOT/'scripts/lib/openButtonShirtTopsHistory.json').read_text())['reportRows']
     shirts.update(json.loads((c.ROOT/"scripts/lib/jewelryCatalogHistory.json").read_text()))
     for added_id in [NEW_OUTFIT, COMPANION_ORBIT, 'locations:生活感室內-indoor-lifestyle:indoor-lawson-store', 'locations:城市與社群感-urban-social-snapshots:outdoor-lawson-storefront', *shirts]:

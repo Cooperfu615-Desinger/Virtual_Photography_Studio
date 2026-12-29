@@ -79,7 +79,7 @@ test('wardrobe mode uses the selected top, color, pattern and fit while pausing 
       if (id !== 'ai') {
         assert.match(value, /white tank top/i, id);
         assert.match(value, /tight body-skimming upper-body fit/i, id);
-        assert.match(value, /bold horizontal stripe top/i, id);
+        assert.match(value, /bold horizontal stripe pattern/i, id);
       }
     }
     const reference = entries => entries.find(card => card.id === 'full-body-character').value;

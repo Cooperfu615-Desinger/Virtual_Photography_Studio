@@ -20934,6 +20934,362 @@
           ]
         }
       ]
+    },
+    {
+      "base": "e5b809e19da609069c9e88a0f221250de0871a63",
+      "files": [
+        {
+          "path": "knowledge_base/catalog/Wardrobe/上身圖案-top-surface-design.json",
+          "beforeHash": "ba6b0f4424e888afaa85d3800ba1bc5ed3b149b3632c3c1926e514d750982d37",
+          "afterHash": "83457a0df667e26966d7e527f3420844fbe069432c494863703c45c0178afc57",
+          "afterBytes": 22468,
+          "edits": [
+            {
+              "line": 27,
+              "before": [
+                "      \"en\": \"bold horizontal stripe top, clearly defined stripe bands across the torso, strong Breton-style graphic rhythm\",\n"
+              ],
+              "after": [
+                "      \"en\": \"bold horizontal stripe pattern, clearly defined stripe bands across the torso, strong Breton-style graphic rhythm\",\n"
+              ]
+            },
+            {
+              "line": 29,
+              "before": [],
+              "after": [
+                "      \"legacyPromptAliases\": [\n",
+                "        \"bold horizontal stripe top, clearly defined stripe bands across the torso, strong Breton-style graphic rhythm\"\n",
+                "      ],\n"
+              ]
+            },
+            {
+              "line": 50,
+              "before": [
+                "      \"en\": \"fine horizontal stripe top, narrow repeated stripe bands across the torso, delicate Breton-inspired surface rhythm\",\n"
+              ],
+              "after": [
+                "      \"en\": \"fine horizontal stripe pattern, narrow repeated stripe bands across the torso, delicate Breton-inspired surface rhythm\",\n"
+              ]
+            },
+            {
+              "line": 52,
+              "before": [],
+              "after": [
+                "      \"legacyPromptAliases\": [\n",
+                "        \"fine horizontal stripe top, narrow repeated stripe bands across the torso, delicate Breton-inspired surface rhythm\"\n",
+                "      ],\n"
+              ]
+            },
+            {
+              "line": 93,
+              "before": [
+                "      \"en\": \"bold vertical stripe top, wide repeated stripe columns from shoulder to hem, strong linear statement styling\",\n"
+              ],
+              "after": [
+                "      \"en\": \"bold vertical stripe pattern, wide repeated stripe columns from shoulder to hem, strong linear statement styling\",\n"
+              ]
+            },
+            {
+              "line": 95,
+              "before": [],
+              "after": [
+                "      \"legacyPromptAliases\": [\n",
+                "        \"bold vertical stripe top, wide repeated stripe columns from shoulder to hem, strong linear statement styling\"\n",
+                "      ],\n"
+              ]
+            },
+            {
+              "line": 538,
+              "before": [
+                "      \"en\": \"large vintage slogan chest print, single centered typographic graphic, retro casual t-shirt styling\",\n"
+              ],
+              "after": [
+                "      \"en\": \"large vintage slogan chest print, single centered typographic graphic\",\n"
+              ]
+            },
+            {
+              "line": 540,
+              "before": [],
+              "after": [
+                "      \"legacyPromptAliases\": [\n",
+                "        \"large vintage slogan chest print, single centered typographic graphic, retro casual t-shirt styling\"\n",
+                "      ],\n"
+              ]
+            }
+          ]
+        },
+        {
+          "path": "knowledge_base/catalog/Wardrobe/外套圖案-outerwear-surface-design.json",
+          "beforeHash": "44c77f7111cfbc46f0aa58d0fe6fe6588d0fe0967ca838a68ea733645f9f0b74",
+          "afterHash": "d26790a34bd9c58c7c91f0f699ed6f937c9da437eb2bf29b5e93ce817f50bd34",
+          "afterBytes": 11587,
+          "edits": [
+            {
+              "line": 247,
+              "before": [
+                "      \"en\": \"a large white and vermilion kitsune fox face stitched directly into the wool of the upper back, flat satin-stitch embroidery with visible thread texture and gold thread outlines\",\n"
+              ],
+              "after": [
+                "      \"en\": \"a large white and crimson red kitsune fox face stitched directly into the fabric of the upper back, flat satin-stitch embroidery with visible thread texture and gold thread outlines\",\n"
+              ]
+            },
+            {
+              "line": 250,
+              "before": [],
+              "after": [
+                "      \"legacyPromptAliases\": [\n",
+                "        \"a large white and vermilion kitsune fox face stitched directly into the wool of the upper back, flat satin-stitch embroidery with visible thread texture and gold thread outlines\"\n",
+                "      ],\n"
+              ]
+            }
+          ]
+        },
+        {
+          "path": "knowledge_base/catalog/field_mapping.json",
+          "beforeHash": "904b8bf5dea12d5daf4a0d79529ab85b3349738e05843c3b2d158f456c482c86",
+          "afterHash": "7acb8bacc1a22cc39c469b75fdc94b0ae7b7dd83efbea7b3c2ec11d14ff72e59",
+          "afterBytes": 108435,
+          "edits": [
+            {
+              "line": 349,
+              "before": [],
+              "after": [
+                "        \"Wardrobe/上身圖案 (Top Surface Design)\",\n"
+              ]
+            }
+          ]
+        },
+        {
+          "path": "knowledge_base/catalog/schema.json",
+          "beforeHash": "6632a854131c5df1421c8ef56b6321b9a2e37acd229b52f9031d02e1e9b0413b",
+          "afterHash": "15fbe4ecf1a9a87d045976231f665a3136121c4926691a607fc4b2460662b5a3",
+          "afterBytes": 171797,
+          "edits": [
+            {
+              "line": 607,
+              "before": [],
+              "after": [
+                "            \"legacyPromptAliases\": {\n",
+                "              \"type\": \"array\",\n",
+                "              \"items\": {\n",
+                "                \"type\": \"string\"\n",
+                "              }\n",
+                "            },\n"
+              ]
+            }
+          ]
+        },
+        {
+          "path": "knowledge_base/wardrobe_and_styling.md",
+          "beforeHash": "bedb18bbdccba3aeef5e5f94670811627d55562163c75247898db78a057a5e0a",
+          "afterHash": "fb0ea832e893e5489924e55466aad73b9baafbebf2afd5e16872ff7ffb343d33",
+          "afterBytes": 209760,
+          "edits": [
+            {
+              "line": 209,
+              "before": [
+                "| **上身圖案 (Top Surface Design)** | 粗橫條紋 | `bold horizontal stripe top, clearly defined stripe bands across the torso, strong Breton-style graphic rhythm` | 以明顯橫向條帶貫穿整件上身，條紋方向清楚、辨識度高，整體更像經典橫條紋上衣而不是淡淡表面紋理。 |\n",
+                "| **上身圖案 (Top Surface Design)** | 細橫條紋 | `fine horizontal stripe top, narrow repeated stripe bands across the torso, delicate Breton-inspired surface rhythm` | 以細緻而連續的橫向條帶覆蓋整件上身，保留清楚的橫條紋識別，同時比粗條紋更日常、更輕盈。 |\n"
+              ],
+              "after": [
+                "| **上身圖案 (Top Surface Design)** | 粗橫條紋 | `bold horizontal stripe pattern, clearly defined stripe bands across the torso, strong Breton-style graphic rhythm` | 以明顯橫向條帶貫穿整件上身，條紋方向清楚、辨識度高，整體更像經典橫條紋上衣而不是淡淡表面紋理。 |\n",
+                "| **上身圖案 (Top Surface Design)** | 細橫條紋 | `fine horizontal stripe pattern, narrow repeated stripe bands across the torso, delicate Breton-inspired surface rhythm` | 以細緻而連續的橫向條帶覆蓋整件上身，保留清楚的橫條紋識別，同時比粗條紋更日常、更輕盈。 |\n"
+              ]
+            },
+            {
+              "line": 212,
+              "before": [
+                "| **上身圖案 (Top Surface Design)** | 粗直條紋 | `bold vertical stripe top, wide repeated stripe columns from shoulder to hem, strong linear statement styling` | 以寬幅直條紋從肩線延伸到衣襬，方向更明確、存在感更強，整體更接近視覺鮮明的粗直條紋上衣。 |\n"
+              ],
+              "after": [
+                "| **上身圖案 (Top Surface Design)** | 粗直條紋 | `bold vertical stripe pattern, wide repeated stripe columns from shoulder to hem, strong linear statement styling` | 以寬幅直條紋從肩線延伸到衣襬，方向更明確、存在感更強，整體更接近視覺鮮明的粗直條紋上衣。 |\n"
+              ]
+            },
+            {
+              "line": 233,
+              "before": [
+                "| **上身圖案 (Top Surface Design)** | 胸前復古標語印花 | `large vintage slogan chest print, single centered typographic graphic, retro casual t-shirt styling` | 以胸前單張復古字樣或標語圖像為主，形成清楚置中的 graphic tee 主視覺。 |\n"
+              ],
+              "after": [
+                "| **上身圖案 (Top Surface Design)** | 胸前復古標語印花 | `large vintage slogan chest print, single centered typographic graphic` | 以胸前單張復古字樣或標語圖像為主，形成清楚置中的 graphic tee 主視覺。 |\n"
+              ]
+            },
+            {
+              "line": 418,
+              "before": [
+                "| **外套圖案 (Outerwear Surface Design)** | 背面狐面刺繡 | `a large white and vermilion kitsune fox face stitched directly into the wool of the upper back, flat satin-stitch embroidery with visible thread texture and gold thread outlines` | 上背的白與朱紅狐面；固定線色的日式刺繡，只能手動選擇。 |\n"
+              ],
+              "after": [
+                "| **外套圖案 (Outerwear Surface Design)** | 背面狐面刺繡 | `a large white and crimson red kitsune fox face stitched directly into the fabric of the upper back, flat satin-stitch embroidery with visible thread texture and gold thread outlines` | 上背的白與朱紅狐面；固定線色的日式刺繡，只能手動選擇。 |\n"
+              ]
+            }
+          ]
+        },
+        {
+          "path": "scripts/tests/test_c2_rendering_classification.py",
+          "beforeHash": "fb06cf44a000f5084e7a6d838d5ba637dc5aa8ee066bbdd29ebb1c236d312f0b",
+          "afterHash": "fffb6316a181cf10e44fb189fb87cb696aa41006e5d59f12811df903cf074bb7",
+          "afterBytes": 7386,
+          "edits": [
+            {
+              "line": 40,
+              "before": [],
+              "after": [
+                "    # 2026-12-29 print wording: the previous English is kept as an alias, so\n",
+                "    # map exactly these four rows back before comparing with the frozen report.\n",
+                "    prints = json.loads((c.ROOT/'knowledge_base/catalog/Wardrobe/上身圖案-top-surface-design.json').read_text())\n",
+                "    rewritten = {item['id']: item for item in prints['entries'] if item.get('legacyPromptAliases')}\n",
+                "    for row in result['rows']:\n",
+                "        item = rewritten.get(row['id'])\n",
+                "        if item and row['sourceSha256'] == c.digest(item['en']):\n",
+                "            previous = item['legacyPromptAliases'][-1]\n",
+                "            row.update(words=c.word_count(previous), sourceSha256=c.digest(previous))\n"
+              ]
+            }
+          ]
+        },
+        {
+          "path": "webapp/src/data/database.json",
+          "beforeHash": "2a34c5ddb70d95d7ed47c25b99dc0a23961b782c49c80868812b3efa7e49b837",
+          "afterHash": "6916dd994ebbc0fac0380a53b6dce3804c3efe33cd3cd2297682ce9966b60a76",
+          "afterBytes": 1113345,
+          "edits": [
+            {
+              "line": 8475,
+              "before": [
+                "        \"en\": \"bold horizontal stripe top, clearly defined stripe bands across the torso, strong Breton-style graphic rhythm\",\n"
+              ],
+              "after": [
+                "        \"en\": \"bold horizontal stripe pattern, clearly defined stripe bands across the torso, strong Breton-style graphic rhythm\",\n"
+              ]
+            },
+            {
+              "line": 8483,
+              "before": [],
+              "after": [
+                "        \"legacyPromptAliases\": [\n",
+                "          \"bold horizontal stripe top, clearly defined stripe bands across the torso, strong Breton-style graphic rhythm\"\n",
+                "        ],\n"
+              ]
+            },
+            {
+              "line": 8498,
+              "before": [
+                "        \"en\": \"fine horizontal stripe top, narrow repeated stripe bands across the torso, delicate Breton-inspired surface rhythm\",\n"
+              ],
+              "after": [
+                "        \"en\": \"fine horizontal stripe pattern, narrow repeated stripe bands across the torso, delicate Breton-inspired surface rhythm\",\n"
+              ]
+            },
+            {
+              "line": 8506,
+              "before": [],
+              "after": [
+                "        \"legacyPromptAliases\": [\n",
+                "          \"fine horizontal stripe top, narrow repeated stripe bands across the torso, delicate Breton-inspired surface rhythm\"\n",
+                "        ],\n"
+              ]
+            },
+            {
+              "line": 8541,
+              "before": [
+                "        \"en\": \"bold vertical stripe top, wide repeated stripe columns from shoulder to hem, strong linear statement styling\",\n"
+              ],
+              "after": [
+                "        \"en\": \"bold vertical stripe pattern, wide repeated stripe columns from shoulder to hem, strong linear statement styling\",\n"
+              ]
+            },
+            {
+              "line": 8549,
+              "before": [],
+              "after": [
+                "        \"legacyPromptAliases\": [\n",
+                "          \"bold vertical stripe top, wide repeated stripe columns from shoulder to hem, strong linear statement styling\"\n",
+                "        ],\n"
+              ]
+            },
+            {
+              "line": 8986,
+              "before": [
+                "        \"en\": \"large vintage slogan chest print, single centered typographic graphic, retro casual t-shirt styling\",\n"
+              ],
+              "after": [
+                "        \"en\": \"large vintage slogan chest print, single centered typographic graphic\",\n"
+              ]
+            },
+            {
+              "line": 8996,
+              "before": [],
+              "after": [
+                "        \"legacyPromptAliases\": [\n",
+                "          \"large vintage slogan chest print, single centered typographic graphic, retro casual t-shirt styling\"\n",
+                "        ],\n"
+              ]
+            },
+            {
+              "line": 13587,
+              "before": [
+                "        \"en\": \"a large white and vermilion kitsune fox face stitched directly into the wool of the upper back, flat satin-stitch embroidery with visible thread texture and gold thread outlines\",\n"
+              ],
+              "after": [
+                "        \"en\": \"a large white and crimson red kitsune fox face stitched directly into the fabric of the upper back, flat satin-stitch embroidery with visible thread texture and gold thread outlines\",\n"
+              ]
+            },
+            {
+              "line": 13596,
+              "before": [],
+              "after": [
+                "        \"legacyPromptAliases\": [\n",
+                "          \"a large white and vermilion kitsune fox face stitched directly into the wool of the upper back, flat satin-stitch embroidery with visible thread texture and gold thread outlines\"\n",
+                "        ],\n"
+              ]
+            }
+          ]
+        },
+        {
+          "path": "webapp/src/lib/engine/minimalCoverageWardrobe.test.js",
+          "beforeHash": "d0468e5d472661d129c72b8f7c39c8c27e4ec2a18a01c5178610a03b2a9ba9e1",
+          "afterHash": "6dbd9c4e022814b132546991d9a95a325c580507999cb27323d04154d5b4a39d",
+          "afterBytes": 20314,
+          "edits": [
+            {
+              "line": 144,
+              "before": [
+                "  test(`${top}: existing colors, pattern and hem-overlap exclusion remain coherent`, () => {\n"
+              ],
+              "after": [
+                "  test(`${top}: existing colors stay, prints need more fabric, and hem-overlap exclusion remain coherent`, () => {\n"
+              ]
+            },
+            {
+              "line": 151,
+              "before": [
+                "      assert.match(text, /horizontal stripe/i);\n"
+              ],
+              "after": [
+                "      assert.doesNotMatch(text, /horizontal stripe/i);\n"
+              ]
+            }
+          ]
+        },
+        {
+          "path": "webapp/src/lib/engineCharacterCardVariant.test.js",
+          "beforeHash": "68316a692a33b9684892d4b40ce8dbd04f9ddd3e5d2a1e36a4b11222e265b704",
+          "afterHash": "626072d4b426c17cdbb40debd1cd35ef6e4b566a227207af662c6b3c06da34af",
+          "afterBytes": 19068,
+          "edits": [
+            {
+              "line": 364,
+              "before": [
+                "  assertNoPrimaryOutput(prompt, /crisp cotton poplin|clean placket|tight body-skimming upper-body fit|front hem tied|bold horizontal stripe top|red fitted cropped white/i, 'PAGE1 top details should not alter the card top');\n"
+              ],
+              "after": [
+                "  assertNoPrimaryOutput(prompt, /crisp cotton poplin|clean placket|tight body-skimming upper-body fit|front hem tied|bold horizontal stripe pattern|red fitted cropped white/i, 'PAGE1 top details should not alter the card top');\n"
+              ]
+            }
+          ]
+        }
+      ]
     }
   ]
 }

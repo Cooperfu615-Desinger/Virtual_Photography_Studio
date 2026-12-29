@@ -97,14 +97,14 @@ test('each visible output retains one full pair source including casual horizont
   }
 });
 
-test('shared color and pattern remain attached to the independent bandage source', () => {
+test('shared color stays on the bandage source; prints need more fabric than this', () => {
   const p = generate({ topColorId: option('topColorId', '白色').id,
     topPatternId: option('topPatternId', '粗橫條紋').id, topStylingId: 'hem-overlap',
     pantsId: option('pantsId', '直筒牛仔褲').id });
   for (const text of all(p)) {
     assert.equal(occurrences(text), 1);
     assert.match(text, /white/i);
-    assert.match(text, /horizontal stripe/i);
+    assert.doesNotMatch(text, /horizontal stripe/i);
     assert.doesNotMatch(text, /partially concealing|top length meets/i);
   }
   assert.equal(p.selection.topStylingId, 'hem-overlap');
