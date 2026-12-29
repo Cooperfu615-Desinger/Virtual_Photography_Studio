@@ -2961,6 +2961,7 @@ function buildEntries(groupName, groupedData, inferMeta, captureInference = fals
           ...(item.wearableColorTarget ? { wearableColorTarget: item.wearableColorTarget } : {}),
           ...(item.outerwearFit ? { outerwearFit: item.outerwearFit } : {}),
           ...(item.outerwearStyling ? { outerwearStyling: item.outerwearStyling, randomEligible: item.randomEligible } : {}),
+          ...(item.randomEligible === false ? { randomEligible: false } : {}),
           ...(item.outerwearFastenerRequirement !== undefined ? { outerwearFastenerRequirement: item.outerwearFastenerRequirement } : {}),
           ...(item.legacyPromptAliases ? { legacyPromptAliases: item.legacyPromptAliases } : {}),
           ...(item.legacyLabels ? { legacyLabels: item.legacyLabels } : {}),
@@ -7049,7 +7050,7 @@ function buildWardrobe(context, locks, catalog) {
       (item) =>
         !newEarring(item.id) && !newNeck(item.id) && !newWaist(item.id) &&
         !isFullyClosedOpening(item) &&
-        (categoryKey !== '外套穿法 (Outerwear Styling)' || item.meta?.randomEligible !== false) &&
+        item.meta?.randomEligible !== false &&
         item.id !== LACE_BLINDFOLD_ID &&
         !item.meta?.tags?.includes('optional_silence') &&
         (allowNoneWhenUnlocked || !isNoneLikeItem(item)) &&
@@ -7343,7 +7344,8 @@ function buildWardrobe(context, locks, catalog) {
   };
 
   const pickRoleWardrobeItem = (items, role, layerSlot, { allowNone = false, excludeBaseIds = duoRoleMainPickedIds[layerSlot] } = {}) => {
-    const candidates = items.filter((item) => (allowNone || !isNoneLikeItem(item)) && wardrobeFitsLocation(item, context.location));
+    const candidates = items.filter((item) => item.meta?.randomEligible !== false
+      && (allowNone || !isNoneLikeItem(item)) && wardrobeFitsLocation(item, context.location));
     if (candidates.length === 0) return null;
     const previousSelectionKeys = [roleMainWardrobeSelectionKeys[role]?.[layerSlot]].filter(Boolean);
     const previousSelectionIds = previewExclusions.getIds(previousSelectionKeys);

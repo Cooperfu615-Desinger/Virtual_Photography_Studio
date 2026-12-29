@@ -29,8 +29,8 @@ function generate(overrides = {}) {
   return result;
 }
 
-test('all 25 top patterns keep their selection across three top identities', () => {
-  assert.equal(patterns.length, 25);
+test('all 29 top patterns keep their selection across three top identities', () => {
+  assert.equal(patterns.length, 29);
   for (const top of ['短袖上衣', '棉質細肩背心', '帽T']) {
     for (const pattern of patterns) {
       const prompt = generate({ topId: option('topId', top).id, topPatternId: pattern.id });

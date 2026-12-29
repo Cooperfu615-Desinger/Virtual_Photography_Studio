@@ -298,6 +298,82 @@
         "region": "pelvis",
         "layer": "pattern"
       }
+    },
+    {
+      "id": "wardrobe:下身圖案-bottom-surface-design:embroidery-hem-sakura",
+      "legacyIds": [],
+      "zh": "下襬櫻花刺繡",
+      "en": "pale pink cherry blossom embroidery along the hem",
+      "desc": "沿下襬的淺粉櫻花；固定線色的日式刺繡，只能手動選擇。",
+      "randomEligible": false,
+      "meta": {
+        "semantic": {
+          "family": "neutral",
+          "tags": []
+        }
+      },
+      "garmentStructure": {
+        "region": "pelvis",
+        "layer": "pattern",
+        "location": "all"
+      }
+    },
+    {
+      "id": "wardrobe:下身圖案-bottom-surface-design:embroidery-hem-seigaiha",
+      "legacyIds": [],
+      "zh": "下襬青海波刺繡",
+      "en": "navy and silver seigaiha wave embroidery along the hem",
+      "desc": "沿下襬的藏青銀線青海波；固定線色的日式刺繡，只能手動選擇。",
+      "randomEligible": false,
+      "meta": {
+        "semantic": {
+          "family": "neutral",
+          "tags": []
+        }
+      },
+      "garmentStructure": {
+        "region": "pelvis",
+        "layer": "pattern",
+        "location": "all"
+      }
+    },
+    {
+      "id": "wardrobe:下身圖案-bottom-surface-design:embroidery-side-dragon",
+      "legacyIds": [],
+      "zh": "側邊昇龍刺繡",
+      "en": "a long gold and silver dragon embroidered along the outer side seam of one trouser leg, stretching from hip to ankle",
+      "desc": "褲管外側由髖到踝的金銀昇龍，僅限褲裝；固定線色的日式刺繡，只能手動選擇。",
+      "randomEligible": false,
+      "meta": {
+        "semantic": {
+          "family": "neutral",
+          "tags": []
+        }
+      },
+      "garmentStructure": {
+        "region": "pelvis",
+        "layer": "pattern",
+        "location": "side"
+      }
+    },
+    {
+      "id": "wardrobe:下身圖案-bottom-surface-design:embroidery-side-peony",
+      "legacyIds": [],
+      "zh": "側邊牡丹刺繡",
+      "en": "a vertical trail of crimson peony embroidery following the outer side seam of one trouser leg from hip to ankle",
+      "desc": "褲管外側由髖到踝的緋紅牡丹，僅限褲裝；固定線色的日式刺繡，只能手動選擇。",
+      "randomEligible": false,
+      "meta": {
+        "semantic": {
+          "family": "neutral",
+          "tags": []
+        }
+      },
+      "garmentStructure": {
+        "region": "pelvis",
+        "layer": "pattern",
+        "location": "side"
+      }
     }
   ]
 }

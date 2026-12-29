@@ -232,6 +232,10 @@
 | **上身圖案 (Top Surface Design)** | 滿版粉彩手帳塗鴉 | `all-over pastel cartoon doodle print, diary-like hand-drawn icons, soft marker colors, cute casual illustrated surface` | 以粉彩手帳風小圖示、柔和麥克筆色與手繪感圖案為主，卡通感更輕盈可愛。 |
 | **上身圖案 (Top Surface Design)** | 滿版卡通貼紙拼貼印花 | `all-over cartoon sticker collage print, layered cute doodle decals, mismatched icons, playful colorful street-casual graphic surface` | 以卡通貼紙、不同大小圖示與拼貼式排列覆蓋上衣，形成隨機但清楚的滿版貼紙表面。 |
 | **上身圖案 (Top Surface Design)** | 胸前復古標語印花 | `large vintage slogan chest print, single centered typographic graphic, retro casual t-shirt styling` | 以胸前單張復古字樣或標語圖像為主，形成清楚置中的 graphic tee 主視覺。 |
+| **上身圖案 (Top Surface Design)** | 左胸櫻花小繡 | `small pale pink cherry blossom embroidery on the left chest` | 左胸的淺粉櫻花小繡；固定線色的日式刺繡，只能手動選擇。 |
+| **上身圖案 (Top Surface Design)** | 左胸金魚小繡 | `small red and white goldfish embroidery on the left chest` | 左胸的紅白金魚小繡；固定線色的日式刺繡，只能手動選擇。 |
+| **上身圖案 (Top Surface Design)** | 雙袖櫻花刺繡 | `pale pink cherry blossom embroidery along both sleeves` | 沿兩袖的淺粉櫻花；固定線色的日式刺繡，只能手動選擇。 |
+| **上身圖案 (Top Surface Design)** | 背面仙鶴刺繡 | `large white and red flying crane embroidery across the back` | 背面的白紅飛鶴；固定線色的日式刺繡，只能手動選擇。 |
 | **連身 (Dresses)** | 全無 | `no dress` | 不套用連身服裝。 |
 | **連身 (Dresses)** | 短版｜無袖迷你洋裝 | `sleeveless mini dress, one-piece silhouette, clean shoulder line, compact short hem` | 短版無袖迷你洋裝，輪廓簡潔，顏色由連身配色控制。 |
 | **連身 (Dresses)** | 短版｜細肩帶迷你洋裝 | `spaghetti-strap mini dress, one-piece silhouette, slim straps, fitted bodice, short hem` | 短版細肩帶迷你洋裝，適合清爽或性感寫真，顏色由連身配色控制。 |
@@ -338,6 +342,10 @@
 | **下身圖案 (Bottom Surface Design)** | 滿版漫畫符號塗鴉 | `all-over comic doodle print across the lower garment, bold speech bubbles, action marks, tiny illustrated symbols, playful pop-art pattern` | 以漫畫泡泡、速度線與小圖示鋪滿下身，讓圖案更有漫畫節奏與視覺動態。 |
 | **下身圖案 (Bottom Surface Design)** | 滿版粉彩手帳塗鴉 | `all-over pastel cartoon doodle print across the lower garment, diary-like hand-drawn icons, soft marker colors, cute casual illustrated pattern` | 以粉彩手帳圖示與柔和色彩覆蓋下身，形成輕盈、柔和的手繪圖案表面。 |
 | **下身圖案 (Bottom Surface Design)** | 滿版卡通貼紙拼貼印花 | `all-over cartoon sticker collage print across the lower garment, layered cute doodle decals, mismatched icons, playful colorful street-casual pattern` | 以卡通貼紙拼貼與不同大小的小圖示覆蓋下身，形成隨機排列的滿版貼紙表面。 |
+| **下身圖案 (Bottom Surface Design)** | 下襬櫻花刺繡 | `pale pink cherry blossom embroidery along the hem` | 沿下襬的淺粉櫻花；固定線色的日式刺繡，只能手動選擇。 |
+| **下身圖案 (Bottom Surface Design)** | 下襬青海波刺繡 | `navy and silver seigaiha wave embroidery along the hem` | 沿下襬的藏青銀線青海波；固定線色的日式刺繡，只能手動選擇。 |
+| **下身圖案 (Bottom Surface Design)** | 側邊昇龍刺繡 | `a long gold and silver dragon embroidered along the outer side seam of one trouser leg, stretching from hip to ankle` | 褲管外側由髖到踝的金銀昇龍，僅限褲裝；固定線色的日式刺繡，只能手動選擇。 |
+| **下身圖案 (Bottom Surface Design)** | 側邊牡丹刺繡 | `a vertical trail of crimson peony embroidery following the outer side seam of one trouser leg from hip to ankle` | 褲管外側由髖到踝的緋紅牡丹，僅限褲裝；固定線色的日式刺繡，只能手動選擇。 |
 | **襪類 (Legwear)** | 全無 | `no legwear, bare legs, clean leg styling` | 不加絲襪、膝上襪或其他襪類，讓腿部線條保持乾淨直接。 |
 | **襪類 (Legwear)** | 透膚絲襪 | `sheer pantyhose, translucent smooth hosiery` | 以薄透尼龍、平滑腿部表面與貼腿包覆為主，透明度低調。 |
 | **襪類 (Legwear)** | 半透明絲襪 | `semi-sheer pantyhose, stronger translucent hosiery finish` | 以更明顯的半透明尼龍質感與平滑包覆為主，襪面存在感比透膚絲襪更強。 |
@@ -405,6 +413,14 @@
 | **外套圖案 (Outerwear Surface Design)** | 胸前卡通塗鴉印花 | `large cartoon doodle graphic on the front` | 以外套正面的大面積卡通塗鴉圖像為主，整體更年輕、活潑，也更有 casual layering 感。 |
 | **外套圖案 (Outerwear Surface Design)** | 滿版卡通塗鴉印花 | `all-over cartoon doodle print` | 以卡通塗鴉與插畫感圖樣覆蓋整件外套，整體更活潑且圖案存在感更高。 |
 | **外套圖案 (Outerwear Surface Design)** | 胸前復古標語印花 | `large centered vintage slogan graphic on the front` | 以外套正面的大型復古標語或字樣圖像為主，形成置中的 graphic outerwear 主視覺。 |
+| **外套圖案 (Outerwear Surface Design)** | 雙袖櫻花刺繡 | `continuous pale pink cherry blossom branch embroidery climbing both sleeves from cuff to shoulder` | 淺粉櫻花枝由袖口連續攀到肩部；固定線色的日式刺繡，只能手動選擇。 |
+| **外套圖案 (Outerwear Surface Design)** | 背面仙鶴刺繡 | `large white and red flying crane embroidery across the upper back` | 上背的白紅飛鶴；固定線色的日式刺繡，只能手動選擇。 |
+| **外套圖案 (Outerwear Surface Design)** | 背面昇龍刺繡 | `large gold and silver rising dragon embroidery covering the back` | 覆蓋背面的金銀昇龍；固定線色的日式刺繡，只能手動選擇。 |
+| **外套圖案 (Outerwear Surface Design)** | 背面狐面刺繡 | `a large white and vermilion kitsune fox face stitched directly into the wool of the upper back, flat satin-stitch embroidery with visible thread texture and gold thread outlines` | 上背的白與朱紅狐面；固定線色的日式刺繡，只能手動選擇。 |
+| **外套圖案 (Outerwear Surface Design)** | 雙袖青海波刺繡 | `navy and silver seigaiha wave embroidery covering both sleeves from cuff to elbow, dense overlapping wave scales with visible thread texture` | 袖口到手肘的藏青銀線青海波；固定線色的日式刺繡，只能手動選擇。 |
+| **外套圖案 (Outerwear Surface Design)** | 雙袖金魚刺繡 | `several red and white goldfish with flowing tails embroidered along the full length of both sleeves, swimming from cuff up to shoulder` | 沿兩袖游動的紅白金魚；固定線色的日式刺繡，只能手動選擇。 |
+| **外套圖案 (Outerwear Surface Design)** | 左胸菊紋刺繡 | `small gold chrysanthemum crest embroidery on the left chest` | 左胸的金色菊紋；固定線色的日式刺繡，只能手動選擇。 |
+| **外套圖案 (Outerwear Surface Design)** | 下襬牡丹刺繡 | `crimson peony embroidery spreading along the hem` | 沿下襬展開的緋紅牡丹；固定線色的日式刺繡，只能手動選擇。 |
 | **鞋款 (Shoes)** | 全無 | `no explicit shoe styling, footwear unspecified` | 不特別指定鞋款，讓畫面避免額外鞋部細節。 |
 | **鞋款 (Shoes)** | 赤腳 | `bare feet, natural barefoot state` | 明確要求不穿鞋，保留自然腳部狀態；腳趾是否可見交由構圖決定。 |
 | **鞋款 (Shoes)** | 低筒球鞋 | `low-top sneakers, clean everyday casual shoe shape` | 以低筒鞋口、簡潔鞋面與日常球鞋輪廓為主。 |

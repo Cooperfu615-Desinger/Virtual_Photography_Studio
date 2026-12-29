@@ -8994,6 +8994,82 @@
         "legacyIds": [
           "wardrobe:上身圖案-top-surface-design:胸前復古標語印花:25"
         ]
+      },
+      {
+        "zh": "左胸櫻花小繡",
+        "en": "small pale pink cherry blossom embroidery on the left chest",
+        "desc": "左胸的淺粉櫻花小繡；固定線色的日式刺繡，只能手動選擇。",
+        "meta": {
+          "semantic": {
+            "family": "neutral",
+            "tags": []
+          }
+        },
+        "randomEligible": false,
+        "garmentStructure": {
+          "region": "torso",
+          "layer": "pattern",
+          "location": "front"
+        },
+        "stableId": "wardrobe:上身圖案-top-surface-design:embroidery-chest-sakura",
+        "legacyIds": []
+      },
+      {
+        "zh": "左胸金魚小繡",
+        "en": "small red and white goldfish embroidery on the left chest",
+        "desc": "左胸的紅白金魚小繡；固定線色的日式刺繡，只能手動選擇。",
+        "meta": {
+          "semantic": {
+            "family": "neutral",
+            "tags": []
+          }
+        },
+        "randomEligible": false,
+        "garmentStructure": {
+          "region": "torso",
+          "layer": "pattern",
+          "location": "front"
+        },
+        "stableId": "wardrobe:上身圖案-top-surface-design:embroidery-chest-goldfish",
+        "legacyIds": []
+      },
+      {
+        "zh": "雙袖櫻花刺繡",
+        "en": "pale pink cherry blossom embroidery along both sleeves",
+        "desc": "沿兩袖的淺粉櫻花；固定線色的日式刺繡，只能手動選擇。",
+        "meta": {
+          "semantic": {
+            "family": "neutral",
+            "tags": []
+          }
+        },
+        "randomEligible": false,
+        "garmentStructure": {
+          "region": "torso",
+          "layer": "pattern",
+          "location": "all"
+        },
+        "stableId": "wardrobe:上身圖案-top-surface-design:embroidery-sleeve-sakura",
+        "legacyIds": []
+      },
+      {
+        "zh": "背面仙鶴刺繡",
+        "en": "large white and red flying crane embroidery across the back",
+        "desc": "背面的白紅飛鶴；固定線色的日式刺繡，只能手動選擇。",
+        "meta": {
+          "semantic": {
+            "family": "neutral",
+            "tags": []
+          }
+        },
+        "randomEligible": false,
+        "garmentStructure": {
+          "region": "torso",
+          "layer": "pattern",
+          "location": "back"
+        },
+        "stableId": "wardrobe:上身圖案-top-surface-design:embroidery-back-crane",
+        "legacyIds": []
       }
     ],
     "連身 (Dresses)": [
@@ -11672,6 +11748,82 @@
         "legacyIds": [
           "wardrobe:下身圖案-bottom-surface-design:滿版卡通貼紙拼貼印花:14"
         ]
+      },
+      {
+        "zh": "下襬櫻花刺繡",
+        "en": "pale pink cherry blossom embroidery along the hem",
+        "desc": "沿下襬的淺粉櫻花；固定線色的日式刺繡，只能手動選擇。",
+        "meta": {
+          "semantic": {
+            "family": "neutral",
+            "tags": []
+          }
+        },
+        "randomEligible": false,
+        "garmentStructure": {
+          "region": "pelvis",
+          "layer": "pattern",
+          "location": "all"
+        },
+        "stableId": "wardrobe:下身圖案-bottom-surface-design:embroidery-hem-sakura",
+        "legacyIds": []
+      },
+      {
+        "zh": "下襬青海波刺繡",
+        "en": "navy and silver seigaiha wave embroidery along the hem",
+        "desc": "沿下襬的藏青銀線青海波；固定線色的日式刺繡，只能手動選擇。",
+        "meta": {
+          "semantic": {
+            "family": "neutral",
+            "tags": []
+          }
+        },
+        "randomEligible": false,
+        "garmentStructure": {
+          "region": "pelvis",
+          "layer": "pattern",
+          "location": "all"
+        },
+        "stableId": "wardrobe:下身圖案-bottom-surface-design:embroidery-hem-seigaiha",
+        "legacyIds": []
+      },
+      {
+        "zh": "側邊昇龍刺繡",
+        "en": "a long gold and silver dragon embroidered along the outer side seam of one trouser leg, stretching from hip to ankle",
+        "desc": "褲管外側由髖到踝的金銀昇龍，僅限褲裝；固定線色的日式刺繡，只能手動選擇。",
+        "meta": {
+          "semantic": {
+            "family": "neutral",
+            "tags": []
+          }
+        },
+        "randomEligible": false,
+        "garmentStructure": {
+          "region": "pelvis",
+          "layer": "pattern",
+          "location": "side"
+        },
+        "stableId": "wardrobe:下身圖案-bottom-surface-design:embroidery-side-dragon",
+        "legacyIds": []
+      },
+      {
+        "zh": "側邊牡丹刺繡",
+        "en": "a vertical trail of crimson peony embroidery following the outer side seam of one trouser leg from hip to ankle",
+        "desc": "褲管外側由髖到踝的緋紅牡丹，僅限褲裝；固定線色的日式刺繡，只能手動選擇。",
+        "meta": {
+          "semantic": {
+            "family": "neutral",
+            "tags": []
+          }
+        },
+        "randomEligible": false,
+        "garmentStructure": {
+          "region": "pelvis",
+          "layer": "pattern",
+          "location": "side"
+        },
+        "stableId": "wardrobe:下身圖案-bottom-surface-design:embroidery-side-peony",
+        "legacyIds": []
       }
     ],
     "襪類 (Legwear)": [
@@ -13361,6 +13513,158 @@
         "legacyIds": [
           "wardrobe:外套圖案-outerwear-surface-design:胸前復古標語印花:7"
         ]
+      },
+      {
+        "zh": "雙袖櫻花刺繡",
+        "en": "continuous pale pink cherry blossom branch embroidery climbing both sleeves from cuff to shoulder",
+        "desc": "淺粉櫻花枝由袖口連續攀到肩部；固定線色的日式刺繡，只能手動選擇。",
+        "meta": {
+          "semantic": {
+            "family": "neutral",
+            "tags": []
+          }
+        },
+        "randomEligible": false,
+        "garmentStructure": {
+          "region": "torso",
+          "layer": "pattern",
+          "location": "all"
+        },
+        "stableId": "wardrobe:外套圖案-outerwear-surface-design:embroidery-sleeve-sakura",
+        "legacyIds": []
+      },
+      {
+        "zh": "背面仙鶴刺繡",
+        "en": "large white and red flying crane embroidery across the upper back",
+        "desc": "上背的白紅飛鶴；固定線色的日式刺繡，只能手動選擇。",
+        "meta": {
+          "semantic": {
+            "family": "neutral",
+            "tags": []
+          }
+        },
+        "randomEligible": false,
+        "garmentStructure": {
+          "region": "torso",
+          "layer": "pattern",
+          "location": "back"
+        },
+        "stableId": "wardrobe:外套圖案-outerwear-surface-design:embroidery-back-crane",
+        "legacyIds": []
+      },
+      {
+        "zh": "背面昇龍刺繡",
+        "en": "large gold and silver rising dragon embroidery covering the back",
+        "desc": "覆蓋背面的金銀昇龍；固定線色的日式刺繡，只能手動選擇。",
+        "meta": {
+          "semantic": {
+            "family": "neutral",
+            "tags": []
+          }
+        },
+        "randomEligible": false,
+        "garmentStructure": {
+          "region": "torso",
+          "layer": "pattern",
+          "location": "back"
+        },
+        "stableId": "wardrobe:外套圖案-outerwear-surface-design:embroidery-back-dragon",
+        "legacyIds": []
+      },
+      {
+        "zh": "背面狐面刺繡",
+        "en": "a large white and vermilion kitsune fox face stitched directly into the wool of the upper back, flat satin-stitch embroidery with visible thread texture and gold thread outlines",
+        "desc": "上背的白與朱紅狐面；固定線色的日式刺繡，只能手動選擇。",
+        "meta": {
+          "semantic": {
+            "family": "neutral",
+            "tags": []
+          }
+        },
+        "randomEligible": false,
+        "garmentStructure": {
+          "region": "torso",
+          "layer": "pattern",
+          "location": "back"
+        },
+        "stableId": "wardrobe:外套圖案-outerwear-surface-design:embroidery-back-fox",
+        "legacyIds": []
+      },
+      {
+        "zh": "雙袖青海波刺繡",
+        "en": "navy and silver seigaiha wave embroidery covering both sleeves from cuff to elbow, dense overlapping wave scales with visible thread texture",
+        "desc": "袖口到手肘的藏青銀線青海波；固定線色的日式刺繡，只能手動選擇。",
+        "meta": {
+          "semantic": {
+            "family": "neutral",
+            "tags": []
+          }
+        },
+        "randomEligible": false,
+        "garmentStructure": {
+          "region": "torso",
+          "layer": "pattern",
+          "location": "all"
+        },
+        "stableId": "wardrobe:外套圖案-outerwear-surface-design:embroidery-sleeve-seigaiha",
+        "legacyIds": []
+      },
+      {
+        "zh": "雙袖金魚刺繡",
+        "en": "several red and white goldfish with flowing tails embroidered along the full length of both sleeves, swimming from cuff up to shoulder",
+        "desc": "沿兩袖游動的紅白金魚；固定線色的日式刺繡，只能手動選擇。",
+        "meta": {
+          "semantic": {
+            "family": "neutral",
+            "tags": []
+          }
+        },
+        "randomEligible": false,
+        "garmentStructure": {
+          "region": "torso",
+          "layer": "pattern",
+          "location": "all"
+        },
+        "stableId": "wardrobe:外套圖案-outerwear-surface-design:embroidery-sleeve-goldfish",
+        "legacyIds": []
+      },
+      {
+        "zh": "左胸菊紋刺繡",
+        "en": "small gold chrysanthemum crest embroidery on the left chest",
+        "desc": "左胸的金色菊紋；固定線色的日式刺繡，只能手動選擇。",
+        "meta": {
+          "semantic": {
+            "family": "neutral",
+            "tags": []
+          }
+        },
+        "randomEligible": false,
+        "garmentStructure": {
+          "region": "torso",
+          "layer": "pattern",
+          "location": "front"
+        },
+        "stableId": "wardrobe:外套圖案-outerwear-surface-design:embroidery-chest-chrysanthemum",
+        "legacyIds": []
+      },
+      {
+        "zh": "下襬牡丹刺繡",
+        "en": "crimson peony embroidery spreading along the hem",
+        "desc": "沿下襬展開的緋紅牡丹；固定線色的日式刺繡，只能手動選擇。",
+        "meta": {
+          "semantic": {
+            "family": "neutral",
+            "tags": []
+          }
+        },
+        "randomEligible": false,
+        "garmentStructure": {
+          "region": "torso",
+          "layer": "pattern",
+          "location": "all"
+        },
+        "stableId": "wardrobe:外套圖案-outerwear-surface-design:embroidery-hem-peony",
+        "legacyIds": []
       }
     ],
     "鞋款 (Shoes)": [

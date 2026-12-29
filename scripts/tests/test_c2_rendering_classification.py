@@ -48,6 +48,11 @@ def before_new_outfit(result):
                 assert added[0]['sourceSha256'] == shirts[added_id]
             result['rows'] = [row for row in result['rows'] if row['id'] != added_id]
             result['summary'][added[0]['status']] -= 1
+    embroidery = [row for row in result['rows'] if ':embroidery-' in row['id']]
+    assert len(embroidery) in (0, 16)
+    for row in embroidery:
+        result['rows'].remove(row)
+        result['summary'][row['status']] -= 1
     return result
 
 

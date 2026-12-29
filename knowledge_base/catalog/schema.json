@@ -673,6 +673,9 @@
               "required": [
                 "semantic"
               ]
+            },
+            "randomEligible": {
+              "type": "boolean"
             }
           },
           "required": [
@@ -1004,6 +1007,9 @@
               "required": [
                 "semantic"
               ]
+            },
+            "randomEligible": {
+              "type": "boolean"
             }
           },
           "required": [
@@ -1556,6 +1562,9 @@
               "required": [
                 "semantic"
               ]
+            },
+            "randomEligible": {
+              "type": "boolean"
             }
           },
           "required": [

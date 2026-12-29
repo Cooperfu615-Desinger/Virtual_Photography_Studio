@@ -480,7 +480,10 @@
       "generated": "randomEligible",
       "runtime": "meta.randomEligible",
       "categories": [
-        "Wardrobe/外套穿法 (Outerwear Styling)"
+        "Wardrobe/外套穿法 (Outerwear Styling)",
+        "Wardrobe/上身圖案 (Top Surface Design)",
+        "Wardrobe/下身圖案 (Bottom Surface Design)",
+        "Wardrobe/外套圖案 (Outerwear Surface Design)"
       ],
       "policy": "Preserve JSON value, including false/0/empty string; assert consumed compiled value."
     },
@@ -1465,7 +1468,10 @@
       "generated": "randomEligible",
       "runtime": "meta.randomEligible",
       "categories": [
-        "Wardrobe/外套穿法 (Outerwear Styling)"
+        "Wardrobe/外套穿法 (Outerwear Styling)",
+        "Wardrobe/上身圖案 (Top Surface Design)",
+        "Wardrobe/下身圖案 (Bottom Surface Design)",
+        "Wardrobe/外套圖案 (Outerwear Surface Design)"
       ],
       "policy": "Preserve JSON value, including false/0/empty string; assert consumed compiled value."
     },

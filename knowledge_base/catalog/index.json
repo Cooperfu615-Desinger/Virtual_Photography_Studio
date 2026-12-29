@@ -7435,6 +7435,118 @@
           }
         },
         {
+          "id": "wardrobe:上身圖案-top-surface-design:embroidery-chest-sakura",
+          "cells": [
+            "**上身圖案 (Top Surface Design)**",
+            "",
+            "",
+            ""
+          ],
+          "columns": {
+            "1": "zh",
+            "2": "en",
+            "3": "desc"
+          },
+          "affixes": {
+            "1": [
+              "",
+              ""
+            ],
+            "2": [
+              "`",
+              "`"
+            ],
+            "3": [
+              "",
+              ""
+            ]
+          }
+        },
+        {
+          "id": "wardrobe:上身圖案-top-surface-design:embroidery-chest-goldfish",
+          "cells": [
+            "**上身圖案 (Top Surface Design)**",
+            "",
+            "",
+            ""
+          ],
+          "columns": {
+            "1": "zh",
+            "2": "en",
+            "3": "desc"
+          },
+          "affixes": {
+            "1": [
+              "",
+              ""
+            ],
+            "2": [
+              "`",
+              "`"
+            ],
+            "3": [
+              "",
+              ""
+            ]
+          }
+        },
+        {
+          "id": "wardrobe:上身圖案-top-surface-design:embroidery-sleeve-sakura",
+          "cells": [
+            "**上身圖案 (Top Surface Design)**",
+            "",
+            "",
+            ""
+          ],
+          "columns": {
+            "1": "zh",
+            "2": "en",
+            "3": "desc"
+          },
+          "affixes": {
+            "1": [
+              "",
+              ""
+            ],
+            "2": [
+              "`",
+              "`"
+            ],
+            "3": [
+              "",
+              ""
+            ]
+          }
+        },
+        {
+          "id": "wardrobe:上身圖案-top-surface-design:embroidery-back-crane",
+          "cells": [
+            "**上身圖案 (Top Surface Design)**",
+            "",
+            "",
+            ""
+          ],
+          "columns": {
+            "1": "zh",
+            "2": "en",
+            "3": "desc"
+          },
+          "affixes": {
+            "1": [
+              "",
+              ""
+            ],
+            "2": [
+              "`",
+              "`"
+            ],
+            "3": [
+              "",
+              ""
+            ]
+          }
+        },
+        {
           "id": "wardrobe:連身-dresses:全無:0",
           "cells": [
             "**連身 (Dresses)**",
@@ -10403,6 +10515,118 @@
           }
         },
         {
+          "id": "wardrobe:下身圖案-bottom-surface-design:embroidery-hem-sakura",
+          "cells": [
+            "**下身圖案 (Bottom Surface Design)**",
+            "",
+            "",
+            ""
+          ],
+          "columns": {
+            "1": "zh",
+            "2": "en",
+            "3": "desc"
+          },
+          "affixes": {
+            "1": [
+              "",
+              ""
+            ],
+            "2": [
+              "`",
+              "`"
+            ],
+            "3": [
+              "",
+              ""
+            ]
+          }
+        },
+        {
+          "id": "wardrobe:下身圖案-bottom-surface-design:embroidery-hem-seigaiha",
+          "cells": [
+            "**下身圖案 (Bottom Surface Design)**",
+            "",
+            "",
+            ""
+          ],
+          "columns": {
+            "1": "zh",
+            "2": "en",
+            "3": "desc"
+          },
+          "affixes": {
+            "1": [
+              "",
+              ""
+            ],
+            "2": [
+              "`",
+              "`"
+            ],
+            "3": [
+              "",
+              ""
+            ]
+          }
+        },
+        {
+          "id": "wardrobe:下身圖案-bottom-surface-design:embroidery-side-dragon",
+          "cells": [
+            "**下身圖案 (Bottom Surface Design)**",
+            "",
+            "",
+            ""
+          ],
+          "columns": {
+            "1": "zh",
+            "2": "en",
+            "3": "desc"
+          },
+          "affixes": {
+            "1": [
+              "",
+              ""
+            ],
+            "2": [
+              "`",
+              "`"
+            ],
+            "3": [
+              "",
+              ""
+            ]
+          }
+        },
+        {
+          "id": "wardrobe:下身圖案-bottom-surface-design:embroidery-side-peony",
+          "cells": [
+            "**下身圖案 (Bottom Surface Design)**",
+            "",
+            "",
+            ""
+          ],
+          "columns": {
+            "1": "zh",
+            "2": "en",
+            "3": "desc"
+          },
+          "affixes": {
+            "1": [
+              "",
+              ""
+            ],
+            "2": [
+              "`",
+              "`"
+            ],
+            "3": [
+              "",
+              ""
+            ]
+          }
+        },
+        {
           "id": "wardrobe:襪類-legwear:全無:0",
           "cells": [
             "**襪類 (Legwear)**",
@@ -12252,6 +12476,230 @@
         },
         {
           "id": "wardrobe:外套圖案-outerwear-surface-design:胸前復古標語印花:7",
+          "cells": [
+            "**外套圖案 (Outerwear Surface Design)**",
+            "",
+            "",
+            ""
+          ],
+          "columns": {
+            "1": "zh",
+            "2": "en",
+            "3": "desc"
+          },
+          "affixes": {
+            "1": [
+              "",
+              ""
+            ],
+            "2": [
+              "`",
+              "`"
+            ],
+            "3": [
+              "",
+              ""
+            ]
+          }
+        },
+        {
+          "id": "wardrobe:外套圖案-outerwear-surface-design:embroidery-sleeve-sakura",
+          "cells": [
+            "**外套圖案 (Outerwear Surface Design)**",
+            "",
+            "",
+            ""
+          ],
+          "columns": {
+            "1": "zh",
+            "2": "en",
+            "3": "desc"
+          },
+          "affixes": {
+            "1": [
+              "",
+              ""
+            ],
+            "2": [
+              "`",
+              "`"
+            ],
+            "3": [
+              "",
+              ""
+            ]
+          }
+        },
+        {
+          "id": "wardrobe:外套圖案-outerwear-surface-design:embroidery-back-crane",
+          "cells": [
+            "**外套圖案 (Outerwear Surface Design)**",
+            "",
+            "",
+            ""
+          ],
+          "columns": {
+            "1": "zh",
+            "2": "en",
+            "3": "desc"
+          },
+          "affixes": {
+            "1": [
+              "",
+              ""
+            ],
+            "2": [
+              "`",
+              "`"
+            ],
+            "3": [
+              "",
+              ""
+            ]
+          }
+        },
+        {
+          "id": "wardrobe:外套圖案-outerwear-surface-design:embroidery-back-dragon",
+          "cells": [
+            "**外套圖案 (Outerwear Surface Design)**",
+            "",
+            "",
+            ""
+          ],
+          "columns": {
+            "1": "zh",
+            "2": "en",
+            "3": "desc"
+          },
+          "affixes": {
+            "1": [
+              "",
+              ""
+            ],
+            "2": [
+              "`",
+              "`"
+            ],
+            "3": [
+              "",
+              ""
+            ]
+          }
+        },
+        {
+          "id": "wardrobe:外套圖案-outerwear-surface-design:embroidery-back-fox",
+          "cells": [
+            "**外套圖案 (Outerwear Surface Design)**",
+            "",
+            "",
+            ""
+          ],
+          "columns": {
+            "1": "zh",
+            "2": "en",
+            "3": "desc"
+          },
+          "affixes": {
+            "1": [
+              "",
+              ""
+            ],
+            "2": [
+              "`",
+              "`"
+            ],
+            "3": [
+              "",
+              ""
+            ]
+          }
+        },
+        {
+          "id": "wardrobe:外套圖案-outerwear-surface-design:embroidery-sleeve-seigaiha",
+          "cells": [
+            "**外套圖案 (Outerwear Surface Design)**",
+            "",
+            "",
+            ""
+          ],
+          "columns": {
+            "1": "zh",
+            "2": "en",
+            "3": "desc"
+          },
+          "affixes": {
+            "1": [
+              "",
+              ""
+            ],
+            "2": [
+              "`",
+              "`"
+            ],
+            "3": [
+              "",
+              ""
+            ]
+          }
+        },
+        {
+          "id": "wardrobe:外套圖案-outerwear-surface-design:embroidery-sleeve-goldfish",
+          "cells": [
+            "**外套圖案 (Outerwear Surface Design)**",
+            "",
+            "",
+            ""
+          ],
+          "columns": {
+            "1": "zh",
+            "2": "en",
+            "3": "desc"
+          },
+          "affixes": {
+            "1": [
+              "",
+              ""
+            ],
+            "2": [
+              "`",
+              "`"
+            ],
+            "3": [
+              "",
+              ""
+            ]
+          }
+        },
+        {
+          "id": "wardrobe:外套圖案-outerwear-surface-design:embroidery-chest-chrysanthemum",
+          "cells": [
+            "**外套圖案 (Outerwear Surface Design)**",
+            "",
+            "",
+            ""
+          ],
+          "columns": {
+            "1": "zh",
+            "2": "en",
+            "3": "desc"
+          },
+          "affixes": {
+            "1": [
+              "",
+              ""
+            ],
+            "2": [
+              "`",
+              "`"
+            ],
+            "3": [
+              "",
+              ""
+            ]
+          }
+        },
+        {
+          "id": "wardrobe:外套圖案-outerwear-surface-design:embroidery-hem-peony",
           "cells": [
             "**外套圖案 (Outerwear Surface Design)**",
             "",

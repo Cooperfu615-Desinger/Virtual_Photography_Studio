@@ -8678,6 +8678,134 @@
       "createdFrom": "4eca63fb2cd7788c352c680cc8d6224549c7a5e5",
       "status": "active",
       "decisionRef": "Docs/specs/b-performance-v2.md"
+    },
+    {
+      "id": "wardrobe:外套圖案-outerwear-surface-design:embroidery-sleeve-sakura",
+      "initialGroup": "wardrobe",
+      "initialCategory": "外套圖案 (Outerwear Surface Design)",
+      "createdFrom": "1ab537899c85124931c9c59e1f16973211088d06",
+      "status": "active",
+      "decisionRef": "Docs/decisions/2026-12-29-embroidery-sketch.md"
+    },
+    {
+      "id": "wardrobe:外套圖案-outerwear-surface-design:embroidery-back-crane",
+      "initialGroup": "wardrobe",
+      "initialCategory": "外套圖案 (Outerwear Surface Design)",
+      "createdFrom": "1ab537899c85124931c9c59e1f16973211088d06",
+      "status": "active",
+      "decisionRef": "Docs/decisions/2026-12-29-embroidery-sketch.md"
+    },
+    {
+      "id": "wardrobe:外套圖案-outerwear-surface-design:embroidery-back-dragon",
+      "initialGroup": "wardrobe",
+      "initialCategory": "外套圖案 (Outerwear Surface Design)",
+      "createdFrom": "1ab537899c85124931c9c59e1f16973211088d06",
+      "status": "active",
+      "decisionRef": "Docs/decisions/2026-12-29-embroidery-sketch.md"
+    },
+    {
+      "id": "wardrobe:外套圖案-outerwear-surface-design:embroidery-back-fox",
+      "initialGroup": "wardrobe",
+      "initialCategory": "外套圖案 (Outerwear Surface Design)",
+      "createdFrom": "1ab537899c85124931c9c59e1f16973211088d06",
+      "status": "active",
+      "decisionRef": "Docs/decisions/2026-12-29-embroidery-sketch.md"
+    },
+    {
+      "id": "wardrobe:外套圖案-outerwear-surface-design:embroidery-sleeve-seigaiha",
+      "initialGroup": "wardrobe",
+      "initialCategory": "外套圖案 (Outerwear Surface Design)",
+      "createdFrom": "1ab537899c85124931c9c59e1f16973211088d06",
+      "status": "active",
+      "decisionRef": "Docs/decisions/2026-12-29-embroidery-sketch.md"
+    },
+    {
+      "id": "wardrobe:外套圖案-outerwear-surface-design:embroidery-sleeve-goldfish",
+      "initialGroup": "wardrobe",
+      "initialCategory": "外套圖案 (Outerwear Surface Design)",
+      "createdFrom": "1ab537899c85124931c9c59e1f16973211088d06",
+      "status": "active",
+      "decisionRef": "Docs/decisions/2026-12-29-embroidery-sketch.md"
+    },
+    {
+      "id": "wardrobe:外套圖案-outerwear-surface-design:embroidery-chest-chrysanthemum",
+      "initialGroup": "wardrobe",
+      "initialCategory": "外套圖案 (Outerwear Surface Design)",
+      "createdFrom": "1ab537899c85124931c9c59e1f16973211088d06",
+      "status": "active",
+      "decisionRef": "Docs/decisions/2026-12-29-embroidery-sketch.md"
+    },
+    {
+      "id": "wardrobe:外套圖案-outerwear-surface-design:embroidery-hem-peony",
+      "initialGroup": "wardrobe",
+      "initialCategory": "外套圖案 (Outerwear Surface Design)",
+      "createdFrom": "1ab537899c85124931c9c59e1f16973211088d06",
+      "status": "active",
+      "decisionRef": "Docs/decisions/2026-12-29-embroidery-sketch.md"
+    },
+    {
+      "id": "wardrobe:上身圖案-top-surface-design:embroidery-chest-sakura",
+      "initialGroup": "wardrobe",
+      "initialCategory": "上身圖案 (Top Surface Design)",
+      "createdFrom": "1ab537899c85124931c9c59e1f16973211088d06",
+      "status": "active",
+      "decisionRef": "Docs/decisions/2026-12-29-embroidery-sketch.md"
+    },
+    {
+      "id": "wardrobe:上身圖案-top-surface-design:embroidery-chest-goldfish",
+      "initialGroup": "wardrobe",
+      "initialCategory": "上身圖案 (Top Surface Design)",
+      "createdFrom": "1ab537899c85124931c9c59e1f16973211088d06",
+      "status": "active",
+      "decisionRef": "Docs/decisions/2026-12-29-embroidery-sketch.md"
+    },
+    {
+      "id": "wardrobe:上身圖案-top-surface-design:embroidery-sleeve-sakura",
+      "initialGroup": "wardrobe",
+      "initialCategory": "上身圖案 (Top Surface Design)",
+      "createdFrom": "1ab537899c85124931c9c59e1f16973211088d06",
+      "status": "active",
+      "decisionRef": "Docs/decisions/2026-12-29-embroidery-sketch.md"
+    },
+    {
+      "id": "wardrobe:上身圖案-top-surface-design:embroidery-back-crane",
+      "initialGroup": "wardrobe",
+      "initialCategory": "上身圖案 (Top Surface Design)",
+      "createdFrom": "1ab537899c85124931c9c59e1f16973211088d06",
+      "status": "active",
+      "decisionRef": "Docs/decisions/2026-12-29-embroidery-sketch.md"
+    },
+    {
+      "id": "wardrobe:下身圖案-bottom-surface-design:embroidery-hem-sakura",
+      "initialGroup": "wardrobe",
+      "initialCategory": "下身圖案 (Bottom Surface Design)",
+      "createdFrom": "1ab537899c85124931c9c59e1f16973211088d06",
+      "status": "active",
+      "decisionRef": "Docs/decisions/2026-12-29-embroidery-sketch.md"
+    },
+    {
+      "id": "wardrobe:下身圖案-bottom-surface-design:embroidery-hem-seigaiha",
+      "initialGroup": "wardrobe",
+      "initialCategory": "下身圖案 (Bottom Surface Design)",
+      "createdFrom": "1ab537899c85124931c9c59e1f16973211088d06",
+      "status": "active",
+      "decisionRef": "Docs/decisions/2026-12-29-embroidery-sketch.md"
+    },
+    {
+      "id": "wardrobe:下身圖案-bottom-surface-design:embroidery-side-dragon",
+      "initialGroup": "wardrobe",
+      "initialCategory": "下身圖案 (Bottom Surface Design)",
+      "createdFrom": "1ab537899c85124931c9c59e1f16973211088d06",
+      "status": "active",
+      "decisionRef": "Docs/decisions/2026-12-29-embroidery-sketch.md"
+    },
+    {
+      "id": "wardrobe:下身圖案-bottom-surface-design:embroidery-side-peony",
+      "initialGroup": "wardrobe",
+      "initialCategory": "下身圖案 (Bottom Surface Design)",
+      "createdFrom": "1ab537899c85124931c9c59e1f16973211088d06",
+      "status": "active",
+      "decisionRef": "Docs/decisions/2026-12-29-embroidery-sketch.md"
     }
   ]
 }

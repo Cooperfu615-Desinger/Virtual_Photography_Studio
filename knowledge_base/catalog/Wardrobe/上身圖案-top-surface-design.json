@@ -542,6 +542,82 @@
         "layer": "pattern",
         "location": "front"
       }
+    },
+    {
+      "id": "wardrobe:上身圖案-top-surface-design:embroidery-chest-sakura",
+      "legacyIds": [],
+      "zh": "左胸櫻花小繡",
+      "en": "small pale pink cherry blossom embroidery on the left chest",
+      "desc": "左胸的淺粉櫻花小繡；固定線色的日式刺繡，只能手動選擇。",
+      "randomEligible": false,
+      "meta": {
+        "semantic": {
+          "family": "neutral",
+          "tags": []
+        }
+      },
+      "garmentStructure": {
+        "region": "torso",
+        "layer": "pattern",
+        "location": "front"
+      }
+    },
+    {
+      "id": "wardrobe:上身圖案-top-surface-design:embroidery-chest-goldfish",
+      "legacyIds": [],
+      "zh": "左胸金魚小繡",
+      "en": "small red and white goldfish embroidery on the left chest",
+      "desc": "左胸的紅白金魚小繡；固定線色的日式刺繡，只能手動選擇。",
+      "randomEligible": false,
+      "meta": {
+        "semantic": {
+          "family": "neutral",
+          "tags": []
+        }
+      },
+      "garmentStructure": {
+        "region": "torso",
+        "layer": "pattern",
+        "location": "front"
+      }
+    },
+    {
+      "id": "wardrobe:上身圖案-top-surface-design:embroidery-sleeve-sakura",
+      "legacyIds": [],
+      "zh": "雙袖櫻花刺繡",
+      "en": "pale pink cherry blossom embroidery along both sleeves",
+      "desc": "沿兩袖的淺粉櫻花；固定線色的日式刺繡，只能手動選擇。",
+      "randomEligible": false,
+      "meta": {
+        "semantic": {
+          "family": "neutral",
+          "tags": []
+        }
+      },
+      "garmentStructure": {
+        "region": "torso",
+        "layer": "pattern",
+        "location": "all"
+      }
+    },
+    {
+      "id": "wardrobe:上身圖案-top-surface-design:embroidery-back-crane",
+      "legacyIds": [],
+      "zh": "背面仙鶴刺繡",
+      "en": "large white and red flying crane embroidery across the back",
+      "desc": "背面的白紅飛鶴；固定線色的日式刺繡，只能手動選擇。",
+      "randomEligible": false,
+      "meta": {
+        "semantic": {
+          "family": "neutral",
+          "tags": []
+        }
+      },
+      "garmentStructure": {
+        "region": "torso",
+        "layer": "pattern",
+        "location": "back"
+      }
     }
   ]
 }

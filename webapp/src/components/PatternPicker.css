@@ -1,0 +1,13 @@
+#root .acc .pat-row { display:grid; grid-template-columns:auto minmax(0,1fr) auto; align-items:center; gap:10px; width:100%; text-align:left; padding:8px 10px; }
+.pat-row span { display:grid; min-width:0; }
+.pat-row small { color:var(--text-secondary); font-size:12px; }
+.pat-row em { font-style:normal; color:var(--accent-text); font-size:13px; }
+.pat-row .pat-icon { width:40px; height:40px; }
+#root .acc .pat-row[aria-expanded=true] { border-color:var(--accent); }
+.pat-gallery > header { justify-content:space-between; }
+#root .acc .pat-tile { display:flex; flex-direction:column; align-items:center; justify-content:flex-start; gap:4px; padding:8px 6px; text-align:center; }
+.pat-tile .pat-icon { width:100%; max-width:96px; aspect-ratio:1; display:grid; place-items:center; }
+.pat-tile small { color:var(--text-secondary); font-size:11px; }
+@media (max-width:800px), (max-height:580px) {
+  #root .acc .pat-back, #root .acc .pat-row { min-height:44px; }
+}

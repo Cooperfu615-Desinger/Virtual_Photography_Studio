@@ -1,5 +1,7 @@
 # Virtual Photography Studio Current Project State
 
+**2026-12-29**　外套、上身、下身圖案新增 16 款[日式刺繡](decisions/2026-12-29-embroidery-sketch.md)，C 穿搭的圖案改為右區整區切換選擇。刺繡不進隨機；無袖上衣不寫袖子刺繡，裙裝不寫側邊刺繡。MJ 輸出照舊不帶圖案。
+
 **2026-12-29**　修正 DLL_PIC Pro 完整版[生成完成後整頁出錯](decisions/2026-12-28-workspace-white-screen.md)。
 
 **2026-12-28**　DLL_PIC Pro 完整版把生成設定移到自訂本次 Prompt 上方；「帶入Prompt 工作台來源」改為標題列按鈕，「清除」移到輸入框下方。手機順序為設定、Prompt、生成鈕。[決策紀錄](decisions/2026-12-28-dll-pic-panel-order.md)。

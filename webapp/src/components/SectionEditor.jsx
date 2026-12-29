@@ -4,6 +4,8 @@ import { PerformancePhoto, StyleCaption, StyleZoom } from '../features/visualAtl
 import { hasActionImage, squarePhotoKind, hasLookImage, hasStyleImage } from '../features/visualAtlas/imageSources.js';
 import { recallPlace, rememberPlace } from '../features/page1/atlasContext.js';
 import { readChoice, rowForKey } from '../features/page1/sectionEditor.js';
+import PatternGallery, { PatternRow } from './PatternPicker.jsx';
+import { isPatternKey } from './patternInfo.js';
 import atlas from '../features/page1/photographyAtlas.json';
 import './AccessoryEditor.css';
 import './SectionEditor.css';
@@ -69,10 +71,12 @@ function Row({ row, on, select, edit }) {
   </div>;
 }
 
-function Detail({ row, styles, person, edit, change, copy, field, applyControl, swatch, more, empty }) {
+function Detail({ row, styles, person, edit, change, copy, field, applyControl, swatch, more, empty, pattern, togglePattern }) {
   if (!row) return <section className="acc-detail" aria-label="這一項"><p className="acc-empty">{empty}</p></section>;
   const drawn = row.state === 'random', off = row.state === 'off';
-  const details = !!row.details?.length && row.details.map(key => <ControlChips key={key} field={field(key)} apply={applyControl} swatch={swatch}/>);
+  const details = !!row.details?.length && row.details.map(key => isPatternKey(key)
+    ? <PatternRow key={key} field={field(key)} garment={drawn ? undefined : row.item} open={pattern === key} toggle={() => togglePattern(key)}/>
+    : <ControlChips key={key} field={field(key)} apply={applyControl} swatch={swatch}/>);
   return <section className="acc-detail" aria-label="這一項">
     <div className="acc-head" data-square-photo={squarePhotoKind(row.item) || undefined}>
       <Picture item={row.item} glyph={row.glyph} text={!!row.glyph} large/>
@@ -254,6 +258,13 @@ export default function SectionEditor({ place, initialKey, people, models, locks
     if (event.key !== 'Escape' || !ask) return;
     event.preventDefault(); event.stopPropagation(); answer(false);
   };
+  // The pattern grid takes the pictures column until the item or category changes.
+  const patternKey = chosen?.details?.includes(view.pattern) ? view.pattern : '';
+  const togglePattern = key => {
+    const open = patternKey !== key;
+    setView({ ...view, pattern: open ? key : '' });
+    showSheet(open);
+  };
   return <div className="acc sec" ref={root} data-sheet={sheet || undefined} onKeyDown={escape}>
     {top && <section className="acc-all" aria-label="整體設定">{top}</section>}
     <div className="acc-body">
@@ -276,9 +287,11 @@ export default function SectionEditor({ place, initialKey, people, models, locks
       <Detail row={chosen} person={person && person + ' '} edit={edit} field={fieldOf} applyControl={applyControl} swatch={swatch} copy={onCopy}
         styles={(hasActionImage(chosen?.item?.id) || hasLookImage(chosen?.item?.id) || squarePhotoKind(chosen?.item) || hasStyleImage(chosen?.item?.id)) && model.cats.find(cat => cat.id === chosen.id)?.items}
         change={() => { setView({ cat: catOf(model, chosen.id), sub: '', query: '' }); showSheet(true); }} more={chosen && detail?.(chosen, role, model)}
-        empty="點一項看它的設定，或直接點圖挑選。"/>
-      <Gallery model={model} view={{ ...view, cat: shownCat }} setView={setView} act={act} person={person} close={() => showSheet(false)} panel={panel}
-        title={shownCat ? model.cats.find(cat => cat.id === shownCat).label : model.name}/>
+        empty="點一項看它的設定，或直接點圖挑選。" pattern={patternKey} togglePattern={togglePattern}/>
+      {patternKey ? <PatternGallery key={role + patternKey} field={fieldOf(patternKey)} garment={chosen.state === 'random' ? undefined : chosen.item}
+        title={(person ? person + ' · ' : '') + chosen.label + '圖案'} apply={applyControl} close={() => togglePattern(patternKey)}/>
+      : <Gallery model={model} view={{ ...view, cat: shownCat }} setView={setView} act={act} person={person} close={() => showSheet(false)} panel={panel}
+        title={shownCat ? model.cats.find(cat => cat.id === shownCat).label : model.name}/>}
       {ask && <Ask key={ask.ask || ask.blocked} ask={ask} answer={answer}/>}
     </div>
   </div>;

@@ -183,6 +183,158 @@
         "layer": "pattern",
         "location": "front"
       }
+    },
+    {
+      "id": "wardrobe:外套圖案-outerwear-surface-design:embroidery-sleeve-sakura",
+      "legacyIds": [],
+      "zh": "雙袖櫻花刺繡",
+      "en": "continuous pale pink cherry blossom branch embroidery climbing both sleeves from cuff to shoulder",
+      "desc": "淺粉櫻花枝由袖口連續攀到肩部；固定線色的日式刺繡，只能手動選擇。",
+      "randomEligible": false,
+      "meta": {
+        "semantic": {
+          "family": "neutral",
+          "tags": []
+        }
+      },
+      "garmentStructure": {
+        "region": "torso",
+        "layer": "pattern",
+        "location": "all"
+      }
+    },
+    {
+      "id": "wardrobe:外套圖案-outerwear-surface-design:embroidery-back-crane",
+      "legacyIds": [],
+      "zh": "背面仙鶴刺繡",
+      "en": "large white and red flying crane embroidery across the upper back",
+      "desc": "上背的白紅飛鶴；固定線色的日式刺繡，只能手動選擇。",
+      "randomEligible": false,
+      "meta": {
+        "semantic": {
+          "family": "neutral",
+          "tags": []
+        }
+      },
+      "garmentStructure": {
+        "region": "torso",
+        "layer": "pattern",
+        "location": "back"
+      }
+    },
+    {
+      "id": "wardrobe:外套圖案-outerwear-surface-design:embroidery-back-dragon",
+      "legacyIds": [],
+      "zh": "背面昇龍刺繡",
+      "en": "large gold and silver rising dragon embroidery covering the back",
+      "desc": "覆蓋背面的金銀昇龍；固定線色的日式刺繡，只能手動選擇。",
+      "randomEligible": false,
+      "meta": {
+        "semantic": {
+          "family": "neutral",
+          "tags": []
+        }
+      },
+      "garmentStructure": {
+        "region": "torso",
+        "layer": "pattern",
+        "location": "back"
+      }
+    },
+    {
+      "id": "wardrobe:外套圖案-outerwear-surface-design:embroidery-back-fox",
+      "legacyIds": [],
+      "zh": "背面狐面刺繡",
+      "en": "a large white and vermilion kitsune fox face stitched directly into the wool of the upper back, flat satin-stitch embroidery with visible thread texture and gold thread outlines",
+      "desc": "上背的白與朱紅狐面；固定線色的日式刺繡，只能手動選擇。",
+      "randomEligible": false,
+      "meta": {
+        "semantic": {
+          "family": "neutral",
+          "tags": []
+        }
+      },
+      "garmentStructure": {
+        "region": "torso",
+        "layer": "pattern",
+        "location": "back"
+      }
+    },
+    {
+      "id": "wardrobe:外套圖案-outerwear-surface-design:embroidery-sleeve-seigaiha",
+      "legacyIds": [],
+      "zh": "雙袖青海波刺繡",
+      "en": "navy and silver seigaiha wave embroidery covering both sleeves from cuff to elbow, dense overlapping wave scales with visible thread texture",
+      "desc": "袖口到手肘的藏青銀線青海波；固定線色的日式刺繡，只能手動選擇。",
+      "randomEligible": false,
+      "meta": {
+        "semantic": {
+          "family": "neutral",
+          "tags": []
+        }
+      },
+      "garmentStructure": {
+        "region": "torso",
+        "layer": "pattern",
+        "location": "all"
+      }
+    },
+    {
+      "id": "wardrobe:外套圖案-outerwear-surface-design:embroidery-sleeve-goldfish",
+      "legacyIds": [],
+      "zh": "雙袖金魚刺繡",
+      "en": "several red and white goldfish with flowing tails embroidered along the full length of both sleeves, swimming from cuff up to shoulder",
+      "desc": "沿兩袖游動的紅白金魚；固定線色的日式刺繡，只能手動選擇。",
+      "randomEligible": false,
+      "meta": {
+        "semantic": {
+          "family": "neutral",
+          "tags": []
+        }
+      },
+      "garmentStructure": {
+        "region": "torso",
+        "layer": "pattern",
+        "location": "all"
+      }
+    },
+    {
+      "id": "wardrobe:外套圖案-outerwear-surface-design:embroidery-chest-chrysanthemum",
+      "legacyIds": [],
+      "zh": "左胸菊紋刺繡",
+      "en": "small gold chrysanthemum crest embroidery on the left chest",
+      "desc": "左胸的金色菊紋；固定線色的日式刺繡，只能手動選擇。",
+      "randomEligible": false,
+      "meta": {
+        "semantic": {
+          "family": "neutral",
+          "tags": []
+        }
+      },
+      "garmentStructure": {
+        "region": "torso",
+        "layer": "pattern",
+        "location": "front"
+      }
+    },
+    {
+      "id": "wardrobe:外套圖案-outerwear-surface-design:embroidery-hem-peony",
+      "legacyIds": [],
+      "zh": "下襬牡丹刺繡",
+      "en": "crimson peony embroidery spreading along the hem",
+      "desc": "沿下襬展開的緋紅牡丹；固定線色的日式刺繡，只能手動選擇。",
+      "randomEligible": false,
+      "meta": {
+        "semantic": {
+          "family": "neutral",
+          "tags": []
+        }
+      },
+      "garmentStructure": {
+        "region": "torso",
+        "layer": "pattern",
+        "location": "all"
+      }
     }
   ]
 }

@@ -96,7 +96,10 @@ class FormalSourceTests(unittest.TestCase):
         performance = [r for r in entries if r['id'] in additions]
         self.assertEqual([r['id'] for r in performance], additions)
         self.assertTrue(all(r['meta']['semantic']['tags'] == ['manual_only'] for r in performance))
-        self.assertEqual(len(entries) - len(performance) - len(jewelry) - len(walls) - len(crops) - len(added) - len(companion) - len(lawson) - len(eye_expressions) - len(shirts) - len(lace_blindfold), 1050)
+        embroidery = [row for row in entries if ':embroidery-' in row['id']]
+        self.assertEqual(len(embroidery), 16)
+        self.assertTrue(all(row['randomEligible'] is False for row in embroidery))
+        self.assertEqual(len(entries) - len(performance) - len(jewelry) - len(walls) - len(crops) - len(added) - len(companion) - len(lawson) - len(eye_expressions) - len(shirts) - len(lace_blindfold) - len(embroidery), 1050)
         outputs, proof = sync.build_outputs(self.base)
         self.assertEqual(len(outputs), 8); self.assertEqual(proof['historicalIds'], len(entries))
         self.assertEqual(list(self.records), list(sync.FILES_TO_SYNC.values()))

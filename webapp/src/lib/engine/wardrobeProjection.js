@@ -4,6 +4,7 @@ import { isFullyClosedOpening, fullyClosedOuterwearText, closedInnerLayerIsVisib
 import { outerwearStylingKind } from './outerwearStyling.js';
 import { midjourneyItemName } from './midjourneyNaturalPrompt.js';
 import { replacedOutfitDetails } from './outfitLayers.js';
+import { withoutUnfitEmbroidery } from './embroidery.js';
 import { characterLayerForView } from './characterWardrobeView.js';
 
 function omitSurface(view, feature, region) {
@@ -213,6 +214,7 @@ function coveredItems(slots, sharedView, garmentById) {
 // Called after the physical closure and crop rules. Only renderer-owned copies
 // change. A neutral full-body reference retains all surfaces of the effective outfit.
 export function projectWardrobeForView(wardrobe, { wardrobeView, garmentById, subject, preserveInnerLayer }, slots, neutral = false) {
+  wardrobe = withoutUnfitEmbroidery(wardrobe, slots);
   if (!garmentById) return wardrobe;
   const view = neutral ? null : wardrobeView;
   const replaced = replacedOutfitDetails(slots, garmentById);

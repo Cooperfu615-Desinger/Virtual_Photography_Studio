@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>草圖：穿搭圖案</title>
+<style>
+:root{--bg:#f5f5f7;--panel:#fff;--line:#d9d9de;--text:#1d1d1f;--sub:#6e6e73;--accent:#275bce;--soft:#eef3fd}
+*{box-sizing:border-box}body{margin:0;font:14px/1.6 -apple-system,"PingFang TC",sans-serif;background:var(--bg);color:var(--text)}
+header{padding:16px 20px 0}h1{font-size:18px;margin:0;color:var(--accent)}header p{margin:4px 0;color:var(--sub);font-size:13px}
+main{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:16px;padding:16px 20px 40px;align-items:start}
+section{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px;min-width:0}
+h2{font-size:14px;margin:0 0 10px}h3{font-size:12px;margin:14px 0 8px;color:var(--sub)}
+button,select{font:inherit;color:inherit;border:1px solid var(--line);border-radius:10px;background:var(--panel);padding:8px 12px;cursor:pointer}
+select{width:100%}.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:8px}
+.card{position:relative;border:1px solid var(--line);border-radius:12px;padding:8px;text-align:center;background:var(--panel);cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px}
+.card[aria-pressed=true]{background:var(--soft);border:2px solid var(--accent);color:var(--text)}
+.card svg{width:56px;height:56px}.card small{color:var(--sub);font-size:11px;line-height:1.4}
+.wrap{position:relative;display:grid}.wrap label{position:absolute;top:6px;left:8px;font-size:11px;color:var(--sub);display:flex;gap:3px;align-items:center;cursor:pointer}
+.wrap.off .card{opacity:.4}
+#filters button{padding:4px 12px;font-size:12px;border-radius:999px}
+.wrap .card{width:100%}
+pre{white-space:pre-wrap;font:13px/1.7 ui-monospace,Menlo,monospace;background:var(--bg);border-radius:12px;padding:12px;margin:10px 0}
+mark{background:#ffe9a8}.note{color:var(--sub);font-size:12px;margin:8px 0 0}.warn{color:#9a5b00}
+@media(max-width:820px){main{grid-template-columns:minmax(0,1fr)}}
+</style></head><body>
+<header><h1>草圖：穿搭圖案</h1>
+<p>原有圖案和新增刺繡放在同一個「圖案」選單，一次選一個。只有新增刺繡可以取消勾選。</p></header>
+<main>
+<section>
+  <div class="row" id="slots"></div>
+  <h3>單品</h3><select id="garment" aria-label="單品"></select>
+  <h3>圖案</h3><div class="row" id="filters"></div>
+  <div id="groups"></div>
+</section>
+<section>
+  <h2>這件衣物的文字</h2>
+  <div class="row" id="views"></div>
+  <pre id="out"></pre><p class="note" id="why"></p>
+  <div class="row"><button id="random">隨機換圖案</button></div>
+  <p class="note">隨機只抽原有圖案，不抽刺繡，原本的種子結果不變。</p>
+  <h3>你的勾選</h3>
+  <p class="note" id="count"></p>
+  <div class="row"><button id="copy">複製勾選清單</button><span class="note" id="copied"></span></div>
+</section>
+</main>
+<script>
+const DATA=/*DATA*/null;
+// 位置：sleeve 袖、back 背、chest 左胸、hem 下襬、side 褲管側邊
+const E=(id,zh,loc,thread,en,tried)=>({id,zh,loc,thread,en,tried});
+const EMB={
+ outer:[
+  E('o1','雙袖櫻花','sleeve','淺粉','continuous pale pink cherry blossom branch embroidery climbing both sleeves from cuff to shoulder',1),
+  E('o2','背面仙鶴','back','白、紅','large white and red flying crane embroidery across the upper back',1),
+  E('o3','背面昇龍','back','金、銀','large gold and silver rising dragon embroidery covering the back',1),
+  E('o4','背面狐面','back','白、朱紅','a large white and vermilion kitsune fox face stitched directly into the wool of the upper back, flat satin-stitch embroidery with visible thread texture and gold thread outlines',1),
+  E('o5','雙袖青海波','sleeve','藏青、銀','navy and silver seigaiha wave embroidery covering both sleeves from cuff to elbow, dense overlapping wave scales with visible thread texture',1),
+  E('o6','雙袖金魚','sleeve','紅、白','several red and white goldfish with flowing tails embroidered along the full length of both sleeves, swimming from cuff up to shoulder',1),
+  E('o7','左胸菊紋','chest','金','small gold chrysanthemum crest embroidery on the left chest',1),
+  E('o8','下襬牡丹','hem','緋紅','crimson peony embroidery spreading along the hem',1)],
+ top:[
+  E('t1','左胸櫻花小繡','chest','淺粉','small pale pink cherry blossom embroidery on the left chest',1),
+  E('t2','左胸金魚小繡','chest','紅、白','small red and white goldfish embroidery on the left chest',1),
+  E('t3','雙袖櫻花','sleeve','淺粉','pale pink cherry blossom embroidery along both sleeves',1),
+  E('t4','背面仙鶴','back','白、紅','large white and red flying crane embroidery across the back',1)],
+ bottom:[
+  E('b1','下襬櫻花','hem','淺粉','pale pink cherry blossom embroidery along the hem',1),
+  E('b2','下襬青海波','hem','藏青、銀','navy and silver seigaiha wave embroidery along the hem',1),
+  E('b3','側邊昇龍','side','金、銀','a long gold and silver dragon embroidered along the outer side seam of one trouser leg, stretching from hip to ankle',1),
+  E('b4','側邊牡丹','side','緋紅','a vertical trail of crimson peony embroidery following the outer side seam of one trouser leg from hip to ankle',1)]};
+const SLOT={outer:'外套',top:'上身',bottom:'下身'};
+const LOC={sleeve:'雙袖',back:'背面',chest:'左胸',hem:'下襬',side:'側邊'};
+const VIEW={front:'正面',side:'側面',back:'背面'};
+const FAMILY={emb:'日式刺繡（新增）',stripe:'條紋',punk:'龐克塗鴉',toon:'卡通塗鴉',slogan:'復古標語'};
+const family=zh=>/條紋/.test(zh)?'stripe':/標語印花/.test(zh)?'slogan':/龐克/.test(zh)?'punk':'toon';
+const state={family:'all',slot:'outer',view:'front',garment:{},pattern:{},off:new Set()};
+const $=id=>document.getElementById(id);
+let uid=0;
+const SHAPE=slot=>slot==='bottom'?'M20 8h24l4 48H36l-4-30-4 30H16z':'M22 6l10 6 10-6 14 10-6 14-6-3v31H20V27l-6 3-6-14z';
+const svg=(body,back)=>`<svg viewBox="0 0 64 64" aria-hidden="true">${body}</svg>`;
+const base=(slot,back)=>`<path d="${SHAPE(slot)}" fill="${back?'#8e8e93':'#d1d1d6'}"/>`;
+function icon(slot,loc){
+ const spot={sleeve:slot==='bottom'?'':'<path d="M9 17l9-6 2 10-6 8zM55 17l-9-6-2 10 6 8z"/>',back:'<circle cx="32" cy="27" r="10"/>',chest:'<circle cx="39" cy="22" r="5"/>',
+  hem:slot==='bottom'?'<path d="M17 46h13v9H16zM34 46h13l1 9H35z"/>':'<path d="M20 47h24v11H20z"/>',side:'<path d="M42 10h6l4 45h-6z"/>'}[loc]||'';
+ return svg(base(slot,loc==='back')+`<g fill="#d6336c">${spot}</g>`);
+}
+// 原有圖案的示意：條紋畫線，塗鴉畫符號；胸前放大一個，滿版重複鋪滿
+function motif(zh){
+ const c=/黑白/.test(zh)?'#1d1d1f':/紅黑/.test(zh)?'#c1121f':/粉彩/.test(zh)?'#e58fb1':/卡通|可愛|怪奇|漫畫/.test(zh)?'#e8890c':'#5f3dc4';
+ const star=`<path d="M0-6L1.8-1.8 6-1.5 2.8 1.6 3.8 6 0 3.5-3.8 6-2.8 1.6-6-1.5-1.8-1.8z" fill="${c}"/>`;
+ let m=star;
+ if(/骷髏/.test(zh))m=`<circle cy="-1" r="5" fill="${c}"/><rect x="-3" y="2" width="6" height="4" fill="${c}"/><g fill="#fff"><circle cx="-2" cy="-1" r="1.5"/><circle cx="2" cy="-1" r="1.5"/></g>`;
+ else if(/貼紙/.test(zh))m=`<rect x="-6" y="-5" width="8" height="8" rx="2" transform="rotate(-15)" fill="${c}"/><circle cx="3" cy="3" r="4" fill="#2b8a9e"/>`;
+ else if(/噴漆/.test(zh))m=`<g fill="${c}"><circle r="3.5"/><circle cx="5" cy="-3" r="1.5"/><circle cx="-5" cy="3" r="1.2"/><circle cx="4" cy="5" r="1"/><circle cx="-4" cy="-4" r="1.8"/></g>`;
+ else if(/標語|海報/.test(zh))m=`<g fill="${c}"><rect x="-7" y="-5" width="14" height="3"/><rect x="-5" width="10" height="2"/><rect x="-7" y="4" width="14" height="2"/></g>`;
+ else if(/可愛/.test(zh))m=`<path d="M0 5C-9-1-4-9 0-3C4-9 9-1 0 5z" fill="${c}"/>`;
+ else if(/怪/.test(zh))m=`<circle r="6" fill="${c}"/><circle cy="-1" r="2.6" fill="#fff"/><circle cy="-1" r="1.2" fill="#000"/>`;
+ else if(/漫畫/.test(zh))m=`<path d="M-7-5h14v8H0l-4 4v-4h-3z" fill="${c}"/>`;
+ else if(/卡通|粉彩/.test(zh))m=`<circle r="6" fill="${c}"/><g fill="#fff"><circle cx="-2" cy="-1.5" r="1"/><circle cx="2" cy="-1.5" r="1"/></g><path d="M-3 2q3 2.5 6 0" stroke="#fff" fill="none"/>`;
+ return m;
+}
+function oldIcon(slot,p){
+ const id='c'+(uid++),zh=p.zh;let inner='';
+ if(/條紋/.test(zh)){
+  const w=/粗/.test(zh)?5:2,step=/粗/.test(zh)?11:6,v=/直/.test(zh);
+  for(let i=4;i<60;i+=step)inner+=v?`<rect x="${i}" y="0" width="${w}" height="64"/>`:`<rect x="0" y="${i}" width="64" height="${w}"/>`;
+  inner=`<g fill="#3a3a3c">${inner}</g>`;
+ }else if(p.loc==='front')inner=`<g transform="translate(32 ${slot==='bottom'?24:30}) scale(1.5)">${motif(zh)}</g>`;
+ else for(let y=12,r=0;y<60;y+=13,r++)for(let x=14+(r%2)*6;x<58;x+=13)inner+=`<g transform="translate(${x} ${y}) scale(.7)">${motif(zh)}</g>`;
+ return svg(`<clipPath id="${id}"><path d="${SHAPE(slot)}"/></clipPath>`+base(slot)+`<g clip-path="url(#${id})">${inner}</g>`);
+}
+const seen=(loc,view)=>loc==='back'?view!=='front':loc==='chest'||loc==='front'?view!=='back':true;
+function current(){
+ const s=state.slot,g=DATA[s].garments[state.garment[s]||0],id=state.pattern[s]||'none';
+ const p=id==='none'?null:EMB[s].find(x=>x.id===id)||DATA[s].patterns[+id.slice(1)];
+ return {g,p};
+}
+function seg(box,map,key){
+ box.innerHTML='';for(const [v,t] of Object.entries(map)){const b=document.createElement('button');b.textContent=t;b.setAttribute('aria-pressed',state[key]===v);b.onclick=()=>{state[key]=v;render()};box.append(b)}
+}
+function card(id,title,sub,svg){
+ const b=document.createElement('button');b.className='card';b.setAttribute('aria-pressed',(state.pattern[state.slot]||'none')===id);
+ b.innerHTML=`${svg}<span>${title}</span><small>${sub}</small>`;b.onclick=()=>{state.pattern[state.slot]=id;render()};return b;
+}
+function render(){
+ const s=state.slot;seg($('slots'),SLOT,'slot');seg($('views'),VIEW,'view');
+ const sel=$('garment');sel.innerHTML=DATA[s].garments.map((g,i)=>`<option value="${i}">${g.zh}</option>`).join('');sel.value=state.garment[s]||0;
+ const list=DATA[s].patterns.map((p,i)=>({id:'p'+i,p,f:family(p.zh)}));
+ const fams=Object.keys(FAMILY).filter(f=>f==='emb'||list.some(x=>x.f===f));
+ if(state.family!=='all'&&!fams.includes(state.family))state.family='all';
+ seg($('filters'),{all:'全部',...Object.fromEntries(fams.map(f=>[f,f==='emb'?'日式刺繡':FAMILY[f]]))},'family');
+ const box=$('groups');box.innerHTML='';
+ const group=(title,cards)=>{const h=document.createElement('h3');h.textContent=`${title}・${cards.length}`;const d=document.createElement('div');d.className='grid';d.append(...cards);box.append(h,d)};
+ const none=document.createElement('div');none.className='grid';none.style.marginTop='10px';none.append(card('none','無圖案','素面',icon(s,'')));box.append(none);
+ for(const f of fams){
+  if(state.family!=='all'&&state.family!==f)continue;
+  if(f!=='emb'){group(FAMILY[f],list.filter(x=>x.f===f).map(x=>card(x.id,x.p.zh,x.p.loc==='front'?'胸前':/條紋/.test(x.p.zh)?'整件':'滿版',oldIcon(s,x.p))));continue}
+  group(FAMILY.emb,EMB[s].map(e=>{
+   const w=document.createElement('div');w.className='wrap'+(state.off.has(e.id)?' off':'');
+   w.append(card(e.id,e.zh,`線色 ${e.thread}${e.tried?'・已試出圖':''}`,icon(s,e.loc)));
+   const l=document.createElement('label');l.innerHTML=`<input type="checkbox" aria-label="保留 ${e.zh}" ${state.off.has(e.id)?'':'checked'}>要`;
+   l.querySelector('input').onchange=ev=>{ev.target.checked?state.off.delete(e.id):state.off.add(e.id);render()};w.append(l);return w}));
+ }
+ const {g,p}=current(),show=p&&seen(p.loc,state.view);
+ $('out').innerHTML=g.en+(show?`, <mark>${p.en}</mark>`:'');
+ $('why').innerHTML=!p?'沒有選圖案，文字與現在相同。':show?`${LOC[p.loc]?'位置：'+LOC[p.loc]+'。':''}黃底是圖案寫入的字句。`:`<span class="warn">${p.zh} 在${VIEW[state.view]}看不到，這張不寫入；選值保留。</span>`;
+ const all=Object.values(EMB).flat();$('count').textContent=`保留 ${all.length-state.off.size} / ${all.length} 款`;
+}
+$('garment').onchange=e=>{state.garment[state.slot]=+e.target.value;render()};
+$('random').onclick=()=>{state.pattern[state.slot]='p'+Math.floor(Math.random()*DATA[state.slot].patterns.length);render()};
+$('copy').onclick=async()=>{
+ const text=Object.entries(EMB).map(([s,list])=>`${SLOT[s]}保留：${list.filter(e=>!state.off.has(e.id)).map(e=>e.zh).join('、')||'無'}`).join('\n');
+ try{await navigator.clipboard.writeText(text);$('copied').textContent='已複製'}catch{$('copied').textContent=text}
+};
+state.garment.outer=Math.max(0,DATA.outer.garments.findIndex(g=>g.zh==='毛呢大衣'));
+state.pattern.outer='o1';render();
+</script></body></html>

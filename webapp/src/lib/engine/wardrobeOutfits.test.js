@@ -29,8 +29,8 @@ test('every selectable garment has a reviewed surface or is a dedicated fit, tin
       structured++;
     }
   }
-  assert.equal(active - Object.keys(jewelry).length, 516);
-  assert.equal(structured - Object.keys(jewelry).length, 493);
+  assert.equal(active - Object.keys(jewelry).length, 532);
+  assert.equal(structured - Object.keys(jewelry).length, 509);
 });
 
 test('front and modified card recipes stay intact, only exact rear layers are projected', () => {

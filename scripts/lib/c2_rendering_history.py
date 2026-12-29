@@ -72,7 +72,10 @@ def historical_policy_context():
             shutil.copytree(root/path, directory/path)
         for path in ['knowledge_base/catalog/schema.json', 'knowledge_base/catalog/field_mapping.json']:
             target = directory/path
-            target.write_text(reverse_file(lace_files[path], pre_visibility_schema(root, path, target.read_text())))
+            # The embroidery patterns are the latest schema revision, so undo them first.
+            embroidery = json.loads((root/'scripts/lib/embroideryPatternsHistory.json').read_text())
+            source = reverse_file(next(r for r in embroidery['files'] if r['path'] == path), target.read_text())
+            target.write_text(reverse_file(lace_files[path], pre_visibility_schema(root, path, source)))
         for item in patches['files']:
             target = directory/item['path']
             target.parent.mkdir(parents=True, exist_ok=True)
