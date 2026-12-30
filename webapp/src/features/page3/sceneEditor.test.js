@@ -128,3 +128,19 @@ test('the hand-off lists what the workbench receives and what stays behind', () 
   assert.ok(!carried.includes('下雪'));
   assert.deepEqual(left, [options[0].zh]);
 });
+
+test('close people from above, eye-level drone focals and clashing style light are reminded, not changed', () => {
+  const styleId = name => sceneOptions({}, 'photographerStyle').find(option => option.zh.startsWith(name)).id;
+  const warned = profile => sceneWarnings({ worldLocation: taipei, ...profile }).map(item => item.text).join();
+  const person = { person: { source: 'default' }, sceneMode: 'aerial-high-view' };
+  for (const personDistance of ['close', 'waist']) assert.match(warned({ ...person, personDistance }), /互相矛盾/);
+  assert.equal(warned({ ...person, personDistance: 'small' }), '');
+  assert.equal(warned({ sceneMode: 'aerial-high-view', personDistance: 'close' }), '', 'no person, nothing is written');
+  assert.match(warned({ cameraSystem: 'drone-camera', focalViewpoint: '35mm-classic' }), /互相矛盾/);
+  assert.equal(warned({ cameraSystem: 'drone-camera', focalViewpoint: '135mm-telephoto' }), '');
+  assert.deepEqual(sceneWarnings({ specialLocation: 'special-american-diner', cameraSystem: 'drone-camera', focalViewpoint: '35mm-classic' }), [],
+    'indoor drone is a handheld gimbal');
+  assert.match(warned({ photographerStyle: styleId('艾爾莎・布萊達'), ambientLight: 'clear-morning' }), /互相矛盾/);
+  assert.match(warned({ photographerStyle: styleId('青山裕企'), ambientLight: 'neon-mixed-light' }), /互相矛盾/);
+  assert.equal(warned({ photographerStyle: styleId('青山裕企'), ambientLight: 'clear-morning' }), '');
+});

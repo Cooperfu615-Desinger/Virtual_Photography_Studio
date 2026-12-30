@@ -1,0 +1,62 @@
+{
+ "base": "90dda1d8fe543c440a0195a0ea77255772cc2f01",
+ "files": [
+  {
+   "path": "webapp/src/lib/page3WorldScene.js",
+   "beforeHash": "54f4b7c70ca4a5343dc72543fbc835c5ee88b36088bca17aadc65b73d80071c3",
+   "afterHash": "598702abc7dcc3b904f33387540cde4b100edd6152beb6c21eea276def1c276d",
+   "edits": [
+    {
+     "line": 339,
+     "before": [],
+     "after": [
+      "// 早期的室內廢墟沒有 framing，取景方式另外寫，否則會套到街道的招牌、雨水與天空。\n",
+      "// 只換取景這一句；開頭、站位與護欄維持原樣。\n",
+      "const RUIN_FOCUS_TEXT = {\n",
+      "  'special-ruins-school': {\n",
+      "    'free-framing': 'Frame the scattered desks and broken chairs in one classroom',\n",
+      "    'signs-storefronts': 'Crop the faded chalkboard and a half-fallen notice board',\n",
+      "    'windows-reflections': 'Catch the broken classroom windows with dim reflections in the remaining glass',\n",
+      "    'alley-corner-depth': 'Follow the corridor as it recedes past damaged classroom doors',\n",
+      "    'ground-rain-texture': 'Frame the cracked floor with water stains, dust, and scattered papers',\n",
+      "    'sky-building-slice': 'Crop a strip of sky seen through a broken window frame and peeling concrete',\n",
+      "    'landmark-fragment': 'Isolate one old desk beside a cracked chalkboard',\n",
+      "  },\n",
+      "  'special-ruins-hospital': {\n",
+      "    'free-framing': 'Frame the rusted bed frames in one patient room',\n",
+      "    'signs-storefronts': 'Crop a faded ward sign on a peeling wall',\n",
+      "    'windows-reflections': 'Catch the dirty interior windows with dim reflections of the corridor',\n",
+      "    'alley-corner-depth': 'Follow the ward corridor as it recedes past open doors',\n",
+      "    'ground-rain-texture': 'Frame the stained floor with water damage, dust, and broken tiles',\n",
+      "    'sky-building-slice': 'Crop a strip of sky seen through a broken window frame and cracked concrete',\n",
+      "    'landmark-fragment': 'Isolate one rusted wheelchair against a stained wall',\n",
+      "  },\n",
+      "  'special-ruins-hotel': {\n",
+      "    'free-framing': 'Frame the torn curtains and stained bed frame in one guest room',\n",
+      "    'signs-storefronts': 'Crop a tarnished room number beside a damaged door',\n",
+      "    'windows-reflections': 'Catch the broken windows and dim reflections in a cracked mirror',\n",
+      "    'alley-corner-depth': 'Follow the hotel corridor as it recedes past damaged room doors',\n",
+      "    'ground-rain-texture': 'Frame the moldy carpet with water stains and fallen debris',\n",
+      "    'sky-building-slice': 'Crop a strip of sky seen through a broken window frame and peeling plaster',\n",
+      "    'landmark-fragment': 'Isolate one overturned chair beneath peeling wallpaper',\n",
+      "  },\n",
+      "};\n",
+      "\n"
+     ]
+    },
+    {
+     "line": 374,
+     "before": [
+      "  if (!framing) return parts;\n"
+     ],
+     "after": [
+      "  if (!framing) {\n",
+      "    const focus = RUIN_FOCUS_TEXT[location?.id]?.[parts.sceneFocus.id];\n",
+      "    return focus ? { ...parts, sceneFocus: { ...parts.sceneFocus, en: focus } } : parts;\n",
+      "  }\n"
+     ]
+    }
+   ]
+  }
+ ]
+}

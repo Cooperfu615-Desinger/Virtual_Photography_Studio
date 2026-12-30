@@ -105,6 +105,15 @@ export function clearScene({ profile }) {
   return { profile: next, pins: [] };
 }
 
+// 有些攝影師風格的文字自帶時段光線。
+const styleIds = names => CHOICES.photographerStyle.filter(style => names.includes(style.zh.split('｜')[0])).map(style => style.id);
+const NIGHT_STYLES = styleIds(['艾爾莎・布萊達']);
+const DAYLIGHT_STYLES = styleIds(['川內倫子', '石田真澄', '市橋織江', '高橋洋子', '橫浪修', '亞歷克・索斯', '沃夫岡・提爾曼斯', '青山裕企', '奧山由之']);
+const DAY_LIGHTS = ['overcast-daylight', 'clear-morning', 'harsh-midday', 'golden-hour', 'soft-winter-daylight', 'window-daylight', 'afternoon-shaft', 'dawn-thin'];
+const NIGHT_LIGHTS = ['blue-hour-city-glow', 'humid-night-reflections', 'neon-mixed-light', 'late-night', 'warm-lamp', 'store-fluorescent', 'sign-spill', 'stage-side'];
+// 這些焦段的文字寫明是人眼高度，和空拍機衝突。
+const EYE_LEVEL_FOCALS = ['24mm-wide', '28mm-documentary', '35mm-classic', '50mm-natural'];
+
 // 同時選了會互相矛盾的組合。只提醒，不改選擇。
 const CONTRADICTIONS = [
   ['weather', ['snow'], 'season', ['spring', 'summer', 'autumn']],
@@ -119,6 +128,10 @@ const CONTRADICTIONS = [
   ['personAction', ['check-phone'], 'personGaze', ['camera']],
   ['personGaze', ['from-behind'], 'personDistance', ['close']],
   ['personGaze', ['camera', 'down', 'laugh'], 'personDistance', ['small']],
+  ['sceneMode', ['aerial-high-view'], 'personDistance', ['waist', 'close']],
+  ['cameraSystem', ['drone-camera'], 'focalViewpoint', EYE_LEVEL_FOCALS],
+  ['photographerStyle', NIGHT_STYLES, 'ambientLight', DAY_LIGHTS],
+  ['photographerStyle', DAYLIGHT_STYLES, 'ambientLight', NIGHT_LIGHTS],
 ].flatMap(([a, aIds, b, bIds]) => [[a, aIds, b, bIds], [b, bIds, a, aIds]]);
 const HIGH = { focalViewpoint: ['elevated-wide', 'drone-overhead'], cameraSystem: ['drone-camera'], shootingMethod: ['drone-survey'] };
 const LOW = { focalViewpoint: ['24mm-wide', '28mm-documentary', '35mm-classic'], shootingMethod: ['walk-by-snapshot'] };
@@ -130,15 +143,23 @@ function describesCrowd(profile) {
   return Boolean(place) && /crowd/i.test([...place.landmarkCues, place[field][Number(profile.position) || 0]].join(' '));
 }
 
+const isIndoorFraming = profile => Boolean(PLACE_DATA.get(sceneLocationId(profile))?.framing?.indoors);
+
 // 把 key 換成 id 時，會和哪一項矛盾。partner 用來避免同一對提醒兩次。
 export function sceneConflict(profile, key, id) {
   const candidate = write(profile, key, id);
   if (getPage3PausedReason(candidate, key)) return null;
   for (const [field, ids, partner, partnerIds] of CONTRADICTIONS) {
+    // 室內的空拍機是手持雲台，取景文字也改寫過，不算衝突。
+    if (field !== 'sceneMode' && partner !== 'sceneMode' && [field, partner].includes('cameraSystem')
+      && isIndoorFraming(candidate)) continue;
     if (field === key && ids.includes(id) && partnerIds.includes(valueOf(candidate, partner)) && !getPage3PausedReason(candidate, partner)) {
       return { partner, text: `和「${sceneChoice(candidate, partner).zh}」互相矛盾` };
     }
   }
+  // 室內放得過的空拍組合，換到其他地點就變成衝突。
+  if (key === 'location' && candidate.cameraSystem === 'drone-camera' && EYE_LEVEL_FOCALS.includes(candidate.focalViewpoint)
+    && !isIndoorFraming(candidate)) return { partner: 'cameraSystem', text: '和「空拍機相機」互相矛盾' };
   if (key === 'crowd' && id === 'empty' && describesCrowd(candidate)) return { text: '和這個地點描述的人潮互相矛盾' };
   if (key === 'sceneMode') {
     const partner = Object.keys(OPPOSITE[id] || {}).find(field => OPPOSITE[id][field].includes(profile[field]));

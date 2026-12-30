@@ -337,10 +337,45 @@ const INDOOR_CAPTURE_TEXT = {
   'rainy-reflections': 'soft reflected light from the rain outside',
 };
 
+// 早期的室內廢墟沒有 framing，取景方式另外寫，否則會套到街道的招牌、雨水與天空。
+// 只換取景這一句；開頭、站位與護欄維持原樣。
+const RUIN_FOCUS_TEXT = {
+  'special-ruins-school': {
+    'free-framing': 'Frame the scattered desks and broken chairs in one classroom',
+    'signs-storefronts': 'Crop the faded chalkboard and a half-fallen notice board',
+    'windows-reflections': 'Catch the broken classroom windows with dim reflections in the remaining glass',
+    'alley-corner-depth': 'Follow the corridor as it recedes past damaged classroom doors',
+    'ground-rain-texture': 'Frame the cracked floor with water stains, dust, and scattered papers',
+    'sky-building-slice': 'Crop a strip of sky seen through a broken window frame and peeling concrete',
+    'landmark-fragment': 'Isolate one old desk beside a cracked chalkboard',
+  },
+  'special-ruins-hospital': {
+    'free-framing': 'Frame the rusted bed frames in one patient room',
+    'signs-storefronts': 'Crop a faded ward sign on a peeling wall',
+    'windows-reflections': 'Catch the dirty interior windows with dim reflections of the corridor',
+    'alley-corner-depth': 'Follow the ward corridor as it recedes past open doors',
+    'ground-rain-texture': 'Frame the stained floor with water damage, dust, and broken tiles',
+    'sky-building-slice': 'Crop a strip of sky seen through a broken window frame and cracked concrete',
+    'landmark-fragment': 'Isolate one rusted wheelchair against a stained wall',
+  },
+  'special-ruins-hotel': {
+    'free-framing': 'Frame the torn curtains and stained bed frame in one guest room',
+    'signs-storefronts': 'Crop a tarnished room number beside a damaged door',
+    'windows-reflections': 'Catch the broken windows and dim reflections in a cracked mirror',
+    'alley-corner-depth': 'Follow the hotel corridor as it recedes past damaged room doors',
+    'ground-rain-texture': 'Frame the moldy carpet with water stains and fallen debris',
+    'sky-building-slice': 'Crop a strip of sky seen through a broken window frame and peeling plaster',
+    'landmark-fragment': 'Isolate one overturned chair beneath peeling wallpaper',
+  },
+};
+
 function projectLocationFraming(parts) {
   const { location, mode, focalViewpoint, shootingMethod } = parts;
   const framing = location?.framing;
-  if (!framing) return parts;
+  if (!framing) {
+    const focus = RUIN_FOCUS_TEXT[location?.id]?.[parts.sceneFocus.id];
+    return focus ? { ...parts, sceneFocus: { ...parts.sceneFocus, en: focus } } : parts;
+  }
 
   const raised = ['elevated-wide', 'drone-overhead'].includes(focalViewpoint.id) || shootingMethod.id === 'drone-survey';
   const projectOption = option => ({
