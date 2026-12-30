@@ -1,0 +1,73 @@
+/* 場景建模版面：左目前場景、中上選項圖庫、中下參考圖與 Prompt、右生成圖像。 */
+.page3-shell .scene-middle{display:flex;flex-direction:column;min-width:0;min-height:0;border-right:1px solid var(--border)}
+.page3-shell .scene-rail{gap:6px;padding:10px 8px;overflow:hidden}
+.page3-shell .scene-fields{flex:1;min-height:0;display:flex;flex-direction:column;gap:1px;overflow-y:auto;scrollbar-width:thin}
+.page3-shell .scene-fields>*{flex:none}
+.page3-shell .scene-fields .scene-item{background:none;border-color:transparent}
+.page3-shell .scene-fields .scene-item:hover{background:var(--surface-hover)}
+.page3-shell .scene-fields .scene-item[data-current]{background:var(--surface-selected);border-color:var(--accent)}
+#root .page3-shell .scene-fields .scene-go{display:flex;align-items:center;gap:6px;min-height:27px;padding:2px 6px;border-radius:8px}
+.page3-shell .scene-go small{flex:none;width:40px;font-size:12px}
+.page3-shell .scene-go>b{display:block;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.page3-shell .scene-go>b[data-empty]{font-weight:400;color:var(--text-secondary)}
+.page3-shell .scene-go .va-photo{width:34px;height:28px}
+.page3-shell .scene-go:has(.va-photo)>b{display:-webkit-box;white-space:normal;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.3}
+#root .page3-shell .scene-fields .scene-icon{min-width:26px;min-height:27px}
+#root .page3-shell .scene-fields .scene-group-toggle{justify-content:flex-start;width:100%;min-height:24px;margin-top:2px;padding:2px 6px;gap:5px;font-size:12px;background:none;border:0;border-top:1px solid var(--border);border-radius:0}
+.page3-shell .scene-group-toggle span{flex:1;min-width:0;overflow:hidden;text-align:left;text-overflow:ellipsis;font-weight:400;color:var(--text-secondary)}
+.page3-shell .scene-group-toggle small{font-weight:400;color:var(--text-secondary)}
+.page3-shell .scene-why{margin:2px 6px 4px;font-size:11px;color:var(--warning)}
+.page3-shell .scene-random{position:static;margin:0;padding:8px 0 0}
+
+.page3-shell .scene-picture{display:flex;flex-direction:column;gap:8px;padding:10px 14px 0}
+.page3-shell .scene-frame{aspect-ratio:auto;max-height:none;flex:1;min-height:0}
+/* 圖庫元件預設是正方形，這裡改成填滿外框。 */
+#root .page3-shell .scene-frame>.va-photo{aspect-ratio:auto;width:100%;height:100%}
+#root .page3-shell .scene-frame .scene-mode-pin{position:absolute;right:8px;top:8px;width:40px;min-height:40px;background:var(--surface-translucent)}
+#root .page3-shell .scene-frame .scene-mode-pin[aria-pressed=true]{color:var(--accent-text)}
+.page3-shell .scene-modes,.page3-shell .scene-output>.scene-seg{gap:8px}
+#root .page3-shell :is(.scene-modes,.scene-output>.scene-seg) button{flex:1;min-width:0;min-height:46px;margin:0;border-radius:10px;font-size:14px}
+.page3-shell .scene-picture .scene-warning{margin:0}
+.page3-shell .scene-output{gap:6px;padding:6px 14px 10px}
+#root .page3-shell .scene-output .scene-copy{min-height:52px;font-size:16px}
+#root .page3-shell .scene-output .scene-text[aria-label$="Prompt"]{height:40px;padding:2px 10px;font-size:12px}
+
+.page3-shell .scene-generate{display:flex;flex-direction:column;gap:8px;min-width:0;min-height:0;max-height:none;padding:12px;border:0;overflow-y:auto}
+.page3-shell .scene-generate .dll-brief-row{grid-template-columns:1fr 1fr}
+.page3-shell .dll-brief-row>:is(:first-child,:last-child){grid-column:1/-1}
+#root .page3-shell .dll-brief-row .dll-pic-generate-btn{min-height:48px;font-size:15px;color:var(--on-accent);background:var(--action-fill);border:1px solid var(--action-fill);box-shadow:none}
+#root .page3-shell .dll-brief-row .dll-pic-generate-btn:disabled{opacity:.42}
+.page3-shell .scene-result{position:relative;inset:auto;flex:1 0 240px;border-radius:12px}
+.page3-shell .scene-actions{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+#root .page3-shell .scene-actions button{min-height:38px;padding:4px 8px;font-size:13px;font-weight:600;color:var(--text-primary);background:var(--surface-control);border:1px solid var(--border);border-radius:10px;box-shadow:none;transform:none}
+
+@media(min-width:960px){
+  #root .page3-shell.scene-shell{grid-template-columns:240px minmax(400px,1fr) minmax(250px,300px);grid-template-rows:minmax(0,1fr) auto;grid-template-areas:'rail middle make' 'rail middle actions'}
+  .page3-shell .scene-rail{grid-area:rail}
+  .page3-shell .scene-middle{grid-area:middle}
+  .page3-shell .scene-generate{grid-area:make}
+  .page3-shell>.scene-actions{grid-area:actions;padding:8px 12px 12px;border-top:1px solid var(--border)}
+  .page3-shell .scene-gallery{flex:2 1 0;padding-top:8px;border-bottom:1px solid var(--border)}
+  .page3-shell .scene-center{display:flex;flex:3 1 0;min-height:0;overflow:hidden;border:0}
+  .page3-shell .scene-scroll{flex:1;min-height:0;overflow-y:auto}
+  /* 參考圖和八顆按鈕佔滿第一屏，其餘往下捲。194px 是版本、複製與 Prompt 三列。 */
+  .page3-shell .scene-picture{height:calc(100% - 194px);min-height:200px}
+  .page3-shell .scene-gallery .scene-filters[aria-label="地點分類"]{flex:none;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+  #root .page3-shell .scene-gallery .scene-filters button{flex:none}
+}
+@media(min-width:960px) and (max-width:1199px){
+  .page3-shell .scene-tiles:not([data-text]){grid-template-columns:repeat(auto-fill,minmax(118px,1fr))}
+}
+@media(max-width:959px){
+  .page3-shell .scene-middle{display:contents}
+  .page3-shell .scene-rail{overflow:visible}
+  .page3-shell .scene-fields{flex:none;overflow:visible}
+  #root .page3-shell .scene-fields :is(.scene-go,.scene-group-toggle,.scene-icon){min-height:42px}
+  .page3-shell .scene-random{grid-template-columns:1fr 1fr auto}
+  .page3-shell .scene-random .scene-link{grid-column:auto}
+  .page3-shell .scene-frame{flex:none;height:220px}
+  .page3-shell .scene-generate{order:3;overflow:visible}
+  .page3-shell>.scene-actions{order:3;margin:0 12px 12px}
+  .page3-shell .scene-result{flex:none;height:min(60vh,420px)}
+  .page3-shell[data-view=set]>.scene-actions,.page3-shell[data-view=gen]>.scene-actions{display:none}
+}

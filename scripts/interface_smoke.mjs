@@ -96,13 +96,15 @@ async function sceneScreen(page, width) {
   await inspect(page, width + ' scene set');
   await shell.getByRole('button', { name: '復原', exact: true }).click();
   assert.equal(await prompt(), before, width + ' scene undo');
-  const openGroup = async name => { if (!phone) await shell.locator('.scene-add').getByRole('button', { name, exact: true }).click(); };
-  if (!phone) assert.ok(!await shell.locator('.scene-add').getByRole('button', { name: '＋ 天氣' }).isVisible(), width + ' groups start folded');
-  await openGroup('＋ 環境');
-  await shell.locator('.scene-add').getByRole('button', { name: '＋ 天氣' }).click();
+  // 欄位固定在左欄。手機的分組預設收合，電腦版直接展開。
+  const field = name => shell.locator('.scene-item').filter({ has: page.locator('small', { hasText: new RegExp('^' + name + '$') }) });
+  const group = shell.getByRole('button', { name: /環境/ });
+  assert.equal(await field('天氣').count(), phone ? 0 : 1, width + ' groups start ' + (phone ? 'folded' : 'open'));
+  if (phone) await group.click();
+  await field('天氣').locator('.scene-go').click();
   await tiles.filter({ hasText: '下雪' }).click();
   assert.match(await prompt(), /falling snow/i, width + ' weather reaches the prompt');
-  await shell.locator('.scene-add').getByRole('button', { name: '＋ 季節' }).click();
+  await field('季節').locator('.scene-go').click();
   await tiles.filter({ hasText: '盛夏' }).click();
   assert.equal(await shell.locator('.scene-warning').count(), 1, width + ' one contradiction');
   await shell.locator('.scene-warning button').click();
@@ -115,11 +117,7 @@ async function sceneScreen(page, width) {
   await inspect(page, width + ' scene prompt');
   await view('生成');
   const generate = shell.locator('.dll-pic-brief').getByRole('button', { name: /^生成圖像$/ });
-  if (!phone) {
-    assert.ok(!await generate.isVisible(), width + ' generation starts folded');
-    await shell.locator('.dll-brief-toggle').click();
-  }
-  assert.ok(await generate.isVisible(), width + ' generation can be opened');
+  assert.ok(await generate.isVisible(), width + ' generation is on screen');
   await inspect(page, width + ' scene generate');
   await view('Prompt');
   await shell.getByRole('button', { name: '帶回工作台' }).click();
@@ -307,13 +305,11 @@ async function dialogButtons(width, height) {
     assert.deepEqual([text, fill], ['rgb(255, 255, 255)', blue], width + ' ' + name + ' is readable');
   };
   if (width < 960) await shell.locator('.scene-views').getByRole('button', { name: '生成', exact: true }).click();
-  if (width >= 960) await shell.locator('.dll-brief-toggle').click();
   await shell.locator('.dll-brief-more summary').click();
   await shell.getByRole('button', { name: 'API Keys', exact: true }).click();
   const keys = page.locator('.dll-pic-api-modal');
   await white(keys.getByRole('button', { name: '更新並儲存' }), 'save key');
   await keys.getByRole('button', { name: '關閉' }).click();
-  await shell.getByRole('button', { name: '生成結果' }).click();
   await shell.locator('.scene-result .dll-pic-image-select').click();
   const large = page.locator('.dll-pic-lightbox');
   for (const name of ['製作影片', '下載']) await white(large.getByRole('button', { name }), name);

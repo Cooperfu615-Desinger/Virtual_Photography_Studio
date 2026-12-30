@@ -9,7 +9,7 @@ import Seedream55Controls from './Seedream55Controls.jsx';
 import { seedream55Settings } from '../lib/seedream55.js';
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { createPortal } from 'react-dom';
-import { ChevronDown, ChevronRight, ImagePlus, ListPlus } from 'lucide-react';
+import { ImagePlus, ListPlus } from 'lucide-react';
 import { dllWorkspace, openDllWorkspace, DLL_LOCAL_ACCEPTANCE } from '../lib/dllWorkspaceRuntime.js';
 import { WRITING_VERSIONS } from '../lib/promptWritingVersions.js';
 import '../styles/generation.css';
@@ -165,7 +165,6 @@ export default function DllPicProPanel({
   taskList,
   apiKeysButtonRef,
   brief = false,
-  foldable = false,
   resultRegion,
   onGenerate,
   onResultCount,
@@ -191,7 +190,6 @@ export default function DllPicProPanel({
   const promptInput = useRef(null);
   const [seed, setSeed] = useState(initialSettings.seed ?? '');
   const [promptExpanded, setPromptExpanded] = useState(false);
-  const [unfolded, setUnfolded] = useState(false);
   const [loraStrength, setLoraStrength] = useState(() => initialSettings.loraStrength ?? loadStoredLoraStrength(modelKey));
   const [apiKeys, setApiKeys] = useState(loadStoredProviderApiKeys);
   const [apiKeyDrafts, setApiKeyDrafts] = useState(loadStoredProviderApiKeys);
@@ -923,14 +921,8 @@ export default function DllPicProPanel({
 
   // Compact row for a workspace that shows the picture itself; the same controls and checks, arranged differently.
   if (brief) return (
-    <section className="dll-pic-panel dll-pic-brief" aria-label={title} aria-description={description}
-      data-fold={foldable ? (unfolded ? 'open' : 'closed') : undefined}>
-      {foldable && <button type="button" className="dll-brief-toggle" aria-expanded={unfolded} onClick={() => setUnfolded(open => !open)}>
-        {unfolded ? <ChevronDown size={15} /> : <ChevronRight size={15} />}
-        <strong>生成圖像</strong>
-        <span>{isGenerating ? generateLabel : `${activeModel.label} · ${aspectRatio} · ${count} 張`}</span>
-      </button>}
-      <p className="dll-pic-model-note">用 {selectedSource?.label} 生成{batch && `，${batch.length} 個瞬間各一張，依序送出`}{foldable && '，按下就送出'}</p>
+    <section className="dll-pic-panel dll-pic-brief" aria-label={title} aria-description={description}>
+      <p className="dll-pic-model-note">用 {selectedSource?.label} 生成{batch && `，${batch.length} 個瞬間各一張，依序送出`}</p>
       <div className="dll-brief-row">
         {modelField}
         {ratioField}
