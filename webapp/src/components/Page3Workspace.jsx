@@ -11,7 +11,7 @@ import { PAGE3_PERSON_OPTIONS } from '../lib/page3Person.js';
 import { buildPage1WorldSceneArchitecture, getPage3PausedReason, resolvePage3ScenePerson } from '../lib/page3WorldScene.js';
 import {
   EMPTY_SCENE_HISTORY, SCENE_GROUPS, SCENE_LABELS, SCENE_MODES, SCENE_PERSON_KEYS, SCENE_PLACES, canRandomizeLocation, chosenSceneKeys,
-  clearScene, normalizeSceneProfile, randomizeLocation, randomizeMoment, randomizeShot, recordScene, sceneCarryOver, sceneChoice,
+  clearScene, normalizeSceneProfile, rerollBystanders, sceneBystanders, randomizeLocation, randomizeMoment, randomizeShot, recordScene, sceneCarryOver, sceneChoice,
   sceneConflict, sceneOptions, sceneWarnings, setSceneChoice, setScenePerson, stepScene, toggleScenePin,
 } from '../features/page3/sceneEditor.js';
 
@@ -30,7 +30,7 @@ const PICTURED = ['location', 'photographerStyle'];
 // 左欄欄位固定位置，用短名稱才放得下。圖庫標題仍用完整名稱。
 const SHORT_LABELS = {
   position: '位置', sceneFocus: '取景', focalViewpoint: '焦段', ambientLight: '光線', cameraSystem: '相機', shootingMethod: '手法',
-  imagingStyle: '風格', photographerStyle: '攝影師', personAction: '動作', personGaze: '視線', personDistance: '遠近',
+  imagingStyle: '風格', photographerStyle: '攝影師', personAction: '動作', personGaze: '視線', personDistance: '遠近', crowdPosition: '路人',
 };
 const shortLabel = key => SHORT_LABELS[key] || SCENE_LABELS[key];
 // 場景模式不列在左欄，改由參考圖下方的按鈕處理。
@@ -146,6 +146,7 @@ export default function Page3Workspace({
     list.scrollTop = scrolls.current[galleryKey] ?? (selected ? selected.offsetTop - list.offsetTop - 6 : 0);
   }, [galleryKey]);
 
+  const bystanders = sceneBystanders(profile);
   const architecture = useMemo(() => buildPage1WorldSceneArchitecture(profile), [profile]);
   const workbench = handoffOpen ? sceneHandoff(workbenchLocks, workbenchControls, architecture) : null;
   const carry = sceneCarryOver(profile);
@@ -217,6 +218,11 @@ export default function Page3Workspace({
           <div className="scene-head"><h2>{SCENE_LABELS[field]}</h2><span className="scene-muted">{choices.length} 款</span></div>
           {paused && <p className="scene-muted">{paused}。選擇會保留，換地點或視角後恢復。</p>}
           {field === 'position' && !options.length && !paused && <p className="scene-muted">這個地點或視角只有一個位置，不用選。換成街拍或城市看看。</p>}
+          {field === 'crowdPosition' && !paused && <p className="scene-muted">未指定時為中景到遠景。</p>}
+          {['crowd', 'crowdPosition'].includes(field) && bystanders.length > 0 && <div className="scene-person" role="status">
+            <p>這次的路人・{bystanders.join('、')}</p>
+            <button type="button" onClick={() => commit(rerollBystanders(scene))}>換一批路人</button>
+          </div>}
           {field === 'person' && person && person.source !== 'default' && <div className="scene-person" role="status">
             <p>已匯入：{[person.label, ...performance].join('・')}</p>
             {notices.map(notice => <p key={notice}>{notice}</p>)}
@@ -281,7 +287,7 @@ export default function Page3Workspace({
               <p className="scene-text" aria-label={current.title}>{current.value || <span className="scene-muted">選擇場景後，這裡會產生 Prompt。</span>}</p>
               <p className="scene-muted">{current.note}</p>
               {place?.special ? <p className="scene-muted">特殊地點只有一張參考圖，切換視角會改變 Prompt，圖片不變。</p>
-                : ['position', 'weather', 'season', 'crowd', ...SCENE_PERSON_KEYS].some(key => profile[key]) && <p className="scene-muted">位置、天氣、季節、人潮與人物設定只改變 Prompt，參考圖不變。</p>}
+                : ['position', 'weather', 'season', 'crowd', 'crowdPosition', ...SCENE_PERSON_KEYS].some(key => profile[key]) && <p className="scene-muted">位置、天氣、季節、人潮與人物設定只改變 Prompt，參考圖不變。</p>}
               {!empty && <details className="scene-more">
                 <summary>更多：場景摘要、Scene Anchor</summary>
                 <div><span className="scene-muted">場景摘要</span><button type="button" disabled={!summary} onClick={() => onCopyText('Scene summary copied', summary)}><Copy size={15} />複製</button></div>

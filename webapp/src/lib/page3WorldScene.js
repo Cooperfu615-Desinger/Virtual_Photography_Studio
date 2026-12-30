@@ -1,3 +1,4 @@
+import { bystanderPausedReason, bystanderText } from './page3Bystanders.js';
 import { getPage3Person, projectPage3ScenePerson } from './page3Person.js';
 import { projectPublicSourceLanguage } from './engine/publicSourceLanguage.js';
 import { SPECIAL_SCENE_LOCATIONS, WORLD_SCENE_LOCATIONS } from '../data/page3WorldScenes.js';
@@ -140,9 +141,16 @@ const SEASON_OPTIONS = [
 const CROWD_OPTIONS = [
   UNSPECIFIED_OPTION,
   { id: 'empty', zh: '空無一人', en: 'no people in view', withPerson: 'no other people in view' },
-  { id: 'few', zh: '零星路人', en: 'a few passersby in the distance' },
-  { id: 'everyday', zh: '日常人流', en: 'an everyday flow of people through the space' },
-  { id: 'packed', zh: '擁擠人潮', en: 'a dense crowd filling the space' },
+  { id: 'few', zh: '零星路人', en: 'a few passersby in the distance', note: '抽 1 組具體路人' },
+  { id: 'everyday', zh: '日常人流', en: 'an everyday flow of people through the space', note: '中景 2 組、遠景 1 組' },
+  { id: 'packed', zh: '擁擠人潮', en: 'a dense crowd filling the space', note: '中景 3 組、遠景 2 組' },
+];
+
+const CROWD_POSITION_OPTIONS = [
+  UNSPECIFIED_OPTION,
+  { id: 'far', zh: '只在遠景', en: 'other people only far in the distance', note: '不寫近處的人' },
+  { id: 'mid', zh: '中景到遠景', en: 'other people from the middle distance back', note: '未指定時就是這個' },
+  { id: 'near', zh: '前景有人擦身', en: 'someone passing at the edge of the foreground', note: '畫面邊緣多一個模糊局部' },
 ];
 
 const PERSON_DETAIL_OPTIONS = {
@@ -215,6 +223,7 @@ export const PAGE3_SCENE_CONDITION_FIELDS = [
   { key: 'weather', label: '天氣' },
   { key: 'season', label: '季節' },
   { key: 'crowd', label: '人潮' },
+  { key: 'crowdPosition', label: '路人位置' },
 ];
 
 export const PAGE3_WORLD_SCENE_FIELD_OPTIONS = {
@@ -246,7 +255,7 @@ export const PAGE3_WORLD_SCENE_FIELD_OPTIONS = {
   ambientLight: AMBIENT_LIGHT_OPTIONS,
 };
 
-export const PAGE3_SCENE_CONDITION_OPTIONS = { weather: WEATHER_OPTIONS, season: SEASON_OPTIONS, crowd: CROWD_OPTIONS };
+export const PAGE3_SCENE_CONDITION_OPTIONS = { weather: WEATHER_OPTIONS, season: SEASON_OPTIONS, crowd: CROWD_OPTIONS, crowdPosition: CROWD_POSITION_OPTIONS };
 
 // 人物的動作、視線與遠近。同樣選填，沒有人物時不寫入。
 export const PAGE3_SCENE_PERSON_FIELDS = [
@@ -439,7 +448,8 @@ export function getPage3PausedReason(profile, key) {
   if (key === 'weather' || key === 'season') {
     return isIndoorPlace(location) ? '室內地點不寫入' : '';
   }
-  if (key === 'crowd') return location.id.startsWith('special-ruins-') ? '廢墟固定沒有人' : '';
+  if (key === 'crowd' && location.id.startsWith('special-ruins-')) return '廢墟固定沒有人';
+  if (key === 'crowd' || key === 'crowdPosition') return bystanderPausedReason(profile, key, location.id);
   if (key === 'position') {
     return getProfileParts(profile).mode?.positionKey === POSITION_KEYS[profile.sceneMode] ? '' : '目前由上往下拍，不寫入';
   }
@@ -453,6 +463,7 @@ function getSceneConditions(profile) {
     weather: pick(WEATHER_OPTIONS, 'weather'),
     season: pick(SEASON_OPTIONS, 'season'),
     crowd: pick(CROWD_OPTIONS, 'crowd'),
+    crowdPosition: pick(CROWD_POSITION_OPTIONS, 'crowdPosition'),
   };
 }
 
@@ -547,7 +558,7 @@ function sentenceJoin(parts) {
 
 export function buildPage3WorldSceneSummary(profile = {}) {
   const { mode, photographerStyle, location, cameraSystem, shootingMethod, focalViewpoint, sceneFocus, imagingStyle, ambientLight } = getProfileParts(profile);
-  const { weather, season, crowd } = getSceneConditions(profile);
+  const { weather, season, crowd, crowdPosition } = getSceneConditions(profile);
   const position = getPage3PausedReason(profile, 'position') ? null
     : getPage3PositionOptions(profile).find(option => option.id === profile.position);
   return [
@@ -564,6 +575,7 @@ export function buildPage3WorldSceneSummary(profile = {}) {
     weather,
     season,
     crowd,
+    crowdPosition,
     ...Object.entries(PERSON_DETAIL_OPTIONS).map(([key, options]) => (getPage3PausedReason(profile, key)
       ? null : options.find(option => option.id && option.id === profile[key]))),
   ].filter(option => option?.id && !['none', 'style-none'].includes(option.id)).map(option => option.zh).join(' / ');
@@ -636,7 +648,7 @@ function buildWorldScenePrompt(profile = {}, { variant = 'scene' } = {}) {
   const parts = getProfileParts(profile);
   const { mode, photographerStyle, location, cameraSystem, shootingMethod, focalViewpoint, sceneFocus, imagingStyle, ambientLight } = parts;
   const hasMode = Boolean(mode?.id && !isNoneOption(mode));
-  const { weather, season, crowd } = getSceneConditions(profile);
+  const { weather, season, crowd, crowdPosition } = getSceneConditions(profile);
   // 沒選風格時不寫任何風格句。
   const style = photographerStyle?.id ? buildPhotographyStylePrompt(photographerStyle) : '';
   const { person, appearance, text: performance } = resolveScenePerson(profile, parts);
@@ -672,8 +684,10 @@ function buildWorldScenePrompt(profile = {}, { variant = 'scene' } = {}) {
     if (person) return noTrafficCrowds ? 'no other people or traffic crowds' : 'no other people';
     return noTrafficCrowds ? 'no visible people or traffic crowds' : 'no visible people';
   });
+  // 有人的人潮改寫成具體路人;有人物時接在人物句後面,沒有人物時留在原本的備註位置。
+  const bystanders = crowd ? bystanderText({ ...profile, crowdPosition: crowdPosition?.id }, location?.id, Boolean(person)) : '';
   if (crowd) {
-    notes.push((person && crowd.withPerson) || crowd.en);
+    if (!(person && bystanders)) notes.push(bystanders || (person && crowd.withPerson) || crowd.en);
   } else if (location?.framing) {
     if (location.framing.incidentalWalkers && mode.id === 'street-only') {
       guards.push(person ? 'other walkers may appear in passing' : 'incidental walkers only, no deliberate portrait subject');
@@ -687,6 +701,7 @@ function buildWorldScenePrompt(profile = {}, { variant = 'scene' } = {}) {
     appearance,
     ...performance,
     'Include her within the scene, at a natural scale, with the same perspective and ambient light',
+    bystanders,
   ] : [];
   const setting = locationName ? `${lead}: ${locationName}` : lead;
   const defaultFocus = mode?.id === 'street-only' && !isNoneOption(sceneFocus) ? 'Frame a local detail' : '';

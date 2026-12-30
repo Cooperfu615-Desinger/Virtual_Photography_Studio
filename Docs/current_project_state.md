@@ -1,5 +1,7 @@
 # Virtual Photography Studio Current Project State
 
+**2026-12-30**　場景建模[背景路人](decisions/2026-12-30-scene-background-people-sketch.md)：人潮選了有人時，依地點類型寫出前中遠景的具體路人；新增「路人位置」與「換一批路人」。帶回工作台仍用原短句。出圖只驗過日常人流＋前景擦身。
+
 **2026-12-30**　場景建模[修兩項](decisions/2026-12-30-scene-prompt-analysis.md)：學校、醫院、旅館廢墟的取景方式改用自己的室內文字；高視角×近身人物、空拍機×人眼焦段、風格光線×環境光加上矛盾提醒。
 
 **2026-12-30**　場景建模[改版面](decisions/2026-12-30-scene-rail-sketch.md)：左欄固定欄位表、中上選項、中下參考圖與八顆按鈕、右欄生成；電腦版地點只列名稱。Prompt、選值與儲存格式未變。

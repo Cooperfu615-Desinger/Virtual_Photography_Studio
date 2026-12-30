@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>背景人物草圖</title>
+<style>
+:root{--bg:#111214;--panel:#1b1c1f;--control:#26282c;--line:#34363b;--text:#f2f2f4;--sub:#a9afbb;--accent:#2f7cf6;--new:#1f4d36;--warn:#4a3b17}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:14px/1.6 -apple-system,"PingFang TC",sans-serif;padding:20px}
+h1{font-size:18px;margin:0 0 4px}h2{font-size:14px;margin:0 0 10px}
+p{margin:4px 0;color:var(--sub)}
+main{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:14px;margin-top:14px;align-items:start}
+section{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:14px}
+label{display:block;margin-bottom:12px;color:var(--sub)}
+select{display:block;width:100%;margin-top:4px;padding:9px;border-radius:8px;border:1px solid var(--line);background:var(--control);color:var(--text);font:inherit}
+.row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;align-items:end}
+.row label{margin:0}.new{outline:2px solid var(--new);outline-offset:4px;border-radius:6px}
+button{padding:9px 12px;border-radius:8px;border:1px solid var(--line);background:var(--accent);color:#fff;font:inherit;cursor:pointer}
+:disabled{opacity:.4;cursor:default}
+.note{border-radius:8px;padding:8px 10px;background:var(--warn);color:var(--text);margin-top:10px}
+.prompt{background:var(--control);border-radius:8px;padding:12px;white-space:pre-wrap;overflow-wrap:anywhere}
+.prompt mark{background:var(--new);color:var(--text);padding:1px 2px;border-radius:3px}
+ul{margin:0;padding-left:18px}
+img{width:100%;border-radius:8px;display:block}
+@media(max-width:760px){main,.row{grid-template-columns:minmax(0,1fr)}body{padding:12px}}
+</style>
+</head>
+<body>
+<h1>背景人物草圖（場景建模）</h1>
+<p>草圖，不是產品畫面。綠框是新增的欄位與按鈕，綠底是新的路人字句。此處只示意 Scene 版。</p>
+<main>
+<div>
+<section>
+<h2>目前場景</h2>
+<label>地點<select id="loc"></select></label>
+<label>人物<select id="person"><option value="on">預設人物</option><option value="off">不放人物</option></select></label>
+<p>路人類型：<b id="type"></b></p>
+</section>
+<section>
+<h2>這次抽到的路人</h2>
+<ul id="picked"></ul>
+</section>
+</div>
+<div>
+<section>
+<h2>環境</h2>
+<div class="row">
+<label>人潮<select id="crowd"><option value="">不指定</option><option value="empty">空無一人</option><option value="few">零星路人</option><option value="everyday" selected>日常人流</option><option value="packed">擁擠人潮</option></select></label>
+<label class="new">路人位置<select id="pos"><option value="far">只在遠景</option><option value="mid" selected>中景到遠景</option><option value="near">前景有人擦身</option></select></label>
+<button class="new" id="reroll">換一批路人</button>
+</div>
+<div class="note" id="note" hidden></div>
+</section>
+<section>
+<h2>Scene Prompt</h2>
+<div class="prompt" id="out"></div>
+<p id="words"></p>
+</section>
+<section>
+<h2>出圖實測（上排現行、下排改寫）</h2>
+<img src="compare-current-vs-revised.jpg" alt="現行與改寫後的出圖對照">
+<p>實測只涵蓋日常人流＋前景擦身的寫法。擁擠人潮、只在遠景、不放人物、其他類型的字句都還沒出圖。</p>
+</section>
+</div>
+</main>
+<script>
+const { locations, TYPES, MARK } = __DATA__;
+const $ = (id) => document.getElementById(id);
+$('loc').innerHTML = locations.map((l) => `<option value="${l.id}">${l.zh}</option>`).join('');
+let seed = 1;
+function pick(list, n, salt) {
+  let s = (seed * 2654435761 + salt * 40503) >>> 0;
+  const rest = [...list];
+  return Array.from({ length: Math.min(n, rest.length) }, () => {
+    s = (s * 1664525 + 1013904223) >>> 0;
+    return rest.splice((s >>> 16) % rest.length, 1)[0];
+  });
+}
+const join = (a) => (a.length < 2 ? a.join('') : `${a.slice(0, -1).join(', ')}, and ${a.at(-1)}`);
+const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+function render() {
+  const l = locations.find((x) => x.id === $('loc').value);
+  const hasPerson = $('person').value === 'on';
+  const type = TYPES[l.type];
+  const crowd = type ? $('crowd').value : '';
+  const busy = ['few', 'everyday', 'packed'].includes(crowd);
+  $('crowd').disabled = !type;
+  $('pos').disabled = $('reroll').disabled = !busy;
+  $('type').textContent = type ? type.zh : '不放路人';
+  $('note').hidden = Boolean(type);
+  $('note').textContent = l.none;
+  let text = '';
+  const picked = [];
+  if (busy) {
+    const pos = $('pos').value;
+    const [mids, fars] = pos === 'far' ? [0, { few: 1, everyday: 2, packed: 3 }[crowd]]
+      : { few: [1, 0], everyday: [2, 1], packed: [3, 2] }[crowd];
+    const near = pos === 'near' ? pick(type.near, 1, 1) : [];
+    const mid = pick(type.mid, mids, 2);
+    const far = pick(type.far, fars, 3);
+    if (hasPerson) text = 'She is the main subject, in sharp focus and the closest complete figure to the camera. ';
+    if (near.length) text += `Only ${near[0][1]}, blurred and partly cut off, enters one side of the frame. `;
+    if (mid.length) text += `${hasPerson ? 'Behind her, ' : ''}${hasPerson ? join(mid.map((m) => m[1])) : cap(join(mid.map((m) => m[1])))}${hasPerson ? `, ${mid.length > 1 ? 'all ' : ''}smaller and softer than her` : ''}. `;
+    if (far.length) text += `${cap(mid.length ? `farther back, ${join(far.map((f) => f[1]))}` : `${hasPerson ? 'far behind her, ' : 'in the distance, '}${join(far.map((f) => f[1]))}`)}. `;
+    if (crowd === 'packed') text += 'The space is crowded with people. ';
+    text = text.trim();
+    picked.push(...near.map((x) => `前景：${x[0]}`), ...mid.map((x) => `中景：${x[0]}`), ...far.map((x) => `遠景：${x[0]}`));
+  }
+  const base = hasPerson ? l.on : l.off;
+  let out;
+  if (!type) out = esc(base.replace(` ${MARK}`, ''));
+  else if (crowd === '') out = esc(base.replace(` ${MARK}`, ''));
+  else if (crowd === 'empty') out = esc(base.replace(MARK, hasPerson ? 'No other people in view.' : 'No people in view.'));
+  else {
+    const anchor = 'with the same perspective and ambient light.';
+    out = hasPerson
+      ? esc(base.replace(` ${MARK}`, '')).replace(anchor, `${anchor} <mark>${esc(text)}</mark>`)
+      : esc(base).replace(MARK, `<mark>${esc(text)}</mark>`);
+  }
+  $('out').innerHTML = out;
+  $('words').textContent = `${$('out').textContent.split(/\s+/).filter(Boolean).length} 個英文字（路人句 ${text ? text.split(/\s+/).length : 0} 字）`
+    + (crowd === '' && type ? '。不指定時維持現行寫法（草圖省略現行的預設句）' : '');
+  $('picked').innerHTML = picked.map((p) => `<li>${p}</li>`).join('') || '<li>沒有</li>';
+}
+['loc', 'person', 'crowd', 'pos'].forEach((id) => $(id).addEventListener('change', render));
+$('reroll').addEventListener('click', () => { seed += 1; render(); });
+render();
+</script>
+</body>
+</html>

@@ -3,18 +3,19 @@ import {
   PAGE3_SCENE_CONDITION_FIELDS, PAGE3_SCENE_CONDITION_OPTIONS, PAGE3_SCENE_PERSON_FIELDS, PAGE3_SCENE_PERSON_OPTIONS, page3OptionFits, PAGE3_WORLD_SCENE_FIELD_CONFIG, PAGE3_WORLD_SCENE_FIELD_OPTIONS,
   SPECIAL_SCENE_LOCATIONS, WORLD_SCENE_LOCATIONS, getPage3PausedReason, getPage3PositionOptions,
 } from '../../lib/page3WorldScene.js';
+import { pickBystanders } from '../../lib/page3Bystanders.js';
 import { locationPreview, variants, worldSource } from '../visualAtlas/catalog.js';
 
 export const SCENE_GROUPS = [
   { label: '畫面', keys: ['sceneMode', 'position', 'sceneFocus', 'focalViewpoint'] },
-  { label: '環境', keys: ['ambientLight', 'weather', 'season', 'crowd'] },
+  { label: '環境', keys: ['ambientLight', 'weather', 'season', 'crowd', 'crowdPosition'] },
   { label: '拍法與風格', keys: ['cameraSystem', 'shootingMethod', 'imagingStyle', 'photographerStyle'] },
 ];
 export const SCENE_PERSON_KEYS = PAGE3_SCENE_PERSON_FIELDS.map(field => field.key);
 // 「換拍法」只換這些；人物的三項另外用「換瞬間」。
 const SHOT_KEYS = SCENE_GROUPS.flatMap(group => group.keys);
 const PARAMETERS = [...SHOT_KEYS, ...SCENE_PERSON_KEYS];
-const CONDITIONS = ['weather', 'season', 'crowd'];
+const CONDITIONS = ['weather', 'season', 'crowd', 'crowdPosition'];
 export const SCENE_MODES = Object.entries(variants.world).map(([id, label]) => ({ id, label }));
 export const SCENE_LABELS = {
   location: '地點', person: '人物',
@@ -66,6 +67,7 @@ export function normalizeSceneProfile(stored) {
   }
   if (next.specialLocation) next.worldLocation = '';
   for (const key of [...CONDITIONS, ...SCENE_PERSON_KEYS]) if (!CHOICES[key].some(option => option.id === next[key])) delete next[key];
+  if (!(Number.isInteger(next.crowdSeed) && next.crowdSeed > 1)) delete next.crowdSeed;
   if (!getPage3PositionOptions(next).some(option => option.id === next.position)) delete next.position;
   return next;
 }
@@ -102,6 +104,7 @@ export function toggleScenePin({ profile, pins }, key) {
 export function clearScene({ profile }) {
   let next = setScenePerson({ profile, pins: [] }, null).profile;
   for (const key of ['location', ...PARAMETERS]) next = write(next, key, '');
+  delete next.crowdSeed;
   return { profile: next, pins: [] };
 }
 
@@ -224,6 +227,20 @@ export function randomizeMoment({ profile, pins }, random = Math.random) {
   return { profile: next, pins };
 }
 
+// 同樣的人潮與位置換一組人。
+export function rerollBystanders({ profile, pins }) {
+  return { profile: { ...profile, crowdSeed: (profile.crowdSeed || 1) + 1 }, pins };
+}
+
+// 這次寫進 Prompt 的路人,中文列給畫面看。
+export function sceneBystanders(profile) {
+  if (getPage3PausedReason(profile, 'crowd')) return [];
+  const crowdPosition = getPage3PausedReason(profile, 'crowdPosition') ? '' : profile.crowdPosition;
+  const picked = pickBystanders({ ...profile, crowdPosition }, sceneLocationId(profile));
+  return picked ? [['前景', picked.near], ['中景', picked.mid], ['遠景', picked.far]]
+    .flatMap(([layer, entries]) => entries.map(entry => `${layer}：${entry[0]}`)) : [];
+}
+
 // 復原與重做。history 只存在記憶體，scene 是目前的選值與圖釘。
 export const EMPTY_SCENE_HISTORY = { past: [], future: [] };
 const LIMIT = 50;
@@ -238,7 +255,7 @@ export function stepScene(history, scene, direction) {
   return { scene: target, history: { [from]: history[from].slice(0, -1), [to]: [...history[to], scene] } };
 }
 
-const NOT_CARRIED = ['photographerStyle', ...SCENE_PERSON_KEYS];
+const NOT_CARRIED = ['photographerStyle', 'crowdPosition', ...SCENE_PERSON_KEYS];
 export function sceneCarryOver(profile) {
   const keys = chosenSceneKeys(profile).filter(key => !getPage3PausedReason(profile, key));
   const names = list => list.map(key => sceneChoice(profile, key).zh);

@@ -1,0 +1,121 @@
+{
+  "base": "2258ccdf2953d337bad4265a0b86eb62721a2049",
+  "files": [
+    {
+      "path": "webapp/src/lib/page3WorldScene.js",
+      "beforeHash": "598702abc7dcc3b904f33387540cde4b100edd6152beb6c21eea276def1c276d",
+      "afterHash": "372209ef3aec3f1595e0f8305dd1308389eeae7c40107b176e7bf3207e64d14d",
+      "edits": [
+        {
+          "line": 0,
+          "before": [],
+          "after": [
+            "import { bystanderPausedReason, bystanderText } from './page3Bystanders.js';\n"
+          ]
+        },
+        {
+          "line": 143,
+          "before": [
+            "  { id: 'few', zh: '零星路人', en: 'a few passersby in the distance' },\n",
+            "  { id: 'everyday', zh: '日常人流', en: 'an everyday flow of people through the space' },\n",
+            "  { id: 'packed', zh: '擁擠人潮', en: 'a dense crowd filling the space' },\n"
+          ],
+          "after": [
+            "  { id: 'few', zh: '零星路人', en: 'a few passersby in the distance', note: '抽 1 組具體路人' },\n",
+            "  { id: 'everyday', zh: '日常人流', en: 'an everyday flow of people through the space', note: '中景 2 組、遠景 1 組' },\n",
+            "  { id: 'packed', zh: '擁擠人潮', en: 'a dense crowd filling the space', note: '中景 3 組、遠景 2 組' },\n",
+            "];\n",
+            "\n",
+            "const CROWD_POSITION_OPTIONS = [\n",
+            "  UNSPECIFIED_OPTION,\n",
+            "  { id: 'far', zh: '只在遠景', en: 'other people only far in the distance', note: '不寫近處的人' },\n",
+            "  { id: 'mid', zh: '中景到遠景', en: 'other people from the middle distance back', note: '未指定時就是這個' },\n",
+            "  { id: 'near', zh: '前景有人擦身', en: 'someone passing at the edge of the foreground', note: '畫面邊緣多一個模糊局部' },\n"
+          ]
+        },
+        {
+          "line": 225,
+          "before": [],
+          "after": [
+            "  { key: 'crowdPosition', label: '路人位置' },\n"
+          ]
+        },
+        {
+          "line": 257,
+          "before": [
+            "export const PAGE3_SCENE_CONDITION_OPTIONS = { weather: WEATHER_OPTIONS, season: SEASON_OPTIONS, crowd: CROWD_OPTIONS };\n"
+          ],
+          "after": [
+            "export const PAGE3_SCENE_CONDITION_OPTIONS = { weather: WEATHER_OPTIONS, season: SEASON_OPTIONS, crowd: CROWD_OPTIONS, crowdPosition: CROWD_POSITION_OPTIONS };\n"
+          ]
+        },
+        {
+          "line": 450,
+          "before": [
+            "  if (key === 'crowd') return location.id.startsWith('special-ruins-') ? '廢墟固定沒有人' : '';\n"
+          ],
+          "after": [
+            "  if (key === 'crowd' && location.id.startsWith('special-ruins-')) return '廢墟固定沒有人';\n",
+            "  if (key === 'crowd' || key === 'crowdPosition') return bystanderPausedReason(profile, key, location.id);\n"
+          ]
+        },
+        {
+          "line": 465,
+          "before": [],
+          "after": [
+            "    crowdPosition: pick(CROWD_POSITION_OPTIONS, 'crowdPosition'),\n"
+          ]
+        },
+        {
+          "line": 560,
+          "before": [
+            "  const { weather, season, crowd } = getSceneConditions(profile);\n"
+          ],
+          "after": [
+            "  const { weather, season, crowd, crowdPosition } = getSceneConditions(profile);\n"
+          ]
+        },
+        {
+          "line": 577,
+          "before": [],
+          "after": [
+            "    crowdPosition,\n"
+          ]
+        },
+        {
+          "line": 650,
+          "before": [
+            "  const { weather, season, crowd } = getSceneConditions(profile);\n"
+          ],
+          "after": [
+            "  const { weather, season, crowd, crowdPosition } = getSceneConditions(profile);\n"
+          ]
+        },
+        {
+          "line": 686,
+          "before": [],
+          "after": [
+            "  // 有人的人潮改寫成具體路人;有人物時接在人物句後面,沒有人物時留在原本的備註位置。\n",
+            "  const bystanders = crowd ? bystanderText({ ...profile, crowdPosition: crowdPosition?.id }, location?.id, Boolean(person)) : '';\n"
+          ]
+        },
+        {
+          "line": 689,
+          "before": [
+            "    notes.push((person && crowd.withPerson) || crowd.en);\n"
+          ],
+          "after": [
+            "    if (!(person && bystanders)) notes.push(bystanders || (person && crowd.withPerson) || crowd.en);\n"
+          ]
+        },
+        {
+          "line": 703,
+          "before": [],
+          "after": [
+            "    bystanders,\n"
+          ]
+        }
+      ]
+    }
+  ]
+}

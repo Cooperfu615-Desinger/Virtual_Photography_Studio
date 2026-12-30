@@ -5,6 +5,7 @@ import {
   buildPage3WorldSceneCinematicPrompt, buildPage3WorldScenePrompt, buildPage3WorldSceneSummary, buildPage3WorldSceneWorldPrompt,
   getPage3PausedReason, getPage3PositionOptions,
 } from './page3WorldScene.js';
+import { bystanderText } from './page3Bystanders.js';
 import { SCENE_POSITION_LABELS } from '../data/page3ScenePositions.js';
 
 const prompts = [buildPage3WorldScenePrompt, buildPage3WorldSceneCinematicPrompt, buildPage3WorldSceneWorldPrompt];
@@ -37,7 +38,10 @@ test('weather, season and crowd reach every text, and leave no trace when they a
   for (const [key, options] of Object.entries(PAGE3_SCENE_CONDITION_OPTIONS)) {
     for (const option of options) for (const build of all) {
       const text = build({ ...taipei, [key]: option.id });
-      if (!option.id) assert.equal(text, build(taipei));
+      // 路人位置沒有配人潮時不寫入。
+      if (!option.id || key === 'crowdPosition') assert.equal(text, build(taipei));
+      // 有人的人潮在場景三版改寫成具體路人(page3Bystanders.test.js);帶回工作台仍是短句。
+      else if (key === 'crowd' && option.id !== 'empty' && build !== all[3]) assert.ok(text.includes(bystanderText({ ...taipei, crowd: option.id }, taipei.worldLocation, false)), `${key} ${option.id}`);
       else assert.ok(text.toLowerCase().includes((build === all[3] && option.withPerson) || option.en), `${key} ${option.id}`);
     }
   }
