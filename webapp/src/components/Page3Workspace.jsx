@@ -213,7 +213,7 @@ export default function Page3Workspace({
       </aside>
 
       <div className="scene-middle">
-        <section className="scene-gallery" ref={gallery} aria-label={`${SCENE_LABELS[field]}圖庫`}>
+        <section className="scene-gallery" ref={gallery} data-field={field} aria-label={`${SCENE_LABELS[field]}圖庫`}>
           <div className="scene-head"><h2>{SCENE_LABELS[field]}</h2><span className="scene-muted">{choices.length} 款</span></div>
           {paused && <p className="scene-muted">{paused}。選擇會保留，換地點或視角後恢復。</p>}
           {field === 'position' && !options.length && !paused && <p className="scene-muted">這個地點或視角只有一個位置，不用選。換成街拍或城市看看。</p>}
@@ -226,7 +226,7 @@ export default function Page3Workspace({
           {field === 'location' && <div className="scene-filters" role="group" aria-label="地點分類">
             {['', ...COUNTRIES].map(name => <button type="button" key={name} aria-pressed={country === name} onClick={() => setCountry(name)}>{name || '全部'}</button>)}
           </div>}
-          <div className="scene-tiles" ref={tiles} data-text={!PICTURED.includes(field) || undefined}
+          <div className="scene-tiles" ref={tiles} data-text={!PICTURED.includes(field) || undefined} data-names={field === 'location' || undefined}
             onScroll={event => { scrolls.current[galleryKey] = event.currentTarget.scrollTop; }}>
             {options.map(option => {
               const conflict = !['location', 'person'].includes(field) && sceneConflict(profile, field, option.id);

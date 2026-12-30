@@ -1,6 +1,6 @@
 # Virtual Photography Studio Current Project State
 
-**2026-12-30**　場景建模[改版面](decisions/2026-12-30-scene-rail-sketch.md)：左欄固定欄位表、中上選項、中下參考圖與八顆按鈕、右欄生成。Prompt、選值與儲存格式未變。
+**2026-12-30**　場景建模[改版面](decisions/2026-12-30-scene-rail-sketch.md)：左欄固定欄位表、中上選項、中下參考圖與八顆按鈕、右欄生成；電腦版地點只列名稱。Prompt、選值與儲存格式未變。
 
 **2026-12-29**　戶外單人選到雨天陰濕或雪地冷光時，[寫出下雨／下雪與人物狀態](decisions/2026-12-29-weather-state.md)（只有天氣、只沾濕頭髮（預設）、全身）。目錄原文、其他環境光與抽選順序未變。
 

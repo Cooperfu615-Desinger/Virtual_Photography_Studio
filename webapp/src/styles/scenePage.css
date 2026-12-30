@@ -47,7 +47,14 @@
   .page3-shell .scene-middle{grid-area:middle}
   .page3-shell .scene-generate{grid-area:make}
   .page3-shell>.scene-actions{grid-area:actions;padding:8px 12px 12px;border-top:1px solid var(--border)}
-  .page3-shell .scene-gallery{flex:2 1 0;padding-top:8px;border-bottom:1px solid var(--border)}
+  /* 上下比例 1:2；攝影師風格的縮圖較高，改用 2:3。 */
+  .page3-shell .scene-gallery{flex:1 1 0;min-height:220px;padding-top:8px;border-bottom:1px solid var(--border)}
+  .page3-shell .scene-gallery[data-field=photographerStyle]{flex-grow:1.34}
+  /* 地點在電腦版只列名稱，示意圖看下方的大圖。手機上大圖不在視線內，保留縮圖。 */
+  .page3-shell .scene-tiles[data-names]{grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:6px}
+  .page3-shell .scene-tiles[data-names] .va-photo{display:none}
+  #root .page3-shell .scene-tiles[data-names] .scene-tile{justify-content:center;min-height:40px;font-size:12px;line-height:1.3}
+  .page3-shell .scene-tiles[data-names] .scene-tile>span:last-child{padding:4px 8px}
   .page3-shell .scene-center{display:flex;flex:3 1 0;min-height:0;overflow:hidden;border:0}
   .page3-shell .scene-scroll{flex:1;min-height:0;overflow-y:auto}
   /* 參考圖和八顆按鈕佔滿第一屏，其餘往下捲。194px 是版本、複製與 Prompt 三列。 */
