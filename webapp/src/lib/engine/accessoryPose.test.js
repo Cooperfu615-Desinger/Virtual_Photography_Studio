@@ -62,7 +62,7 @@ test('全部造型與互動:主輸出寫出互動句,移走的配件不重複', 
       }
     }
   }
-  assert.ok(checked > 350, String(checked));
+  assert.ok(checked > 320, String(checked));
 });
 
 test('臉部近景省略姿勢時,穿搭保留原句', () => {
@@ -126,9 +126,10 @@ test('造型片語移走後不留殘句;沒帽簷、手拿包、帽簷夾墨鏡�
   }
 });
 
-test('試圖失敗的項目已移除;包甩在肩後不給手提包', () => {
+test('試圖失敗的項目已移除;包甩在肩後只給後背包', () => {
   for (const id of ['acc-elbow', 'acc-coatopen']) assert.ok(!ACCESSORY_POSES.some(item => item.id === id), id);
   const sling = ACCESSORY_POSES.find(item => item.id === 'acc-sling');
   assert.equal(accessoryAvailable(sling, { bags: [{ type: 'hand', en: 'handbag' }] }), false);
+  assert.equal(accessoryAvailable(sling, { bags: [{ type: 'shoulder', en: 'shoulder bag' }] }), false);
   assert.equal(accessoryAvailable(sling, { bags: [{ type: 'backpack', en: 'backpack' }] }), true);
 });

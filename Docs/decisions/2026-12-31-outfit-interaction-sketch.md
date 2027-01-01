@@ -146,3 +146,8 @@ Prompt 直接用產品引擎輸出:[prompts-r2.mjs](../projects/outfit-interacti
 - 移除「手肘撐在包上」「雙手拉開衣襟」,清單剩 12 項。
 - 「包甩在肩後」不再提供給手提包(後背包試圖成功;肩背包沿用開放,未出圖)。
 - 「抱包在腿上」為部分成功,保留。
+
+### 肩背包甩肩後(2027-01-01,Cooper:「拿掉」)
+- 補出圖失敗:手抓住肩帶,但包垂在身側,沒有到背後([紀錄](../projects/verification-2027-01-01/results.md))。
+- 「包甩在肩後」只給後背包;肩背包不再提供。測試的組合數下限由 350 改 320。
+- 歷史回放紀錄:`scripts/lib/accessorySlingBackpackHistory.json`。

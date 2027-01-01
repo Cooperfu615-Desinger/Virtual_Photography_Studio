@@ -1,0 +1,21 @@
+{
+  "base": "0f1e28930a4e5d7f6f02c443eb4fccb6370c6802",
+  "files": [
+    {
+      "path": "webapp/src/lib/engine/accessoryPose.js",
+      "beforeHash": "24c13bf787e07199d393cf1289c20802bb78a236bbed2ef6bc9ca5480ba05ec9",
+      "afterHash": "551b85b6b36926090d2030bedb2bcad3324460933a5f4f2f0a9ac2c02426fafe",
+      "edits": [
+        {
+          "line": 19,
+          "before": [
+            "  entry('acc-sling', '包', '包甩在肩後', 1, ['standing', 'walking'], 'bag', ['shoulder', 'backpack'], o => `Her raised fist grips the top strap of her ${o.bag} above her shoulder, and the bag hangs down her back.`),\n"
+          ],
+          "after": [
+            "  entry('acc-sling', '包', '包甩在肩後', 1, ['standing', 'walking'], 'bag', ['backpack'], o => `Her raised fist grips the top strap of her ${o.bag} above her shoulder, and the bag hangs down her back.`),\n"
+          ]
+        }
+      ]
+    }
+  ]
+}
