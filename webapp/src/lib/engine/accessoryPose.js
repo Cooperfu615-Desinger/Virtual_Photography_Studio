@@ -17,9 +17,8 @@ export const ACCESSORY_POSES = Object.freeze([
   entry('acc-carry', '包', '單手提包垂在身側', 1, UP, 'bag', ['hand', 'clutch', 'shoulder', 'backpack'], o => `one hand carrying her ${o.bag} low at her side`),
   entry('acc-strap', '包', '手扶肩帶', 1, null, 'bag', ['shoulder', 'cross', 'backpack'], o => `one hand holding the strap of her ${o.bag} at the shoulder`),
   entry('acc-front', '包', '雙手提包在身前', 2, ['standing', 'leaning'], 'bag', ['hand'], o => `both hands holding the handle of her ${o.bag} in front of her thighs`),
-  entry('acc-sling', '包', '包甩在肩後', 1, ['standing', 'walking'], 'bag', ['hand', 'shoulder', 'backpack'], o => `Her raised fist grips the top strap of her ${o.bag} above her shoulder, and the bag hangs down her back.`),
+  entry('acc-sling', '包', '包甩在肩後', 1, ['standing', 'walking'], 'bag', ['shoulder', 'backpack'], o => `Her raised fist grips the top strap of her ${o.bag} above her shoulder, and the bag hangs down her back.`),
   entry('acc-lap', '包', '抱包在腿上', 2, ['sitting'], 'bag', null, o => `She sits on a low stool with her knees together. Her ${o.bag} rests on top of her thighs, and both of her arms wrap around it, hugging it against her stomach.`, { replacesPose: true }),
-  entry('acc-elbow', '包', '手肘撐在包上', 1, ['sitting'], 'bag', null, o => `one elbow resting on top of her ${o.bag} beside her`),
   entry('acc-floor', '包', '包放在腳邊', 0, ['squatting', 'sitting'], 'bag', null, o => `her ${o.bag} set down on the ground beside her feet`),
   entry('acc-glasses', '眼鏡', '手拿眼鏡', 1, null, 'glasses', null, o => `Her eyes are uncovered and clearly visible. She holds her folded ${o.glasses} in one hand at chest height.`),
   entry('acc-pushup', '眼鏡', '眼鏡推到頭頂', 0, null, 'glasses', null, o => `her ${o.glasses} pushed up to rest on top of her head`),
@@ -27,7 +26,6 @@ export const ACCESSORY_POSES = Object.freeze([
   entry('acc-hathold', '帽子', '摘帽拿在身側', 1, UP, 'hat', null, o => `one hand holding her ${o.hat}${BRIMLESS.test(o.hat) ? '' : ' by the brim'} beside her thigh, taken off her head`),
   entry('acc-baghat', '組合', '一手提包、一手扶帽', 2, ['standing', 'walking'], 'both', ['hand', 'clutch', 'shoulder', 'backpack'], o => `one hand carrying her ${o.bag} low at her side, the other hand touching the brim of her ${o.hat}`),
   entry('acc-shoulder', '外套', '滑下一邊肩膀', 0, null, 'coat', null, o => `her ${o.coatName} slipped off one shoulder, resting at the upper arm`),
-  entry('acc-coatopen', '外套', '雙手拉開衣襟', 2, null, 'coat', null, o => `both hands holding the front edges of her ${o.coatName} open`),
 ]);
 
 const BY_ID = new Map(ACCESSORY_POSES.map(item => [item.id, item]));
@@ -92,8 +90,7 @@ export function resolveAccessoryPose(value, outfitId, action, random = Math.rand
   const bag = bags[choice.bag] || bags[0];
   let text = item.text({ bag: bag?.name || bag?.en, glasses: mark.glasses, hat: mark.hat, coatName: mark.coatName });
   if (item.hands === 1 && choice.hand) {
-    text = text.replace('one hand', `her ${choice.hand} hand`).replace('raised fist', `raised ${choice.hand} fist`)
-      .replace('one elbow', `her ${choice.hand} elbow`);
+    text = text.replace('one hand', `her ${choice.hand} hand`).replace('raised fist', `raised ${choice.hand} fist`);
   }
   if (!/^(She|Her) /.test(text)) text = `She has ${text}.`;
 
