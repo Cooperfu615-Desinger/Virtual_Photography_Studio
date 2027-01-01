@@ -44,7 +44,7 @@ import { isCarriageFixedSet, fixedSetAllowsFramingVariation, carriageOrbitAllowe
 import { getFixedScenePosition, fixedScenePoseLocks, FIXED_SCENE_MANAGED_POSE_KEYS } from '../lib/engine/fixedScenePose.js';
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import { DUO_ROLES, getDuoEditorGroups, getDuoFieldRole } from '../features/page1/duoEditor.js';
-import { getLayerControlHelp } from '../features/page1/wardrobeEditor.js';
+import { getCompleteLookOwner, getLayerControlHelp } from '../features/page1/wardrobeEditor.js';
 import DllPicProPanel from './DllPicProPanel';
 import LightingReferenceModal from './LightingReferenceModal';
 import Page1GenerationOutputs from './Page1GenerationOutputs';
@@ -789,7 +789,7 @@ export default function Page1Workspace({ workspace, actions, importDialog, previ
       {isDuoMode && personal && <Chips label="設定對象" options={[...DUO_ROLES.map(role => ({ id: role.id, zh: role.label })), { id: 'both', zh: '兩人對照' }]} value={duoView} onPick={setDuoView}/>}
       {isDuoMode && !personal && <small>兩人共用</small>}
       {activeSection === 'wardrobe' && wanted.map(({ role, label, key }) => key ? <div key={role} className="acc-palette">{chipsFor(key, (label && label + ' ') + '整體配色')}</div>
-        : <small key={role}>{label && label + '：'}{isDedicatedSubjectMode ? isCharacterProfileMode ? '穿搭由角色卡決定' : '穿搭由特殊角色決定' : '指定衣服後可以在這裡一次配色'}</small>)}
+        : <small key={role}>{label && label + '：'}{isDedicatedSubjectMode ? isCharacterProfileMode ? '穿搭由角色卡決定' : '穿搭由特殊角色決定' : getCompleteLookOwner(locks, lockControls, role) === 'special' ? '特殊穿搭自帶配色，不另外配色' : '指定衣服後可以在這裡一次配色'}</small>)}
       {activeSection === 'wardrobe' && importedCharacterCardLayers.length > 0 && <small>角色卡的服裝：{importedCharacterCardLayers.map(key => CHARACTER_CARD_LAYER_LABELS[key]).join('、')}</small>}
       {activeSection === 'pose' && !isDuoMode && <Chips label="隨機範圍" options={[{ id: 'expanded', zh: '擴充' }, { id: 'classic', zh: '經典' }]} value={randomPool} onPick={setRandomPool}/>}
       {activeSection === 'pose' && fixedScenePosition && <small>固定場景的人物位置「{fixedScenePosition.zh}」決定姿勢與手部動作</small>}

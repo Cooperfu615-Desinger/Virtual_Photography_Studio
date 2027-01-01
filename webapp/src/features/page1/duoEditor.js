@@ -40,7 +40,7 @@ export function getDuoRoleSummary(section, role, locks, controls) {
     return ['bodyType@Id', 'facialFeatures@Id', 'skinDetails@Id', 'hairstyle@Id', 'hairStylingState@Id', 'hairColor@Id'].map(label).filter(Boolean).join(' / ') || '尚未指定外貌';
   }
   const complete = label('specialOutfit@Id');
-  if (complete) return [complete, label('completeLookPalette@Id')].filter(Boolean).join(' / ');
+  if (complete) return complete;
   const base = label('outfitPreset@Id') || label('dress@Id');
   const pieces = base ? [base] : ['top@Id', 'pants@Id', 'skirt@Id'].map(label);
   return [...pieces, ...['outerwear@Id', 'legwear@Id', 'shoes@Id', 'headAccessory@Id', 'headphones@Id', 'faceCovering@Id', 'eyewear@Id', 'earrings@Id', 'neckAccessory@Id', 'waistAccessory@Id'].map(label)]

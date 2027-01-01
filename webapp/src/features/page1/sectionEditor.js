@@ -245,7 +245,7 @@ export function overallPalette(ctx) {
   const { read } = readGarments(ctx);
   if (read.top.state === 'on' || read.bottom.state === 'on') return 'topBottomPalette' + role + 'Id';
   const owner = getCompleteLookOwner(locks, controls, role);
-  if (!owner || owner === 'preset' && read.preset.item?.meta?.colorMode === 'fixed') return null;
+  if (!owner || owner === 'special' || owner === 'preset' && read.preset.item?.meta?.colorMode === 'fixed') return null;
   return 'completeLookPalette' + role + 'Id';
 }
 

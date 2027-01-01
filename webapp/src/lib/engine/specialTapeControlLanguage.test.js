@@ -38,8 +38,8 @@ test('A2 special tape every crop and all nine palettes retain existing scope wit
     assert.equal(p.selection.completeLookPaletteId, palette.id === 'none' ? '' : palette.id);
     const full = p.extraPrompts.find(x => x.id === 'full-body-character').text;
     for (const phrase of ['latex-like tape strips stuck directly onto the skin', 'matching high-cut tape bottom', 'hip and thigh tape bands']) assert.ok(full.includes(phrase));
-    if (palette.id === 'none') assert.doesNotMatch(full, /\bred\b|complete outfit palette direction/i);
-    else assert.ok(full.includes('outfit palette: ' + palette.en), 'current runtime keeps the selected family');
+    // 特殊穿搭不接色系(2027-01-01):任何選值都不寫色系句,也不補固定色。
+    assert.doesNotMatch(full, /\bred\b|outfit palette|complete outfit palette direction/i);
   }
 });
 

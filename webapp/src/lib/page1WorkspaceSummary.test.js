@@ -349,9 +349,15 @@ test('workspace wardrobe summary and palette insights include complete look pale
   const insights = buildWardrobeLayerInsights(locks, controls, true, false);
 
   assert.match(summary.wardrobe.summary, /粉紫蕾絲豹紋低腰喇叭褲造型/);
-  assert.match(summary.wardrobe.summary, /黑紅街頭/);
-  assert.deepEqual(insights.palette, ['黑紅街頭']);
-  assert.match(insights.notes.join('\n'), /完整造型色系只調整/);
+  // 2027-01-01 起特殊穿搭不接色系,摘要也不列;連身照舊。
+  assert.doesNotMatch(summary.wardrobe.summary, /黑紅街頭/);
+  assert.deepEqual(insights.palette, []);
+
+  const dressLocks = { ...createEmptyLocks(), dressId: optionId('dressId', '連身：短版｜亮面乳膠迷你洋裝'), completeLookPaletteId: locks.completeLookPaletteId };
+  assert.match(buildWorkspaceSummary(dressLocks, controls).wardrobe.summary, /黑紅街頭/);
+  const dressInsights = buildWardrobeLayerInsights(dressLocks, controls, false, true);
+  assert.deepEqual(dressInsights.palette, ['黑紅街頭']);
+  assert.match(dressInsights.notes.join('\n'), /完整造型色系只調整/);
 });
 
 test('workspace wardrobe summary includes imported character-card layers when character profile is active', () => {

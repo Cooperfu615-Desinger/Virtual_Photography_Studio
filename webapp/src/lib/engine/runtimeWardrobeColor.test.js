@@ -15,7 +15,8 @@ test('A2 runtime complete-look palettes describe the exact selected family witho
     for (const palette of options('completeLookPaletteId')) {
       const p = generate({ [key]: option(key,label).id, completeLookPaletteId:palette.id });
       assert.doesNotMatch(full(p), /complete outfit palette direction|shift the complete outfit palette|preserving garment structure/);
-      if (palette.id !== 'none') assert.ok(full(p).includes('outfit palette: ' + palette.en));
+      // 特殊穿搭自帶配色,不接色系(2027-01-01)。
+      if (palette.id !== 'none' && key !== 'specialOutfitId') assert.ok(full(p).includes('outfit palette: ' + palette.en));
       else assert.doesNotMatch(full(p), /outfit palette:/);
     }
   }

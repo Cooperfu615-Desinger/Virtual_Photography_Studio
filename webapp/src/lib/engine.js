@@ -9278,7 +9278,7 @@ function buildUnprojectedOutfitPresetPrompt(item, colorState = {}) {
   return appendCompleteLookPaletteDirection(coloredText, completeLookPalette);
 }
 
-function buildSpecialOutfitPrompt(item, palette = null) {
+function buildSpecialOutfitPrompt(item) {
   if (!item || isNoneLikeItem(item)) return '';
   const base = stripMarkdown(item.en || '')
     .replace(/\s+/g, ' ')
@@ -9287,7 +9287,8 @@ function buildSpecialOutfitPrompt(item, palette = null) {
   const outfitText = item.meta?.suppressSpecialOutfitHairstyle
     ? stripSpecialOutfitHairstyleDescription(base)
     : base;
-  const text = appendCompleteLookPaletteDirection(outfitText, palette);
+  // 特殊穿搭原句自帶配色,不接完整造型色系;舊選值保留在存檔,不寫進 Prompt。
+  const text = appendCompleteLookPaletteDirection(outfitText, null);
   return item.meta?.closedOuterwearProjection ? projectClosedInnerLook(text) : text;
 }
 

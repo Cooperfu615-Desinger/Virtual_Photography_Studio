@@ -21884,6 +21884,209 @@
           "afterBytes": 6420
         }
       ]
+    },
+    {
+      "base": "8764e16750c16172f506cdca937fff2aecb35663",
+      "files": [
+        {
+          "path": "webapp/src/features/page1/duoEditor.js",
+          "beforeHash": "26bac4dccb0a168a1cae1fbd33d77b0e55a305b45887e993894470b318f518a5",
+          "afterHash": "59d43ffc5b60a092e35a137901f311bea04904eb0869ea9bdb4dc5820366a1eb",
+          "edits": [
+            {
+              "line": 42,
+              "before": [
+                "  if (complete) return [complete, label('completeLookPalette@Id')].filter(Boolean).join(' / ');\n"
+              ],
+              "after": [
+                "  if (complete) return complete;\n"
+              ]
+            }
+          ],
+          "afterBytes": 2975
+        },
+        {
+          "path": "webapp/src/features/page1/specialOutfitPalette.test.js",
+          "beforeHash": "d1c7261afe4d3a779ae0ec893b28f77f8381f784f786dc15f5b907595a22d316",
+          "afterHash": "d27901640b8a2e4018c17d97dbc9d0741059bf223d01d1249d6ff7d309d86222",
+          "edits": [
+            {
+              "line": 73,
+              "before": [
+                "    assert.ok(generate(next).extraPrompts.find(x => x.id === 'full-body-character').text.includes('outfit palette: ' + options('completeLookPaletteId').find(o => o.id === 'silver-metallic').en));\n"
+              ],
+              "after": [
+                "    assert.doesNotMatch(generate(next).extraPrompts.find(x => x.id === 'full-body-character').text, /outfit palette:/);\n"
+              ]
+            }
+          ],
+          "afterBytes": 7273
+        },
+        {
+          "path": "webapp/src/lib/engine.js",
+          "beforeHash": "eb2131839710cee20195c72e227c413636286a13ceb761ebcaa7e23fd63948e2",
+          "afterHash": "f1843713ccc6ef5330b7f4a1d48a0c22151783898d5d16df3f7dfdfb54f1552c",
+          "edits": [
+            {
+              "line": 9280,
+              "before": [
+                "function buildSpecialOutfitPrompt(item, palette = null) {\n"
+              ],
+              "after": [
+                "function buildSpecialOutfitPrompt(item) {\n"
+              ]
+            },
+            {
+              "line": 9289,
+              "before": [
+                "  const text = appendCompleteLookPaletteDirection(outfitText, palette);\n"
+              ],
+              "after": [
+                "  // 特殊穿搭原句自帶配色,不接完整造型色系;舊選值保留在存檔,不寫進 Prompt。\n",
+                "  const text = appendCompleteLookPaletteDirection(outfitText, null);\n"
+              ]
+            }
+          ],
+          "afterBytes": 979114
+        },
+        {
+          "path": "webapp/src/lib/engine/runtimeWardrobeColor.test.js",
+          "beforeHash": "01706897506a3cff4422994a03925820b5784cceedc099bb07ef74caf6c162cb",
+          "afterHash": "6245a998de0544217e140b00c088d45358e8f6f14b47e6a610729c67f4abe258",
+          "edits": [
+            {
+              "line": 17,
+              "before": [
+                "      if (palette.id !== 'none') assert.ok(full(p).includes('outfit palette: ' + palette.en));\n"
+              ],
+              "after": [
+                "      // 特殊穿搭自帶配色,不接色系(2027-01-01)。\n",
+                "      if (palette.id !== 'none' && key !== 'specialOutfitId') assert.ok(full(p).includes('outfit palette: ' + palette.en));\n"
+              ]
+            }
+          ],
+          "afterBytes": 7738
+        },
+        {
+          "path": "webapp/src/lib/engine/specialTapeControlLanguage.test.js",
+          "beforeHash": "4381b668b3c63bb9579c4564c8a867e16a27edfd90f92ef231b5478f10fef24a",
+          "afterHash": "8ea67124ea12658cadc5335eff7357e34c50fef564229b8d4266baa9a20379e1",
+          "edits": [
+            {
+              "line": 40,
+              "before": [
+                "    if (palette.id === 'none') assert.doesNotMatch(full, /\\bred\\b|complete outfit palette direction/i);\n",
+                "    else assert.ok(full.includes('outfit palette: ' + palette.en), 'current runtime keeps the selected family');\n"
+              ],
+              "after": [
+                "    // 特殊穿搭不接色系(2027-01-01):任何選值都不寫色系句,也不補固定色。\n",
+                "    assert.doesNotMatch(full, /\\bred\\b|outfit palette|complete outfit palette direction/i);\n"
+              ]
+            }
+          ],
+          "afterBytes": 6636
+        },
+        {
+          "path": "webapp/src/lib/engineOutfitPresetDressCleanup.test.js",
+          "beforeHash": "e585c0cf1a7b2f12fd2b087f3d18105ebe05c91fcd378adb587845403775a922",
+          "afterHash": "60c0abd806c65b4ac46658b7f3ba32398233f6bbbc5b8f33a1745eefecfe837e",
+          "edits": [
+            {
+              "line": 889,
+              "before": [
+                "test('complete look palette applies to special outfits, outfit presets, and dresses only', () => {\n"
+              ],
+              "after": [
+                "test('complete look palette applies to outfit presets and dresses only', () => {\n"
+              ]
+            },
+            {
+              "line": 923,
+              "before": [
+                "  [specialPrompt, presetPrompt, dressPrompt].forEach((prompt) => {\n"
+              ],
+              "after": [
+                "  // 2027-01-01 起特殊穿搭不接色系:選值保留,Prompt 不寫。\n",
+                "  assert.equal(specialPrompt.selection.completeLookPaletteId, completePalette.id);\n",
+                "  assert.doesNotMatch([specialPrompt.grokPrompt, specialPrompt.zImagePrompt, specialPrompt.midjourneyPrompt].join('\\n'), /black-and-red street|outfit palette:/i);\n",
+                "\n",
+                "  [presetPrompt, dressPrompt].forEach((prompt) => {\n"
+              ]
+            }
+          ],
+          "afterBytes": 42030
+        },
+        {
+          "path": "webapp/src/lib/page1WorkspaceSummary.js",
+          "beforeHash": "65a253dbac6d15cec76724c237b033b093e5fbeccf99aa24b57606e8d3281c1d",
+          "afterHash": "8305ad36ef3fa96b275bc0871409f29f072ad63d95c365b6f6c5f3b6293cbeda",
+          "edits": [
+            {
+              "line": 312,
+              "before": [
+                "    wardrobeLabel('completeLookPaletteId'),\n",
+                "    wardrobeLabel('completeLookPaletteAId'),\n",
+                "    wardrobeLabel('completeLookPaletteBId'),\n"
+              ],
+              "after": [
+                "    wardrobeLabel('specialOutfitId') ? '' : wardrobeLabel('completeLookPaletteId'),\n",
+                "    wardrobeLabel('specialOutfitAId') ? '' : wardrobeLabel('completeLookPaletteAId'),\n",
+                "    wardrobeLabel('specialOutfitBId') ? '' : wardrobeLabel('completeLookPaletteBId'),\n"
+              ]
+            },
+            {
+              "line": 489,
+              "before": [
+                "    selected('completeLookPaletteId'),\n",
+                "    selected('completeLookPaletteAId'),\n",
+                "    selected('completeLookPaletteBId'),\n"
+              ],
+              "after": [
+                "    selected('specialOutfitId') ? '' : selected('completeLookPaletteId'),\n",
+                "    selected('specialOutfitAId') ? '' : selected('completeLookPaletteAId'),\n",
+                "    selected('specialOutfitBId') ? '' : selected('completeLookPaletteBId'),\n"
+              ]
+            },
+            {
+              "line": 537,
+              "before": [
+                "    notes.push('完整造型色系只調整特殊穿搭、套裝/連身或連身裙的整體色彩方向，保留材質差異與配件分層。');\n"
+              ],
+              "after": [
+                "    notes.push('完整造型色系只調整套裝/連身或連身裙的整體色彩方向，保留材質差異與配件分層。');\n"
+              ]
+            }
+          ],
+          "afterBytes": 26367
+        },
+        {
+          "path": "webapp/src/lib/page1WorkspaceSummary.test.js",
+          "beforeHash": "e61948e0e9efa7cd570a9f6e3c7f4c8e2d6e586408a0cd5ac6b76f138c57cc62",
+          "afterHash": "2380528077c103c816fa9972ee4ac02e2a34958c47c71d4cc5d0fbe349e8d24d",
+          "edits": [
+            {
+              "line": 351,
+              "before": [
+                "  assert.match(summary.wardrobe.summary, /黑紅街頭/);\n",
+                "  assert.deepEqual(insights.palette, ['黑紅街頭']);\n",
+                "  assert.match(insights.notes.join('\\n'), /完整造型色系只調整/);\n"
+              ],
+              "after": [
+                "  // 2027-01-01 起特殊穿搭不接色系,摘要也不列;連身照舊。\n",
+                "  assert.doesNotMatch(summary.wardrobe.summary, /黑紅街頭/);\n",
+                "  assert.deepEqual(insights.palette, []);\n",
+                "\n",
+                "  const dressLocks = { ...createEmptyLocks(), dressId: optionId('dressId', '連身：短版｜亮面乳膠迷你洋裝'), completeLookPaletteId: locks.completeLookPaletteId };\n",
+                "  assert.match(buildWorkspaceSummary(dressLocks, controls).wardrobe.summary, /黑紅街頭/);\n",
+                "  const dressInsights = buildWardrobeLayerInsights(dressLocks, controls, false, true);\n",
+                "  assert.deepEqual(dressInsights.palette, ['黑紅街頭']);\n",
+                "  assert.match(dressInsights.notes.join('\\n'), /完整造型色系只調整/);\n"
+              ]
+            }
+          ],
+          "afterBytes": 20621
+        }
+      ]
     }
   ]
 }

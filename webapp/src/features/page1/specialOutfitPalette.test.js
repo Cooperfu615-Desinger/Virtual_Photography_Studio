@@ -71,7 +71,7 @@ test('A2 JSON and complete Markdown retain original outputs and special palette 
     assert.equal(restored.selection.completeLookPaletteId, 'silver-metallic');
     const next = transition(empty(), normalizeLocks(buildRestoreLocks(restored.selection, controls)), true);
     assert.equal(next.completeLookPaletteId, 'silver-metallic');
-    assert.ok(generate(next).extraPrompts.find(x => x.id === 'full-body-character').text.includes('outfit palette: ' + options('completeLookPaletteId').find(o => o.id === 'silver-metallic').en));
+    assert.doesNotMatch(generate(next).extraPrompts.find(x => x.id === 'full-body-character').text, /outfit palette:/);
   }
   assert.equal(JSON.stringify(json), before);
 });

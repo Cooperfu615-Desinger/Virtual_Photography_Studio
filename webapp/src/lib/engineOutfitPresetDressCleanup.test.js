@@ -887,7 +887,7 @@ test('cowboy outfit preset output keeps selected bottoms and shoes', () => {
   assert.match(text, /knee-high leather boots/i);
 });
 
-test('complete look palette applies to special outfits, outfit presets, and dresses only', () => {
+test('complete look palette applies to outfit presets and dresses only', () => {
   const completePalette = optionByLabel('completeLookPaletteId', '黑紅街頭');
   const specialOutfit = optionByLabel('specialOutfitId', '粉紫蕾絲豹紋低腰喇叭褲造型');
   const outfitPreset = optionByLabel('outfitPresetId', '套裝：秘書短裙');
@@ -921,7 +921,11 @@ test('complete look palette applies to special outfits, outfit presets, and dres
     completeLookPaletteId: completePalette.id,
   });
 
-  [specialPrompt, presetPrompt, dressPrompt].forEach((prompt) => {
+  // 2027-01-01 起特殊穿搭不接色系:選值保留,Prompt 不寫。
+  assert.equal(specialPrompt.selection.completeLookPaletteId, completePalette.id);
+  assert.doesNotMatch([specialPrompt.grokPrompt, specialPrompt.zImagePrompt, specialPrompt.midjourneyPrompt].join('\n'), /black-and-red street|outfit palette:/i);
+
+  [presetPrompt, dressPrompt].forEach((prompt) => {
     const text = [prompt.grokPrompt, prompt.zImagePrompt, prompt.midjourneyPrompt].join('\n');
     assert.equal(prompt.selection.completeLookPaletteId, completePalette.id);
     assert.match(text, /black-and-red street/i);
