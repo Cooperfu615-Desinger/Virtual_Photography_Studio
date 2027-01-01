@@ -20,7 +20,7 @@ export function Picture({ item, large, glyph, text }) {
   const url = atlas[item?.id] && thumbnails['../features/page1/photographyAtlas/' + atlas[item.id]];
   if (squarePhotoKind(item)) return <PerformancePhoto item={item} legacy={url} level={large ? 'preview' : 'thumb'}/>;
   if (url) return <span className="va-photo"><img src={url} alt="" loading="lazy" decoding="async"/></span>;
-  if (!item || text) return <span className="va-photo acc-dice">{glyph || (item ? item.zh.slice(0, 1) : <Dices aria-hidden="true"/>)}</span>;
+  if (!item || text || item.glyph) return <span className="va-photo acc-dice">{glyph || item?.glyph || (item ? item.zh.slice(0, 1) : <Dices aria-hidden="true"/>)}</span>;
   return <PerformancePhoto item={item} variant={item.atlasVariant} level={large ? 'preview' : 'thumb'}/>;
 }
 

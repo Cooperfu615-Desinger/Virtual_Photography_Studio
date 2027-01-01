@@ -21642,6 +21642,248 @@
           "afterBytes": 34974
         }
       ]
+    },
+    {
+      "base": "edf418f3202ec44c8e3de605cf21084003c877fa",
+      "files": [
+        {
+          "path": "webapp/src/lib/engine.js",
+          "beforeHash": "097030a9d318a92f92e4489e2d803d297e4ca2ad4b87e94c7d5956de491349f7",
+          "afterHash": "eb2131839710cee20195c72e227c413636286a13ceb761ebcaa7e23fd63948e2",
+          "edits": [
+            {
+              "line": 43,
+              "before": [],
+              "after": [
+                "import { ACCESSORY_RANDOM_ID, applyAccessoryToPose, formatAccessoryPose, isAccessoryPoseValue, parseAccessoryPose, removeMovedAccessories, resolveAccessoryPose } from './engine/accessoryPose.js';\n"
+              ]
+            },
+            {
+              "line": 3589,
+              "before": [],
+              "after": [
+                "  // 特殊穿搭配件互動:非控制項欄位,有選才存在。\n",
+                "  if (isAccessoryPoseValue(rawLocks.accessoryPose)) normalizedWithLegacyColors.accessoryPose = rawLocks.accessoryPose;\n"
+              ]
+            },
+            {
+              "line": 5423,
+              "before": [],
+              "after": [
+                "    if (context.poseResolution && context.locks?.accessoryPose && (context.locks.propId || 'none') === 'none'\n",
+                "      && context.rawLocks?.captureMode !== 'observation') {\n",
+                "      // 穿搭在姿勢之後才決定(特殊穿搭可能是隨機),所以互動在穿搭解析後套用。\n",
+                "      context.poseResolution.applyAccessory = (outfitId) => {\n",
+                "        const accessory = resolveAccessoryPose(context.locks.accessoryPose, outfitId, specifiedAction, random);\n",
+                "        if (!accessory) return null;\n",
+                "        // 手被佔用時手勢讓位。\n",
+                "        if (accessory.hands && context.poseResolution.gesture) {\n",
+                "          context.poseResolution.gesture = null;\n",
+                "          pose.en = poseText(null);\n",
+                "          pose.meta.gestureId = 'none';\n",
+                "        }\n",
+                "        pose.en = accessory.replacesPose\n",
+                "          ? [accessory.text, headText].filter(Boolean).join(' ')\n",
+                "          : applyAccessoryToPose(pose.en, accessory);\n",
+                "        pose.meta.accessory = accessory;\n",
+                "        return accessory;\n",
+                "      };\n",
+                "    }\n"
+              ]
+            },
+            {
+              "line": 5973,
+              "before": [
+                "    const upperBody = actionTextWithGesture(projectedAction, gesture, { chestUp }, prop).upperBodyEn;\n"
+              ],
+              "after": [
+                "    const accessory = poseComposer.meta?.accessory;\n",
+                "    const projected = actionTextWithGesture(projectedAction, gesture, { chestUp }, prop).upperBodyEn;\n",
+                "    const upperBody = accessory ? applyAccessoryToPose(projected, accessory) : projected;\n"
+              ]
+            },
+            {
+              "line": 9553,
+              "before": [
+                "  return filterCompleteLookPromptForFraming(buildSpecialOutfitPrompt(item, palette), context);\n"
+              ],
+              "after": [
+                "  const text = filterCompleteLookPromptForFraming(buildSpecialOutfitPrompt(item, palette), context);\n",
+                "  // 姿勢寫得出來時,配件從穿搭移到手上;近景省略姿勢或角色參考圖則保留原句。\n",
+                "  const moved = context?.accessory?.moved;\n",
+                "  if (!moved?.length || context.referencePersonPreview || context.compositionVisibility?.pose?.mode === 'omit') return text;\n",
+                "  return removeMovedAccessories(text, moved);\n"
+              ]
+            },
+            {
+              "line": 13447,
+              "before": [],
+              "after": [
+                "  // 角色參考圖不帶姿勢,穿搭保留造型原句。\n",
+                "  if (preset.id === 'full-body-character') baseDerivedContext.accessory = null;\n"
+              ]
+            },
+            {
+              "line": 17273,
+              "before": [],
+              "after": [
+                "  const requestedAccessory = parseAccessoryPose(context.rawLocks.accessoryPose);\n"
+              ]
+            },
+            {
+              "line": 17331,
+              "before": [],
+              "after": [
+                "  // 隨機抽到時記下實際那一項;沒套用時保留原選擇。\n",
+                "  if (requestedAccessory) {\n",
+                "    snapshot.accessoryPose = requestedAccessory.id === ACCESSORY_RANDOM_ID && context.accessory\n",
+                "      ? formatAccessoryPose({ ...requestedAccessory, id: context.accessory.id }) : context.rawLocks.accessoryPose;\n",
+                "  }\n"
+              ]
+            },
+            {
+              "line": 17878,
+              "before": [],
+              "after": [
+                "  if (context.poseResolution.applyAccessory) {\n",
+                "    context.accessory = context.poseResolution.applyAccessory(extractWardrobeSlots(wardrobe).specialOutfit?.id);\n",
+                "  }\n"
+              ]
+            }
+          ],
+          "afterBytes": 979027
+        },
+        {
+          "path": "webapp/src/lib/engine/specifiedActions.test.js",
+          "beforeHash": "a69bce7a7653cdcc22fb372de894fcbbde7a63bb31dea2c4875b27fb03fa9f7d",
+          "afterHash": "02571638c504d395343d74518d1b1eb2807d478aa4e165a9d50a5ce13bd3ea5a",
+          "edits": [
+            {
+              "line": 23,
+              "before": [
+                "  assert.equal(SPECIFIED_ACTION_OPTIONS.length, 60);\n"
+              ],
+              "after": [
+                "  assert.equal(SPECIFIED_ACTION_OPTIONS.length, 61);\n"
+              ]
+            },
+            {
+              "line": 27,
+              "before": [
+                "  assert.equal(SPECIFIED_ACTION_CONCRETE_OPTIONS.length, 57);\n",
+                "  assert.equal(new Set(SPECIFIED_ACTION_OPTIONS.map((option) => option.id)).size, 60);\n"
+              ],
+              "after": [
+                "  assert.equal(SPECIFIED_ACTION_CONCRETE_OPTIONS.length, 58);\n",
+                "  assert.equal(new Set(SPECIFIED_ACTION_OPTIONS.map((option) => option.id)).size, 61);\n"
+              ]
+            }
+          ],
+          "afterBytes": 7560
+        },
+        {
+          "path": "webapp/src/lib/engine/poseMenuV2.test.js",
+          "beforeHash": "83a7350448470ec7947b0e5302dbbad4ceb36b00512345fff34db2921234ebf5",
+          "afterHash": "66a93dfeb8a5f1d217d75e941e11afedf89d9630f0cfc49db58986320d8ebaf1",
+          "edits": [
+            {
+              "line": 30,
+              "before": [
+                "    SPECIFIED_ACTION_CONCRETE_OPTIONS.filter(a => a.validation.status === 'accepted' && a.family !== 'lying' && !a.meta.requiresWardrobeRole).map(a => a.id));\n"
+              ],
+              "after": [
+                "    SPECIFIED_ACTION_CONCRETE_OPTIONS.filter(a => a.validation.status === 'accepted' && a.family !== 'lying' && a.id !== 'specified-walking' && !a.meta.requiresWardrobeRole).map(a => a.id));\n"
+              ]
+            }
+          ],
+          "afterBytes": 6989
+        },
+        {
+          "path": "webapp/src/lib/page1WorkspaceSummary.js",
+          "beforeHash": "3cef84544b8ce9bffa4caae9997176714233542177846c1d5321d73279506ba8",
+          "afterHash": "65a253dbac6d15cec76724c237b033b093e5fbeccf99aa24b57606e8d3281c1d",
+          "edits": [
+            {
+              "line": 7,
+              "before": [],
+              "after": [
+                "import { ACCESSORY_POSES, ACCESSORY_RANDOM_ID, parseAccessoryPose } from './engine/accessoryPose.js';\n"
+              ]
+            },
+            {
+              "line": 271,
+              "before": [],
+              "after": [
+                "  // 特殊穿搭的配件互動併在道具欄,摘要跟著列出。\n",
+                "  const accessoryId = ['', 'none', undefined].includes(locks.propId) ? parseAccessoryPose(locks.accessoryPose)?.id : '';\n",
+                "  const accessoryZh = accessoryId === ACCESSORY_RANDOM_ID ? '配件隨機' : ACCESSORY_POSES.find(item => item.id === accessoryId)?.zh;\n"
+              ]
+            },
+            {
+              "line": 278,
+              "before": [],
+              "after": [
+                "      accessoryZh ? `配件：${accessoryZh}` : '',\n"
+              ]
+            }
+          ],
+          "afterBytes": 26153
+        },
+        {
+          "path": "webapp/src/lib/engine/c3PoseGuards.test.js",
+          "beforeHash": "a5a9f4d6e48a2a0e325eeee23787809fd44719115be0c196929ed64c6f33d604",
+          "afterHash": "e45260497d72c8a65883ff91c7a524cc4f75fb3d260e49b27ace325bfc6e33c6",
+          "edits": [
+            {
+              "line": 23,
+              "before": [
+                " assert.equal(SPECIFIED_ACTION_CONCRETE_OPTIONS.length,57);\n"
+              ],
+              "after": [
+                " assert.equal(SPECIFIED_ACTION_CONCRETE_OPTIONS.length,58);\n"
+              ]
+            }
+          ],
+          "afterBytes": 4112
+        },
+        {
+          "path": "webapp/src/lib/engine/specifiedActionUnified.test.js",
+          "beforeHash": "e640184377017f6d74008c1ce1a0f83fee1e446f87934a0bd970c54de9ff069b",
+          "afterHash": "da679cf88f86d3a63ed1f50347f4faa18a0c9a654a7f8a871903ed3d88ac069e",
+          "edits": [
+            {
+              "line": 18,
+              "before": [
+                "test('all fifty-seven actions can be selected without a matching free base', () => {\n",
+                "  assert.equal(SPECIFIED_ACTION_CONCRETE_OPTIONS.length, 57);\n"
+              ],
+              "after": [
+                "test('all fifty-eight actions can be selected without a matching free base', () => {\n",
+                "  assert.equal(SPECIFIED_ACTION_CONCRETE_OPTIONS.length, 58);\n"
+              ]
+            }
+          ],
+          "afterBytes": 6531
+        },
+        {
+          "path": "webapp/src/lib/engine/specifiedActionUpperBodyStateBatch3Fixtures.js",
+          "beforeHash": "16f509ffb90737fb348e525abc4b9ec9617cff00abb2870207738f82affb722e",
+          "afterHash": "33ae5ea1ca0b4fdd73d3f6c8b652d42ea2c06931e431a6b39649d8419efd3b32",
+          "edits": [
+            {
+              "line": 21,
+              "before": [
+                "const batch3Actions = SPECIFIED_ACTION_CONCRETE_OPTIONS.filter(action=>action.id!=='specified-sitting-low-aloof-cats-adjustable-angle');\n"
+              ],
+              "after": [
+                "const batch3Actions = SPECIFIED_ACTION_CONCRETE_OPTIONS.filter(action=>action.id!=='specified-sitting-low-aloof-cats-adjustable-angle'\n",
+                "  && action.id!=='specified-walking');\n"
+              ]
+            }
+          ],
+          "afterBytes": 6420
+        }
+      ]
     }
   ]
 }

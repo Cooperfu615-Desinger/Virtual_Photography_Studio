@@ -19,7 +19,8 @@ export const UPPER_BODY_STATE_BATCH3_SCENES = Object.freeze({ ...indoorScenes, .
 const targets = new Set(UPPER_BODY_STATE_BATCH3.map(action => action.id));
 // The new adjustable cat pose has its own coverage, after the immutable batch3
 // evidence. Exclude exactly that addition, retaining every other current action.
-const batch3Actions = SPECIFIED_ACTION_CONCRETE_OPTIONS.filter(action=>action.id!=='specified-sitting-low-aloof-cats-adjustable-angle');
+const batch3Actions = SPECIFIED_ACTION_CONCRETE_OPTIONS.filter(action=>action.id!=='specified-sitting-low-aloof-cats-adjustable-angle'
+  && action.id!=='specified-walking');
 // Keep the already-resolved pre-expansion seed 27 capture input used by the
 // sealed posture evidence. New capture randomness is covered in its own suite.
 const historicalCapture = resolveCapture({

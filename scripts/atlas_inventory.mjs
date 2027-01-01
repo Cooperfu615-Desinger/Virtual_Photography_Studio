@@ -111,7 +111,9 @@ export function inventory(directory = root) {
       const ids = new Set(control.options.map(item=>item.id).filter(id=>id?.startsWith('specified-')));
       for (const id of Object.keys(specifiedActions)) if (!ids.has(id)) errors.push({id,reason:'unknown specified action'});
       for (const id of ids) {
-        reference('reference/specified-actions/'+id+'.webp',id);
+        if (id !== 'specified-walking' || Object.hasOwn(specifiedActions,id)) reference('reference/specified-actions/'+id+'.webp',id);
+        // 示意圖未生成的動作(需付費出圖,待 Cooper 決定)。
+        if (id === 'specified-walking' && !Object.hasOwn(specifiedActions,id)) continue;
         if (!Object.hasOwn(specifiedActions,id)) errors.push({id,reason:'missing specified action'});
         else checkTiers(id,specifiedActions[id],actionRoot);
       }

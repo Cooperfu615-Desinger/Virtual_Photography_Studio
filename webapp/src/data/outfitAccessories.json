@@ -1,0 +1,547 @@
+{
+ "wardrobe:特殊穿搭-special-outfits:黑色波點頭巾透紗套裝:1": {
+  "bags": [
+   {
+    "type": "shoulder",
+    "en": "black thin-strap shoulder bag"
+   }
+  ]
+ },
+ "wardrobe:特殊穿搭-special-outfits:藍灰長外套蕾絲胸衣寬褲造型:2": {
+  "glasses": "round gold statement sunglasses",
+  "coat": "oversized blue-gray long coat worn open",
+  "coatName": "oversized blue-gray long coat",
+  "bags": [
+   {
+    "type": "hand",
+    "en": "pale blue sticker-patch handbag"
+   }
+  ]
+ },
+ "wardrobe:特殊穿搭-special-outfits:黑白條紋哥德蕾絲層次造型:3": {
+  "coat": "black-and-white vertical striped long coat",
+  "coatName": "black-and-white vertical striped long coat"
+ },
+ "wardrobe:特殊穿搭-special-outfits:黑色背心豹紋單車褲機能造型:4": {
+  "glasses": "black rectangular sunglasses",
+  "hat": "black wide-brim felt hat",
+  "bags": [
+   {
+    "type": "backpack",
+    "en": "tan tactical backpack"
+   },
+   {
+    "type": "cross",
+    "en": "black crossbody sling bag"
+   }
+  ]
+ },
+ "wardrobe:特殊穿搭-special-outfits:迷彩透紗白蕾絲束胸裙裝:5": {
+  "glasses": "clear amber rectangular sunglasses",
+  "bags": [
+   {
+    "type": "hand",
+    "en": "light textured handbag"
+   }
+  ]
+ },
+ "wardrobe:特殊穿搭-special-outfits:metallica-圖像t黑罩衫熱褲造型:7": {
+  "coat": "black open-knit cardigan or shrug",
+  "coatName": "black open-knit cardigan or shrug"
+ },
+ "wardrobe:特殊穿搭-special-outfits:酒紅格紋吊帶牛仔短裙長靴造型:8": {
+  "bags": [
+   {
+    "type": "shoulder",
+    "en": "black slouchy shoulder bag"
+   }
+  ]
+ },
+ "wardrobe:特殊穿搭-special-outfits:粉紫蕾絲豹紋低腰喇叭褲造型:9": {
+  "bags": [
+   {
+    "type": "shoulder",
+    "en": "black compact shoulder bag"
+   }
+  ]
+ },
+ "wardrobe:特殊穿搭-special-outfits:深色牛仔短外套條紋襯衫寬褲造型:10": {
+  "coat": "dark indigo cropped denim jacket",
+  "coatName": "dark indigo cropped denim jacket",
+  "bags": [
+   {
+    "type": "cross",
+    "en": "off-white canvas crossbody bag"
+   }
+  ]
+ },
+ "wardrobe:特殊穿搭-special-outfits:淺色牛仔外套白粉t灰牛仔寬褲造型:11": {
+  "coat": "pale blue cropped denim jacket",
+  "coatName": "pale blue cropped denim jacket",
+  "bags": [
+   {
+    "type": "shoulder",
+    "en": "black compact shoulder bag"
+   }
+  ]
+ },
+ "wardrobe:特殊穿搭-special-outfits:黑色亮片花卉透膚套裝:12": {
+  "coat": "matching black sheer floral sequin jacket",
+  "coatName": "matching black sheer floral sequin jacket",
+  "bags": [
+   {
+    "type": "hand",
+    "en": "black quilted structured handbag"
+   }
+  ]
+ },
+ "wardrobe:特殊穿搭-special-outfits:白色花卉刺繡外套紅寬褲造型:13": {
+  "coat": "cropped ivory jacket with red rose and gold floral embroidery",
+  "coatName": "cropped ivory jacket with red rose and gold floral embroidery"
+ },
+ "wardrobe:特殊穿搭-special-outfits:灰格紋西裝短版背心破壞牛仔寬褲造型:14": {
+  "glasses": "rectangular eyeglasses",
+  "bags": [
+   {
+    "type": "hand",
+    "en": "small black quilted handbag"
+   }
+  ]
+ },
+ "wardrobe:特殊穿搭-special-outfits:棕格紋西裝絲巾白寬褲造型:15": {
+  "glasses": "teal rectangular sunglasses",
+  "coat": "tan-brown plaid single-breasted blazer",
+  "coatName": "tan-brown plaid single-breasted blazer",
+  "bags": [
+   {
+    "type": "hand",
+    "en": "small brown monogram mini trunk handbag"
+   }
+  ]
+ },
+ "wardrobe:特殊穿搭-special-outfits:白色短版背心垂墜牛仔寬褲造型:16": {
+  "glasses": "pale lavender rectangular eyeglasses",
+  "bags": [
+   {
+    "type": "shoulder",
+    "en": "cream chain-strap shoulder bag"
+   }
+  ]
+ },
+ "wardrobe:特殊穿搭-special-outfits:黑色運動外套抹胸寬版訓練褲造型:17": {
+  "glasses": "white rectangular sunglasses",
+  "bags": [
+   {
+    "type": "shoulder",
+    "en": "small black shoulder bag"
+   }
+  ]
+ },
+ "wardrobe:特殊穿搭-special-outfits:紅色棒球外套藍t格紋裙造型:18": {
+  "glasses": "slim black oval sunglasses",
+  "coat": "oversized red varsity jacket with white stripe trim",
+  "coatName": "oversized red varsity jacket with white stripe trim",
+  "bags": [
+   {
+    "type": "cross",
+    "en": "gray canvas crossbody messenger bag"
+   }
+  ]
+ },
+ "wardrobe:特殊穿搭-special-outfits:棕色皮革飛行外套角色針織牛仔褲造型:19": {
+  "glasses": "black square sunglasses with amber lenses",
+  "hat": "brown embroidered baseball cap",
+  "coat": "brown distressed leather bomber jacket",
+  "coatName": "brown distressed leather bomber jacket"
+ },
+ "wardrobe:特殊穿搭-special-outfits:黑粉透膚蕾絲流蘇長裙造型:20": {
+  "bags": [
+   {
+    "type": "clutch",
+    "en": "hot pink structured clutch"
+   }
+  ]
+ },
+ "wardrobe:特殊穿搭-special-outfits:米色潑染破壞工裝套裝造型:21": {
+  "hat": "fuzzy multicolor frayed bucket hat",
+  "coat": "oversized beige paint-splattered canvas work jacket with torn edges",
+  "coatName": "oversized beige paint-splattered canvas work jacket with torn edges"
+ },
+ "wardrobe:特殊穿搭-special-outfits:粉白絨格外套蕾絲胸衣黃紗裙造型:22": {
+  "coat": "cropped pink-and-white fuzzy houndstooth cardigan jacket",
+  "coatName": "cropped pink-and-white fuzzy houndstooth cardigan jacket"
+ },
+ "wardrobe:特殊穿搭-special-outfits:海軍針織背心條紋巨袋褲紅靴造型:24": {
+  "glasses": "thin round blue-tinted glasses",
+  "bags": [
+   {
+    "type": "shoulder",
+    "en": "black graphic shoulder bag"
+   }
+  ]
+ },
+ "wardrobe:特殊穿搭-special-outfits:橄欖亮面長外套奶油針織牛仔造型:25": {
+  "glasses": "clear brown rectangular eyeglasses",
+  "coat": "long olive-green glossy leather or vinyl trench coat",
+  "coatName": "long olive-green glossy leather or vinyl trench coat"
+ },
+ "wardrobe:特殊穿搭-special-outfits:白色寬簷帽丹寧抹胸開衩裙造型:26": {
+  "hat": "ivory wide-brim felt hat",
+  "bags": [
+   {
+    "type": "shoulder",
+    "en": "large brown leather shoulder tote"
+   }
+  ]
+ },
+ "wardrobe:特殊穿搭-special-outfits:鏽橘紮染工裝吊帶褲帽t造型:27": {
+  "glasses": "clear oversized aviator glasses",
+  "hat": "black embroidered baseball cap",
+  "bags": [
+   {
+    "type": "hand",
+    "en": "large gray tote bag with off-white diagonal stripe"
+   }
+  ]
+ },
+ "wardrobe:特殊穿搭-special-outfits:白色字母短t條紋蕾絲裙靴造型:28": {
+  "bags": [
+   {
+    "type": "shoulder",
+    "en": "gray metallic slouchy shoulder bag"
+   }
+  ]
+ },
+ "wardrobe:特殊穿搭-special-outfits:金色貝雷帽皮草外套寬牛仔造型:29": {
+  "hat": "gold embellished knitted beret",
+  "coat": "cropped tan-brown faux-fur jacket",
+  "coatName": "cropped tan-brown faux-fur jacket",
+  "bags": [
+   {
+    "type": "shoulder",
+    "en": "small brown leather shoulder bag"
+   }
+  ]
+ },
+ "wardrobe:特殊穿搭-special-outfits:棕色開襟外套細肩背心條紋工裝褲造型:30": {
+  "glasses": "black narrow oval sunglasses",
+  "coat": "dark brown open knit cardigan",
+  "coatName": "dark brown open knit cardigan"
+ },
+ "wardrobe:特殊穿搭-special-outfits:黑毛帽白短背心鏈條工裝寬褲造型:31": {
+  "hat": "black knit beanie"
+ },
+ "wardrobe:特殊穿搭-special-outfits:灰色長版圖像t腰帶短裙靴造型:33": {
+  "bags": [
+   {
+    "type": "hand",
+    "en": "small black fuzzy charm bag"
+   }
+  ]
+ },
+ "wardrobe:特殊穿搭-special-outfits:黑色破壞圖像上衣紅格裙破壞牛仔造型:34": {
+  "bags": [
+   {
+    "type": "shoulder",
+    "en": "black fluffy shoulder bag"
+   }
+  ]
+ },
+ "wardrobe:特殊穿搭-special-outfits:黃色寬t條紋襯衫橄欖工裝褲造型:36": {
+  "hat": "pale blue embroidered baseball cap",
+  "bags": [
+   {
+    "type": "hand",
+    "en": "bright red mesh tote bag"
+   }
+  ]
+ },
+ "wardrobe:特殊穿搭-special-outfits:黑皮革短外套佩斯利襯衫鉛筆裙造型:37": {
+  "glasses": "black narrow oval sunglasses",
+  "coat": "cropped black leather jacket",
+  "coatName": "cropped black leather jacket",
+  "bags": [
+   {
+    "type": "shoulder",
+    "en": "beige monogram shoulder bag with black trim"
+   }
+  ]
+ },
+ "wardrobe:特殊穿搭-special-outfits:棕皮草披肩條紋西裝洋裝造型:38": {
+  "bags": [
+   {
+    "type": "shoulder",
+    "en": "black patent chain-strap shoulder bag"
+   }
+  ]
+ },
+ "wardrobe:特殊穿搭-special-outfits:黑皮革騎士外套鉛筆裙套裝造型:39": {
+  "coat": "fitted black leather moto jacket with asymmetrical zipper",
+  "coatName": "fitted black leather moto jacket with asymmetrical zipper"
+ },
+ "wardrobe:特殊穿搭-special-outfits:黑皮革短外套水鑽蛇紋喇叭褲造型:40": {
+  "coat": "cropped black leather zip jacket",
+  "coatName": "cropped black leather zip jacket",
+  "bags": [
+   {
+    "type": "shoulder",
+    "en": "black monogram shoulder bag with chain strap"
+   }
+  ]
+ },
+ "wardrobe:特殊穿搭-special-outfits:黃色皮革外套紅花洋裝銀靴造型:41": {
+  "coat": "oversized bright yellow leather jacket worn loose",
+  "coatName": "oversized bright yellow leather jacket"
+ },
+ "wardrobe:特殊穿搭-special-outfits:紅緞背心牛仔迷你裙騎士靴造型:42": {
+  "glasses": "vintage rimless translucent blue sunglasses"
+ },
+ "wardrobe:特殊穿搭-special-outfits:粉色蝴蝶結背心牛仔短褲泡泡襪造型:44": {
+  "bags": [
+   {
+    "type": "shoulder",
+    "en": "brown shoulder bag with dangling charms"
+   }
+  ]
+ },
+ "wardrobe:特殊穿搭-special-outfits:白色短袖背心格紋迷你裙白蕾絲襪造型:45": {
+  "bags": [
+   {
+    "type": "shoulder",
+    "en": "brown monogram shoulder bag"
+   }
+  ]
+ },
+ "wardrobe:特殊穿搭-special-outfits:灰透紗荷葉吊帶熱褲涼鞋造型:47": {
+  "bags": [
+   {
+    "type": "shoulder",
+    "en": "olive-gray oversized shoulder tote"
+   }
+  ]
+ },
+ "wardrobe:特殊穿搭-special-outfits:米白高領荷葉背心短裙涼鞋造型:49": {
+  "bags": [
+   {
+    "type": "shoulder",
+    "en": "olive-gray oversized shoulder tote with hanging fabric ties"
+   }
+  ]
+ },
+ "wardrobe:特殊穿搭-special-outfits:螢光綠熱帶襯衫短褲運動鞋造型:52": {
+  "glasses": "white narrow rectangular sunglasses",
+  "hat": "fluffy pale-blue bucket hat",
+  "coat": "intentionally oversized lime-green short-sleeve camp shirt worn open, blue palm-tree island print",
+  "coatName": "lime-green blue palm-tree island print camp shirt"
+ },
+ "wardrobe:特殊穿搭-special-outfits:灰色圖案衛衣紅傘裙高跟鞋造型:54": {
+  "glasses": "oversized black sunglasses",
+  "bags": [
+   {
+    "type": "clutch",
+    "en": "metallic silver clutch bag"
+   }
+  ]
+ },
+ "wardrobe:特殊穿搭-special-outfits:黑透膚連帽流蘇短褲綁帶鞋造型:55": {
+  "glasses": "oversized black wrap sunglasses",
+  "bags": [
+   {
+    "type": "hand",
+    "en": "long black leather fringe bag"
+   }
+  ]
+ },
+ "wardrobe:特殊穿搭-special-outfits:粉色花朵抹胸洋裝草帽拖鞋造型:56": {
+  "glasses": "round dark sunglasses",
+  "hat": "woven straw wide-brim hat",
+  "bags": [
+   {
+    "type": "hand",
+    "en": "woven bucket handbag with rope handles and blue tassel charms"
+   }
+  ]
+ },
+ "wardrobe:特殊穿搭-special-outfits:格紋襯衫短褲條紋襪球鞋造型:57": {
+  "hat": "beige embroidered baseball cap",
+  "bags": [
+   {
+    "type": "hand",
+    "en": "cream canvas tote bag with printed patch detail"
+   }
+  ]
+ },
+ "wardrobe:特殊穿搭-special-outfits:藍白條紋寬襯衫白短裙球鞋造型:58": {
+  "hat": "beige baseball cap",
+  "bags": [
+   {
+    "type": "shoulder",
+    "en": "small cream round shoulder bag with thin strap"
+   }
+  ]
+ },
+ "wardrobe:特殊穿搭-special-outfits:酒紅圖像t黑寬牛仔工裝靴造型:59": {
+  "hat": "dark navy baseball cap with brown brim and front logo patch"
+ },
+ "wardrobe:特殊穿搭-special-outfits:紅色短t低腰寬牛仔耳機造型:60": {
+  "hat": "black baseball cap with white front logo",
+  "bags": [
+   {
+    "type": "shoulder",
+    "en": "brown shoulder bag"
+   }
+  ],
+  "hatFixed": true
+ },
+ "wardrobe:特殊穿搭-special-outfits:黃色圖像短t格紋喇叭褲分趾鞋造型:61": {
+  "glasses": "slim yellow-tinted oval sunglasses",
+  "hat": "red crochet skullcap",
+  "bags": [
+   {
+    "type": "shoulder",
+    "en": "black shoulder bag"
+   }
+  ]
+ },
+ "wardrobe:特殊穿搭-special-outfits:綠針織運動短褲藍包造型:62": {
+  "glasses": "semi-transparent brown sunglasses",
+  "bags": [
+   {
+    "type": "shoulder",
+    "en": "large cobalt blue nylon shoulder bag"
+   }
+  ]
+ },
+ "wardrobe:特殊穿搭-special-outfits:紅色圖像t格紋短褲長襪造型:63": {
+  "glasses": "semi-transparent brown sunglasses",
+  "bags": [
+   {
+    "type": "hand",
+    "en": "tan structured handbag"
+   }
+  ]
+ },
+ "wardrobe:特殊穿搭-special-outfits:紫色佩斯利襯衫短褲軍靴造型:64": {
+  "glasses": "black rectangular sunglasses",
+  "coat": "oversized purple paisley button-down shirt worn open over a ",
+  "coatName": "oversized purple paisley button-down shirt"
+ },
+ "wardrobe:特殊穿搭-special-outfits:巴西色背心單肩吊帶牛仔造型:65": {
+  "glasses": "oval eyeglasses",
+  "bags": [
+   {
+    "type": "shoulder",
+    "en": "navy shoulder bag"
+   }
+  ]
+ },
+ "wardrobe:特殊穿搭-special-outfits:紫條紋襯衫洋裝紅包造型:66": {
+  "bags": [
+   {
+    "type": "shoulder",
+    "en": "red quilted chain-strap shoulder bag held at the side",
+    "name": "red quilted chain-strap shoulder bag"
+   }
+  ]
+ },
+ "wardrobe:特殊穿搭-special-outfits:紅帽波點背心寬牛仔造型:67": {
+  "glasses": "black sunglasses",
+  "hat": "red baseball cap",
+  "bags": [
+   {
+    "type": "hand",
+    "en": "black handbag with a dangling white star charm"
+   }
+  ]
+ },
+ "wardrobe:特殊穿搭-special-outfits:粉色愛心t黑寬褲造型:68": {
+  "bags": [
+   {
+    "type": "shoulder",
+    "en": "black shoulder bag with chain strap"
+   }
+  ]
+ },
+ "wardrobe:特殊穿搭-special-outfits:白荷葉襯衫黑吊帶長裙波點包造型:69": {
+  "bags": [
+   {
+    "type": "hand",
+    "en": "oversized red tote bag with white polka dots"
+   }
+  ]
+ },
+ "wardrobe:特殊穿搭-special-outfits:白襯衫黑短褲西部靴造型:70": {
+  "glasses": "blue oval sunglasses",
+  "coat": "oversized semi-sheer white button-up shirt worn open over a ",
+  "coatName": "oversized semi-sheer white button-up shirt"
+ },
+ "wardrobe:特殊穿搭-special-outfits:黑短外套牛仔短褲樂福造型:73": {
+  "glasses": "slim black cat-eye sunglasses",
+  "coat": "cropped black textured jacket with gold buttons",
+  "coatName": "cropped black textured jacket with gold buttons"
+ },
+ "wardrobe:特殊穿搭-special-outfits:乳牛紋連身丹寧開洞褲造型:74": {
+  "hat": "denim cowboy hat"
+ },
+ "wardrobe:特殊穿搭-special-outfits:薄荷蕾絲短上衣水鑽牛仔造型:76": {
+  "glasses": "blue mirrored sunglasses"
+ },
+ "wardrobe:特殊穿搭-special-outfits:黑皮外套波點絲襪長靴造型:79": {
+  "glasses": "sunglasses",
+  "coat": "oversized black leather blazer",
+  "coatName": "oversized black leather blazer"
+ },
+ "wardrobe:特殊穿搭-special-outfits:黃條紋polo領帶寬牛仔造型:80": {
+  "hat": "red baseball cap"
+ },
+ "wardrobe:特殊穿搭-special-outfits:菱格背心黑寬短褲長襪造型:81": {
+  "hat": "red baseball cap"
+ },
+ "wardrobe:特殊穿搭-special-outfits:彩虹綁結上衣橘紅開衩長裙造型:84": {
+  "bags": [
+   {
+    "type": "cross",
+    "en": "black crossbody bag"
+   }
+  ]
+ },
+ "wardrobe:特殊穿搭-special-outfits:紫色綁帶短上衣荷葉開衩長裙造型:85": {
+  "bags": [
+   {
+    "type": "cross",
+    "en": "tan crossbody saddle bag with tassel charms"
+   }
+  ]
+ },
+ "wardrobe:特殊穿搭-special-outfits:橄欖西裝條紋寬褲咖啡袋造型:86": {
+  "glasses": "red round eyeglasses",
+  "coat": "oversized olive blazer with rolled cuffs",
+  "coatName": "oversized olive blazer with rolled cuffs",
+  "bags": [
+   {
+    "type": "shoulder",
+    "en": "burlap coffee-sack shoulder tote"
+   }
+  ]
+ },
+ "wardrobe:特殊穿搭-special-outfits:白色馬甲黑色七分褲金飾造型:87": {
+  "glasses": "red narrow oval sunglasses",
+  "bags": [
+   {
+    "type": "shoulder",
+    "en": "patterned white shoulder bag with gold chain-and-floral print"
+   }
+  ]
+ },
+ "wardrobe:特殊穿搭-special-outfits:白襯衫黑色氣球工裝褲造型:88": {
+  "glasses": "round eyeglasses"
+ },
+ "wardrobe:特殊穿搭-special-outfits:白襯衫黑色長裙細領帶造型:89": {
+  "bags": [
+   {
+    "type": "shoulder",
+    "en": "black soft shoulder tote"
+   }
+  ]
+ }
+}

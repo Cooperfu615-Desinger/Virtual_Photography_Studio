@@ -5,6 +5,7 @@ import { coverGestureWardrobeActive, withoutCoverGestureGarments } from './engin
 import { getSpecifiedAction } from './engine/specifiedActions.js';
 import { UNDERBUST_TEE_GESTURE_ID, applicableGestureOptions, closedEyeGazeLabel, gazeUsesHeadOnly, isRaisedTopHemGesture } from './engine/gazeGesture.js';
 import { isPhoneProp, phoneCaptureStatus } from './engine/phoneCapture.js';
+import { ACCESSORY_POSES, ACCESSORY_RANDOM_ID, parseAccessoryPose } from './engine/accessoryPose.js';
 import { adjustTopField, underbustTopField, underlayerField, waistbandLiftField } from './engine/manualUnderlayers.js';
 import { bottomRiseConflict, bottomRiseControlContext } from './engine/bottomRiseCompatibility.js';
 import { isHeadDominantFraming, headDominantAngleAllowed } from './engine/headDominantFraming.js';
@@ -268,10 +269,14 @@ export function buildWorkspaceSummary(sourceLocks, controls, { groupDuo = true }
   const gazeLabel = gazeUsesHeadOnly(locks, specifiedAction) && locks.gazeId && locks.gazeId !== 'none' && locks.gazeId !== 'random'
     ? closedEyeGazeLabel({ id: locks.gazeId, zh: getControlOptionLabel(controls, 'gazeId', locks.gazeId) })
     : getControlOptionLabel(controls, 'gazeId', locks.gazeId);
+  // 特殊穿搭的配件互動併在道具欄,摘要跟著列出。
+  const accessoryId = ['', 'none', undefined].includes(locks.propId) ? parseAccessoryPose(locks.accessoryPose)?.id : '';
+  const accessoryZh = accessoryId === ACCESSORY_RANDOM_ID ? '配件隨機' : ACCESSORY_POSES.find(item => item.id === accessoryId)?.zh;
   const poseSummary = specifiedAction ? buildSummaryText([
       specifiedAction.ownsExpression ? specifiedAction.expressionLabel : getControlOptionLabel(controls, 'expressionId', locks.expressionId),
       `指定動作：${specifiedAction.zh}`,
       phonePropLabel,
+      accessoryZh ? `配件：${accessoryZh}` : '',
       // expression-pose-v2 P4: gesture and gaze replace the free composer layers.
       applicableGestureOptions(specifiedAction).some(option => option.id === locks.gestureId)
         ? getControlOptionLabel(controls, 'gestureId', locks.gestureId) + (underbustTop?.pauseReason ? '（暫停）' : '') : '',

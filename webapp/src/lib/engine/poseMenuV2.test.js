@@ -28,7 +28,7 @@ const main = prompt => [prompt.grokPrompt, prompt.zImagePrompt, prompt.midjourne
 test('the menu lists 全無, 隨機, 任意 and then the library; 隨機 draws only accepted non-lying actions', () => {
   assert.deepEqual(SPECIFIED_ACTION_OPTIONS.slice(0, 3).map(o => [o.id, o.zh]), [['none', '全無'], ['random', '隨機'], ['any', '任意']]);
   assert.deepEqual(SPECIFIED_ACTION_RANDOM_POOL.map(a => a.id),
-    SPECIFIED_ACTION_CONCRETE_OPTIONS.filter(a => a.validation.status === 'accepted' && a.family !== 'lying' && !a.meta.requiresWardrobeRole).map(a => a.id));
+    SPECIFIED_ACTION_CONCRETE_OPTIONS.filter(a => a.validation.status === 'accepted' && a.family !== 'lying' && a.id !== 'specified-walking' && !a.meta.requiresWardrobeRole).map(a => a.id));
   // 9 earlier accepted actions + 9 standing batch-1 (2026-10-20) + 4 squatting + 16 sitting/kneeling (2026-10-21).
   assert.equal(SPECIFIED_ACTION_RANDOM_POOL.length, 38);
   assert.equal(SPECIFIED_ACTION_ANY.en, SPECIFIED_ACTION_ANY_EN);

@@ -48,7 +48,7 @@ function safeJson(text) {
 function validateSelection(selection, controls) {
   const defaults = normalizeLocks(createEmptyLocks(), controls);
   // Manual support fields are optional. Every original v1 key remains required.
-  keys(selection, [...Object.keys(defaults), 'duoStudio', ...OPTIONAL_MIDJOURNEY_KEYS, 'indoorSeatId', 'indoorLeanId', 'indoorKneelId', 'lawsonPositionMode', 'wallColorId', WEATHER_STATE_KEY, ...underlayerKeys,
+  keys(selection, [...Object.keys(defaults), 'duoStudio', ...OPTIONAL_MIDJOURNEY_KEYS, 'accessoryPose', 'indoorSeatId', 'indoorLeanId', 'indoorKneelId', 'lawsonPositionMode', 'wallColorId', WEATHER_STATE_KEY, ...underlayerKeys,
     ...SUBJECT_FRAMING_CONTROLS.map(control => control.key)], Object.keys(defaults));
   for (const [key, value] of Object.entries(selection)) {
     if (key === 'duoStudio' && record(value)) continue; // validated by normalized equality below
@@ -60,7 +60,7 @@ function validateSelection(selection, controls) {
       if (!value || !framingControl.options.some(option => option.id === value)) fail(`unknown ID: ${key}`);
       continue;
     }
-    if (key === 'indoorSeatId' || key === 'indoorLeanId' || key === 'indoorKneelId') {
+    if (key === 'accessoryPose' || key === 'indoorSeatId' || key === 'indoorLeanId' || key === 'indoorKneelId') {
       if (typeof value !== 'string') fail(key);
       continue;
     }
@@ -112,7 +112,7 @@ function validateSelection(selection, controls) {
   // Hidden enums and numeric ranges also normalize; reject silent repair except
   // documented option-ID migrations, which remain owned by normalizeLocks.
   for (const [key, value] of Object.entries(selection)) {
-    if (key === 'indoorSeatId' || key === 'indoorLeanId' || key === 'indoorKneelId' || same(value, normalized[key])) continue;
+    if (key === 'accessoryPose' || key === 'indoorSeatId' || key === 'indoorLeanId' || key === 'indoorKneelId' || same(value, normalized[key])) continue;
     const options = controls.find(control => control.key === key)?.options || [];
     if (!options.length) fail(`invalid value: ${key}`);
   }

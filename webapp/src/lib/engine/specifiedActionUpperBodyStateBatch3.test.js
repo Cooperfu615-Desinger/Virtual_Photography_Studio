@@ -50,7 +50,7 @@ const assertPosture = (text,target,label)=>{
 test('batch 3 historical providers exclude only the separately reviewed adjustable cat addition',()=>{
   const added='specified-sitting-low-aloof-cats-adjustable-angle';
   assert.ok(SPECIFIED_ACTION_CONCRETE_OPTIONS.some(action=>action.id===added));
-  const originalIds=SPECIFIED_ACTION_CONCRETE_OPTIONS.filter(action=>action.id!==added).map(action=>action.id);
+  const originalIds=SPECIFIED_ACTION_CONCRETE_OPTIONS.filter(action=>action.id!==added&&action.id!=='specified-walking').map(action=>action.id);
   assert.deepEqual(upperBodyStateBatch3SourceRows().map(row=>row.id),originalIds);
   const scenarioIds=new Set(upperBodyStateBatch3Cases().map(fixture=>fixture.locks.specifiedActionId));
   assert.deepEqual(scenarioIds,new Set([...originalIds,'none']));

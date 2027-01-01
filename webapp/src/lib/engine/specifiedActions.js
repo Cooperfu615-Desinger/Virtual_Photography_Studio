@@ -418,6 +418,19 @@ export const SPECIFIED_ACTION_CONCRETE_OPTIONS = Object.freeze([
     validation: { status: 'accepted', evidence: 'Cooper 2026-10-21: reviewed free-composer wording; image round deferred' },
   })),
 
+  // 走路(Cooper 2027-01-01,配件互動):手空著;不進隨機池,舊 seed 的抽選不變。
+  createAction({
+    id: 'specified-walking', zh: '走路', baseId: 'standing', family: 'standing', handsMode: 'free',
+    descriptionZh: '朝鏡頭走來的跨步瞬間，一腳在前、另一腳腳跟抬起，雙臂自然擺動。',
+    clauses: [
+      clause('core', '', 'She walks toward the viewer mid-step'),
+      clause('lower', ', ', 'one foot forward and the other heel lifting'),
+      clause('upper', ', ', 'her arms swinging loosely'),
+    ],
+    upperBodyEn: 'She walks toward the viewer with her arms swinging loosely.',
+    validation: { status: 'accepted', evidence: 'Cooper 2027-01-01: Docs/decisions/2026-12-31-outfit-interaction-sketch.md (07 走路提包)' },
+  }),
+
 ]);
 
 // expression-pose-v2 §3.1 menu choices (Cooper 2026-10-19): 隨機 draws an accepted
@@ -464,7 +477,8 @@ const ACTIONS_BY_ID = new Map([...SPECIFIED_ACTION_CONCRETE_OPTIONS, SPECIFIED_A
 /** Library actions 隨機 may always draw: accepted and not lying. Actions that need a
  * wardrobe item (front pockets) stay out because the random wardrobe is unresolved here. */
 export const SPECIFIED_ACTION_RANDOM_POOL = Object.freeze(SPECIFIED_ACTION_CONCRETE_OPTIONS
-  .filter(action => action.validation.status === 'accepted' && action.family !== 'lying' && !action.meta.requiresWardrobeRole));
+  .filter(action => action.validation.status === 'accepted' && action.family !== 'lying' && !action.meta.requiresWardrobeRole
+    && action.id !== 'specified-walking'));
 
 /** Accepted lying actions join the draw only when the locked scene offers a lying
  * surface (P3); an unresolved random scene cannot be checked, so lying stays out. */

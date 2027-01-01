@@ -762,6 +762,8 @@ export default function Page1Workspace({ workspace, actions, importDialog, previ
       {row.id === 'prop' && !role && indoorSeat?.extraSeat && <Chips label="坐具" options={[{ id: '', zh: '未指定' }, { id: indoorSeat.extraSeat.id, zh: indoorSeat.extraSeat.label }]}
         value={indoorSeat.mode === 'portable' || indoorSeat.mode === 'paused' ? indoorSeatLockId(indoorSeat) : ''} onPick={id => updateLocks({ indoorSeatId: id })}/>}
       <PoseDetail key={row.id + role} row={row} context={context} updateLocks={updateLocks}/>
+      {row.accessory?.hands.length > 0 && <Chips label="人物用手" options={row.accessory.hands} value={row.accessory.value} onPick={accessoryPose => updateLocks({ accessoryPose })}/>}
+      {row.accessory?.bags.length > 0 && <Chips label="用哪個包" options={row.accessory.bags} value={row.accessory.value} onPick={accessoryPose => updateLocks({ accessoryPose })}/>}
       {row.id === 'gesture' && !role && row.state !== 'paused' && renderInnerLayer('gestureId')}
       {row.id === 'gesture' && liftNotice && !role && <p className="acc-note" role="status">{liftNotice}</p>}
     </>;

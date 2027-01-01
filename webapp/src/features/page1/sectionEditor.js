@@ -24,6 +24,7 @@ import { actions as duoActions } from '../../lib/engine/duoActions.js';
 import { colorOutdoorWall, resolveWallColor } from '../../lib/engine/outdoorWalls.js';
 import { readStudio, alternative, cameraFields } from '../../lib/engine/duoStudio.js';
 import { SUBJECT_FRAMING_CONTROLS } from '../../lib/engine/subjectFraming.js';
+import { withAccessoryPoses } from './accessoryPoseEditor.js';
 
 export const STANDING = 'specified-standing-natural';
 const RANDOM = '@random';
@@ -471,13 +472,17 @@ function pose(ctx) {
     cats.push(base);
   }
   const open = PARTS.filter(part => !state[part].locked);
-  return { rows, cats, name: '加動作或神情', bulk: [
+  const built = { rows, cats, name: '加動作或神情', bulk: [
     { label: '沒鎖的改隨機', apply: previous => {
       if (ctx.pool === 'classic' && role === 'single') return changeModel(previous, role, Object.fromEntries(open.map(part => [part, { id: 'random' }])), catalog, 'classic');
       return randomPerformance(previous, role, catalog, context);
     } },
     { label: '沒鎖的拿掉', apply: change(Object.fromEntries(open.map(part => [part, part === 'gaze' ? { id: 'none', moodId: null } : { id: 'none' }]))) },
   ] };
+  // 特殊穿搭的配件互動併在道具欄;雙人、專屬角色、固定場景與抓拍不提供。
+  if (duo || ctx.fixed || ctx.captured || ctx.dedicated) return built;
+  return withAccessoryPoses(ctx, built, { clearProp: change({ prop: { id: 'none' } }),
+    addStanding: (previous, id) => set(controls, 'specifiedActionId', id)(previous) });
 }
 
 const BUILD = { character, wardrobe, scene, photography, pose };

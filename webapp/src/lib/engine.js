@@ -41,6 +41,7 @@ import { SPECIFIED_ACTION_OPTIONS, getSpecifiedAction, getSpecifiedActionEffecti
 import { LYING_CAMERA_OPTIONS, isLyingAction, lyingSurfaceFor, resolveLyingCamera, withLyingSurface } from './engine/lyingSurface.js';
 import { HEAD_POSTURE_OPTIONS, headPostureById, mergeHeadPosture, resolveHeadPosture } from './engine/headPosture.js';
 import { ADJUST_TOP_GESTURE_ID, CAPTURE_STYLE_OPTIONS, COVER_CHEST_GROIN_GESTURE_ID, GAZE_OPTIONS, GESTURE_OPTIONS, PROP_OPTIONS, UNDERBUST_TEE_GESTURE_ID, WAISTBAND_LIFT_GESTURE_ID, actionTextWithGesture, applyCaptureStyleLocks, authoredGazeHead, expressionHasReviewedEyesAndMouth, gazeAvoidsBackView, gazeUsesHeadOnly, gestureWardrobeIssue, isBackViewOrbit, isRaisedTopHemGesture, raisedTopHemGarmentName, resolveGaze, resolveGesture, resolveProp, withAdjustedTop, withUnderbustTop, withWaistbandLift } from './engine/gazeGesture.js';
+import { ACCESSORY_RANDOM_ID, applyAccessoryToPose, formatAccessoryPose, isAccessoryPoseValue, parseAccessoryPose, removeMovedAccessories, resolveAccessoryPose } from './engine/accessoryPose.js';
 import { applyDefaultEthnicity, applyDefaultEthnicityToCharacter, resolveDefaultEthnicity } from './engine/defaultEthnicity.js';
 import { renderNanoBananaNarrative } from './engine/nanoBananaPrompt.js';
 import { polishPublicPromptText } from './engine/publicPromptPolish.js';
@@ -3586,6 +3587,8 @@ export function normalizeLocks(rawLocks = {}, controls = getLockControls()) {
       if (key in rawLocks) normalizedWithLegacyColors[key] = rawLocks[key];
     }
   }
+  // 特殊穿搭配件互動:非控制項欄位,有選才存在。
+  if (isAccessoryPoseValue(rawLocks.accessoryPose)) normalizedWithLegacyColors.accessoryPose = rawLocks.accessoryPose;
   if (isIndoorSeatId(rawLocks.indoorSeatId)) {
     const location = getControlOptionById(controls, 'locationId', normalizedWithLegacyColors.locationId);
     const choice = { ...normalizedWithLegacyColors, indoorSeatId: rawLocks.indoorSeatId };
@@ -5418,6 +5421,25 @@ function buildPoseComposerItem(context) {
         pose.meta.gestureId = applied.id;
       };
     }
+    if (context.poseResolution && context.locks?.accessoryPose && (context.locks.propId || 'none') === 'none'
+      && context.rawLocks?.captureMode !== 'observation') {
+      // 穿搭在姿勢之後才決定(特殊穿搭可能是隨機),所以互動在穿搭解析後套用。
+      context.poseResolution.applyAccessory = (outfitId) => {
+        const accessory = resolveAccessoryPose(context.locks.accessoryPose, outfitId, specifiedAction, random);
+        if (!accessory) return null;
+        // 手被佔用時手勢讓位。
+        if (accessory.hands && context.poseResolution.gesture) {
+          context.poseResolution.gesture = null;
+          pose.en = poseText(null);
+          pose.meta.gestureId = 'none';
+        }
+        pose.en = accessory.replacesPose
+          ? [accessory.text, headText].filter(Boolean).join(' ')
+          : applyAccessoryToPose(pose.en, accessory);
+        pose.meta.accessory = accessory;
+        return accessory;
+      };
+    }
     return pose;
   }
 
@@ -5949,7 +5971,9 @@ function buildProjectedCanonicalPoseText(context, poseComposer, { omitAnchor = f
     const projectedAction = specifiedAction.meta?.upperBodyOmittedFramings?.includes(context.framing?.zh)
       ? { ...specifiedAction, meta: { ...specifiedAction.meta, upperBodyOmitted: true } }
       : upperBodyOverride !== undefined ? { ...specifiedAction, upperBodyEn: upperBodyOverride } : specifiedAction;
-    const upperBody = actionTextWithGesture(projectedAction, gesture, { chestUp }, prop).upperBodyEn;
+    const accessory = poseComposer.meta?.accessory;
+    const projected = actionTextWithGesture(projectedAction, gesture, { chestUp }, prop).upperBodyEn;
+    const upperBody = accessory ? applyAccessoryToPose(projected, accessory) : projected;
     const seatedUpperBody = projectIndoorSeatUpperBody(upperBody, context.indoorSeat, {
       waistUp: projection.bucket === COMPOSITION_VISIBILITY_BUCKETS.MEDIUM_WAIST,
     });
@@ -9527,7 +9551,11 @@ function filterCompleteLookPromptForFraming(value, context) {
 }
 
 function buildVisibleSpecialOutfitPrompt(item, palette = null, context = null) {
-  return filterCompleteLookPromptForFraming(buildSpecialOutfitPrompt(item, palette), context);
+  const text = filterCompleteLookPromptForFraming(buildSpecialOutfitPrompt(item, palette), context);
+  // 姿勢寫得出來時,配件從穿搭移到手上;近景省略姿勢或角色參考圖則保留原句。
+  const moved = context?.accessory?.moved;
+  if (!moved?.length || context.referencePersonPreview || context.compositionVisibility?.pose?.mode === 'omit') return text;
+  return removeMovedAccessories(text, moved);
 }
 
 function buildVisibleOutfitPresetPrompt(item, colorState = {}, context = null) {
@@ -13417,6 +13445,8 @@ function buildFixedFramingDerivedPromptModel({
     recoverCloseup: sourceContext.framing?.meta?.visibility === 'close',
   });
   wardrobe = projectShootingWardrobe(wardrobe, baseDerivedContext, preset.id === 'full-body-character');
+  // 角色參考圖不帶姿勢,穿搭保留造型原句。
+  if (preset.id === 'full-body-character') baseDerivedContext.accessory = null;
 
   if (!preset.projectResolvedSources) {
     const projectedCharacter = projectBodyTypeCharacter(character, baseDerivedContext, wardrobe);
@@ -17241,6 +17271,7 @@ function buildSelectionSnapshot(context, wardrobe, wardrobeColors, character, li
   resolvedSelection.propId = prop ? prop.id : context.rawLocks.propId || 'none';
   resolvedSelection.headPostureId = context.poseResolution?.posture?.id || context.rawLocks.headPostureId || 'none';
   resolvedSelection.captureStyleId = context.rawLocks.captureStyleId || 'standard';
+  const requestedAccessory = parseAccessoryPose(context.rawLocks.accessoryPose);
   if (context.legacyPhoneConflict?.propId) resolvedSelection.propId = context.legacyPhoneConflict.propId;
   if (isPhoneProp(context.rawLocks.propId) || context.rawLocks.orbitId === COMPANION_ORBIT_ID) resolvedSelection.orbitId = context.rawLocks.orbitId;
   const snapshot = createSelectionSnapshot(LOCK_DEFINITIONS, resolvedSelection);
@@ -17298,6 +17329,11 @@ function buildSelectionSnapshot(context, wardrobe, wardrobeColors, character, li
     }
   }
   if (context.indoorSeat?.selectedId) snapshot.indoorSeatId = context.indoorSeat.selectedId;
+  // 隨機抽到時記下實際那一項;沒套用時保留原選擇。
+  if (requestedAccessory) {
+    snapshot.accessoryPose = requestedAccessory.id === ACCESSORY_RANDOM_ID && context.accessory
+      ? formatAccessoryPose({ ...requestedAccessory, id: context.accessory.id }) : context.rawLocks.accessoryPose;
+  }
   if (context.indoorLean?.selectedId) snapshot.indoorLeanId = context.indoorLean.selectedId;
   if (context.indoorKneel?.selectedId) snapshot.indoorKneelId = context.indoorKneel.selectedId;
   if (!snapshot.lyingCameraId || snapshot.lyingCameraId === 'none') delete snapshot.lyingCameraId;
@@ -17839,6 +17875,9 @@ function generateSinglePrompt(index, inputLocks, runtime, runtimeOptions = {}) {
   if (views) context.wardrobeView = {...context.wardrobeView, roles:views};
   if (context.poseResolution.applyWardrobeGesture) {
     context.poseResolution.applyWardrobeGesture(extractWardrobeSlots(wardrobe));
+  }
+  if (context.poseResolution.applyAccessory) {
+    context.accessory = context.poseResolution.applyAccessory(extractWardrobeSlots(wardrobe).specialOutfit?.id);
   }
   const colorSources = coverGestureActive ? [...sourceWardrobe, ...wardrobe] : wardrobe;
   let wardrobeColors = importedCapturePerson ? structuredClone(importedCapturePerson.wardrobeColors)
