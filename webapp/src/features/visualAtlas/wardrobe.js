@@ -10,7 +10,7 @@ export function available(kind,o) {
   if (kind==='outerwear' && o.meta?.outerwear?.retired) return false;
   if (kind==='outfitPreset') return o.zh.startsWith('套裝：');
   if (kind==='dress') return o.zh.startsWith('連身：');
-  if (kind==='specialOutfit') return !!o.meta?.referenceImage;
+  if (kind==='specialOutfit') return !!(o.meta?.referenceImage || o.meta?.referenceImageOptional);
   return true;
 }
 

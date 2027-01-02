@@ -80,13 +80,26 @@ MARK = {
  87: m('red narrow oval sunglasses',None,None,(S,'patterned white shoulder bag with gold chain-and-floral print')),
  88: m(glasses='round eyeglasses'),
  89: m(None,None,None,(S,'black soft shoulder tote')),
+ 91: m(None,None,None,(S,'black shoulder bag')),
+ 92: m('black square sunglasses',None,None,(S,'dark brown leather shoulder bag with handcuff charms')),
+ 93: m(None,None,None,('clutch','small beaded clutch bag')),
+ 94: m(coat='fitted black leather racer jacket with ivory side stripes and black diamond harlequin panels'),
+ 95: m(None,None,None,(C,'dark crossbody bag with a wide strap'),(H,'cream string net tote')),
+ 96: m('gold-frame yellow-tinted square sunglasses',None,'tan suede button jacket with long fringe across the chest and pockets',(H,'cream canvas bag')),
+ 97: m('black shield sunglasses',None,None,(S,'patent black charm shoulder bag')),
+ 98: m(hat='gray felt beret with cream ribbons'),
+ 99: m('mirrored blue sport sunglasses','faded striped cap',None,(B,'cream canvas backpack')),
+ 100: m(None,None,None,(S,'black shoulder bag')),
+ 101: m('yellow round sunglasses',None,'long cream shaggy faux-fur coat slipping off both shoulders',(S,'silver leather chain shoulder bag')),
+ 102: m(None,None,'black leather moto jacket',(H,'green plaid handbag')),
+ 103: m('black-frame dark sunglasses',None,'black leather biker jacket with studded epaulettes and silver zippers'),
 }
 # 手拿包沒有提把與肩帶。
 MARK[20]['bags'] = [('clutch', 'hot pink structured clutch')]
 MARK[54]['bags'] = [('clutch', 'metallic silver clutch bag')]
 # 印花寫在外套後面,要和外套一起移走。
 MARK[52]['coat'] = 'intentionally oversized lime-green short-sleeve camp shirt worn open, blue palm-tree island print'
-COAT_NAME = {52: 'lime-green blue palm-tree island print camp shirt'}
+COAT_NAME = {52: 'lime-green blue palm-tree island print camp shirt', 101: 'long cream shaggy faux-fur coat'}
 # 名稱不帶的附註:移走時一起拿掉,寫互動句時不用。
 BAG_NAME = {'red quilted chain-strap shoulder bag held at the side': 'red quilted chain-strap shoulder bag'}
 # 帽簷上夾著墨鏡,不能摘下來。

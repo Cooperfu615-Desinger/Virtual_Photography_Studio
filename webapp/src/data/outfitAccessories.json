@@ -543,5 +543,113 @@
     "en": "black soft shoulder tote"
    }
   ]
+ },
+ "wardrobe:特殊穿搭-special-outfits:moto-tee-tulle-skirt": {
+  "bags": [
+   {
+    "type": "shoulder",
+    "en": "black shoulder bag"
+   }
+  ]
+ },
+ "wardrobe:特殊穿搭-special-outfits:embroidered-sheer-top-brown-trousers": {
+  "glasses": "black square sunglasses",
+  "bags": [
+   {
+    "type": "shoulder",
+    "en": "dark brown leather shoulder bag with handcuff charms"
+   }
+  ]
+ },
+ "wardrobe:特殊穿搭-special-outfits:mint-satin-lace-slip-dress": {
+  "bags": [
+   {
+    "type": "clutch",
+    "en": "small beaded clutch bag"
+   }
+  ]
+ },
+ "wardrobe:特殊穿搭-special-outfits:harlequin-racer-jacket-leather-flares": {
+  "coat": "fitted black leather racer jacket with ivory side stripes and black diamond harlequin panels",
+  "coatName": "fitted black leather racer jacket with ivory side stripes and black diamond harlequin panels"
+ },
+ "wardrobe:特殊穿搭-special-outfits:open-knit-top-sequin-skirt": {
+  "bags": [
+   {
+    "type": "cross",
+    "en": "dark crossbody bag with a wide strap"
+   },
+   {
+    "type": "hand",
+    "en": "cream string net tote"
+   }
+  ]
+ },
+ "wardrobe:特殊穿搭-special-outfits:suede-fringe-jacket-turquoise-flares": {
+  "glasses": "gold-frame yellow-tinted square sunglasses",
+  "coat": "tan suede button jacket with long fringe across the chest and pockets",
+  "coatName": "tan suede button jacket with long fringe across the chest and pockets",
+  "bags": [
+   {
+    "type": "hand",
+    "en": "cream canvas bag"
+   }
+  ]
+ },
+ "wardrobe:特殊穿搭-special-outfits:red-leopard-punk-layered-skirt": {
+  "glasses": "black shield sunglasses",
+  "bags": [
+   {
+    "type": "shoulder",
+    "en": "patent black charm shoulder bag"
+   }
+  ]
+ },
+ "wardrobe:特殊穿搭-special-outfits:black-corset-lace-bubble-skirt-beret": {
+  "hat": "gray felt beret with cream ribbons"
+ },
+ "wardrobe:特殊穿搭-special-outfits:paint-patch-sweater-camo-cargo": {
+  "glasses": "mirrored blue sport sunglasses",
+  "hat": "faded striped cap",
+  "bags": [
+   {
+    "type": "backpack",
+    "en": "cream canvas backpack"
+   }
+  ]
+ },
+ "wardrobe:特殊穿搭-special-outfits:red-leather-corset-necktie-olive-skirt": {
+  "bags": [
+   {
+    "type": "shoulder",
+    "en": "black shoulder bag"
+   }
+  ]
+ },
+ "wardrobe:特殊穿搭-special-outfits:green-paillette-dress-white-faux-fur": {
+  "glasses": "yellow round sunglasses",
+  "coat": "long cream shaggy faux-fur coat slipping off both shoulders",
+  "coatName": "long cream shaggy faux-fur coat",
+  "bags": [
+   {
+    "type": "shoulder",
+    "en": "silver leather chain shoulder bag"
+   }
+  ]
+ },
+ "wardrobe:特殊穿搭-special-outfits:buckle-crop-moto-denim-mini": {
+  "coat": "black leather moto jacket",
+  "coatName": "black leather moto jacket",
+  "bags": [
+   {
+    "type": "hand",
+    "en": "green plaid handbag"
+   }
+  ]
+ },
+ "wardrobe:特殊穿搭-special-outfits:black-biker-jacket-black-denim": {
+  "glasses": "black-frame dark sunglasses",
+  "coat": "black leather biker jacket with studded epaulettes and silver zippers",
+  "coatName": "black leather biker jacket with studded epaulettes and silver zippers"
  }
 }

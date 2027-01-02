@@ -99,7 +99,10 @@ class FormalSourceTests(unittest.TestCase):
         embroidery = [row for row in entries if ':embroidery-' in row['id']]
         self.assertEqual(len(embroidery), 16)
         self.assertTrue(all(row['randomEligible'] is False for row in embroidery))
-        self.assertEqual(len(entries) - len(performance) - len(jewelry) - len(walls) - len(crops) - len(added) - len(companion) - len(lawson) - len(eye_expressions) - len(shirts) - len(lace_blindfold) - len(embroidery), 1050)
+        special = [row for row in entries if row['id'].startswith('wardrobe:特殊穿搭-special-outfits:') and not row['id'].rsplit(':', 1)[1].isdigit()]
+        self.assertEqual(len(special), 13)
+        self.assertTrue(all(row['meta']['referenceImageOptional'] is True for row in special))
+        self.assertEqual(len(entries) - len(special) - len(performance) - len(jewelry) - len(walls) - len(crops) - len(added) - len(companion) - len(lawson) - len(eye_expressions) - len(shirts) - len(lace_blindfold) - len(embroidery), 1050)
         outputs, proof = sync.build_outputs(self.base)
         self.assertEqual(len(outputs), 8); self.assertEqual(proof['historicalIds'], len(entries))
         self.assertEqual(list(self.records), list(sync.FILES_TO_SYNC.values()))

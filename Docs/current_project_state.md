@@ -1,5 +1,7 @@
 # Virtual Photography Studio Current Project State
 
+**2027-01-02**　特殊穿搭新增 13 套（[決策紀錄](decisions/2027-01-02-special-outfit-0102.md)），現共 103 款。沒有示意圖與參考照，圖鑑以文字卡列出；未出圖。
+
 **2027-01-01**　特殊穿搭[不再接完整造型色系](specs/special-outfit-no-palette-v1.md)：原句自帶配色，舊做法只在句尾追加一句而自相矛盾。各輸出不寫色系句，介面不顯示色系欄，舊選值保留。已提交 `490fed5e` 並部署，CI 通過；未出圖。
 
 **2027-01-01**　特殊穿搭加入[配件互動](decisions/2026-12-31-outfit-interaction-sketch.md)：道具欄多出包、眼鏡、帽子、外套的 12 項互動與「配件隨機」，動作多「走路」（不進隨機）。「走路」與 12 項互動已[補上示意圖](projects/accessory-atlas-v1/results.md)。配件從穿搭移到手上，不寫第二件。試圖失敗的項目已移除。

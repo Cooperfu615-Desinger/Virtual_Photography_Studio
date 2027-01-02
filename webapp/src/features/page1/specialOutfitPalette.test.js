@@ -16,8 +16,8 @@ const special = () => ({ ...empty(), specialOutfitId: item('specialOutfitId', 'ç
 const transition = (previousLocks, candidateLocks, restoringSelection = false) => transitionPage1Locks({ previousLocks, candidateLocks, restoringSelection, lockControls: controls });
 const generate = locks => generatePrompts(1, locks, [], { random: createSeededRandom('a2-special-palette') })[0];
 
-test('A2 all 90 single special outfits preserve all nine palettes and explicit none through manual, restore and unrelated updates', () => {
-  assert.equal(concrete('specialOutfitId').length, 90);
+test('A2 all 103 single special outfits preserve all nine palettes and explicit none through manual, restore and unrelated updates', () => {
+  assert.equal(concrete('specialOutfitId').length, 103);
   assert.equal(concrete('completeLookPaletteId').length, 9);
   for (const outfit of concrete('specialOutfitId')) for (const palette of options('completeLookPaletteId')) {
     const next = { ...empty(), specialOutfitId: outfit.id, completeLookPaletteId: palette.id };

@@ -57,7 +57,9 @@ test('formal semantic covers all records, including Negative without tags, and l
   for (const row of performance) assert.deepEqual(row.meta.semantic.tags,['manual_only']);
   const embroidery = rows.filter(row=>row.stableId?.includes(':embroidery-'));
   assert.equal(embroidery.length,16);
-  assert.equal(added.length,1);assert.equal(companion.length,1);assert.equal(rows.filter(row => row.stableId?.endsWith('lawson-store') || row.stableId?.endsWith('lawson-storefront')).length,2);assert.equal(rows.length-added.length-companion.length-2-reviewedEyes.length-shirts.length-crops.length-walls.length-laceBlindfold.length-newItems.length-performance.length-embroidery.length,1050);
+  const special = rows.filter(row=>row.stableId?.startsWith('wardrobe:特殊穿搭-special-outfits:') && !/:\d+$/.test(row.stableId));
+  assert.equal(special.length,13);
+  assert.equal(added.length,1);assert.equal(companion.length,1);assert.equal(rows.filter(row => row.stableId?.endsWith('lawson-store') || row.stableId?.endsWith('lawson-storefront')).length,2);assert.equal(rows.length-added.length-companion.length-2-reviewedEyes.length-shirts.length-crops.length-walls.length-laceBlindfold.length-newItems.length-performance.length-embroidery.length-special.length,1050);
   assert(rows.every(r=>r.meta && Object.hasOwn(r.meta,'semantic')));
   for(const row of Object.values(source.Negative).flat()){assert(!Object.hasOwn(row.meta.semantic,'tags'));assert(Array.isArray(row.meta.semantic.conflictTags));assert(Array.isArray(row.meta.semantic.useTags));}
   source.Locations[Object.keys(source.Locations)[0]][0].meta.semantic.tags.push('fixture-only');

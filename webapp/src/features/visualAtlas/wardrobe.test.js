@@ -16,9 +16,14 @@ function source(kind,suffix='',value='') {
 test('174 portrait looks share all tiers across roles and keep legacy artwork as fallback', () => {
   for (const role of ['', 'A', 'B']) {
     const items = ['specialOutfit','outfitPreset','dress'].flatMap(kind => source(kind,role).items);
-    assert.equal(items.length,174);
-    assert.deepEqual(new Set(items.map(o => o.id)),new Set(Object.keys(looks)));
-    for (const item of items) {
+    assert.equal(items.length,187);
+    const pictured = items.filter(o => looks[o.id]);
+    // 0102 批的 13 款特殊穿搭暫缺示意圖與參考照。
+    const missing = items.filter(o => !looks[o.id]);
+    assert.equal(missing.length,13);
+    assert.ok(missing.every(o => !o.image && o.id.startsWith('wardrobe:特殊穿搭-special-outfits:')));
+    assert.deepEqual(new Set(pictured.map(o => o.id)),new Set(Object.keys(looks)));
+    for (const item of pictured) {
       const {thumb,preview,hd} = looks[item.id];
       const small = [lookRoot+thumb, ...(item.image ? [item.image] : [])];
       assert.deepEqual(imagePlan(item,null,null,'thumb'),{small,upgrades:[]});

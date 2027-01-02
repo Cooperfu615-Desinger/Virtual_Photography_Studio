@@ -94,6 +94,19 @@ const EXPECTED_SPECIAL_OUTFITS = [
   '白襯衫黑色氣球工裝褲造型',
   '白襯衫黑色長裙細領帶造型',
   '紅色亮面膠帶束帶造型',
+  '重機短T透紗長裙造型',
+  '米色刺繡透紗上衣咖啡寬褲造型',
+  '薄荷緞面蕾絲吊帶長裙造型',
+  '菱格皮衣喇叭皮褲造型',
+  '鏤空針織背心亮片短裙造型',
+  '麂皮流蘇外套湖藍喇叭褲造型',
+  '紅黑豹紋龐克破布層裙造型',
+  '黑馬甲蕾絲蓬裙貝雷帽造型',
+  '潑漆補丁毛衣迷彩工裝褲造型',
+  '紅皮馬甲領帶橄欖長裙造型',
+  '綠亮片短洋裝白毛長外套造型',
+  '皮衣扣帶短上衣丹寧短裙造型',
+  '黑皮騎士外套黑丹寧造型',
 ];
 
 const controlOptions = (key) => getLockControls().find((control) => control.key === key).options;
@@ -126,7 +139,7 @@ const specialOutfitGptGroups = (prompt) => {
 };
 const allPromptOutputs = (prompt) => [prompt.grokPrompt, prompt.zImagePrompt, prompt.midjourneyPrompt].join('\n');
 
-test('special outfit controls expose exactly the approved 90 complete looks', () => {
+test('special outfit controls expose exactly the approved 103 complete looks', () => {
   assert.deepEqual(nonNoneSpecialOutfits().map((option) => option.zh), EXPECTED_SPECIAL_OUTFITS);
 });
 

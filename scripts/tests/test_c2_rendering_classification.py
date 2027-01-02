@@ -57,6 +57,11 @@ def before_new_outfit(result):
                 assert added[0]['sourceSha256'] == shirts[added_id]
             result['rows'] = [row for row in result['rows'] if row['id'] != added_id]
             result['summary'][added[0]['status']] -= 1
+    special = [row for row in result['rows'] if row['id'].startswith('wardrobe:特殊穿搭-special-outfits:') and not row['id'].rsplit(':', 1)[1].isdigit()]
+    assert len(special) in (0, 13)
+    for row in special:
+        result['rows'].remove(row)
+        result['summary'][row['status']] -= 1
     embroidery = [row for row in result['rows'] if ':embroidery-' in row['id']]
     assert len(embroidery) in (0, 16)
     for row in embroidery:

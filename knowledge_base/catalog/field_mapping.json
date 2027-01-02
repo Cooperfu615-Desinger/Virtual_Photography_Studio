@@ -1989,9 +1989,10 @@
       "generated": "meta.referenceImageOptional",
       "runtime": "meta.referenceImageOptional",
       "categories": [
+        "Wardrobe/特殊穿搭 (Special Outfits)",
         "Wardrobe/套裝 (Outfit Presets)"
       ],
-      "policy": "Only an explicitly marked outfit may omit a wardrobe reference manifest entry; existing entries and files remain strictly validated."
+      "policy": "Only an explicitly marked outfit or special outfit may omit a wardrobe reference manifest entry; existing entries and files remain strictly validated."
     },
     "garmentStructure": {
       "source": "catalog record.garmentStructure",

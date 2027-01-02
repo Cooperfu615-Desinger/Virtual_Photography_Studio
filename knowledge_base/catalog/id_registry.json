@@ -8806,6 +8806,110 @@
       "createdFrom": "1ab537899c85124931c9c59e1f16973211088d06",
       "status": "active",
       "decisionRef": "Docs/decisions/2026-12-29-embroidery-sketch.md"
+    },
+    {
+      "id": "wardrobe:特殊穿搭-special-outfits:moto-tee-tulle-skirt",
+      "initialGroup": "wardrobe",
+      "initialCategory": "特殊穿搭 (Special Outfits)",
+      "createdFrom": "5700c00e2088664c1966dfefcca6e3c364f28a8e",
+      "status": "active",
+      "decisionRef": "Docs/decisions/2027-01-02-special-outfit-0102.md"
+    },
+    {
+      "id": "wardrobe:特殊穿搭-special-outfits:embroidered-sheer-top-brown-trousers",
+      "initialGroup": "wardrobe",
+      "initialCategory": "特殊穿搭 (Special Outfits)",
+      "createdFrom": "5700c00e2088664c1966dfefcca6e3c364f28a8e",
+      "status": "active",
+      "decisionRef": "Docs/decisions/2027-01-02-special-outfit-0102.md"
+    },
+    {
+      "id": "wardrobe:特殊穿搭-special-outfits:mint-satin-lace-slip-dress",
+      "initialGroup": "wardrobe",
+      "initialCategory": "特殊穿搭 (Special Outfits)",
+      "createdFrom": "5700c00e2088664c1966dfefcca6e3c364f28a8e",
+      "status": "active",
+      "decisionRef": "Docs/decisions/2027-01-02-special-outfit-0102.md"
+    },
+    {
+      "id": "wardrobe:特殊穿搭-special-outfits:harlequin-racer-jacket-leather-flares",
+      "initialGroup": "wardrobe",
+      "initialCategory": "特殊穿搭 (Special Outfits)",
+      "createdFrom": "5700c00e2088664c1966dfefcca6e3c364f28a8e",
+      "status": "active",
+      "decisionRef": "Docs/decisions/2027-01-02-special-outfit-0102.md"
+    },
+    {
+      "id": "wardrobe:特殊穿搭-special-outfits:open-knit-top-sequin-skirt",
+      "initialGroup": "wardrobe",
+      "initialCategory": "特殊穿搭 (Special Outfits)",
+      "createdFrom": "5700c00e2088664c1966dfefcca6e3c364f28a8e",
+      "status": "active",
+      "decisionRef": "Docs/decisions/2027-01-02-special-outfit-0102.md"
+    },
+    {
+      "id": "wardrobe:特殊穿搭-special-outfits:suede-fringe-jacket-turquoise-flares",
+      "initialGroup": "wardrobe",
+      "initialCategory": "特殊穿搭 (Special Outfits)",
+      "createdFrom": "5700c00e2088664c1966dfefcca6e3c364f28a8e",
+      "status": "active",
+      "decisionRef": "Docs/decisions/2027-01-02-special-outfit-0102.md"
+    },
+    {
+      "id": "wardrobe:特殊穿搭-special-outfits:red-leopard-punk-layered-skirt",
+      "initialGroup": "wardrobe",
+      "initialCategory": "特殊穿搭 (Special Outfits)",
+      "createdFrom": "5700c00e2088664c1966dfefcca6e3c364f28a8e",
+      "status": "active",
+      "decisionRef": "Docs/decisions/2027-01-02-special-outfit-0102.md"
+    },
+    {
+      "id": "wardrobe:特殊穿搭-special-outfits:black-corset-lace-bubble-skirt-beret",
+      "initialGroup": "wardrobe",
+      "initialCategory": "特殊穿搭 (Special Outfits)",
+      "createdFrom": "5700c00e2088664c1966dfefcca6e3c364f28a8e",
+      "status": "active",
+      "decisionRef": "Docs/decisions/2027-01-02-special-outfit-0102.md"
+    },
+    {
+      "id": "wardrobe:特殊穿搭-special-outfits:paint-patch-sweater-camo-cargo",
+      "initialGroup": "wardrobe",
+      "initialCategory": "特殊穿搭 (Special Outfits)",
+      "createdFrom": "5700c00e2088664c1966dfefcca6e3c364f28a8e",
+      "status": "active",
+      "decisionRef": "Docs/decisions/2027-01-02-special-outfit-0102.md"
+    },
+    {
+      "id": "wardrobe:特殊穿搭-special-outfits:red-leather-corset-necktie-olive-skirt",
+      "initialGroup": "wardrobe",
+      "initialCategory": "特殊穿搭 (Special Outfits)",
+      "createdFrom": "5700c00e2088664c1966dfefcca6e3c364f28a8e",
+      "status": "active",
+      "decisionRef": "Docs/decisions/2027-01-02-special-outfit-0102.md"
+    },
+    {
+      "id": "wardrobe:特殊穿搭-special-outfits:green-paillette-dress-white-faux-fur",
+      "initialGroup": "wardrobe",
+      "initialCategory": "特殊穿搭 (Special Outfits)",
+      "createdFrom": "5700c00e2088664c1966dfefcca6e3c364f28a8e",
+      "status": "active",
+      "decisionRef": "Docs/decisions/2027-01-02-special-outfit-0102.md"
+    },
+    {
+      "id": "wardrobe:特殊穿搭-special-outfits:buckle-crop-moto-denim-mini",
+      "initialGroup": "wardrobe",
+      "initialCategory": "特殊穿搭 (Special Outfits)",
+      "createdFrom": "5700c00e2088664c1966dfefcca6e3c364f28a8e",
+      "status": "active",
+      "decisionRef": "Docs/decisions/2027-01-02-special-outfit-0102.md"
+    },
+    {
+      "id": "wardrobe:特殊穿搭-special-outfits:black-biker-jacket-black-denim",
+      "initialGroup": "wardrobe",
+      "initialCategory": "特殊穿搭 (Special Outfits)",
+      "createdFrom": "5700c00e2088664c1966dfefcca6e3c364f28a8e",
+      "status": "active",
+      "decisionRef": "Docs/decisions/2027-01-02-special-outfit-0102.md"
     }
   ]
 }

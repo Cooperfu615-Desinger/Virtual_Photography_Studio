@@ -55,7 +55,9 @@ test('test export captures pre-postprocessing inference once and isolates suppli
   assert.equal(additions.length,26);
   const embroidery = Object.values(source.Wardrobe).flat().filter(item => item.stableId?.includes(':embroidery-'));
   assert.equal(embroidery.length, 16);
-  assert.equal(originalCount - Object.keys(jewelry).length - additions.length - embroidery.length, 1067);
+  const special = Object.values(source.Wardrobe).flat().filter(item => item.stableId?.startsWith('wardrobe:特殊穿搭-special-outfits:') && !/:\d+$/.test(item.stableId));
+  assert.equal(special.length, 13);
+  assert.equal(originalCount - Object.keys(jewelry).length - additions.length - embroidery.length - special.length, 1067);
   assert.equal(finalCount, originalCount + 2, 'accessory split adds two synthetic none entries');
   assert.notDeepEqual(first.entries.wardrobe, first.catalog.wardrobe, 'accessory split and aliases must occur after the entry capture');
   const item = Object.values(first.entries.wardrobe).flat()[0];
