@@ -1,3 +1,4 @@
+import accessories from './accessoryImages.json' with { type: 'json' };
 import actions from './actionImages.json' with { type: 'json' };
 import appearance from './appearance.json' with { type: 'json' };
 import looks from './lookImages.json' with { type: 'json' };
@@ -27,7 +28,8 @@ export const propRoot = 'visual-atlas/prop-v1/';
 export const gestureRoot = 'visual-atlas/gesture-v1/';
 export const headRoot = 'visual-atlas/head-v1/';
 const squareSources = {
-  prop: {root: propRoot, images: props},
+  // 配件互動和道具共用 prop-v1 與同一種卡片;清單分檔,重建道具圖鑑不會蓋掉。
+  prop: {root: propRoot, images: {...props, ...accessories}},
   gesture: {root: gestureRoot, images: gestures},
   head: {root: headRoot, images: heads},
   framing: {root: framingRoot, images: frames},
@@ -88,8 +90,8 @@ export function imagePlan(item, index, variant, level, config = {}) {
   if (hasActionImage(item?.id)) {
     const row = actions[item.id];
     const small = levels(row, 'thumb', config, actionRoot);
-    // The previous mannequin for the look-back pose depicts a kick.
-    if (item.id !== 'specified-standing-front-kick-hand-up')
+    // The previous mannequin for the look-back pose depicts a kick. Walking never had one.
+    if (!['specified-standing-front-kick-hand-up', 'specified-walking'].includes(item.id))
       small.push((config.base || '') + 'reference/specified-actions/' + item.id + '.webp');
     return {small, upgrades: levels(row, level, config, actionRoot).filter(url => !small.includes(url))};
   }

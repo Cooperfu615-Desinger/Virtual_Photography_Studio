@@ -1,0 +1,62 @@
+{
+  "acc-carry": {
+    "thumb": "thumb/cfd16ec0d8a9493c8d19ab3b.webp",
+    "preview": "preview/18153c782acd1c16196310de.avif",
+    "hd": "hd/4f89d3e008cfba3b2eb18e24.avif"
+  },
+  "acc-strap": {
+    "thumb": "thumb/8e610875509776097170910e.webp",
+    "preview": "preview/8eb928767ccb57a78ede2fe7.avif",
+    "hd": "hd/43385fada387956a0dc65960.avif"
+  },
+  "acc-front": {
+    "thumb": "thumb/c7d0f83b10c4e6fb0f61f303.webp",
+    "preview": "preview/f3091f66b1c300d62ada63a7.avif",
+    "hd": "hd/6fc4110908d2ec882273f4a9.avif"
+  },
+  "acc-sling": {
+    "thumb": "thumb/4ae06a8bd8eb37327f8c21ed.webp",
+    "preview": "preview/6025aeb17781c90c9e8b8d3a.avif",
+    "hd": "hd/ea7194b8f7a742a69037d0f6.avif"
+  },
+  "acc-lap": {
+    "thumb": "thumb/7a81fd21e88c9b001f43209e.webp",
+    "preview": "preview/d58dae28dccb6ffa77617658.avif",
+    "hd": "hd/cca08203e9afc04bf00a56dc.avif"
+  },
+  "acc-floor": {
+    "thumb": "thumb/92526417430104be2f92c746.webp",
+    "preview": "preview/2ce27298b1f667486ae5391f.avif",
+    "hd": "hd/2e316f3cd92dff0a5a0d6bc8.avif"
+  },
+  "acc-glasses": {
+    "thumb": "thumb/beb342586980d098f568c279.webp",
+    "preview": "preview/2185909607e1d2e9aab3c577.avif",
+    "hd": "hd/1070851954a45459603eacba.avif"
+  },
+  "acc-pushup": {
+    "thumb": "thumb/a543ee93c93ec492d7367b08.webp",
+    "preview": "preview/cb9043b2a9b75ccf416cd05d.avif",
+    "hd": "hd/e45df5d68635b3572d7c8d54.avif"
+  },
+  "acc-brim": {
+    "thumb": "thumb/b2c51f230e206227b80bec07.webp",
+    "preview": "preview/d524983b7ffb66733d1d706b.avif",
+    "hd": "hd/126061e7666c4d829b282825.avif"
+  },
+  "acc-hathold": {
+    "thumb": "thumb/f97286679f9d902b366d57a6.webp",
+    "preview": "preview/63ec641fc1e3bb30b6cb8c32.avif",
+    "hd": "hd/e55b23e1819f3e9474725ad1.avif"
+  },
+  "acc-baghat": {
+    "thumb": "thumb/7d73bcd9e53ee5069531dc1c.webp",
+    "preview": "preview/00bff1f5a191cac74cca961c.avif",
+    "hd": "hd/c65fc29e07790142fe6b92eb.avif"
+  },
+  "acc-shoulder": {
+    "thumb": "thumb/ba0b9448892ae01f350f9c1b.webp",
+    "preview": "preview/91fbf33b710c75de0b41bf23.avif",
+    "hd": "hd/1ce23450a6af164197299d83.avif"
+  }
+}

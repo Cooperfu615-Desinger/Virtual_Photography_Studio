@@ -72,7 +72,8 @@ test('inventory checks all published mappings, allowing planned unillustrated op
   assert.equal(report.styles,26);
   assert.equal(report.frames,8);
   assert.equal(report.orbits,9);
-  assert.equal(report.specifiedActions,57);
+  assert.equal(report.specifiedActions,58);
+  assert.equal(report.accessories,12);
   assert.ok(!report.unlinkedFiles.some(path => path.includes('/action-v1/')));
   assert.equal(report.props,59);
   assert.ok(!report.unlinkedFiles.some(path => path.includes('/prop-v1/')));
@@ -86,7 +87,7 @@ test('inventory checks all published mappings, allowing planned unillustrated op
   assert.ok(!report.unlinkedFiles.some(path => path.includes('/angle-v1/')));
   assert.ok(!report.unlinkedFiles.some(path => path.includes('/orbit-v1/')));
   assert.ok(!report.unlinkedFiles.some(path => path.includes('/framing-v1/')));
-  assert.equal(report.totals.preview.count,report.indexed+report.styles+report.frames+report.orbits+report.angles+report.heads+report.gestures+report.props+report.specifiedActions+report.looks);
+  assert.equal(report.totals.preview.count,report.indexed+report.styles+report.frames+report.orbits+report.angles+report.heads+report.gestures+report.props+report.accessories+report.specifiedActions+report.looks);
   assert.ok(!report.unlinkedFiles.some(path => path.includes('/photography-v1/')));
   assert.ok(report.indexed>0);
   console.log('Image inventory',report.images,'missing artwork',report.missing.length,
@@ -148,7 +149,7 @@ test('指定動作按需載入高清，回眸不回退至舊前踢圖', () => {
   for (const [id, files] of Object.entries(actions)) {
     const url = tier => '/studio/visual-atlas/action-v1/' + files[tier];
     const small = [url('thumb')];
-    if (id !== 'specified-standing-front-kick-hand-up') small.push('/studio/reference/specified-actions/' + id + '.webp');
+    if (!['specified-standing-front-kick-hand-up', 'specified-walking'].includes(id)) small.push('/studio/reference/specified-actions/' + id + '.webp');
     for (const [level, tiers] of [['thumb', []], ['preview', ['preview']], ['hd', ['hd', 'preview']]]) {
       assert.deepEqual(imagePlan({id}, {}, undefined, level, {base:'/studio/'}), {small, upgrades:tiers.map(url)}, id);
     }
@@ -172,4 +173,12 @@ test('59 款道具依正式 ID 分級載圖並保留原圖回退，全無與隨�
   }
   for (const id of [source.none, source.random, 'C04', 'L11'])
     assert.deepEqual(imagePlan({id}, {}, undefined, 'hd'), {small:[], upgrades:[]});
+});
+
+test('walking and accessory poses show their own pictures without a missing-file fallback', () => {
+  const walking = imagePlan({id:'specified-walking'}, undefined, undefined, 'preview');
+  assert.ok([...walking.small, ...walking.upgrades].every(url => url.startsWith('visual-atlas/action-v1/')));
+  assert.equal(squarePhotoKind({id:'acc-sling'}), 'prop');
+  assert.ok(imagePlan({id:'acc-sling'}).small[0].startsWith('visual-atlas/prop-v1/thumb/'));
+  assert.equal(squarePhotoKind({id:'accessory-random'}), undefined);
 });

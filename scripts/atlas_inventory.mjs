@@ -13,6 +13,8 @@ import {assetKey, bundle, indexPath, localPath, hairRoot, framingRoot, orbitRoot
 import looks from '../webapp/src/features/visualAtlas/lookImages.json' with {type:'json'};
 import specifiedActions from '../webapp/src/features/visualAtlas/actionImages.json' with {type:'json'};
 import props from '../webapp/src/features/visualAtlas/propImages.json' with {type:'json'};
+import accessories from '../webapp/src/features/visualAtlas/accessoryImages.json' with {type:'json'};
+import {ACCESSORY_POSES} from '../webapp/src/lib/engine/accessoryPose.js';
 import gestures from '../webapp/src/features/visualAtlas/gestureImages.json' with {type:'json'};
 import heads from '../webapp/src/features/visualAtlas/headImages.json' with {type:'json'};
 import angles from '../webapp/src/features/visualAtlas/angleImages.json' with {type:'json'};
@@ -84,6 +86,12 @@ export function inventory(directory = root) {
     if (!Object.hasOwn(props,id)) errors.push({id,reason:'missing prop'});
     else checkTiers(id,props[id],propRoot);
   }
+  const accessoryIds = new Set(ACCESSORY_POSES.map(o=>o.id));
+  for (const id of Object.keys(accessories)) if (!accessoryIds.has(id)) errors.push({id,reason:'unknown accessory pose'});
+  for (const id of accessoryIds) {
+    if (!Object.hasOwn(accessories,id)) errors.push({id,reason:'missing accessory pose'});
+    else checkTiers(id,accessories[id],propRoot);
+  }
   function check(field, items, variant) {
     if (field==='styleId') {
       const ids = new Set(items.map(item=>item.id));
@@ -111,9 +119,8 @@ export function inventory(directory = root) {
       const ids = new Set(control.options.map(item=>item.id).filter(id=>id?.startsWith('specified-')));
       for (const id of Object.keys(specifiedActions)) if (!ids.has(id)) errors.push({id,reason:'unknown specified action'});
       for (const id of ids) {
-        if (id !== 'specified-walking' || Object.hasOwn(specifiedActions,id)) reference('reference/specified-actions/'+id+'.webp',id);
-        // 示意圖未生成的動作(需付費出圖,待 Cooper 決定)。
-        if (id === 'specified-walking' && !Object.hasOwn(specifiedActions,id)) continue;
+        // 「走路」沒有舊的木偶參考圖,只有 action-v1。
+        if (id !== 'specified-walking') reference('reference/specified-actions/'+id+'.webp',id);
         if (!Object.hasOwn(specifiedActions,id)) errors.push({id,reason:'missing specified action'});
         else checkTiers(id,specifiedActions[id],actionRoot);
       }
@@ -134,7 +141,7 @@ export function inventory(directory = root) {
   check('special',locationPreview('special',{}).items);
   check('duoAction', actions);
   for (const g of CAPTURE_GROUPS) check('capture.'+g.key,g.options);
-  return {images:files.size, indexed:Object.keys(index).length, looks:Object.keys(looks).length, gestures:Object.keys(gestures).length, props:Object.keys(props).length, specifiedActions:Object.keys(specifiedActions).length, heads:Object.keys(heads).length, angles:Object.keys(angles).length, orbits:Object.keys(orbits).length, frames:Object.keys(frames).length, styles:Object.keys(styles).length, totals, errors, missing, oversized,
+  return {images:files.size, indexed:Object.keys(index).length, looks:Object.keys(looks).length, gestures:Object.keys(gestures).length, props:Object.keys(props).length, accessories:Object.keys(accessories).length, specifiedActions:Object.keys(specifiedActions).length, heads:Object.keys(heads).length, angles:Object.keys(angles).length, orbits:Object.keys(orbits).length, frames:Object.keys(frames).length, styles:Object.keys(styles).length, totals, errors, missing, oversized,
     duplicates:[...hashes.values()].filter(group=>group.length>1),
     unlinkedFiles:[...files.keys()].filter(name=>!referenced.has(name)).sort(),
     unlinkedKeys:Object.keys(index).filter(key=>!usedKeys.has(key))};
@@ -144,7 +151,7 @@ if (process.argv[1] && resolve(process.argv[1])===fileURLToPath(import.meta.url)
   const report = inventory();
   if (process.argv.includes('--json')) console.log(JSON.stringify(report,null,2));
   else {
-  console.log('公開圖片',report.images,'圖鑑鍵',report.indexed,'攝影風格',report.styles,'景別',report.frames,'環繞角度',report.orbits,'手勢',report.gestures,'道具',report.props,'指定動作',report.specifiedActions,'頭部姿態',report.heads,'俯仰角度',report.angles,'完整造型',report.looks);
+  console.log('公開圖片',report.images,'圖鑑鍵',report.indexed,'攝影風格',report.styles,'景別',report.frames,'環繞角度',report.orbits,'手勢',report.gestures,'道具',report.props,'配件互動',report.accessories,'指定動作',report.specifiedActions,'頭部姿態',report.heads,'俯仰角度',report.angles,'完整造型',report.looks);
     console.table(report.totals);
     for (const name of ['errors','missing','oversized','duplicates','unlinkedFiles','unlinkedKeys']) {
       console.log(name, report[name].length);

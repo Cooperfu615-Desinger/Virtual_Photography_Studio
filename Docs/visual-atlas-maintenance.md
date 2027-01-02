@@ -17,6 +17,8 @@
 
 B 區 59 款道具依 `catalogFor(getLockControls()).prop` 的正式 ID 查找[道具索引](../webapp/src/features/visualAtlas/propImages.json)。編號只供核對選片。全無與隨機不配圖。單人與雙人共用示意圖，圖中的拿法不會變更角色的道具設定。
 
+12 項配件互動用同一種卡片與 `prop-v1/` 目錄，索引另放 [accessoryImages.json](../webapp/src/features/visualAtlas/accessoryImages.json)，重建 59 款道具不會蓋掉。這 12 張與指定動作「走路」（`action-v1/`）由 `python3 scripts/build_accessory_atlas.py Docs/projects/accessory-atlas-v1/originals` 產生，出圖字句與紀錄見[配件示意圖紀錄](projects/accessory-atlas-v1/results.md)。
+
 `webapp/public/visual-atlas/prop-v1/` 收錄 256 px WebP 縮圖、512 px AVIF 預覽和 1024 px AVIF 高清圖。沿用 [performanceAtlas.json](../webapp/src/components/performanceAtlas.json) 的舊圖對應，載圖失敗時仍可退回舊圖或文字。
 
 重建方式與核准版本見[道具選版紀錄](decisions/2026-12-28-prop-atlas-59.md)。換圖時執行 `node scripts/atlas_inventory.mjs`、`node --test webapp/src/features/visualAtlas/imageSources.test.js` 與 `python3 scripts/check_public_assets.py`。在桌機和手機核對道具圖庫、工作台、放大、失敗回退及雙人分別套用，特別確認 L11 單手握鏡腳與 C04 手機靠耳通話。
